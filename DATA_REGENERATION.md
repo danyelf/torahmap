@@ -349,6 +349,9 @@ tar -xzf dump_small.tar.gz ./dump/sefaria/word_form.bson ./dump/sefaria/lexicon_
 cd - && pnpm exec tsx scripts/talmud/word-forms-report.ts
 ```
 
+`scripts/talmud/model-pilot.ts` reads the same two files for the model pilot in
+the word search plan; its header gives the steps.
+
 ## Siddur
 
 The siddur's page plays one file, `public/data/siddur/shabbat-morning.json`: each line of the
