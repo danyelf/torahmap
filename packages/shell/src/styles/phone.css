@@ -161,8 +161,11 @@
     transform: none;
   }
 
-  #popup {
+  /* A popup sent up on a wider window keeps its class here. */
+  #popup,
+  #popup.top {
     left: 10px;
+    top: auto;
     bottom: calc(var(--sheet-shown) + var(--legend-shown) + 10px);
     width: calc(100vw - 20px);
     max-height: 200px;

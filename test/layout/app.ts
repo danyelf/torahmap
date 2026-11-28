@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { Chrome } from './check.ts';
 import { viaMenu } from '../browser/page.ts';
+import { hoverIn, mapPart } from './page.ts';
 import { CITING, SEARCHED } from './visTexts.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
 
@@ -285,6 +286,15 @@ export const STATES: State[] = [
       await page.mouse.move(canvas.x + canvas.width / 2 - 134, canvas.y + canvas.height / 2);
     },
     shown: ['#map-legend'],
+  },
+  {
+    // Clear of the pointer, the popup goes up under the legend.
+    name: 'explore-hover-low-left',
+    link: `search=${ABRAHAM}&zoom=0.6&x=1263&y=649`,
+    then: async (page) => {
+      await hoverIn(page, await mapPart(page, 0, 0.5, 0.5, 1));
+    },
+    shown: ['#popup', '#map-legend'],
   },
   {
     // A parallel verse in the panel travels to it and pins it, its own parallels next.

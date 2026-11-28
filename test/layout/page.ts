@@ -174,3 +174,39 @@ export async function attachScreenshot(page: Page, info: TestInfo): Promise<void
   await page.screenshot({ path: shot });
   await info.attach('layout', { path: shot, contentType: 'image/png' });
 }
+
+/** Hovers the first verse found in `area`, in page pixels. */
+export async function hoverIn(
+  page: Page,
+  area: { left: number; top: number; right: number; bottom: number },
+): Promise<void> {
+  const popup = page.locator('#popup');
+  const step = Math.max(8, Math.min(area.right - area.left, area.bottom - area.top) / 10);
+  for (let y = area.top + step / 2; y < area.bottom; y += step) {
+    for (let x = area.left + step / 2; x < area.right; x += step) {
+      await page.mouse.move(x, y);
+      // Off a verse, the popup hides as the pointer moves.
+      if (await popup.evaluate((el) => el.classList.contains('visible'))) return;
+    }
+  }
+  throw new Error('no verse in that part of the map');
+}
+
+/** The canvas as an area to hover in. */
+export async function canvasArea(page: Page) {
+  const box = (await page.locator('#canvas').boundingBox())!;
+  return { left: box.x, top: box.y, right: box.x + box.width, bottom: box.y + box.height };
+}
+
+/** Part of the map, from fractions of its width and height, as an area to hover in. */
+export async function mapPart(page: Page, x0: number, x1: number, y0: number, y1: number) {
+  const map = await canvasArea(page);
+  const w = map.right - map.left;
+  const h = map.bottom - map.top;
+  return {
+    left: map.left + w * x0,
+    right: map.left + w * x1,
+    top: map.top + h * y0,
+    bottom: map.top + h * y1,
+  };
+}

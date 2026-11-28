@@ -1,7 +1,7 @@
 // The popup for a square: what the text says of it, marked by the overlay and
 // the search, with its words clickable for the search.
 
-import type { MapItem } from '@torahmap/engine';
+import type { MapItem, ScreenPoint, Viewport } from '@torahmap/engine';
 import { ENGLISH, HEBREW, type TextLanguage } from './language.ts';
 import type { PopupActions, ToolOnMap } from './overlays/types.ts';
 import { textWords, wrapWordsInFragment } from './textWords.ts';
@@ -113,6 +113,25 @@ export function getSidebarElements(): SidebarElements {
     link: (sidebar?.querySelector('.sefaria-link') as HTMLAnchorElement) ?? null,
     closeBtn: sidebar?.querySelector('.close-btn') ?? null,
   };
+}
+
+/** Fractions of the map: left of `across` and below `down`. */
+const GOES_UP = { across: 0.5, down: 0.5 };
+/** Wider, so a pointer near the middle does not flip the popup back and forth. */
+const STAYS_UP = { across: 0.6, down: 0.4 };
+
+/**
+ * Whether the popup sits at the top-left, clear of a pointer `at` in the bottom-left of the map.
+ * Its own size plays no part: that changes with each verse, and the popup would jump with it.
+ */
+export function popupAtTop(at: ScreenPoint, map: Viewport, up: boolean): boolean {
+  const { across, down } = up ? STAYS_UP : GOES_UP;
+  return at.x < map.width * across && at.y > map.height * down;
+}
+
+export function placePopup(elements: SidebarElements, at: ScreenPoint, map: Viewport): void {
+  const popup = elements.sidebar;
+  popup?.classList.toggle('top', popupAtTop(at, map, popup.classList.contains('top')));
 }
 
 /** What a square's popup says, from its text. The Hebrew and English are empty while its file is not in, or does not hold it. */
