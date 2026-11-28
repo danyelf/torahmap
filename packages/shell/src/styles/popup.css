@@ -17,6 +17,12 @@
   display: block;
 }
 
+/* Below the legend, clear of a pointer in the bottom-left of the map. */
+#popup.top {
+  top: calc(16px + var(--legend-shown));
+  bottom: auto;
+}
+
 #popup.pinned {
   border-color: rgba(106, 176, 243, 0.3);
 }

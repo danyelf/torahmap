@@ -87,7 +87,7 @@ import { parseUrlState, updateUrl, subscribeToHistory, applyingExternalState } f
 import { resolveViewState, cameraForView, opensFolded, type ViewState } from './viewState.ts';
 import { tabTitle } from './tabTitle.ts';
 import { linkForScreen, pushes } from './linkForScreen.ts';
-import { getSidebarElements, updateSidebar } from './sidebar.ts';
+import { getSidebarElements, placePopup, updateSidebar } from './sidebar.ts';
 import { createMapGestures, escapeDoes, tapDoes } from './mapGestures.ts';
 import { onMac } from './shortcuts.ts';
 import { restingHover } from './restingHover.ts';
@@ -1028,10 +1028,12 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
       },
       zoom: zoomAt,
       moveEnded: () => debouncedCameraSettled(),
-      hover(square) {
+      hover(square, at) {
         setHover(square);
-        // A pinned square keeps the popup.
-        if (!pinnedItem) updateSidebarWrapper(square);
+        // A pinned square keeps the popup, where it is, so the pointer can reach it.
+        if (pinnedItem) return;
+        if (!phone) placePopup(sidebarElements, at, mapViewport());
+        updateSidebarWrapper(square);
       },
       leave: () => setHover(null),
       tap(square) {

@@ -20,6 +20,7 @@ import {
   desktopAndPhoneOnly,
   desktopTabletAndPhoneOnly,
   faintShare,
+  hoverInQuarter,
   longestDrawnRun,
   stepShare,
 } from './page.ts';
@@ -243,6 +244,23 @@ test('unpinning a verse under the pointer leaves it in the popup, as a hover', a
   await expect(page.locator('#popup')).toHaveClass(/\bvisible\b/);
   await expect(page.locator('#popup')).not.toHaveClass(/\bpinned\b/);
   await expect(ref).toHaveText(pinned!);
+});
+
+test('the hover popup moves to the top-left, clear of a pointer in the bottom-left', async ({
+  page,
+}) => {
+  desktopOnly('a mouse hovers');
+  await openMap(page, 'zoom=0.6&x=1263&y=649');
+  const canvas = (await page.locator('#canvas').boundingBox())!;
+  const middle = canvas.y + canvas.height / 2;
+  const popup = async () => (await page.locator('#popup').boundingBox())!;
+  await hoverInQuarter(page, false, false);
+  expect((await popup()).y).toBeGreaterThan(middle);
+  await hoverInQuarter(page, true, true);
+  expect((await popup()).y).toBeGreaterThan(middle);
+  const pointer = await hoverInQuarter(page, false, true);
+  const box = await popup();
+  expect(box.y + box.height).toBeLessThan(pointer);
 });
 
 test("a word searched from a hovered verse's popup leaves the popup up", async ({ page }) => {

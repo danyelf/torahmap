@@ -29,8 +29,8 @@ export interface MapIntents<I extends MapItem> {
   zoom(factor: number, at: ScreenPoint): void;
   /** A wheel turn, a zoom button, or a press of the map (a drag, a pinch or a tap) has finished. */
   moveEnded(): void;
-  /** A mouse moved over the map, onto this square or onto none. */
-  hover(square: I | null): void;
+  /** A mouse moved over the map to `at`, onto this square or onto none. */
+  hover(square: I | null, at: ScreenPoint): void;
   /** The pointer left the map; the popup stays up. */
   leave(): void;
   /** A short press that did not move, on a square or on empty map. */
@@ -215,7 +215,7 @@ export function createMapGestures<I extends MapItem>(options: {
     mouse = p;
     const square = squareUnder(p);
     cursorOver(square);
-    intents.hover(square);
+    intents.hover(square, p);
   });
 
   canvas.addEventListener('pointerup', (e: PointerEvent) => {

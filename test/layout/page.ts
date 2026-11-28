@@ -174,3 +174,17 @@ export async function attachScreenshot(page: Page, info: TestInfo): Promise<void
   await page.screenshot({ path: shot });
   await info.attach('layout', { path: shot, contentType: 'image/png' });
 }
+
+/** Hovers the first verse found in a quarter of the map; returns the pointer's height on the page. */
+export async function hoverInQuarter(page: Page, right: boolean, low: boolean): Promise<number> {
+  const canvas = (await page.locator('#canvas').boundingBox())!;
+  const popup = page.locator('#popup');
+  for (let fy = 0.05; fy < 0.5; fy += 0.04) {
+    for (let fx = 0.05; fx < 0.5; fx += 0.04) {
+      const y = canvas.y + canvas.height * (low ? fy + 0.5 : fy);
+      await page.mouse.move(canvas.x + canvas.width * (right ? fx + 0.5 : fx), y);
+      if (await popup.evaluate((el) => el.classList.contains('visible'))) return y;
+    }
+  }
+  throw new Error('no verse in that quarter of the map');
+}
