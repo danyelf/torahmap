@@ -261,3 +261,19 @@ export function vowelMatches(heads: string[], word: string, pointed: Map<string,
   }
   return Object.assign([] as string[], { stripped: false });
 }
+
+/**
+ * The commonest small words, which the search leaves out: pronouns, prepositions, negations,
+ * conjunctions and other particles found 1,000 times or more, as written, prefixes and all.
+ * The model is not asked about them; they stay in the passage it reads.
+ */
+export const SMALL_WORDS = new Set(
+  (
+    'לא ליה אלא על את מאי הוא אין ולא לו כל לה של נמי הא אי אבל כי זה מה עד הכי או היא ' +
+    'שלא לי מן דלא להו קא בין לאו לך בו בה מי אינו שאין והא הכא הרי ואין עליו לן התם זו ' +
+    'ואי האי כאן יש ביה כך וכי אשר אתה אני להם למה אותו בהן הן הני ההוא שהוא וכל אלו מאן ' +
+    'מינה מיניה דאי היינו הכל וכן שיש להן בכל ועל במאי ומה אינה שאינו'
+  )
+    .split(' ')
+    .map(fold),
+);
