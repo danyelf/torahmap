@@ -115,14 +115,17 @@ export function getSidebarElements(): SidebarElements {
   };
 }
 
+/** Fractions of the map: left of `across` and below `down`. */
+const GOES_UP = { across: 0.5, down: 0.5 };
+/** Wider, so a pointer near the middle does not flip the popup back and forth. */
+const STAYS_UP = { across: 0.6, down: 0.4 };
+
 /**
- * Whether the popup sits at the top-left, clear of a pointer `at` in the bottom-left quarter of
- * the map. Once up, it stays up until the pointer is well clear (above 40% of the height, or past
- * 60% of the width), so a pointer near the middle does not flip it back and forth. The popup's
- * own size plays no part: it changes with each verse, and the popup would jump with it.
+ * Whether the popup sits at the top-left, clear of a pointer `at` in the bottom-left of the map.
+ * Its own size plays no part: that changes with each verse, and the popup would jump with it.
  */
 export function popupAtTop(at: ScreenPoint, map: Viewport, up: boolean): boolean {
-  const [across, down] = up ? [0.6, 0.4] : [0.5, 0.5];
+  const { across, down } = up ? STAYS_UP : GOES_UP;
   return at.x < map.width * across && at.y > map.height * down;
 }
 

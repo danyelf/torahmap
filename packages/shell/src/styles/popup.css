@@ -17,9 +17,9 @@
   display: block;
 }
 
-/* Below the legend, clear of a pointer in the bottom-left of the map. */
+/* Below the legend. */
 #popup.top {
-  top: calc(16px + var(--legend-shown));
+  top: calc(var(--map-inset) + var(--legend-shown));
   bottom: auto;
 }
 
