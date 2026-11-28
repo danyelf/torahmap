@@ -199,6 +199,12 @@ export const STATES: State[] = [
     shown: ['#overlay-select', '#map-legend'],
   },
   {
+    name: 'explore-commentator',
+    link: 'overlay=references&category=Rashi',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select', '#category-select', '#map-legend'],
+  },
+  {
     name: 'explore-haftarah',
     link: 'overlay=haftarah',
     then: (page) => viaMenu(page, 'overlay'),
