@@ -12,6 +12,7 @@ import { createVerse } from '../../helpers/fixtures';
 import { assertNamedEnds, assertValidColor, assertColorEquals } from '../../helpers/assertions';
 import type { TanakhLayout } from '../../../src/types';
 import { hostOverlay, type OverlayHost } from '../../helpers/overlayHost';
+import { COMMENTATORS } from '@torahmap/overlay-catalog';
 
 describe('Commentary Overlay', () => {
   let testData: CommentaryCounts;
@@ -322,6 +323,7 @@ describe('Commentary Overlay', () => {
         'total',
         'Commentary',
         'Quoting Commentary',
+        ...COMMENTATORS,
         'Talmud',
         'Midrash',
         'Mishnah',
@@ -661,6 +663,59 @@ describe('Commentary Overlay', () => {
       assertColorEquals(
         commentaryOverlay.getItemColor(testVerses[1]) as number[],
         [0.14, 0.21, 0.33],
+      );
+    });
+  });
+
+  describe('A commentator', () => {
+    const rashiOn = (verse: TanakhLayout) => {
+      commentaryOverlay.restore({ category: 'Rashi' });
+      return commentaryOverlay.getItemColor(verse);
+    };
+
+    beforeEach(() => {
+      testData.Genesis['1']['1'].commentators = ['Rashi', 'Ramban'];
+      testData.Genesis['1']['2'].commentators = ['Rashi'];
+      testData.Exodus['1']['1'].commentators = ['Ramban'];
+      commentaryOverlay.setData({ counts: testData });
+    });
+
+    it('draws every verse they comment on alike, however many links it has', () => {
+      expect(rashiOn(testVerses[0])).toEqual(rashiOn(testVerses[1]));
+    });
+
+    it('draws a verse they pass over as one nobody links to', () => {
+      const unlinked = commentaryOverlay.getItemColor(
+        createVerse({ book: 'Genesis', chapter: 1, verse: 3 }),
+      );
+      expect(rashiOn(testVerses[4])).toEqual(unlinked);
+      expect(rashiOn(testVerses[0])).not.toEqual(unlinked);
+    });
+
+    it('says on hover whether they comment', () => {
+      commentaryOverlay.restore({ category: 'Ramban' });
+      expect(commentaryOverlay.getHoverInfo(testVerses[0])).toContain('Ramban');
+      expect(commentaryOverlay.getHoverInfo(testVerses[0])).not.toEqual(
+        commentaryOverlay.getHoverInfo(testVerses[1]),
+      );
+    });
+
+    it('keys its two colors in the legend and names the commentator in the summary', () => {
+      commentaryOverlay.restore({ category: 'Rashi' });
+      const legend = document.createElement('div');
+      commentaryOverlay.renderLegend(legend);
+      expect(legend.querySelectorAll('.legend-row')).toHaveLength(2);
+      expect(commentaryOverlay.summary()).toEqual({
+        detail: 'Rashi',
+        colors: [colorToCss(rashiOn(testVerses[0]) as Color)],
+      });
+    });
+
+    it('is carried in the link and opens Sefaria on their comments', () => {
+      commentaryOverlay.restore(new URLSearchParams('category=Ibn Ezra'));
+      expect(commentaryOverlay.toUrl()).toEqual({ category: 'Ibn Ezra' });
+      expect(commentaryOverlay.overlay.getSefariaConnectionParam!(commentaryOverlay.settings)).toBe(
+        'Ibn Ezra',
       );
     });
   });

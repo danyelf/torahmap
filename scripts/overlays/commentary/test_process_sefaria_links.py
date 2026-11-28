@@ -17,6 +17,7 @@ import process_sefaria_links
 from process_sefaria_links import (
     MAX_RANGE_VERSES,
     corrections_applied,
+    commentator_of,
     link_bucket,
     parse_verse_refs,
     process_file,
@@ -311,7 +312,7 @@ def counts_with_correction(tmp_path, monkeypatch, rows: list[tuple[str, str]]):
             for n, (work, verse) in enumerate(rows)
         )
     )
-    return process_file(csv_file)["Numbers"][33]
+    return process_file(csv_file)[0]["Numbers"][33]
 
 
 def test_a_corrected_place_counts_only_the_notes_it_really_has(tmp_path, monkeypatch):
@@ -336,3 +337,26 @@ def test_a_correction_that_matches_nothing_reports_no_links(tmp_path, monkeypatc
     counts = counts_with_correction(tmp_path, monkeypatch, [("Renamed", "Numbers 33:1")] * 12)
     assert counts[1] == {"Commentary": 12}
     assert corrections_applied() == [("Piled Up", ("Numbers", 33, 1), 0, 2)]
+
+
+# Who comments on a verse, for the commentators offered one at a time.
+
+
+@pytest.mark.parametrize(
+    "work, export_shelf, connection, expected",
+    [
+        ("Rashi on Genesis", "Tanakh", "commentary", "Rashi"),
+        ("Abarbanel on Torah, Exodus", "Tanakh", "commentary", "Abarbanel"),
+        ("Ibn Ezra on Isaiah, Prelude", "Tanakh", "commentary", "Ibn Ezra"),
+        ("Ibn Ezra HaKatzar on Exodus", "Tanakh", "commentary", "Ibn Ezra"),
+        # Citing a verse while writing on another is not a comment on it.
+        ("Ramban on Genesis", "Tanakh", "quotation", None),
+        # A commentary on something other than a book of the Tanakh.
+        ("Rashi on Sanhedrin", "Talmud", "commentary", None),
+        ("Abarbanel on Guide for the Perplexed, Part 1", "Jewish Thought", "commentary", None),
+        # Someone else writing on Rashi.
+        ("Siftei Chakhamim, Genesis", "Tanakh", "commentary", None),
+    ],
+)
+def test_commentator_of(work, export_shelf, connection, expected):
+    assert commentator_of(work, export_shelf, connection) == expected

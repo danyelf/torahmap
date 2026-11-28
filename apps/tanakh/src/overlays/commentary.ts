@@ -1,10 +1,18 @@
 import { MAP_BACKGROUND } from '@torahmap/engine';
-import { type Color, type ColorStop, scale, LOG, memoByValueAndKey } from '@torahmap/utils';
+import {
+  type Color,
+  type ColorStop,
+  colorToCss,
+  scale,
+  LOG,
+  memoByValueAndKey,
+} from '@torahmap/utils';
 import type { Overlay, UrlParamValues } from '@torahmap/shell/overlays/types.ts';
 import type { TanakhIdentity } from '../types.ts';
 import { axisStrip, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
-import { COMMENTARY } from '@torahmap/overlay-catalog';
+import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
+import { COMMENTARY, COMMENTATORS } from '@torahmap/overlay-catalog';
 
 const HEATMAP_STOPS: ColorStop[] = [
   { t: 0, color: [0.14, 0.21, 0.33] },
@@ -17,6 +25,9 @@ const HEATMAP_STOPS: ColorStop[] = [
 // A verse no one has linked to sits one shade above the background: a hint of
 // where the verse is, not a count.
 const NEVER_LINKED = MAP_BACKGROUND.map((c) => c + 0.01) as Color;
+
+// A commentator's layer shows only whether they comment on a verse, in the top of the palette.
+const COMMENTED = HEATMAP_STOPS[HEATMAP_STOPS.length - 1].color;
 
 /** How each category reads after "42 references in …". */
 const WHERE: Record<string, string> = {
@@ -40,6 +51,8 @@ const WHERE: Record<string, string> = {
 interface TanakhCommentary {
   total: number;
   categories: Record<string, number>;
+  /** Which of `COMMENTATORS` comment on the verse; absent when none do. */
+  commentators?: string[];
 }
 
 /** { [book]: { [chapter]: { [verse]: TanakhCommentary } } } */
@@ -51,6 +64,16 @@ export interface CommentaryData {
 
 export interface CommentarySettings {
   readonly category: string;
+}
+
+type Commentator = (typeof COMMENTATORS)[number];
+
+function isCommentator(category: string): category is Commentator {
+  return (COMMENTATORS as readonly string[]).includes(category);
+}
+
+function comments(entry: TanakhCommentary | undefined, commentator: Commentator): boolean {
+  return entry?.commentators?.includes(commentator) ?? false;
 }
 
 function countIn(entry: TanakhCommentary | undefined, category: string): number {
@@ -80,7 +103,9 @@ function commentaryColorAt(
   verse: TanakhIdentity,
   category: string,
 ): Color | null {
-  const count = countIn(entryAt(data, verse), category);
+  const entry = entryAt(data, verse);
+  if (isCommentator(category)) return comments(entry, category) ? COMMENTED : NEVER_LINKED;
+  const count = countIn(entry, category);
   if (count === 0) return NEVER_LINKED;
   return scaleFor(data, category).scale.colorOf(count);
 }
@@ -121,6 +146,9 @@ export const commentaryOverlay: Overlay<TanakhIdentity, CommentarySettings, Comm
             <option value="Commentary">Commentary</option>
             <option value="Quoting Commentary">Quoting Commentary</option>
           </optgroup>
+          <optgroup label="Commentators">
+            ${COMMENTATORS.map((name) => `<option value="${name}">${name}</option>`).join('')}
+          </optgroup>
           <optgroup label="Rabbinic">
             <option value="Talmud">Talmud</option>
             <option value="Midrash">Midrash</option>
@@ -155,6 +183,15 @@ export const commentaryOverlay: Overlay<TanakhIdentity, CommentarySettings, Comm
       container.innerHTML = '';
       return;
     }
+    if (isCommentator(settings.category)) {
+      container.replaceChildren(
+        ...swatchList([
+          { color: COMMENTED, name: `${settings.category} comments` },
+          { color: NEVER_LINKED, name: 'No comment' },
+        ]),
+      );
+      return;
+    }
     const { max: maxValue, scale: linkScale } = scaleFor(data, settings.category);
 
     const ticks: number[] = [];
@@ -169,6 +206,9 @@ export const commentaryOverlay: Overlay<TanakhIdentity, CommentarySettings, Comm
   },
 
   summary(settings, data) {
+    if (isCommentator(settings.category)) {
+      return { detail: settings.category, colors: [colorToCss(COMMENTED)] };
+    }
     return {
       detail: settings.category === 'total' ? undefined : settings.category,
       strip: axisStrip(scaleFor(data, settings.category).scale, ['few', 'many']),
@@ -178,6 +218,10 @@ export const commentaryOverlay: Overlay<TanakhIdentity, CommentarySettings, Comm
   getHoverInfo(verse, settings, data) {
     const entry = entryAt(data, verse);
     if (!entry) return null;
+    if (isCommentator(settings.category)) {
+      const name = settings.category;
+      return comments(entry, name) ? `${name} comments here` : `no comment by ${name}`;
+    }
     const count = countIn(entry, settings.category);
     const counted =
       count === 0

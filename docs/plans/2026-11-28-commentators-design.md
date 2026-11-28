@@ -1,6 +1,6 @@
 # Five commentators under Commentary (#116)
 
-Status: design, waiting on Danyel. 2026-11-28.
+Status: built, approach A. 2026-11-28.
 
 ## What it is for
 
@@ -20,11 +20,11 @@ Settled with Danyel on 2026-09-17 (issue comments):
 - The overlay's one-line summary names the chosen commentator.
 
 Non-goals: more commentators, comparing them, a commentator's citations of verses outside the
-book he is commenting on (those stay in Quoting Commentary), and the rename in #194.
+book he is commenting on (those stay in Quoting Commentary).
 
 ## What counts
 
-A verse's count for a commentator is the number of that commentator's comments on it: links in
+A commentator comments on a verse when there is at least one link in
 the Sefaria export whose connection type is `commentary` and whose other end is one of his works
 on a book of the Tanakh ("Rashi on Genesis", "Abarbanel on Torah, Exodus"). Ranges are spread
 over their verses as the existing script already does. This is the method behind the coverage
@@ -75,25 +75,44 @@ A is the simplest that does what was decided; B and C buy only the look of nesti
 - **Data.** `process_sefaria_links.py` also counts the five commentators and writes them into
   the same `counts.json`, beside each verse's categories but apart from them, so `total` (the
   sum of the categories) does not count Rashi twice. One file keeps the overlay's loading
-  unchanged; it grows by an estimated 15–20 % (about 43,000 small numbers on 2.7 MB).
+  unchanged; see "As built" for what it grows by.
 - **Who the five are** is written once in the catalog (`packages/overlay-catalog`) as the names
   the menu shows and the link carries. The Python script needs the same five to know what to
   count; it can't import TypeScript, so it keeps its own list, and a test that the shipped data
   is valid checks that every commentator the menu offers has counts in `counts.json` (and the
   reverse). That test fails only when the two lists drift.
-- **Overlay.** `countIn` reads a commentator's count when the category is one of the five.
-  Zero draws as the existing "never linked" shade, so silence looks like silence.
-- **Hover.** "3 comments by Rashi" / "no comments by Rashi", in place of "… references in …".
+- **Overlay.** A verse a commentator comments on draws in one color.
+  One they pass over draws as the existing "never linked" shade, so silence looks like silence.
+- **Hover.** "Rashi comments here" / "no comment by Rashi", in place of "… references in …".
 - **Description.** One clause in the overlay's description saying a single commentator can be
   chosen.
 
 Left to the builder: the exact shape of the new field in `counts.json`, the hover wording, and
 whether the overlay's unit tests get a commentator case (they should).
 
-## Open questions for Danyel
+## Decided on the board, 2026-11-28
 
-1. Category menu or a separate Commentator menu? (Recommend A, the Category menu.)
-2. #194's rename: in this PR, or in its own PR straight after? (Recommend straight after, so each
-   PR is about one thing; the name under which these five sit reads fine either way.)
-3. A count of comments, or only "writes here / doesn't"? A count shows where Rashi says a lot,
-   and zero still reads as silence. (Recommend the count, matching the rest of the overlay.)
+1. The five go in the Category menu (approach A).
+2. #194's rename goes in this PR.
+3. A commentator's layer shows only whether they comment on a verse, not how much: one color
+   for a verse they comment on, the unlinked shade for one they pass over. So `counts.json`
+   stores, for each verse, the list of the five who comment on it rather than a count each.
+
+## As built
+
+Each commentator's verses and books, from the September 2026 export:
+
+| commentator | verses | books |
+|---|---:|---:|
+| Rashi | 14,804 | 39 |
+| Radak | 11,357 | 25 |
+| Ibn Ezra | 10,823 | 30 |
+| Abarbanel | 4,025 | 26 |
+| Ramban | 2,592 | 6 |
+
+Against the table on the issue: Abarbanel gains his five Torah books, which Sefaria titles
+"Abarbanel on Torah, Genesis"; Ibn Ezra gains his short commentary on Exodus ("Ibn Ezra
+HaKatzar on Exodus") and one verse of I Kings that Sefaria links as a comment from another of his
+commentaries. Rashi matches exactly; Radak and Ramban differ by one or two verses.
+
+`counts.json` grows from 2.72 MB to 3.46 MB, or from 301 KB to 332 KB gzipped.

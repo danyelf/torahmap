@@ -337,12 +337,39 @@ def corrections_applied() -> list[tuple[str, tuple[str, int, int], int, int]]:
     ]
 
 
-def process_file(filepath: Path) -> dict:
-    """Process a single links CSV file."""
+# The commentators the overlay offers one at a time. The menu's list is
+# COMMENTATORS in packages/overlay-catalog; the test that the shipped data is
+# valid checks the two agree.
+COMMENTATORS = ("Rashi", "Ramban", "Ibn Ezra", "Radak", "Abarbanel")
+
+
+def commentator_of(work: str, export_shelf: str, connection: str) -> str | None:
+    """The commentator whose comment on a verse this link is, or None.
+
+    A comment is a `commentary` link from the commentator's work on a book of
+    the Tanakh, which the export files under Tanakh: "Rashi on Genesis",
+    "Abarbanel on Torah, Exodus". Rashi on the Talmud and Abarbanel on the
+    Guide for the Perplexed are commentaries too, but not on a verse's book.
+    Ibn Ezra's short commentary on Exodus, "Ibn Ezra HaKatzar on Exodus", is
+    his.
+    """
+    if connection.strip() != "commentary" or export_shelf.strip() != "Tanakh":
+        return None
+    for name in COMMENTATORS:
+        if work.startswith((name + " on ", name + " HaKatzar on ")):
+            return name
+    return None
+
+
+def process_file(filepath: Path) -> tuple[dict, dict]:
+    """Process a single links CSV file: the counts by category, and who of
+    COMMENTATORS comments on each verse."""
     global seen_link_pairs
 
     # verse_counts[book][chapter][verse][category] = count
     verse_counts = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(int))))
+    # commented[book][chapter][verse] = {commentator, ...}
+    commented = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
     duplicates_skipped = 0
     index = shelves()
 
@@ -375,6 +402,10 @@ def process_file(filepath: Path) -> dict:
                 verse_refs = parse_verse_refs(verse_side)
                 if not verse_refs:
                     continue
+                commentator = commentator_of(other_work, other_category, connection)
+                if commentator is not None:
+                    for book, chapter, verse in verse_refs:
+                        commented[book][chapter][verse].add(commentator)
                 shelf = resolve_shelf(other_work, other_category, index)
                 bucket = link_bucket(shelf, connection)
                 if bucket is None:
@@ -386,7 +417,7 @@ def process_file(filepath: Path) -> dict:
     if duplicates_skipped > 0:
         print(f"  Skipped {duplicates_skipped} duplicate link pairs")
 
-    return verse_counts
+    return verse_counts, commented
 
 
 def merge_counts(target: dict, source: dict):
@@ -409,6 +440,7 @@ def merge_counts(target: dict, source: dict):
 def main():
     global seen_link_pairs
     all_counts = {}
+    all_commented: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
 
     # Reset seen pairs
     seen_link_pairs = set()
@@ -432,8 +464,12 @@ def main():
     print(f"Found {len(csv_files)} CSV files")
 
     for filepath in csv_files:
-        counts = process_file(filepath)
+        counts, commented = process_file(filepath)
         merge_counts(all_counts, counts)
+        for book, chapters in commented.items():
+            for chapter, verses in chapters.items():
+                for verse, names in verses.items():
+                    all_commented[book][chapter][verse] |= names
 
     print(f"\nTotal unique link pairs processed: {len(seen_link_pairs)}")
 
@@ -455,10 +491,12 @@ def main():
             output[book][str(chapter)] = {}
             for verse, categories in verses.items():
                 total = sum(categories.values())
-                output[book][str(chapter)][str(verse)] = {
-                    "total": total,
-                    "categories": dict(categories)
-                }
+                entry = {"total": total, "categories": dict(categories)}
+                # Apart from the categories, so `total` counts each link once.
+                names = all_commented[book][chapter][verse]
+                if names:
+                    entry["commentators"] = [n for n in COMMENTATORS if n in names]
+                output[book][str(chapter)][str(verse)] = entry
 
     # Write output
     output_path = COMMENTARY_COUNTS
@@ -502,6 +540,16 @@ def main():
     for bucket in sorted(COUNTED_CATEGORIES | {COMMENTARY, QUOTING_COMMENTARY}):
         if bucket not in by_bucket:
             print(f"  {'0':>9}  {bucket}   <- nothing landed here, check why")
+
+    print("\nVerses and books each commentator comments on:")
+    for name in COMMENTATORS:
+        books = {b for b, chapters in all_commented.items()
+                 for verses in chapters.values() for names in verses.values() if name in names}
+        verses = sum(name in entry.get("commentators", ())
+                     for chapters in output.values()
+                     for verses_ in chapters.values() for entry in verses_.values())
+        flag = "   <- nothing landed here, check why" if verses == 0 else ""
+        print(f"  {verses:>9,}  {len(books):>2}  {name}{flag}")
 
     # Sample: Exodus 23:5
     if "Exodus" in output and "23" in output["Exodus"] and "5" in output["Exodus"]["23"]:

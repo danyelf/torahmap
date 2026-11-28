@@ -23,13 +23,19 @@ const COMMENTARY_PARAMS = [
   { key: 'category', kind: 'category', default: 'total' },
 ] as const satisfies readonly UrlParamSpec[];
 
+/**
+ * The commentators Commentary offers one at a time, as its menu shows them and its link carries
+ * them; `process_sefaria_links.py` keeps the same list.
+ */
+export const COMMENTATORS = ['Rashi', 'Ramban', 'Ibn Ezra', 'Radak', 'Abarbanel'] as const;
+
 export const COMMENTARY = {
   id: 'commentary',
   name: 'Commentary',
   description:
     'Cross-references from later texts. Shades each verse by how many it has: the ' +
     'brighter the verse, the more commentary Sefaria records on it. Choose a kind of ' +
-    'commentary to count only that one.',
+    'commentary to count only that one, or a commentator to see where they comment.',
   urlParams: COMMENTARY_PARAMS,
 } as const satisfies OverlayEntry;
 

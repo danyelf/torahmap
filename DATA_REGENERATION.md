@@ -225,7 +225,8 @@ all the judgment, and their docstrings are the full account: `resolve_shelf()`
 decides what a work actually is — a commentary is filed under the shelf of
 whatever it comments on, not under "Commentary" — and `link_bucket()` decides
 whether a link is commentary on the verse or a citation of it in passing. Read
-both, and `parse_verse_refs()` for how a range of verses is counted, before
+both, `commentator_of()` for which verses each of the five commentators the
+overlay offers comments on, and `parse_verse_refs()` for how a range of verses is counted, before
 changing anything here.
 
 `REAL_NOTE_COUNTS` in the same file lists the places where the export links
@@ -238,6 +239,7 @@ The generator prints how many links landed in each category, and names any
 category that got none. This is worth a glance every refresh. `Commentary` sat
 in the category list for months with zero links in it, because every commentary
 was arriving under the Tanakh label and being thrown away, and nothing said so.
+It also prints how many verses and books each commentator comments on.
 
 ### Data staleness
 
