@@ -37,6 +37,8 @@ export interface ResultRow {
 export function resultRow(row: ResultRow): HTMLDivElement {
   const div = document.createElement('div');
   div.className = 'search-result';
+  div.setAttribute('role', 'button');
+  div.tabIndex = -1;
 
   const refDiv = document.createElement('div');
   refDiv.className = 'ref';
@@ -61,6 +63,11 @@ export function resultRow(row: ResultRow): HTMLDivElement {
   div.appendChild(snippetDiv);
 
   div.addEventListener('click', row.onSelect);
+  div.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    row.onSelect();
+  });
 
   return div;
 }
@@ -102,6 +109,8 @@ export interface ResultsList<T> {
   redraw(container: HTMLDivElement, toRow: (item: T) => ResultRow): void;
   /** Stop listening for scrolls, for a container about to be thrown away. */
   detach(container: HTMLDivElement | null): void;
+  /** Moves focus to the first row and shows it, as ↓ does; false with no rows. */
+  enter(container: HTMLDivElement): boolean;
 }
 
 export function createResultsList<T>(): ResultsList<T> {
@@ -110,6 +119,35 @@ export function createResultsList<T>(): ResultsList<T> {
   let toRow: ((item: T) => ResultRow) | null = null;
   let renderedCount = 0;
   let scrollHandler: (() => void) | null = null;
+
+  /**
+   * The list is one stop in the tab order, on the row last moved to; ↓ and ↑ move along it and
+   * show each row as a click would.
+   */
+  function moveTo(container: HTMLDivElement, row: HTMLElement): void {
+    for (const other of container.querySelectorAll<HTMLElement>('.search-result[tabindex="0"]')) {
+      other.tabIndex = -1;
+    }
+    row.tabIndex = 0;
+    row.focus();
+    row.click();
+  }
+
+  function onKey(container: HTMLDivElement, e: KeyboardEvent): void {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const rows = [...container.querySelectorAll<HTMLElement>('.search-result')];
+    const at = rows.indexOf(e.target as HTMLElement);
+    if (at === -1) return;
+    e.preventDefault();
+    if (e.key === 'ArrowDown' && at === rows.length - 1) {
+      appendResultsBatch(container);
+      rows.push(
+        ...[...container.querySelectorAll<HTMLElement>('.search-result')].slice(rows.length),
+      );
+    }
+    const next = rows[at + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (next) moveTo(container, next);
+  }
 
   function appendResultsBatch(container: HTMLDivElement): void {
     if (!toRow || renderedCount >= shown.length) return;
@@ -137,6 +175,9 @@ export function createResultsList<T>(): ResultsList<T> {
     }
 
     appendResultsBatch(container);
+    container.querySelector<HTMLElement>('.search-result')!.tabIndex = 0;
+    // A property, not a listener: a container outlives the lists drawn into it.
+    container.onkeydown = (e) => onKey(container, e);
 
     if (renderedCount < items.length) {
       scrollHandler = () => {
@@ -154,8 +195,12 @@ export function createResultsList<T>(): ResultsList<T> {
 
   function redraw(container: HTMLDivElement, rowOf: (item: T) => ResultRow): void {
     toRow = rowOf;
-    container.querySelectorAll('.search-result').forEach((row, i) => {
-      row.replaceWith(resultRow(rowOf(shown[i])));
+    container.querySelectorAll<HTMLElement>('.search-result').forEach((row, i) => {
+      const fresh = resultRow(rowOf(shown[i]));
+      fresh.tabIndex = row.tabIndex;
+      const focused = row === document.activeElement;
+      row.replaceWith(fresh);
+      if (focused) fresh.focus();
     });
   }
 
@@ -166,5 +211,11 @@ export function createResultsList<T>(): ResultsList<T> {
     scrollHandler = null;
   }
 
-  return { render, redraw, detach };
+  function enter(container: HTMLDivElement): boolean {
+    const first = container.querySelector<HTMLElement>('.search-result');
+    if (first) moveTo(container, first);
+    return first !== null;
+  }
+
+  return { render, redraw, detach, enter };
 }

@@ -42,6 +42,8 @@ export interface TermRowsHost<X> {
   openRow(id: string): void;
   /** Add an empty row and work in that. */
   addRow(): void;
+  /** Moves focus into the list of items, onto the first; false with none listed. */
+  enterList(): boolean;
 }
 
 export interface TermRowsOptions<X> {
@@ -74,6 +76,12 @@ function makeCount(): HTMLSpanElement {
   return count;
 }
 
+/** The × reads its name aloud; the glyph alone reads as "times". */
+function nameRemove(remove: HTMLElement, name: string): void {
+  remove.title = name;
+  remove.setAttribute('aria-label', name);
+}
+
 function makeRemove(onClick: (e: MouseEvent) => void): HTMLButtonElement {
   const remove = document.createElement('button');
   remove.className = `term-remove ${CONTROL.icon}`;
@@ -93,9 +101,14 @@ export function mountTermRows<X>(
   const labelOf = (mode: string) => (mode === extra?.id ? extra.label : mode);
   const modeOf = host.modeOf;
 
+  // The row just added, by Enter or + add a word, until the reader leaves it: Escape there backs
+  // out of adding it.
+  let adding: string | null = null;
+
   const onAddClick = () => {
     host.addRow();
     focusOpenInput();
+    adding = host.openId();
   };
   addTermButton?.addEventListener('click', onAddClick);
 
@@ -186,6 +199,13 @@ export function mountTermRows<X>(
     // Click, never hover: hover does not exist on touch, and a control that
     // appears under the pointer is a control you cannot aim at.
     summary.addEventListener('click', () => openRow(term.id));
+    summary.setAttribute('role', 'button');
+    summary.tabIndex = 0;
+    summary.addEventListener('keydown', (e) => {
+      if (e.target !== summary || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      openRow(term.id);
+    });
 
     summary.appendChild(makeSwatch());
 
@@ -213,7 +233,7 @@ export function mountTermRows<X>(
       e.stopPropagation();
       removeOrClear(term.id);
     });
-    remove.title = 'Remove this word';
+    nameRemove(remove, 'Remove this word');
     summary.appendChild(remove);
 
     row.appendChild(summary);
@@ -249,6 +269,10 @@ export function mountTermRows<X>(
     input.value = term.text;
     input.addEventListener('input', () => onTermInput(term.id, input));
     input.addEventListener('paste', (e) => onTermPaste(e, input));
+    input.addEventListener('keydown', (e) => onTermKey(e, term.id, input));
+    input.addEventListener('blur', () => {
+      if (adding === term.id) adding = null;
+    });
     head.appendChild(input);
 
     head.appendChild(makeCount());
@@ -330,11 +354,34 @@ export function mountTermRows<X>(
     const remove = row.querySelector<HTMLElement>('.term-remove')!;
     const rowCount = host.terms().length;
     remove.style.display = !term.text && rowCount === 1 ? 'none' : 'block';
-    remove.title = rowCount > 1 ? 'Remove this word' : 'Clear';
+    nameRemove(remove, rowCount > 1 ? 'Remove this word' : 'Clear');
 
     const body = row.querySelector<HTMLElement>('.term-body')!;
     renderModeControl(body, term);
     extra?.renderBody?.(body, term, modeOf(term) === extra.id, x, (change) => host.edit(change));
+  }
+
+  /**
+   * Enter adds a row for another word, as + add a word does; Escape in a row just added backs out
+   * of it, back to the word before; ↓ goes down into the list.
+   */
+  function onTermKey(e: KeyboardEvent, id: string, input: HTMLInputElement): void {
+    if (e.isComposing) return;
+    if (e.key === 'Enter') {
+      if (!input.value.trim() || !addTermButton || addTermButton.disabled) return;
+      e.preventDefault();
+      onAddClick();
+    } else if (e.key === 'Escape' && adding === id) {
+      // Not the map's Escape too, which would close the panel.
+      e.stopPropagation();
+      adding = null;
+      const list = host.terms();
+      const before = list[list.findIndex((term) => term.id === id) - 1];
+      host.edit((terms) => removeTerm(terms, id));
+      if (before) openRow(before.id);
+    } else if (e.key === 'ArrowDown') {
+      if (host.enterList()) e.preventDefault();
+    }
   }
 
   /** What a term keeps of what is typed: its language's own cleaning, if any. */

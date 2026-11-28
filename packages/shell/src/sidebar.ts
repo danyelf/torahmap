@@ -23,6 +23,8 @@ export interface WordClick<I extends MapItem = MapItem> {
   item: I;
   /** The span that was clicked, for anchoring a popover. */
   element: HTMLElement;
+  /** The word's span as the popup is drawn now; drawing it again replaces `element`. */
+  findAgain(): HTMLElement | null;
 }
 
 /** A fragment holding just a text node, for text no overlay has marked up. */
@@ -54,6 +56,47 @@ export function setWordClickHandler<I extends MapItem>(
   wordClickHandler = handler as ((click: WordClick) => void) | null;
 }
 
+/**
+ * The words are one stop in the tab order. A word drawn in several pieces, split by a mark, is
+ * reached at its first; ← and → walk the words in reading order, and Enter clicks one.
+ */
+function makeWordsFocusable(container: HTMLElement, focused: string | undefined): void {
+  const firsts = new Map<string, HTMLElement>();
+  for (const span of container.querySelectorAll<HTMLElement>('.popup-word')) {
+    if (firsts.has(span.dataset.wordIndex!)) continue;
+    firsts.set(span.dataset.wordIndex!, span);
+    span.setAttribute('role', 'button');
+    span.tabIndex = firsts.size === 1 ? 0 : -1;
+  }
+  const words = [...firsts.values()];
+  // Drawn again under the keyboard, as when a file lands, the popup keeps focus on its word.
+  const refocus = focused === undefined ? undefined : firsts.get(focused);
+  if (refocus) {
+    words[0].tabIndex = -1;
+    refocus.tabIndex = 0;
+    refocus.focus();
+  }
+  const rtl = getComputedStyle(container).direction === 'rtl';
+  container.onkeydown = (e) => {
+    const at = words.indexOf(e.target as HTMLElement);
+    if (at === -1) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      words[at].click();
+      return;
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    // Not the map's arrows too, which would step to the next verse.
+    e.preventDefault();
+    e.stopPropagation();
+    const next = words[at + ((e.key === 'ArrowLeft') === rtl ? 1 : -1)];
+    if (!next) return;
+    words[at].tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+  };
+}
+
 /** One listener on the container, so drawing the popup again cannot pile them up. */
 function attachWordClicks(
   container: HTMLElement,
@@ -77,6 +120,7 @@ function attachWordClicks(
       hebrew: text,
       item,
       element: span,
+      findAgain: () => container.querySelector(`.popup-word[data-word-index="${index}"]`),
     });
   };
 }
@@ -302,6 +346,10 @@ export function updateSidebar<I extends MapItem>(
   if (hebrew) {
     const container = hebrew as HTMLElement;
     container.onclick = null;
+    container.onkeydown = null;
+    const focusedWord = container.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement).dataset.wordIndex
+      : undefined;
     if (!text.hebrew) {
       container.replaceChildren();
     } else {
@@ -315,6 +363,7 @@ export function updateSidebar<I extends MapItem>(
         // finds a word whether or not anything is highlighting the text.
         container.replaceChildren(wrapWordsInFragment(fragment, text.hebrew));
         attachWordClicks(container, text.hebrew, item, heard);
+        makeWordsFocusable(container, focusedWord);
       } else {
         container.replaceChildren(fragment);
       }

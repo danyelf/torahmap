@@ -77,3 +77,69 @@ describe('the results list', () => {
     expect(hollow.style.boxShadow).not.toBe('');
   });
 });
+
+describe('the results list from the keyboard', () => {
+  /** A list in the page, whose rows record what they were asked to show. */
+  function keyed(count: number) {
+    const container = scrollable();
+    document.body.replaceChildren(container);
+    const shown: number[] = [];
+    const list = createResultsList<number>();
+    const rowOf = (n: number): ResultRow => ({ ...toRow()(n), onSelect: () => shown.push(n) });
+    list.render(container, numbers(count), rowOf);
+    const press = (key: string) =>
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    const focused = () => document.activeElement?.querySelector('.ref')?.textContent;
+    return { container, list, rowOf, shown, press, focused };
+  }
+
+  it('is one stop in the tab order, at the first row', () => {
+    const { container } = keyed(3);
+    const stops = [...container.querySelectorAll<HTMLElement>('.search-result')].map(
+      (row) => row.tabIndex,
+    );
+    expect(stops).toEqual([0, -1, -1]);
+  });
+
+  it('walks the rows with the arrows, showing each one', () => {
+    const { container, list, shown, press, focused } = keyed(3);
+    expect(list.enter(container)).toBe(true);
+    press('ArrowDown');
+    press('ArrowDown');
+    press('ArrowDown');
+    press('ArrowUp');
+    expect(focused()).toBe('1');
+    expect(shown).toEqual([0, 1, 2, 1]);
+    expect(container.querySelectorAll('.search-result[tabindex="0"]')).toHaveLength(1);
+  });
+
+  it('draws the next batch when ↓ reaches the last row drawn', () => {
+    const { container, list, press } = keyed(500);
+    list.enter(container);
+    const drawn = refs(container).length;
+    for (let i = 0; i < drawn; i++) press('ArrowDown');
+    expect(refs(container).length).toBeGreaterThan(drawn);
+    expect(document.activeElement?.querySelector('.ref')?.textContent).toBe(String(drawn));
+  });
+
+  it('shows a row on Enter, as a click does', () => {
+    const { container, list, shown, press } = keyed(3);
+    list.enter(container);
+    shown.length = 0;
+    press('Enter');
+    expect(shown).toEqual([0]);
+  });
+
+  it('keeps focus on its row when drawn again', () => {
+    const { container, list, rowOf, press, focused } = keyed(3);
+    list.enter(container);
+    press('ArrowDown');
+    list.redraw(container, rowOf);
+    expect(focused()).toBe('1');
+  });
+
+  it('has nothing to enter when empty', () => {
+    const { container, list } = keyed(0);
+    expect(list.enter(container)).toBe(false);
+  });
+});

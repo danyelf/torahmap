@@ -325,3 +325,46 @@ describe('placement', () => {
     }
   });
 });
+
+describe('the panel from the keyboard', () => {
+  const escape = () => {
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+    (document.activeElement ?? document.body).dispatchEvent(event);
+  };
+
+  it('takes focus when opened on a focused word, and gives it back on Escape', () => {
+    const word = anchor();
+    word.tabIndex = 0;
+    word.focus();
+    open({ anchor: word });
+    expect(document.activeElement).toBe(choices()[0]);
+    escape();
+    expect(document.activeElement).toBe(word);
+  });
+
+  it('gives focus to the word drawn again in its place once one is chosen', () => {
+    const word = anchor();
+    word.tabIndex = 0;
+    word.focus();
+    const redrawn = anchor();
+    redrawn.tabIndex = 0;
+    open({ anchor: word, findAnchor: () => redrawn, onChoose: () => word.remove() });
+    choices()[0].click();
+    expect(document.activeElement).toBe(redrawn);
+  });
+
+  it('leaves focus alone when opened by a click elsewhere', () => {
+    open();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('closes alone on Escape, which goes no further', () => {
+    const heard = vi.fn();
+    window.addEventListener('keydown', heard);
+    open();
+    escape();
+    window.removeEventListener('keydown', heard);
+    expect(document.querySelector('.word-menu')).toBeNull();
+    expect(heard).not.toHaveBeenCalled();
+  });
+});

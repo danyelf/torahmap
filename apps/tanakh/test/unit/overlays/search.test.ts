@@ -898,6 +898,99 @@ describe('Search Overlay', () => {
     });
   });
 
+  describe('From the keyboard', () => {
+    /** The panel in the page, so its boxes can take focus. */
+    function inPage(): HTMLDivElement {
+      const container = render();
+      document.body.replaceChildren(container);
+      return container;
+    }
+    const press = (key: string) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(event);
+      return event;
+    };
+    const words = () => searchOverlay.settings.terms.map((term) => term.text);
+    const focusedText = () => (document.activeElement as HTMLInputElement).value;
+
+    it('adds a row for another word on Enter, the caret in it', () => {
+      const container = inPage();
+      type(container, 'God');
+      container.querySelector<HTMLInputElement>('.term-input')!.focus();
+      press('Enter');
+      expect(words()).toEqual(['God', '']);
+      expect(document.activeElement?.classList.contains('term-input')).toBe(true);
+      expect(focusedText()).toBe('');
+    });
+
+    it('adds nothing on Enter in an empty box', () => {
+      const container = inPage();
+      container.querySelector<HTMLInputElement>('.term-input')!.focus();
+      press('Enter');
+      expect(words()).toEqual(['']);
+    });
+
+    it('backs out of a word just added on Escape, typed text and all', () => {
+      const container = inPage();
+      type(container, 'God');
+      container.querySelector<HTMLInputElement>('.term-input')!.focus();
+      press('Enter');
+      typeInSearch(container, 'earth', '.term-row[data-open="true"] .term-input');
+      const heard = vi.fn();
+      window.addEventListener('keydown', heard);
+      press('Escape');
+      window.removeEventListener('keydown', heard);
+      expect(words()).toEqual(['God']);
+      expect(focusedText()).toBe('God');
+      // The map's Escape would close the panel.
+      expect(heard).not.toHaveBeenCalled();
+    });
+
+    it('leaves Escape to the map in a word the reader has moved on from', () => {
+      const container = inPage();
+      type(container, 'God');
+      container.querySelector<HTMLInputElement>('.term-input')!.focus();
+      press('Enter');
+      typeInSearch(container, 'earth', '.term-row[data-open="true"] .term-input');
+      (document.activeElement as HTMLElement).blur();
+      container.querySelector<HTMLInputElement>('.term-row[data-open="true"] .term-input')!.focus();
+      const heard = vi.fn();
+      window.addEventListener('keydown', heard);
+      press('Escape');
+      window.removeEventListener('keydown', heard);
+      expect(words()).toEqual(['God', 'earth']);
+      expect(heard).toHaveBeenCalled();
+    });
+
+    it('opens a folded row on Enter', () => {
+      const container = inPage();
+      type(container, 'God, earth');
+      const folded = container.querySelector<HTMLElement>('.term-row:not([data-open="true"])')!;
+      folded.querySelector<HTMLElement>('.term-summary')!.focus();
+      press('Enter');
+      expect(folded.dataset.open).toBe('true');
+    });
+
+    it('goes down from the box to the first hit on ↓, and shows it', () => {
+      const onVerseClick = vi.fn();
+      configure({ verses: testVerses, callbacks: { onVerseClick } });
+      const container = inPage();
+      type(container, 'God');
+      container.querySelector<HTMLInputElement>('.term-input')!.focus();
+      expect(press('ArrowDown').defaultPrevented).toBe(true);
+      expect(document.activeElement?.classList.contains('search-result')).toBe(true);
+      expect(onVerseClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('names every ×', () => {
+      const container = inPage();
+      type(container, 'God, earth');
+      for (const remove of container.querySelectorAll('.term-remove')) {
+        expect(remove.getAttribute('aria-label')).toBeTruthy();
+      }
+    });
+  });
+
   describe('Edge Cases', () => {
     it('handles empty search query', () => {
       const container = render();
