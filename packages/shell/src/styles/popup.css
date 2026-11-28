@@ -1,7 +1,7 @@
 #popup {
   position: fixed;
   bottom: 20px;
-  left: calc(var(--map-left) + 20px);
+  left: calc(var(--map-left) + var(--map-inset));
   width: 320px;
   max-height: 400px;
   overflow-y: auto;

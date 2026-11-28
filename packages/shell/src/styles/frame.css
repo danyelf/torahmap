@@ -19,6 +19,8 @@
   --legend-shown: 0px;
   /* A legend row, unless it sits level with the ☰. */
   --legend-row: 36px;
+  /* How far the legend and the popup sit in from the map's left edge, so they line up. */
+  --map-inset: 16px;
   --story-bg: #16181d;
   --panel-bg: rgba(0, 0, 0, 0.92);
   --line: rgba(255, 255, 255, 0.1);
@@ -621,7 +623,7 @@ body[data-open='about'] #about-panel {
 #map-legend {
   position: fixed;
   top: 16px;
-  left: calc(var(--map-left) + 16px);
+  left: calc(var(--map-left) + var(--map-inset));
   z-index: 14;
   min-width: 220px;
   padding: 2px 0;
