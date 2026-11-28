@@ -17,6 +17,9 @@ export interface Book {
  * A run pairs every verse it is in, however many: the formulas ("and the LORD spoke to Moses,
  * saying", in 70 verses) more than double the pairs, and formulas-report.ts lists them.
  */
+/** A run in more verses than this is a formula. */
+export const FORMULA_VERSES = 15;
+
 export function echoesAnywhere(books: Book[]): [other: number, words: number][][] {
   const verses = books.flatMap(({ verses }) => verses);
   const longest = verses.map(() => new Map<number, number>());

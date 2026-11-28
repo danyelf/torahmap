@@ -6,9 +6,8 @@
 
 import { ECHOES } from '@torahmap/overlay-catalog';
 import { readBooks } from './generate.ts';
+import { FORMULA_VERSES } from './echoes.ts';
 
-// A run in more verses than this is listed as a formula.
-const FORMULA_VERSES = 15;
 const WORDS = Number(ECHOES.urlParams[0].default);
 
 const { books, refs } = readBooks();

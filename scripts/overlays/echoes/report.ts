@@ -8,41 +8,14 @@
 import { gzipSync } from 'node:zlib';
 import { buildEchoesFile, readBooks } from './generate.ts';
 import { echoesAnywhere } from './echoes.ts';
+import { checklist } from './checklist.ts';
 
-const { books, refs } = readBooks();
+const read = readBooks();
+const { books, refs } = read;
 
 const where: { book: string; chapter: number }[] = books.flatMap(({ name }, b) =>
   refs[b].map(([chapter]) => ({ book: name, chapter: Number(chapter) })),
 );
-
-type Range = [book: string, from: number, to: number];
-const inside = (p: number, [book, from, to]: Range) =>
-  where[p].book === book && where[p].chapter >= from && where[p].chapter <= to;
-const samuelKings: Range[] = ['I Samuel', 'II Samuel', 'I Kings', 'II Kings'].map((b) => [
-  b,
-  1,
-  99,
-]);
-const chronicles: Range[] = ['I Chronicles', 'II Chronicles'].map((b) => [b, 1, 99]);
-const parallels: [label: string, from: Range[], to: Range[]][] = [
-  ['Ps 14>53', [['Psalms', 14, 14]], [['Psalms', 53, 53]]],
-  ['Ps 60>108', [['Psalms', 60, 60]], [['Psalms', 108, 108]]],
-  [
-    'Ps 108>60,57',
-    [['Psalms', 108, 108]],
-    [
-      ['Psalms', 60, 60],
-      ['Psalms', 57, 57],
-    ],
-  ],
-  ['Ex 25-31>35-40', [['Exodus', 25, 31]], [['Exodus', 35, 40]]],
-  ['Ex 35-40>25-31', [['Exodus', 35, 40]], [['Exodus', 25, 31]]],
-  ['2 Sam 22>Ps 18', [['II Samuel', 22, 22]], [['Psalms', 18, 18]]],
-  ['Isa 36-39>2 Ki 18-20', [['Isaiah', 36, 39]], [['II Kings', 18, 20]]],
-  ['Num 7>7', [['Numbers', 7, 7]], [['Numbers', 7, 7]]],
-  ['Chr>Sam/Ki', chronicles, samuelKings],
-  ['Sam/Ki>Chr', samuelKings, chronicles],
-];
 
 const echoes = echoesAnywhere(books);
 for (const minWords of [5, 6, 8]) {
@@ -51,18 +24,8 @@ for (const minWords of [5, 6, 8]) {
     0,
   );
   const most = Math.max(...echoes.map((o) => o.filter(([, w]) => w >= minWords).length));
-  const found = parallels.map(([label, from, to]) => {
-    let total = 0;
-    let hit = 0;
-    echoes.forEach((others, p) => {
-      if (!from.some((r) => inside(p, r))) return;
-      total++;
-      if (others.some(([o, w]) => w >= minWords && to.some((r) => inside(o, r)))) hit++;
-    });
-    return `${label} ${hit}/${total}`;
-  });
   console.log(`  ${minWords}+ words: ${pairs} pairs, most echoes on one verse ${most}`);
-  console.log(`    ${found.join(' | ')}`);
+  console.log(`    ${checklist(echoes, read, minWords).join(' | ')}`);
 }
 
 const json = JSON.stringify(buildEchoesFile(echoes));
