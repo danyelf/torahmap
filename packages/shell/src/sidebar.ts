@@ -1,7 +1,7 @@
 // The popup for a square: what the text says of it, marked by the overlay and
 // the search, with its words clickable for the search.
 
-import type { MapItem, ScreenPoint } from '@torahmap/engine';
+import type { MapItem, ScreenPoint, Viewport } from '@torahmap/engine';
 import { ENGLISH, HEBREW, type TextLanguage } from './language.ts';
 import type { PopupActions, ToolOnMap } from './overlays/types.ts';
 import { textWords, wrapWordsInFragment } from './textWords.ts';
@@ -115,28 +115,20 @@ export function getSidebarElements(): SidebarElements {
   };
 }
 
-/** How near the pointer comes to the popup's own corner before the popup moves out of its way. */
-const POPUP_CLEARANCE = 40;
-
-type Box = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
-
-/** Whether a pointer `at` is on `box` or within `margin` of it. */
-export function nearBox(box: Box, at: ScreenPoint, margin: number): boolean {
-  return (
-    at.x >= box.left - margin &&
-    at.x <= box.right + margin &&
-    at.y >= box.top - margin &&
-    at.y <= box.bottom + margin
-  );
+/**
+ * Whether the popup sits at the top-left, clear of a pointer `at` in the bottom-left quarter of
+ * the map. Once up, it stays up until the pointer is well clear (above 40% of the height, or past
+ * 60% of the width), so a pointer near the middle does not flip it back and forth. The popup's
+ * own size plays no part: it changes with each verse, and the popup would jump with it.
+ */
+export function popupAtTop(at: ScreenPoint, map: Viewport, up: boolean): boolean {
+  const [across, down] = up ? [0.6, 0.4] : [0.5, 0.5];
+  return at.x < map.width * across && at.y > map.height * down;
 }
 
-/** The popup moves to the top-left while a pointer `at`, in the window, would be under it. */
-export function placePopup(elements: SidebarElements, at: ScreenPoint): void {
+export function placePopup(elements: SidebarElements, at: ScreenPoint, map: Viewport): void {
   const popup = elements.sidebar;
-  if (!popup) return;
-  // Measured in its own corner; nothing is drawn before the class goes back on.
-  popup.classList.remove('top');
-  popup.classList.toggle('top', nearBox(popup.getBoundingClientRect(), at, POPUP_CLEARANCE));
+  popup?.classList.toggle('top', popupAtTop(at, map, popup.classList.contains('top')));
 }
 
 /** What a square's popup says, from its text. The Hebrew and English are empty while its file is not in, or does not hold it. */

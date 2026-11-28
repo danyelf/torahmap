@@ -197,20 +197,15 @@ export async function canvasArea(page: Page) {
   return { left: box.x, top: box.y, right: box.x + box.width, bottom: box.y + box.height };
 }
 
-/**
- * Hovers a verse just right of where the popup usually sits, close enough that it moves out of
- * the way, and returns where; null where nothing is drawn there, as beside a popup about as wide
- * as the map. Beside its foot, since its height follows the verse; on the popup itself the map
- * hears no pointer.
- */
-export async function hoverNearPopup(page: Page): Promise<{ x: number; y: number } | null> {
+/** Part of the map, from fractions of its width and height, as an area to hover in. */
+export async function mapPart(page: Page, x0: number, x1: number, y0: number, y1: number) {
   const map = await canvasArea(page);
-  const any = await hoverIn(page, map);
-  const box = (await page.locator('#popup').boundingBox())!;
-  const right = box.x + box.width;
-  const foot = box.y + box.height;
-  const beside = { left: right + 2, top: foot - 60, right: right + 38, bottom: foot };
-  const near = right + 30 > map.right ? null : await hoverIn(page, beside).catch(() => null);
-  if (!near) await page.mouse.move(any.x, any.y);
-  return near;
+  const w = map.right - map.left;
+  const h = map.bottom - map.top;
+  return {
+    left: map.left + w * x0,
+    right: map.left + w * x1,
+    top: map.top + h * y0,
+    bottom: map.top + h * y1,
+  };
 }

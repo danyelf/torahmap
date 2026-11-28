@@ -22,7 +22,7 @@ import {
   faintShare,
   canvasArea,
   hoverIn,
-  hoverNearPopup,
+  mapPart,
   longestDrawnRun,
   stepShare,
 } from './page.ts';
@@ -248,22 +248,24 @@ test('unpinning a verse under the pointer leaves it in the popup, as a hover', a
   await expect(ref).toHaveText(pinned!);
 });
 
-test('the hover popup moves to the top-left only while the pointer would be under it', async ({
+test('the hover popup moves to the top-left for a pointer in the bottom-left, and back once well clear', async ({
   page,
 }) => {
   desktopOnly('a mouse hovers');
-  // Exodus fills the map's lower left, beside and under the popup.
-  await openMap(page, 'zoom=3&x=3015&y=91');
+  await openMap(page, 'zoom=0.6&x=1263&y=649');
   const popup = page.locator('#popup');
-  const pointer = (await hoverNearPopup(page))!;
-  expect(pointer).not.toBeNull();
-  const up = (await popup.boundingBox())!;
-  expect(up.y + up.height).toBeLessThan(pointer.y);
-  // Below the middle but clear of the popup's corner, it comes back down.
   const map = await canvasArea(page);
   const middle = (map.top + map.bottom) / 2;
-  await hoverIn(page, { ...map, left: up.x + up.width + 60, top: middle });
-  expect((await popup.boundingBox())!.y).toBeGreaterThan(middle);
+  const popupTop = async () => (await popup.boundingBox())!.y;
+  await hoverIn(page, await mapPart(page, 0, 0.5, 0, 0.5));
+  expect(await popupTop()).toBeGreaterThan(middle);
+  await hoverIn(page, await mapPart(page, 0, 0.5, 0.5, 1));
+  expect(await popupTop()).toBeLessThan(middle);
+  // Just past the middle it stays up, so a pointer there does not flip it back and forth.
+  await hoverIn(page, await mapPart(page, 0.52, 0.58, 0.5, 1));
+  expect(await popupTop()).toBeLessThan(middle);
+  await hoverIn(page, await mapPart(page, 0.65, 1, 0.5, 1));
+  expect(await popupTop()).toBeGreaterThan(middle);
 });
 
 test("a word searched from a hovered verse's popup leaves the popup up", async ({ page }) => {
