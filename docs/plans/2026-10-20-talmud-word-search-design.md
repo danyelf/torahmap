@@ -720,6 +720,17 @@ settles it. All shares below are of all the Talmud's words.
    own: בָּרוּךְ "blessed" has only the entry "neck of an animal" in the list,
    so the step is scored before it is trusted, and its commonest forms are read
    as the table's are.
+
+   **Measured 2026-11-28** (`model-pilot.ts score-steps` on the full run): with
+   3b and 7b it settles 24.3% of all words, but the model's answer in context
+   agrees on only 71.3% of the 72,000 it answered. Most of the disagreements
+   are the step's: one entry left means the list knows one, not that the word
+   has one, and taking off a prefix often finds the wrong word (בְנוֹ "his son"
+   under נוּ, עָלֶיהָ "on her" under עֲלִיָּה "upper room", אָמְרוּ under
+   אִימַר). The errors are spread thin, with the 500 commonest kinds holding
+   only 41% of them, so a table cannot catch them. Until the lookup is
+   fixed, step 2 settles no word on its own; its entry is a hint, as the vowel
+   match is.
 3. **A table of the commonest forms that are left.** Before steps 1 and 2 take
    their share, the top 100 forms that are not small words hold 18.5% of all
    words, the top 500 33.4%, the top 1,000 40.9%; what they hold after step 2
@@ -822,7 +833,7 @@ of the finished tagging are judged, as the reader's 100 were.
    then on all that is left.
 6. The random 100 on the finished tagging.
 
-**Open:** how many words step 2 settles and how often it is right; how many of
+**Open:** how to make step 2 safe (above); how many of
 the top forms "depend"; how many words reach step 5; whether 500 forms is
 where the table stops paying.
 

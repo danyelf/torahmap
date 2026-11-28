@@ -24,50 +24,35 @@
  *
  * `prepare-english <from> <folder>` takes an earlier pilot's segments for the two versions that
  * add the English translation, each in one round; `score-english <folder>` scores them beside it.
+ *
+ * `score-steps <folder>` scores the first two steps of Guideline 13 on any of these folders.
  */
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { documents } from './bson.ts';
 import {
   CHOSEN,
   DEFAULT_DUMP,
   type FormEntry,
-  JASTROW,
+  direct,
   type Structure,
   amudName,
   fold,
-  isPointed,
   loadEntries,
   loadForms,
   pointedFold,
+  SMALL_WORDS,
   readings,
-  spellingVariants,
   tokens,
   vowelMatches,
 } from './word-forms.ts';
+import { bareHeadword, loadJastrow, lookUp } from './jastrow.ts';
 
 const SEGMENTS = 200;
 const WHOLE_SEGMENTS = 40;
 const PER_BATCH = 20;
 const SEED = 411;
-const GLOSS_WORDS = 14;
 
-/**
- * The commonest small words, which the search leaves out: pronouns, prepositions, negations,
- * conjunctions and other particles found 1,000 times or more, as written, prefixes and all.
- * The model is not asked about them; they stay in the passage it reads.
- */
-const SMALL_WORDS = new Set(
-  (
-    'לא ליה אלא על את מאי הוא אין ולא לו כל לה של נמי הא אי אבל כי זה מה עד הכי או היא ' +
-    'שלא לי מן דלא להו קא בין לאו לך בו בה מי אינו שאין והא הכא הרי ואין עליו לן התם זו ' +
-    'ואי האי כאן יש ביה כך וכי אשר אתה אני להם למה אותו בהן הן הני ההוא שהוא וכל אלו מאן ' +
-    'מינה מיניה דאי היינו הכל וכן שיש להן בכל ועל במאי ומה אינה שאינו'
-  )
-    .split(' ')
-    .map(fold),
-);
 const asked = (w: Word) => !SMALL_WORDS.has(fold(w.pointed));
 
 interface Word {
@@ -87,137 +72,6 @@ interface Segment {
 }
 
 // ---------------------------------------------------------------------------
-// Jastrow's entries: a short gloss each, and the spellings a named form is looked up by.
-
-const stripHtml = (s: string) =>
-  s
-    .replace(/<[^>]+>/g, '')
-    .replace(/&[a-z]+;/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-function definitions(senses: unknown): string[] {
-  return ((senses ?? []) as { definition?: string; senses?: unknown }[]).flatMap((s) => [
-    ...(s.definition ? [s.definition] : []),
-    ...definitions(s.senses),
-  ]);
-}
-
-/** Grammar notes Jastrow sets in italics with the English: "Part. pass.", "Pi.", "f.". */
-const GRAMMAR = /^(?:[A-Za-z]{1,6}\.\s*)+$/;
-
-/** Jastrow's English, which he sets in italics, from the first senses. */
-function english(senses: unknown): string {
-  const words: string[] = [];
-  for (const d of definitions(senses)) {
-    for (const [, i] of d.matchAll(/<i>(.*?)<\/i>/g)) {
-      const text = stripHtml(i);
-      if (text && !GRAMMAR.test(text)) words.push(...text.split(' '));
-    }
-    if (words.length >= GLOSS_WORDS) break;
-  }
-  return words.slice(0, GLOSS_WORDS).join(' ');
-}
-
-/** The entry an Aramaic or Hebrew entry is "same" as, from Jastrow's language note. */
-const sameAs = (note: unknown) =>
-  typeof note === 'string' ? /data-ref="Jastrow, (.+?) \d+"/.exec(note)?.[1] : undefined;
-
-/** A headword without Jastrow's numbering ("אָמַר I", "שַׁל ²") or its mark for a doubtful form. */
-const bareHeadword = (w: string) => w.replace(/[*]/g, '').replace(/\s+[IVX¹²³⁴⁵⁶⁷⁸⁹]+$/u, '');
-
-function loadJastrow(dump: string) {
-  const gloss = new Map<string, string>();
-  const raw = new Map<string, { own: string; language: string; same?: string }>();
-  const byPointed = new Map<string, Set<string>>();
-  const byLetters = new Map<string, Set<string>>();
-  const add = (m: Map<string, Set<string>>, k: string, w: string) =>
-    m.set(k, (m.get(k) ?? new Set()).add(w));
-  for (const doc of documents(join(dump, 'lexicon_entry.bson'))) {
-    if (doc.parent_lexicon !== JASTROW) continue;
-    const w = doc.headword as string;
-    const own = english((doc.content as { senses?: unknown } | undefined)?.senses);
-    raw.set(w, {
-      own,
-      language: String(doc.language_code ?? '').trim(),
-      same: sameAs(doc.language_reference),
-    });
-    for (const s of [w, ...((doc.alt_headwords ?? []) as string[])]) {
-      if (typeof s !== 'string') continue;
-      const bare = bareHeadword(s);
-      if (isPointed(bare)) add(byPointed, pointedFold(bare), w);
-      add(byLetters, fold(bare), w);
-    }
-  }
-  for (const [w, r] of raw) {
-    const same =
-      r.same && `same as ${r.same}${raw.get(r.same)?.own ? ` (${raw.get(r.same)!.own})` : ''}`;
-    gloss.set(w, [r.language && `[${r.language}]`, same, r.own].filter(Boolean).join(' '));
-  }
-  return { gloss, byPointed, byLetters };
-}
-
-/**
- * Forms Jastrow files where neither the lookup nor the short gloss would lead: בָּרוּךְ "blessed"
- * under the verb, the headword בָּרוּךְ being the neck of an animal; מִשּׁוּם "because of" deep
- * inside שׁוּם II.
- */
-const FILED_UNDER = new Map(
-  [
-    ['בָּרוּךְ', 'בָּרַךְ'],
-    ['מִשּׁוּם', 'שׁוּם II'],
-  ].map(([form, h]) => [pointedFold(form), h]),
-);
-
-/** A folded vowelled form spelled with ו for its holam and qubuts, as Jastrow spells חוֹמֶר. */
-const fullSpelling = (folded: string) =>
-  folded.replace(/([א-ת][ׁׂ]?)ֹ/g, (m, l: string) => (l === 'ו' ? m : `${l}וֹ`)).replace(/ֻ/g, 'ו');
-
-/**
- * Roots a form may be filed under: a causative verb without its ה and י (הֵבִיא → בוא,
- * הוֹלִיד → ילד) and a passive participle without its ו (בְּעוּלָה → בעל).
- */
-function roots(letters: string): string[] {
-  const out: string[] = [];
-  if (letters.length >= 4 && letters[0] === 'ה') {
-    let r = letters.slice(1);
-    if (r.at(-2) === 'י') r = r.slice(0, -2) + r.at(-1);
-    if (r.length === 2) out.push(`${r[0]}ו${r[1]}`);
-    if (r[0] === 'ו') out.push(`י${r.slice(1)}`);
-    out.push(r);
-  }
-  const stem = letters.length >= 5 && letters.endsWith('ה') ? letters.slice(0, -1) : letters;
-  if (stem.length >= 4 && stem.at(-2) === 'ו') out.push(stem.slice(0, -2) + stem.at(-1));
-  return out;
-}
-
-/**
- * The headwords a named dictionary form can be: by its vowels, as written or in full spelling,
- * else by its letters; when none finds one, by the form one ו or י away, by its root, and
- * last with its prefix letters off, the first that finds any. What those find is a guess, for
- * the model to confirm or turn down.
- */
-function lookUp(
-  form: string,
-  j: ReturnType<typeof loadJastrow>,
-): { entries: string[]; guessed: boolean } {
-  const filed = FILED_UNDER.get(pointedFold(form));
-  if (filed) return { entries: [filed], guessed: false };
-  const letters = fold(form);
-  const tries: [Map<string, Set<string>>, string][] = [
-    [j.byPointed, pointedFold(form)],
-    [j.byPointed, fullSpelling(pointedFold(form))],
-    [j.byLetters, letters],
-    ...[...spellingVariants(letters), ...roots(letters), ...readings(letters).slice(1)].map(
-      (l) => [j.byLetters, l] as [Map<string, Set<string>>, string],
-    ),
-  ];
-  for (const [i, [map, key]] of tries.entries()) {
-    const found = map.get(key);
-    if (found?.size) return { entries: [...found], guessed: i > 2 };
-  }
-  return { entries: [], guessed: false };
-}
 
 /** Whether the model is asked to choose among, or confirm, what the lookup found. */
 const toChoose = (found: ReturnType<typeof lookUp>) =>
@@ -856,6 +710,66 @@ function scoreWithEnglish(folder: string) {
 }
 
 // ---------------------------------------------------------------------------
+// Guideline 13's first two steps: the small words, and the words with one possible entry.
+
+/**
+ * How many of the words in `folder` the small words and the words with one possible entry
+ * settle: with every entry in Sefaria's list, without those only its prefix program found (3b),
+ * and with 3b and an Aramaic entry counted as its Hebrew twin (7b). Jastrow's quotations cannot
+ * check the second step, since a word's quoted entry is one of its listed ones; the model's
+ * answers in context, where the folder has them, can: `disagree.md` lists where they differ.
+ */
+function scoreSteps(folder: string) {
+  const j = loadJastrow(DEFAULT_DUMP);
+  const { forms } = loadForms(DEFAULT_DUMP);
+  const named = readAnswers<[string, string]>(folder, 'without-list-');
+  const occurrences = segmentsOf(folder).flatMap((s) => s.words.map((w) => ({ s, w })));
+  const small = occurrences.filter(({ w }) => !asked(w)).length;
+  console.log(`${occurrences.length} words; small words ${pct(small, occurrences.length)}.\n`);
+  const listed = (w: Word) => {
+    const entry = headsOf(fold(w.pointed), forms);
+    return [...new Set([...(entry ? direct(entry) : []), ...lookUp(w.pointed, j).entries])];
+  };
+  const versions: [string, (w: Word) => string[], (h: string) => string][] = [
+    ['Every entry in the list', (w) => candidatesOf(w, j), (h) => h],
+    ['Without prefix-program entries (3b)', listed, (h) => h],
+    ['3b, twins as one (7b)', (w) => [...new Set(listed(w).map(j.oneWord))], j.oneWord],
+  ];
+  console.log(
+    '| | settled, of all words | model answered | model agrees | model names no headword |',
+  );
+  console.log('|---|---|---|---|---|');
+  const disagree = new Map<string, { n: number; example: string }>();
+  for (const [name, entries, as] of versions) {
+    const settled = occurrences
+      .filter(({ w }) => asked(w))
+      .map((o) => ({ ...o, e: entries(o.w)[0], n: entries(o.w).length }))
+      .filter(({ n }) => n === 1);
+    const answered = settled
+      .map((o) => ({ ...o, a: named[o.s.id]?.[o.w.n] }))
+      .filter((o) => o.a)
+      .map((o) => ({ ...o, found: lookUp(o.a![0], j).entries.map(as) }));
+    const none = answered.filter((o) => o.found.length === 0).length;
+    const agree = answered.filter((o) => o.found.includes(o.e)).length;
+    console.log(
+      `| ${name} | ${pct(settled.length, occurrences.length)} | ${answered.length} | ${pct(agree, answered.length - none)} | ${pct(none, answered.length)} |`,
+    );
+    if (as === j.oneWord)
+      for (const o of answered.filter((o) => o.found.length && !o.found.includes(o.e))) {
+        const k = `${pointedFold(o.w.pointed)} → ${o.e}, model: ${o.a![0]} "${o.a![1]}"`;
+        const d = disagree.get(k) ?? { n: 0, example: o.s.id };
+        d.n++;
+        disagree.set(k, d);
+      }
+  }
+  const lines = [...disagree]
+    .sort((x, y) => y[1].n - x[1].n)
+    .map(([k, d]) => `- ${d.n} × ${k} (${d.example})`);
+  writeFileSync(join(folder, 'disagree.md'), lines.join('\n') + '\n');
+  console.log(`\n${lines.length} kinds of disagreement written to disagree.md.`);
+}
+
+// ---------------------------------------------------------------------------
 
 const SHEET = 100;
 
@@ -940,7 +854,7 @@ function read(folder: string) {
 const [command, folder, phrase] = process.argv.slice(2);
 if (!folder)
   throw new Error(
-    'Usage: model-pilot.ts prepare|prepare-whole|prepare-all|lookup|score|score-english|read <folder>, or prepare-english <from> <folder>',
+    'Usage: model-pilot.ts prepare|prepare-whole|prepare-all|lookup|score|score-english|score-steps|read <folder>, or prepare-english <from> <folder>',
   );
 if (!command.startsWith('prepare') && !existsSync(join(folder, 'segments.json')))
   throw new Error(`No segments.json in ${folder}; run prepare first.`);
@@ -952,6 +866,7 @@ const commands: Record<string, (folder: string) => void> = {
   lookup,
   score,
   'score-english': scoreWithEnglish,
+  'score-steps': scoreSteps,
   read,
 };
 if (!commands[command]) throw new Error(`Unknown command ${command}`);
