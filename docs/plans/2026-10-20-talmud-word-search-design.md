@@ -242,6 +242,14 @@ Talmud.
 **Guideline: 7a,** then look at real words in the built search before choosing
 7b or 7c.
 
+**Guideline since 2026-11-28: 7b for the Hebrew and Aramaic entries of one
+word** (אָמַר I and אֲמַר). Search counts them as one word, so narrowing finds it
+in both languages. For a Hebrew and Aramaic overlay (#660), a word votes for its
+line's language only when every entry it could be is in one language; a merged
+pair, and any word still open between a Hebrew and an Aramaic entry, does not
+vote. A word with one entry keeps its language, and the Mishnah and Gemara
+labels give the overlay a second signal.
+
 ### Guideline 8. What about the 22% the list doesn't reach?
 
 The spellings the list misses are spread thin: 45,636 different spellings,
@@ -776,8 +784,9 @@ here:
   passages. Dicta has a lexicon of Aramaic word forms, also by request.
   TalmudLab's talmud-word-translation (GitHub, last changed 2021) built
   Jastrow candidates from these for one tractate, Meilah, and stopped; it lists
-  candidates, not the entry meant. If CAL shares its data, it could settle most
-  of the Aramaic before step 3.
+  candidates, not the entry meant. Danyel expects neither to share: CAL has not
+  changed in about a decade and its maintainer has retired, and Dicta has been
+  hesitant before. A long shot, not a step.
 - **A classifier from the answers already paid for.** Train a small classifier
   on the full run's 244,000 answers, with the neighboring words and the
   English as features, to choose among a word's entries; send step 5 only what
@@ -801,14 +810,10 @@ of the finished tagging are judged, as the reader's 100 were.
 
 **The order of work.**
 
-1. Three things side by side:
-   - Steps 1 and 2 as a script, with the form key above and the Mishnah and
-     Gemara split, scored, with their share of words.
-   - 7b: whether Jastrow's Hebrew and Aramaic entries for one word (אָמַר I and
-     אֲמַר) are one word for search. It is most of the error left in every
-     pilot version and changes what the table's answers are, but not steps 1
-     and 2.
-   - Danyel writes to CAL, and perhaps Dicta, asking for their tagged data.
+1. Steps 1 and 2 as a script, with the form key above and the Mishnah and
+   Gemara split, scored, with their share of words; and 7b applied, merging an
+   entry with the one Jastrow marks it "same as" (his language note), and
+   rescoring the pilots with merged entries counted as one.
 2. From the 604 batches, the forms whose answers split, marked "depends".
 3. The table for the 100 commonest forms left, scored against 12b on the 200
    segments, and Danyel's sample. The next 400 follow only if both hold up.
@@ -817,12 +822,9 @@ of the finished tagging are judged, as the reader's 100 were.
    then on all that is left.
 6. The random 100 on the finished tagging.
 
-What CAL answers may reorder this: its lemmas would replace steps 3 and 5 for
-the Aramaic it covers.
-
 **Open:** how many words step 2 settles and how often it is right; how many of
 the top forms "depend"; how many words reach step 5; whether 500 forms is
-where the table stops paying; how good CAL's tagging is, if it comes.
+where the table stops paying.
 
 ## The plan
 
