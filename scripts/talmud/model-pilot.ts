@@ -713,27 +713,41 @@ function scoreWithEnglish(folder: string) {
 // Guideline 13's first two steps: the small words, and the words with one possible entry.
 
 /**
+ * The entries a word in the text can be for step 2, as one word each (7b): Sefaria's list for
+ * the word as written, without the entries only its prefix program found (3b), and Jastrow's
+ * headwords spelled as the word is; of these, those whose spellings carry the word's vowels, as
+ * written or with prefix letters taken off. Taking prefixes off the unvowelled spelling, or
+ * Jastrow's lookup guessing at roots, finds other words: בְנוֹ "his son" under נוּ.
+ */
+function possibleEntries(
+  w: Word,
+  j: ReturnType<typeof loadJastrow>,
+  forms: Map<string, FormEntry>,
+  pointed: Map<string, Set<string>>,
+) {
+  const entry = forms.get(fold(w.pointed));
+  const found = lookUp(w.pointed, j);
+  const heads = [...(entry ? direct(entry) : []), ...(found.guessed ? [] : found.entries)];
+  return [...new Set(vowelMatches(heads, pointedFold(w.pointed), pointed).map(j.oneWord))];
+}
+
+/**
  * How many of the words in `folder` the small words and the words with one possible entry
- * settle: with every entry in Sefaria's list, without those only its prefix program found (3b),
- * and with 3b and an Aramaic entry counted as its Hebrew twin (7b). Jastrow's quotations cannot
- * check the second step, since a word's quoted entry is one of its listed ones; the model's
- * answers in context, where the folder has them, can: `disagree.md` lists where they differ.
+ * settle, against every entry in Sefaria's list. Jastrow's quotations cannot check the second
+ * step, since a word's quoted entry is one of its listed ones; the model's answers in context,
+ * where the folder has them, can: `disagree.md` lists where they differ.
  */
 function scoreSteps(folder: string) {
   const j = loadJastrow(DEFAULT_DUMP);
-  const { forms } = loadForms(DEFAULT_DUMP);
+  const { forms, pointed } = loadForms(DEFAULT_DUMP);
+  loadEntries(DEFAULT_DUMP, pointed);
   const named = readAnswers<[string, string]>(folder, 'without-list-');
   const occurrences = segmentsOf(folder).flatMap((s) => s.words.map((w) => ({ s, w })));
   const small = occurrences.filter(({ w }) => !asked(w)).length;
   console.log(`${occurrences.length} words; small words ${pct(small, occurrences.length)}.\n`);
-  const listed = (w: Word) => {
-    const entry = headsOf(fold(w.pointed), forms);
-    return [...new Set([...(entry ? direct(entry) : []), ...lookUp(w.pointed, j).entries])];
-  };
   const versions: [string, (w: Word) => string[], (h: string) => string][] = [
     ['Every entry in the list', (w) => candidatesOf(w, j), (h) => h],
-    ['Without prefix-program entries (3b)', listed, (h) => h],
-    ['3b, twins as one (7b)', (w) => [...new Set(listed(w).map(j.oneWord))], j.oneWord],
+    ['Step 2', (w) => possibleEntries(w, j, forms, pointed), j.oneWord],
   ];
   console.log(
     '| | settled, of all words | model answered | model agrees | model names no headword |',
@@ -754,7 +768,7 @@ function scoreSteps(folder: string) {
     console.log(
       `| ${name} | ${pct(settled.length, occurrences.length)} | ${answered.length} | ${pct(agree, answered.length - none)} | ${pct(none, answered.length)} |`,
     );
-    if (as === j.oneWord)
+    if (name === versions.at(-1)![0])
       for (const o of answered.filter((o) => o.found.length && !o.found.includes(o.e))) {
         const k = `${pointedFold(o.w.pointed)} → ${o.e}, model: ${o.a![0]} "${o.a![1]}"`;
         const d = disagree.get(k) ?? { n: 0, example: o.s.id };
@@ -766,7 +780,14 @@ function scoreSteps(folder: string) {
     .sort((x, y) => y[1].n - x[1].n)
     .map(([k, d]) => `- ${d.n} × ${k} (${d.example})`);
   writeFileSync(join(folder, 'disagree.md'), lines.join('\n') + '\n');
-  console.log(`\n${lines.length} kinds of disagreement written to disagree.md.`);
+  const total = [...disagree.values()].reduce((t, d) => t + d.n, 0);
+  const top = [...disagree.values()]
+    .sort((x, y) => y.n - x.n)
+    .slice(0, 500)
+    .reduce((t, d) => t + d.n, 0);
+  console.log(
+    `\n${lines.length} kinds of disagreement, ${total} occurrences, the 500 commonest kinds ${pct(top, total)}; written to disagree.md.`,
+  );
 }
 
 // ---------------------------------------------------------------------------

@@ -61,7 +61,7 @@ export function loadJastrow(dump: string) {
       language: String(doc.language_code ?? '').trim(),
       same: sameAs(doc.language_reference),
     });
-    const t = twinOf(doc, String(doc.language_code ?? ''));
+    const t = twinOf(doc, String(doc.language_code ?? '')) ?? pointerOf(doc);
     if (t) twin.set(w, t);
     for (const s of [w, ...((doc.alt_headwords ?? []) as string[])]) {
       if (typeof s !== 'string') continue;
@@ -75,12 +75,26 @@ export function loadJastrow(dump: string) {
       r.same && `same as ${r.same}${raw.get(r.same)?.own ? ` (${raw.get(r.same)!.own})` : ''}`;
     gloss.set(w, [r.language && `[${r.language}]`, same, r.own].filter(Boolean).join(' '));
   }
-  /** Each entry's stand-in for search: an Aramaic entry counts as the Hebrew one it is the same word as. */
+  /**
+   * Each entry's stand-in for search: an Aramaic entry counts as the Hebrew one it is the same word
+   * as, and a bare cross-reference as the entry it points to.
+   */
   const oneWord = (w: string) => {
     const t = twin.get(w);
     return t && raw.has(t) && !twin.has(t) ? t : w;
   };
   return { gloss, byPointed, byLetters, oneWord };
+}
+
+/** The entry a bare cross-reference points to: יָמִים, whose whole definition is "v. יוֹם". */
+function pointerOf(doc: Record<string, unknown>): string | undefined {
+  const senses = (doc.content as { senses?: { definition?: string }[] } | undefined)?.senses;
+  if (senses?.length !== 1) return undefined;
+  const m =
+    /^\s*,?\s*v\.\s*<a [^>]*data-ref="Jastrow, (.+?) \d+"[^>]*>(?:(?!<\/a>).)*<\/a>\s*\.?\s*$/s.exec(
+      senses[0].definition ?? '',
+    );
+  return m?.[1];
 }
 
 /**
