@@ -25,7 +25,9 @@
  * `prepare-english <from> <folder>` takes an earlier pilot's segments for the two versions that
  * add the English translation, each in one round; `score-english <folder>` scores them beside it.
  *
- * `score-steps <folder>` scores the first two steps of Guideline 13 on any of these folders.
+ * `score-steps <folder>` scores the first two steps of Guideline 13 on any of these folders, and
+ * `draft-table <folder>` drafts its table from the full run, and `sample-table <folder>` draws
+ * rows of the finished table, each with a passage, to judge.
  */
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -666,15 +668,26 @@ function scoreWithEnglish(folder: string) {
     return a !== undefined && a !== 'depends' ? resolve(a, candidatesOf(w, j), j) : onePass(s, w);
   };
 
+  const table = loadTable();
+  /** The table's entry for a common form, else the word's in its passage. */
+  const withTable: Version = (s, w) => table.get(formKey(w.pointed)) ?? onePass(s, w);
+
   // The small words were asked in the first pilot and are not now, so every version is scored without them.
   const all = segments.flatMap((s) => s.words.filter(asked).map((w) => ({ s, w })));
-  reportQuoted(all, [
+  const versions: [string, Version][] = [
     ['Rules (Sefaria pick, then vowels)', first.rules],
     ['First pilot, with the word list', first.withList],
     ['First pilot, without it (two rounds)', first.withoutList],
     ['One pass, with the English', onePass],
     ['Per spelling, with the English', perSpelling],
-  ]);
+    ['The table, else one pass', withTable],
+  ];
+  reportQuoted(all, versions);
+  report(
+    "Quoted occurrences of the table's forms",
+    all.filter(({ w }) => w.truth && table.has(formKey(w.pointed))),
+    versions,
+  );
 
   const answers = [...spellingAnswer.values()].filter((a) => a !== undefined);
   const depends = answers.filter((a) => a === 'depends').length;
@@ -791,6 +804,212 @@ function scoreSteps(folder: string) {
 }
 
 // ---------------------------------------------------------------------------
+// Guideline 13's table: the commonest forms steps 1 and 2 leave, from the full run's answers.
+
+/** A form as the table keys it: vowels without the dagesh, but a final ה's mappiq and an abbreviation's ׳ kept, so לַה׳ and לַהּ stay apart. */
+const formKey = (s: string) => {
+  const nfd = s.normalize('NFD');
+  const mappiq = /ה[\u05B0-\u05C7]*\u05BC[\u05B0-\u05C7]*$/.test(nfd) ? 'ּ' : '';
+  return pointedFold(s) + mappiq + (s.includes('׳') ? '׳' : '');
+};
+
+/** Whether each segment is in a Mishnah or a Gemara, by the English's *MISHNA:* and *GEMARA:* marks; a tractate opens in a Mishnah. */
+function partOf(english: Map<string, string>) {
+  const part = new Map<string, 'Mishnah' | 'Gemara'>();
+  let tractate = '';
+  let now: 'Mishnah' | 'Gemara' = 'Mishnah';
+  for (const [id, t] of english) {
+    const name = id.replace(/ \d+[ab]:\d+$/, '');
+    if (name !== tractate) [tractate, now] = [name, 'Mishnah'];
+    if (/^\*MISHNA:\*/.test(t)) now = 'Mishnah';
+    else if (/^\*GEMARA:\*/.test(t)) now = 'Gemara';
+    part.set(id, now);
+  }
+  return part;
+}
+
+/** The hand-read table of common forms, `common-forms.json`: form, entry or "small", and a note on when it does not hold. */
+function loadTable() {
+  const rows: string[][] = JSON.parse(
+    readFileSync(join(import.meta.dirname, 'common-forms.json'), 'utf8'),
+  );
+  return new Map(rows.filter(([, e]) => e !== 'small').map(([f, e]) => [formKey(f), e]));
+}
+
+const SAMPLE = 25;
+const SHOWN = 8;
+
+/**
+ * For Danyel to judge the table by occurrence: `SAMPLE` of its rows drawn at random, each with
+ * one passage of the Talmud in `folder` drawn at random, its literal English and the entry.
+ */
+function sampleTable(folder: string) {
+  const j = loadJastrow(DEFAULT_DUMP);
+  const english = loadEnglish();
+  const rows: string[][] = JSON.parse(
+    readFileSync(join(import.meta.dirname, 'common-forms.json'), 'utf8'),
+  );
+  const where = new Map(rows.map(([f]) => [formKey(f), [] as Occurrence[]]));
+  for (const s of segmentsOf(folder))
+    for (const w of s.words) where.get(formKey(w.pointed))?.push({ s, w });
+  const random = mulberry32(SEED);
+  const pick = <T>(a: T[]) => a[Math.floor(random() * a.length)];
+  const drawn = rows
+    .filter(([, e]) => e !== 'small')
+    .map((r) => ({ r, k: random() }))
+    .sort((a, b) => a.k - b.k)
+    .slice(0, SAMPLE);
+  const out = drawn.map(({ r: [form, entry, note] }, i) => {
+    const { s, w } = pick(where.get(formKey(form))!);
+    const at = s.words.indexOf(w);
+    const text = s.words
+      .slice(Math.max(0, at - SHOWN), at + SHOWN + 1)
+      .map((x) => (x === w ? `**[${x.pointed}]**` : x.pointed))
+      .join(' ');
+    return [
+      `### ${i + 1}. ${form} → ${entry}${note ? ` (except: ${note})` : ''}`,
+      `${entry}: ${(j.gloss.get(entry) ?? '').slice(0, 100)}`,
+      '',
+      `${s.id}: ${text}`,
+      '',
+      `> ${literal(english.get(s.id) ?? '')}`,
+      '',
+    ].join('\n');
+  });
+  writeFileSync(join(folder, 'table-sample.md'), out.join('\n'));
+  console.log(`${out.length} rows written to table-sample.md.`);
+}
+
+const AGREE = 0.9;
+const ENOUGH = 10;
+const TABLE = 100;
+
+/**
+ * Drafts the table from the full run in `folder`: each form and part that steps 1 and 2 leave,
+ * by how often it occurs in the whole Talmud, with the entries the model's answers in context
+ * reach. A form whose answers agree on one entry at least `AGREE` of the time takes it; one whose
+ * answers split depends, for Claude to read. Writes `table-draft.json` and `table-draft.md`.
+ */
+function draftTable(folder: string) {
+  const j = loadJastrow(DEFAULT_DUMP);
+  const { forms, pointed } = loadForms(DEFAULT_DUMP);
+  loadEntries(DEFAULT_DUMP, pointed);
+  const named = readAnswers<[string, string]>(folder, 'without-list-');
+  const part = partOf(loadEnglish());
+  const segments = segmentsOf(folder);
+  const total = segments.reduce((t, s) => t + s.words.length, 0);
+  /** The entry an answer reaches, as one word; else the letters of the form it names. */
+  const reached = (w: Word, a: [string, string]) => {
+    const found = [...new Set(lookUp(a[0], j).entries.map(j.oneWord))];
+    const among = found.filter((h) => candidatesOf(w, j).map(j.oneWord).includes(h));
+    if (among.length === 1) return among[0];
+    if (found.length === 1) return found[0];
+    return `letters ${fold(bareHeadword(a[0]))}`;
+  };
+  const rows = new Map<
+    string,
+    {
+      form: string;
+      part: string;
+      n: number;
+      answers: Map<string, number>;
+      example: string;
+      entries: string[];
+    }
+  >();
+  for (const s of segments)
+    for (const w of s.words) {
+      if (!asked(w) || possibleEntries(w, j, forms, pointed).length === 1) continue;
+      const key = `${formKey(w.pointed)} ${part.get(s.id)}`;
+      let r = rows.get(key);
+      if (!r)
+        rows.set(
+          key,
+          (r = {
+            form: w.pointed,
+            part: part.get(s.id) ?? '?',
+            n: 0,
+            answers: new Map(),
+            example: s.id,
+            entries: [...new Set(candidatesOf(w, j).map(j.oneWord))],
+          }),
+        );
+      r.n++;
+      const a = named[s.id]?.[w.n];
+      if (a) {
+        const e = reached(w, a);
+        r.answers.set(e, (r.answers.get(e) ?? 0) + 1);
+      }
+    }
+  const ranked = [...rows.values()].sort((a, b) => b.n - a.n);
+  const share = (k: number) =>
+    pct(
+      ranked.slice(0, k).reduce((t, r) => t + r.n, 0),
+      total,
+    );
+  console.log(
+    `${ranked.length} forms and parts left after steps 1 and 2; the commonest 100 hold ${share(100)} of all words, 500 ${share(500)}, 1,000 ${share(1000)}.`,
+  );
+  const verdict = (r: (typeof ranked)[number]) => {
+    const answered = [...r.answers.values()].reduce((t, n) => t + n, 0);
+    const [top, k] = [...r.answers].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+    if (answered < ENOUGH) return { answered, top, status: 'too few answers' };
+    if (k / answered >= AGREE) return { answered, top, status: 'agrees' };
+    return { answered, top, status: 'depends' };
+  };
+  const common = ranked.filter((r) => r.n >= COMMON).map((r) => ({ r, v: verdict(r) }));
+  const count = (st: string) => common.filter(({ v }) => v.status === st).length;
+  console.log(
+    `Of the ${common.length} seen ${COMMON} times or more: ${count('agrees')} agree, ${count('depends')} depend, ${count('too few answers')} have too few answers.`,
+  );
+  const table = ranked.slice(0, TABLE).map((r) => {
+    const v = verdict(r);
+    const answers = [...r.answers].sort((a, b) => b[1] - a[1]);
+    return {
+      form: r.form,
+      part: r.part,
+      occurs: r.n,
+      answered: v.answered,
+      status: v.status,
+      entry: v.status === 'agrees' ? v.top : undefined,
+      answers: Object.fromEntries(answers),
+      example: r.example,
+      entries: r.entries,
+    };
+  });
+  writeFileSync(join(folder, 'table-draft.json'), JSON.stringify(table, null, 1));
+  const line = (t: (typeof table)[number]) =>
+    `| ${t.form} | ${t.part} | ${t.occurs} | ${t.status} | ${Object.entries(t.answers)
+      .slice(0, 3)
+      .map(([e, n]) => `${e} ${n}`)
+      .join('; ')} |`;
+  writeFileSync(
+    join(folder, 'table-draft.md'),
+    [
+      '| form | part | occurs | | answers in context |',
+      '|---|---|---|---|---|',
+      ...table.map(line),
+    ].join('\n') + '\n',
+  );
+  const sheet = table.map((t, i) =>
+    [
+      `### ${i + 1}. ${t.form} (${t.part}, ${t.occurs}×, ${t.status}, e.g. ${t.example})`,
+      `Answers: ${Object.entries(t.answers)
+        .slice(0, 5)
+        .map(([e, n]) => `${e} ${n}`)
+        .join('; ')}`,
+      ...t.entries.map((e) => `- ${e}: ${(j.gloss.get(e) ?? '').slice(0, 90)}`),
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(join(folder, 'table-sheet.md'), sheet.join('\n'));
+  const top = table.filter((t) => t.status === 'agrees').length;
+  console.log(
+    `Of the commonest ${TABLE}: ${top} agree; the rest are in table-draft.md for reading.`,
+  );
+}
+
+// ---------------------------------------------------------------------------
 
 const SHEET = 100;
 
@@ -875,7 +1094,7 @@ function read(folder: string) {
 const [command, folder, phrase] = process.argv.slice(2);
 if (!folder)
   throw new Error(
-    'Usage: model-pilot.ts prepare|prepare-whole|prepare-all|lookup|score|score-english|score-steps|read <folder>, or prepare-english <from> <folder>',
+    'Usage: model-pilot.ts prepare|prepare-whole|prepare-all|lookup|score|score-english|score-steps|draft-table|sample-table|read <folder>, or prepare-english <from> <folder>',
   );
 if (!command.startsWith('prepare') && !existsSync(join(folder, 'segments.json')))
   throw new Error(`No segments.json in ${folder}; run prepare first.`);
@@ -888,6 +1107,8 @@ const commands: Record<string, (folder: string) => void> = {
   score,
   'score-english': scoreWithEnglish,
   'score-steps': scoreSteps,
+  'draft-table': draftTable,
+  'sample-table': sampleTable,
   read,
 };
 if (!commands[command]) throw new Error(`Unknown command ${command}`);
