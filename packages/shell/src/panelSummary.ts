@@ -18,7 +18,8 @@ function strip({ gradient, ends }: NonNullable<OverlaySummary['strip']>): string
 export function summaryHtml(overlayName: string, summary: OverlaySummary): string {
   let detail = (summary.terms ?? [])
     .map(
-      ({ text, color }) => `<span class="summary-term">${swatch(color)}${escapeHtml(text)}</span>`,
+      ({ text, color, shown }) =>
+        `<span class="summary-term">${swatch(color)}${escapeHtml(shown ?? text)}</span>`,
     )
     .join('');
   if (summary.detail) {

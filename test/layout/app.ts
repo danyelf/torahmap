@@ -400,7 +400,7 @@ export const STATES: State[] = [
     shown: ['#search-input', '#search-clear-all'],
   },
   {
-    // The second word is narrowed to one of its two meanings, so the legend shows that meaning's form.
+    // The second word is narrowed to one of its two meanings.
     name: 'explore-search-narrowed',
     link: `search=${encodeURIComponent('אברהם,אלהיך')}&m=${encodeURIComponent(',>LHJM/@heb')}`,
     shown: ['#map-legend'],

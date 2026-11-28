@@ -69,6 +69,13 @@ describe('summaryHtml', () => {
     expect(swatches(summaryHtml('Text Dating', { colors: many }))).toHaveLength(6);
   });
 
+  it('shows a term as its summary says to, in place of its text', () => {
+    const html = summaryHtml('Text Search', {
+      terms: [{ text: 'typed', color: 'red', shown: 'narrowed' }],
+    });
+    expect(text(html)).toBe('Text Search·narrowed');
+  });
+
   it('escapes what it shows', () => {
     const html = summaryHtml('<b>', {
       terms: [{ text: '<i>', color: 'red' }],

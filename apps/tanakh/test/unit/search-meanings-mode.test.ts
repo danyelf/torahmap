@@ -148,7 +148,10 @@ describe('Meanings-mode search over the lexeme index', () => {
   });
 
   describe('the one-line summary', () => {
-    const shown = (terms: SearchTerm[]) => searchTool.summary!({ terms }, files).terms![0].text;
+    const shown = (terms: SearchTerm[]) => {
+      const [term] = searchTool.summary!({ terms }, files).terms!;
+      return term.shown ?? term.text;
+    };
     const [typed] = addTerm([], 'עלה');
     const rows = meaningsOf(dictionary, typed);
 
@@ -161,6 +164,11 @@ describe('Meanings-mode search over the lexeme index', () => {
       const text = shown(onlyMeaning([typed], typed.id, other.keys));
       expect(text).toContain(other.form);
       expect(text).not.toContain(rows[0].form);
+    });
+
+    it('still names a narrowed term by the word typed', () => {
+      const terms = onlyMeaning([typed], typed.id, rows[1].keys);
+      expect(searchTool.summary!({ terms }, files).terms![0].text).toBe('עלה');
     });
 
     it('shows each form when narrowed to two meanings', () => {
