@@ -10,18 +10,25 @@ https://github.com/danyelf/torahmap/issues. Cloudflare deploys every push to mai
 ## Rules
 
 - **Say each thing once.** Before you write a value, a list, a rule or a function, look for where
-  it already exists and read it from there. Things that must change together live in one place;
+  it already exists and read it from there. The test is whether the two must change together:
   things that only look alike can stay apart, and a test states its own expected values.
-- **Start from the simplest design**, and say what each addition beyond it buys. Delete a plan in
-  `docs/plans/` once it is superseded.
+- **Start from the simplest design.** When proposing one, lead with the simplest version that
+  works, and say what each addition beyond it buys. `docs/plans/` holds one dated design doc per
+  feature, headed with its status; delete one once it is superseded.
 - **Branch names start with a word** (`search-total-612`): Cloudflare gives a digit-first branch
   no preview link.
-- **Issues** get one type (`bug`, `enhancement`, `task`, `chore`, `documentation`), one priority
-  (`P0`–`P4`, default `P2`) and one text (`tanakh`, `talmud`, `ieeevis`, `euaiact`, `general`).
-  Work on an issue ends with a PR against main whose body says `Closes #N`; Danyel merges.
+- **Issues** get at least one type (`bug`, `enhancement`, `task`, `chore`, `documentation`), one
+  priority (`P0`–`P4`, default `P2`) and one text (`tanakh`, `talmud`, `ieeevis`, `euaiact`,
+  `general`). When you take one, label it `in-progress` and comment the branch it lives in; remove
+  the label if you stop without a PR.
+- **Work on an issue ends with a PR** against main whose body says `Closes #N`. Push and open it
+  yourself; main is protected and Danyel merges.
+- **Mark each review on the PR.** When a review of the whole branch is done, comment one line per
+  finding and what became of it. The first line is exactly ``Reviewed up to `<short sha>` ``; the
+  "Review freshness" check counts the commits after it.
 - **UI changes are not done until Danyel has seen them.** Run `npm run test:browser`, then
-  `npm run shots -- <state>...`, embed the Markdown it prints in the PR, and say what to look at
-  on the preview link.
+  `npm run shots -- <state>...`, embed the Markdown it prints in the PR, commit the share cards it
+  redraws, and say what to look at on the preview link.
 - **Links need no backward compatibility.** Change the link format or the data files outright.
 
 ## Architecture
@@ -50,7 +57,7 @@ it belongs to, no circular dependencies.
 - Shorter is better. Assume a reader who can follow the code; prefer a better name or a smaller
   function to a comment.
 - Comment only what the code cannot say: a measured number, a decision and why, a constraint not
-  visible locally, a failure mode. Say it once, not again in the caller, test or doc.
+  visible locally, a failure mode, and not again in the caller, test or doc.
 - Write in the present tense about the code as it is. No history, ticket numbers or dates in code;
   they go in the commit message. Mention a rejected approach only when a reader would otherwise
   try it, and say what goes wrong.
