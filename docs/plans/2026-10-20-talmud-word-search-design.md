@@ -1,6 +1,6 @@
 # Searching the Talmud by dictionary word
 
-**Status:** Plan. Danyel took decisions 1 to 11 by 2026-11-25. The full run (decision 11b) stopped on 2026-11-28 at 604 of 4,090 batches; decision 12 piloted two one-round versions with the English on 2026-11-28. Issue #382.
+**Status:** Plan. Danyel took decisions 1 to 11 by 2026-11-25. The full run (decision 11b) stopped on 2026-11-28 at 604 of 4,090 batches; decision 12 piloted two one-round versions with the English on 2026-11-28, and decision 13 proposes settling the easy words before the model. Issue #382.
 
 ## What we want
 
@@ -692,17 +692,64 @@ left out of every version since the new ones do not ask them:
   hold a second printed word, nearly all the same word with and without a
   dagesh; this does not account for 12b's lower score.
 
+### Decision 13. Settle the easy words first, and ask the model only about the rest
+
+Asking the model about every word of the Talmud pays for words that need no
+reading: most are a common form that is always the same word. So each word goes
+through cheaper steps first, in this order, and reaches the model only if none
+settles it.
+
+1. **Small words** (Decision 10's list): left out of the search, so never
+   tagged. 19% of words.
+2. **Words with one possible entry.** The entries are Sefaria's list for the
+   spelling and Jastrow looked up by the word itself, as in 12a; when there is
+   one, it is the answer.
+3. **A hand table of the commonest forms.** Leaving the small words out, the
+   top 100 vowelled forms hold 22.8% of the words, the top 500 41.2%, the top
+   1,000 50.5%. For each form, Claude reads its entries and a handful of its
+   passages with their English and writes down the entry, or "depends", with
+   a short note. The table is checked into the repo, so it can be read and
+   corrected. Decision 8b held that Claude's readings are not reliable enough
+   for hand entries; what answers that here is the check in step 6, not the
+   care taken.
+4. **Rules on a neighboring word**, written by hand where a form depends but a
+   neighbor settles it: a title (רַבִּי, רַב, רַבָּן, בַּר) before a name is the
+   title, never "many" or "son". Counting pairs in the full run's answers found
+   few such rules (2–3% of words) because it had too little data and because the
+   model files one word two ways (רַבִּי under רַבִּי and under רַב), so these are
+   written, not learned.
+5. **The model, one pass in context** (12a), for what is left. Each passage
+   lists entries only for the words still open, so a request is mostly the
+   passage itself.
+
+**What it is measured against.** Jastrow's quotations, as in the pilots,
+step by step: how many words each step settles and how often it is right.
+The full run's 604 batches are an answer key for the hand table only where
+they agree with it; where they disagree, the table is read again.
+
+**The order of work.**
+
+1. Decide 7b first: whether Jastrow's Hebrew and Aramaic entries for one word
+   (אָמַר I and אֲמַר) are one word for search. It is most of the error left in
+   every pilot version, and it changes what the table's answers are.
+2. Steps 1 and 2 as a script, with their share of words.
+3. The hand table for the top 100 forms. Danyel reads a sample of it; the next
+   400 follow only if the sample holds up.
+4. The neighbor rules found while writing the table.
+5. Step 5 on a sample, then on all that is left.
+
+**Open:** how many words step 2 settles beyond the 30.6% the list alone
+gives; how many of the top forms "depend"; whether 500 forms is where the
+table stops paying.
+
 ## The plan
 
-1. A script builds, from the download, one file that
-   links each of the text's spellings to entry numbers (36,773 spellings, about
-   0.4 MB compressed; the text itself is 4.1 MB compressed), and a list of
-   entries. With 9b, the file also links vowelled forms to entries.
+1. Tag every word through Decision 13's steps, in one file keyed by
+   occurrence, beside a list of entries.
 2. The Talmud gets its own dictionary search through the slot the Tanakh's
    uses (`ExtraMode` in `packages/search/src/extraMode.ts`), with no change to
    the shared search.
-3. Look at it with real words, then decide 6c and 7b/7c.
-4. Hand entries for the commonest gaps, in batches.
+3. Look at it with real words, then decide 6c and 7c.
 
 ## Other uses of the same data, later
 
