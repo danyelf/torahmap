@@ -98,10 +98,10 @@ whether the overlay's unit tests get a commentator case (they should).
    for a verse they comment on, the unlinked shade for one they pass over. So `counts.json`
    stores, for each verse, the list of the five who comment on it rather than a count each.
 4. Each commentator draws in their own color, a search term's (Rashi the first, Abarbanel the
-   last), with a darker, duller shade of it for a verse they only cite in passing: a link from
-   their commentary on another book, or one Sefaria does not type as a comment. Ibn Ezra on
+   last), and in the hue opposite it on the color wheel for a verse they only cite in passing,
+   so the two read as different colors rather than two shades: a link from their commentary on another book, or one Sefaria does not type as a comment. Ibn Ezra on
    Psalms 10:3 reaching for I Kings 21:13 is one. A verse they both comment on and cite takes the
-   full color. `counts.json` lists those who only cite a verse as `citedBy`.
+   comment color. `counts.json` lists those who only cite a verse as `citedBy`.
 
 ## As built
 

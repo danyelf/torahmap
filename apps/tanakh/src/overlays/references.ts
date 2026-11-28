@@ -3,8 +3,6 @@ import {
   type Color,
   type ColorStop,
   colorToCss,
-  oklchToRgb,
-  rgbToOklch,
   scale,
   LOG,
   memoByValueAndKey,
@@ -14,7 +12,7 @@ import type { TanakhIdentity } from '../types.ts';
 import { axisStrip, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
-import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
+import { TERM_HUES, TERM_PALETTE, paletteColor } from '@torahmap/shell/overlays/palette.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
 
 const HEATMAP_STOPS: ColorStop[] = [
@@ -75,13 +73,12 @@ function isCommentator(category: string): category is Commentator {
 }
 
 /**
- * Each commentator draws in a search term's color: full where they comment on a verse, darker and
- * duller where they only cite it while writing on another.
+ * Each commentator draws in a search term's color where they comment on a verse, and in the hue
+ * opposite it where they only cite the verse while writing on another.
  */
 function commentatorColors(commentator: Commentator): { comments: Color; cites: Color } {
-  const comments = TERM_PALETTE[COMMENTATORS.indexOf(commentator)];
-  const { l, c, h } = rgbToOklch(comments);
-  return { comments, cites: oklchToRgb(l * 0.6, c * 0.6, h) };
+  const place = COMMENTATORS.indexOf(commentator);
+  return { comments: TERM_PALETTE[place], cites: paletteColor(TERM_HUES[place] + 180) };
 }
 
 function commentatorColorAt(entry: VerseReferences | undefined, commentator: Commentator): Color {
