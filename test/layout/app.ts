@@ -456,6 +456,17 @@ export const STATES: State[] = [
     shown: ['.story-card[data-story="sample"]'],
   },
   { name: 'story-sample', link: 'story=sample&stop=book', shown: [stop('book')] },
+  // A story's squares, shown once their files have landed and colored them.
+  {
+    name: 'story-squares-search',
+    link: 'story=tour&stop=name_in_list_worldwide_three_names',
+    shown: [`${stop('name_in_list_worldwide_three_names')} .story-swatch[style*="background"]`],
+  },
+  {
+    name: 'story-squares-strip',
+    link: 'story=job&stop=verse_length',
+    shown: [`${stop('verse_length')} .story-swatch[style*="background"]`],
+  },
   {
     name: 'about-panel',
     link: 'overlay=commentary',

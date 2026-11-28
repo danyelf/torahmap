@@ -46,7 +46,11 @@ describe('summaryHtml', () => {
 
   it('draws a strip between its low and high ends', () => {
     const html = summaryHtml('Verse Length', {
-      strip: { gradient: 'linear-gradient(red, blue)', ends: ['low', 'high'] },
+      strip: {
+        gradient: 'linear-gradient(red, blue)',
+        ends: ['low', 'high'],
+        colors: ['red', 'blue'],
+      },
     });
     const order = [...parse(html).querySelectorAll('.summary-end, .summary-swatch')].map((el) =>
       el.classList.contains('strip') ? 'strip' : el.textContent,
@@ -69,7 +73,7 @@ describe('summaryHtml', () => {
     const html = summaryHtml('<b>', {
       terms: [{ text: '<i>', color: 'red' }],
       detail: '<u>',
-      strip: { gradient: 'red', ends: ['<s>', '<q>'] },
+      strip: { gradient: 'red', ends: ['<s>', '<q>'], colors: ['red', 'red'] },
     });
     expect(html).not.toContain('<s>');
     expect(html).not.toContain('<q>');

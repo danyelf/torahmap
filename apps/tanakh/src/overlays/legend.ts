@@ -1,6 +1,7 @@
 // Small pieces of legend markup for overlays that build their own HTML.
 
 import { type Scale, type Color, colorToCss, interpolateGradient } from '@torahmap/utils';
+import type { OverlaySummary } from '@torahmap/shell/overlays/types.ts';
 import './legend.css';
 
 /** Samples across the strip: enough to read as continuous, few enough to stay short. */
@@ -62,6 +63,19 @@ export function axisGradient(scale: Scale): string {
   return buildLegendGradient(GRADIENT_SAMPLES, (i) =>
     interpolateGradient(i / (GRADIENT_SAMPLES - 1), scale.palette),
   );
+}
+
+/** A continuous scale as a summary's strip, its end words colored as the scale's ends or as `typical`. */
+export function axisStrip(
+  scale: Scale,
+  ends: [low: string, high: string],
+  typical?: [low: number, high: number],
+): NonNullable<OverlaySummary['strip']> {
+  const at = typical ? typical.map(scale.positionOf) : [0, 1];
+  const [low, high] = at.map((position) =>
+    colorToCss(interpolateGradient(position, scale.palette)),
+  );
+  return { gradient: axisGradient(scale), ends, colors: [low, high] };
 }
 
 interface PlacedTick {

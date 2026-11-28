@@ -2,11 +2,11 @@
 // story is open, where the reader is in it, and what the map would show there.
 // It never touches the map; the shell asks it for its view and shows that.
 
-import { storyToOpen, type Story, type StoryStop } from '@torahmap/stories';
+import { storyToOpen, swatchNames, type Story, type StoryStop } from '@torahmap/stories';
 import type { StoryPlace } from '../menu.ts';
 import { isPhone } from '../phone.ts';
 import { computeInterpolatedState } from './controller';
-import { renderStoryPanel } from './storyPanel';
+import { colorSwatches, renderStoryPanel } from './storyPanel';
 import type { InterpolatedState, ResolvedStoryStop } from './types';
 
 export interface StoryColumn {
@@ -34,6 +34,8 @@ export interface StoryColumn {
   listed(): readonly Story[];
   /** The stories changed, as they do when one is edited on the dev server. */
   storiesChanged(list: readonly Story[]): void;
+  /** Color the stops' squares again, as their tools' files land. */
+  recolor(): void;
 }
 
 /** A stop, and its place in its story. */
@@ -63,6 +65,7 @@ export function createStoryColumn(
   stories: readonly Story[],
   first: string | null,
   resolve: (stops: StoryStop[]) => ResolvedStoryStop[],
+  swatchColors: (stop: StoryStop) => ReadonlyMap<string, string>,
 ): StoryColumn {
   const { content, progress, title } = parts;
   let listed = stories;
@@ -86,11 +89,18 @@ export function createStoryColumn(
     return found;
   }
 
+  function recolor(): void {
+    story.data.stops.forEach((stop, i) => {
+      if (swatchNames(stop.text).length > 0) colorSwatches(elements[i], swatchColors(stop));
+    });
+  }
+
   function load(next: Story): void {
     story = next;
     title.textContent = story.data.title;
     title.dataset.title = story.data.title;
     elements = renderStoryPanel(content, story.data.stops);
+    recolor();
   }
 
   // On a phone the stops sit side by side and a swipe moves one; elsewhere
@@ -221,5 +231,7 @@ export function createStoryColumn(
       setPosition(at);
       arrived();
     },
+
+    recolor,
   };
 }

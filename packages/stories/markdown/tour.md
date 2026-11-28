@@ -34,7 +34,7 @@ This is Genesis 1:1, the first verse of the Bible.
 
 We can overlay the map with data. Let’s trace the story of how the forefather Abraham is remembered in the Tanakh.
 
-We can search for his name, **אברם**, Abram.
+We can search for his name, {■ אברם} **אברם**, Abram.
 
 <!-- stop: abraham_call | camera: Genesis.12.1 | zoom: 2.5 | pin: Genesis.12.1 | search: אברם -->
 
@@ -42,7 +42,7 @@ In Genesis 12, God calls to Abram: *Lekh lekha* — “Go forth from your native
 
 <!-- stop: abraham_rename | camera: Genesis.17.5 | zoom: 2.5 | pin: Genesis.17.5 | search: אברם,אברהם -->
 
-Five chapters later, God gives Abram a new name: “you shall no longer be called Abram, but your name shall be Abraham.” This verse, showing the rename, holds both colors.
+Five chapters later, God gives Abram a new name: “you shall no longer be called {■ אברם} Abram, but your name shall be {■ אברהם} Abraham.”
 
 <!-- stop: genesis_full | camera: Genesis.24.20 | zoom: 0.8 | pin: Genesis.25.11 | search: אברם,אברהם -->
 
@@ -60,11 +60,11 @@ When he does appear, he is usually the first of the forefathers: Abraham, Isaac,
 
 <!-- stop: name_in_list_with_isaac | camera: Exodus.3.15 | zoom: 2.5 | pin: Exodus.3.15 | search: אברם,אברהם,יצחק,יעקב, -->
 
-At the burning bush, God tells Moses to tell the Israelites that he was sent by “the God of Abraham, the God of Isaac, and the God of Jacob.”
+At the burning bush, God tells Moses to tell the Israelites that he was sent by “the God of {■ אברהם} Abraham, the God of {■ יצחק} Isaac, and the God of {■ יעקב} Jacob.”
 
 <!-- stop: name_in_list_worldwide_three_names | camera: everything | pin: Exodus.3.15 | search: אברם,אברהם,יצחק,יעקב -->
 
-After Genesis, he is usually named alongside Isaac and Jacob. (Jacob’s name, in violet, appears more often.)
+After Genesis, he is usually named alongside {■ יצחק} Isaac and {■ יעקב} Jacob.
 
 <!-- stop: liturgy_verse | camera: Exodus.3.15 | zoom: 2.5 | overlay: commentary | category: Liturgy -->
 

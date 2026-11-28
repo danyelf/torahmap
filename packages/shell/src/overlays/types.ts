@@ -284,8 +284,12 @@ export interface OverlaySummary {
   groups?: string[][];
   /** Colors shown as squares, each labeled. */
   steps?: { color: string; label: string; glows?: boolean }[];
-  /** A continuous scale: its CSS gradient, between words for its low and high ends. */
-  strip?: { gradient: string; ends: [low: string, high: string] };
+  /** A continuous scale: its CSS gradient, between words for its low and high ends, and their colors. */
+  strip?: {
+    gradient: string;
+    ends: [low: string, high: string];
+    colors: [low: string, high: string];
+  };
 }
 
 /** A tool on the map, with the settings the app holds for it and its data. */

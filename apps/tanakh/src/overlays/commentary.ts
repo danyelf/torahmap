@@ -2,7 +2,7 @@ import { MAP_BACKGROUND } from '@torahmap/engine';
 import { type Color, type ColorStop, scale, LOG, memoByValueAndKey } from '@torahmap/utils';
 import type { Overlay, UrlParamValues } from '@torahmap/shell/overlays/types.ts';
 import type { TanakhIdentity } from '../types.ts';
-import { axisGradient, renderAxisWithZero } from './legend.ts';
+import { axisStrip, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { COMMENTARY } from '@torahmap/overlay-catalog';
 
@@ -171,10 +171,7 @@ export const commentaryOverlay: Overlay<TanakhIdentity, CommentarySettings, Comm
   summary(settings, data) {
     return {
       detail: settings.category === 'total' ? undefined : settings.category,
-      strip: {
-        gradient: axisGradient(scaleFor(data, settings.category).scale),
-        ends: ['few', 'many'],
-      },
+      strip: axisStrip(scaleFor(data, settings.category).scale, ['few', 'many']),
     };
   },
 

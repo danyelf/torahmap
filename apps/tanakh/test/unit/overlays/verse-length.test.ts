@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { colorToCss, type Color } from '@torahmap/utils';
 import { registerAllOverlays } from '../../../src/overlays/index';
 import {
   verseLengthOverlay as overlay,
@@ -157,6 +158,21 @@ describe('Verse Length Overlay', () => {
 
   it('names the ends of its strip in the legend card', () => {
     assertNamedEnds(verseLengthOverlay.summary());
+  });
+
+  it("gives its strip's ends the colors of typical short and long verses, not of outliers", () => {
+    const words = (n: number) => ({ he: Array(n).fill('אב').join(' '), en: '' });
+    const lengths = [1, ...Array(10).fill(3), ...Array(10).fill(9), 40];
+    verseLengthOverlay.setData({
+      texts: {
+        Test: { '1': Object.fromEntries(lengths.map((n, i) => [String(i + 1), words(n)])) },
+      },
+    });
+    const css = (verse: number) =>
+      colorToCss(
+        verseLengthOverlay.getItemColor(createVerse({ book: 'Test', chapter: 1, verse })) as Color,
+      );
+    expect(verseLengthOverlay.summary().strip!.colors).toEqual([css(2), css(12)]);
   });
 
   describe('Legend layout', () => {

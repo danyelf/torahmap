@@ -1,12 +1,16 @@
-import { firstSentence, type StoryStop } from '@torahmap/stories';
+import { firstSentence, replaceSwatches, type StoryStop } from '@torahmap/stories';
+import { escapeHtml } from '@torahmap/utils';
 
 // Minimal markdown-to-HTML for story text: **bold**, *italic*, [links](url),
-// paragraphs, and raw HTML (e.g. <span>).
+// paragraphs, raw HTML (e.g. <span>), and squares, `{■ name}`, which colorSwatches colors.
 function renderMarkdown(md: string): string {
   return md
     .split(/\n\n+/)
     .map((paragraph) => {
-      const html = paragraph
+      const html = replaceSwatches(
+        paragraph,
+        (name) => `<i class="story-swatch" data-swatch="${escapeHtml(name)}"></i>`,
+      )
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.+?)\*/g, '<em>$1</em>')
         .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
@@ -52,4 +56,11 @@ export function renderStoryPanel(container: HTMLElement, stops: StoryStop[]): HT
   stopElements[stopElements.length - 1]?.appendChild(ending);
 
   return stopElements;
+}
+
+/** Color a stop's squares by name; one whose name has no color yet is left an outline. */
+export function colorSwatches(stop: HTMLElement, colors: ReadonlyMap<string, string>): void {
+  for (const square of stop.querySelectorAll<HTMLElement>('.story-swatch')) {
+    square.style.background = colors.get(square.dataset.swatch ?? '') ?? '';
+  }
 }

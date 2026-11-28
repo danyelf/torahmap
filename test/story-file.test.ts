@@ -4,7 +4,7 @@
 import { beforeAll, describe, it, expect } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
-import { STOP_COMMENT_RE, STORY_HEADER_KEYS, type StoryStop } from '@torahmap/stories';
+import { STOP_COMMENT_RE, STORY_HEADER_KEYS, swatchNames, type StoryStop } from '@torahmap/stories';
 import { STORIES, STORY_MARKDOWN } from '@torahmap/stories/tanakh';
 import { registerAllOverlays, getOverlay } from '@torahmap/tanakh/overlays/index.ts';
 import { writeLink } from '@torahmap/link';
@@ -19,12 +19,18 @@ import {
   HAFTARAH_FILES,
   type HaftarahData,
 } from '@torahmap/tanakh/overlays/haftarah/readings.ts';
-import { loadNamedFiles } from '../packages/shell/src/dataFiles.ts';
+import { loadFiles, loadNamedFiles, overlayFiles } from '../packages/shell/src/dataFiles.ts';
+import {
+  createStoryTools,
+  stopTools,
+} from '../packages/shell/src/scrollytelling/overlayBlender.ts';
+import { stopSwatchColors } from '../packages/shell/src/scrollytelling/swatches.ts';
 import { setLink } from '../apps/tanakh/test/helpers/setLink.ts';
 
 const dataDir = path.join(process.cwd(), 'public', 'data');
 
 registerAllOverlays();
+const storyTools = createStoryTools({ search: searchTool, overlay: getOverlay });
 
 let readings: HaftarahData;
 beforeAll(async () => {
@@ -137,5 +143,17 @@ describe.each(STORIES.map((story) => [story.id, story.data] as const))('%s', (id
       .filter((s) => s.searchParams && !isSearching(settingsFromLink(searchTool, s.searchParams)))
       .map((s) => s.id);
     expect(idle).toEqual([]);
+  });
+
+  it('names, in each square, something its stop colors', async () => {
+    const squared = stops.filter((s) => swatchNames(s.text).length > 0);
+    const loaded = await loadFiles(overlayFiles(squared.flatMap((s) => stopTools(s, storyTools))));
+    const uncolored = squared.flatMap((s) => {
+      const colors = stopSwatchColors(s, storyTools, loaded);
+      return swatchNames(s.text)
+        .filter((name) => !colors.has(name))
+        .map((name) => `${s.id}: ${name}`);
+    });
+    expect(uncolored).toEqual([]);
   });
 });
