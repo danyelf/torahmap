@@ -65,10 +65,7 @@ export function axisGradient(scale: Scale): string {
   );
 }
 
-/**
- * A continuous scale as a summary's strip, between words for its two ends. The ends' colors are
- * the scale's own, or those of `typical`, a low and a high value, when few items reach the ends.
- */
+/** A continuous scale as a summary's strip, its end words colored as the scale's ends or as `typical`. */
 export function axisStrip(
   scale: Scale,
   ends: [low: string, high: string],

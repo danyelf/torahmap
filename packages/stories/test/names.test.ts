@@ -29,8 +29,10 @@ describe('firstSentence', () => {
     );
   });
 
-  it('leaves out squares', () => {
-    expect(firstSentence({ text: 'Jacob {■ יעקב} is named. More.' })).toBe('Jacob is named.');
+  it('leaves out squares, which sit beside the words they color', () => {
+    expect(firstSentence({ text: 'From {■ short} short to {■ long} long. More.' })).toBe(
+      'From short to long.',
+    );
   });
 
   it('is undefined for a stop with no text', () => {

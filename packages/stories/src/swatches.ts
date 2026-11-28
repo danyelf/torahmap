@@ -1,4 +1,4 @@
-// `{■ name}` in a stop's text: a square in the colour the stop's map gives `name`.
+// `{■ name}` in a stop's text: a square in the color the stop's map gives `name`.
 
 const SWATCH_RE = /\{■\s*([^}]*?)\s*\}/g;
 
