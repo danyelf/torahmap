@@ -175,16 +175,42 @@ export async function attachScreenshot(page: Page, info: TestInfo): Promise<void
   await info.attach('layout', { path: shot, contentType: 'image/png' });
 }
 
-/** Hovers the first verse found in a quarter of the map; returns the pointer's height on the page. */
-export async function hoverInQuarter(page: Page, right: boolean, low: boolean): Promise<number> {
-  const canvas = (await page.locator('#canvas').boundingBox())!;
+/** Hovers the first verse found in `area`, in page pixels, and returns where. */
+export async function hoverIn(
+  page: Page,
+  area: { left: number; top: number; right: number; bottom: number },
+): Promise<{ x: number; y: number }> {
   const popup = page.locator('#popup');
-  for (let fy = 0.05; fy < 0.5; fy += 0.04) {
-    for (let fx = 0.05; fx < 0.5; fx += 0.04) {
-      const y = canvas.y + canvas.height * (low ? fy + 0.5 : fy);
-      await page.mouse.move(canvas.x + canvas.width * (right ? fx + 0.5 : fx), y);
-      if (await popup.evaluate((el) => el.classList.contains('visible'))) return y;
+  const step = Math.max(8, Math.min(area.right - area.left, area.bottom - area.top) / 10);
+  for (let y = area.top + step / 2; y < area.bottom; y += step) {
+    for (let x = area.left + step / 2; x < area.right; x += step) {
+      await page.mouse.move(x, y);
+      if (await popup.evaluate((el) => el.classList.contains('visible'))) return { x, y };
     }
   }
-  throw new Error('no verse in that quarter of the map');
+  throw new Error('no verse in that part of the map');
+}
+
+/** The canvas as an area to hover in. */
+export async function canvasArea(page: Page) {
+  const box = (await page.locator('#canvas').boundingBox())!;
+  return { left: box.x, top: box.y, right: box.x + box.width, bottom: box.y + box.height };
+}
+
+/**
+ * Hovers a verse just right of where the popup usually sits, close enough that it moves out of
+ * the way, and returns where; null where nothing is drawn there, as beside a popup about as wide
+ * as the map. Beside its foot, since its height follows the verse; on the popup itself the map
+ * hears no pointer.
+ */
+export async function hoverNearPopup(page: Page): Promise<{ x: number; y: number } | null> {
+  const map = await canvasArea(page);
+  const any = await hoverIn(page, map);
+  const box = (await page.locator('#popup').boundingBox())!;
+  const right = box.x + box.width;
+  const foot = box.y + box.height;
+  const beside = { left: right + 2, top: foot - 60, right: right + 38, bottom: foot };
+  const near = right + 30 > map.right ? null : await hoverIn(page, beside).catch(() => null);
+  if (!near) await page.mouse.move(any.x, any.y);
+  return near;
 }

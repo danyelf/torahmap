@@ -1032,8 +1032,10 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
         setHover(square);
         // A pinned square keeps the popup, where it is, so the pointer can reach it.
         if (pinnedItem) return;
-        if (!phone) placePopup(sidebarElements, at, mapViewport());
         updateSidebarWrapper(square);
+        if (!phone) {
+          placePopup(sidebarElements, { x: at.x + canvasOrigin.left, y: at.y + canvasOrigin.top });
+        }
       },
       leave: () => setHover(null),
       tap(square) {

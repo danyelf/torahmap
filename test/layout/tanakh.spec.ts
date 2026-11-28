@@ -20,7 +20,9 @@ import {
   desktopAndPhoneOnly,
   desktopTabletAndPhoneOnly,
   faintShare,
-  hoverInQuarter,
+  canvasArea,
+  hoverIn,
+  hoverNearPopup,
   longestDrawnRun,
   stepShare,
 } from './page.ts';
@@ -246,21 +248,22 @@ test('unpinning a verse under the pointer leaves it in the popup, as a hover', a
   await expect(ref).toHaveText(pinned!);
 });
 
-test('the hover popup moves to the top-left, clear of a pointer in the bottom-left', async ({
+test('the hover popup moves to the top-left only while the pointer would be under it', async ({
   page,
 }) => {
   desktopOnly('a mouse hovers');
-  await openMap(page, 'zoom=0.6&x=1263&y=649');
-  const canvas = (await page.locator('#canvas').boundingBox())!;
-  const middle = canvas.y + canvas.height / 2;
-  const popup = async () => (await page.locator('#popup').boundingBox())!;
-  await hoverInQuarter(page, false, false);
-  expect((await popup()).y).toBeGreaterThan(middle);
-  await hoverInQuarter(page, true, true);
-  expect((await popup()).y).toBeGreaterThan(middle);
-  const pointer = await hoverInQuarter(page, false, true);
-  const box = await popup();
-  expect(box.y + box.height).toBeLessThan(pointer);
+  // Exodus fills the map's lower left, beside and under the popup.
+  await openMap(page, 'zoom=3&x=3015&y=91');
+  const popup = page.locator('#popup');
+  const pointer = (await hoverNearPopup(page))!;
+  expect(pointer).not.toBeNull();
+  const up = (await popup.boundingBox())!;
+  expect(up.y + up.height).toBeLessThan(pointer.y);
+  // Below the middle but clear of the popup's corner, it comes back down.
+  const map = await canvasArea(page);
+  const middle = (map.top + map.bottom) / 2;
+  await hoverIn(page, { ...map, left: up.x + up.width + 60, top: middle });
+  expect((await popup.boundingBox())!.y).toBeGreaterThan(middle);
 });
 
 test("a word searched from a hovered verse's popup leaves the popup up", async ({ page }) => {

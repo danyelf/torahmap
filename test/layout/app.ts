@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { Chrome } from './check.ts';
 import { viaMenu } from '../browser/page.ts';
-import { hoverInQuarter } from './page.ts';
+import { hoverNearPopup } from './page.ts';
 import { CITING, SEARCHED } from './visTexts.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
 
@@ -290,9 +290,9 @@ export const STATES: State[] = [
   {
     // Clear of the pointer, the popup goes up under the legend.
     name: 'explore-hover-low-left',
-    link: `search=${ABRAHAM}&zoom=0.6&x=1263&y=649`,
+    link: `search=${ABRAHAM}&zoom=3&x=3015&y=91`,
     then: async (page) => {
-      await hoverInQuarter(page, false, true);
+      await hoverNearPopup(page);
     },
     shown: ['#popup', '#map-legend'],
   },

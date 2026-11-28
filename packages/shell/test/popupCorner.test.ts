@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { popupAtTop } from '../src/sidebar.ts';
+import { nearBox } from '../src/sidebar.ts';
 
-describe('the corner the popup takes', () => {
-  const map = { width: 1000, height: 800 };
+describe('whether the pointer is near the popup', () => {
+  const box = { left: 100, right: 400, top: 500, bottom: 800 };
 
-  it('goes to the top-left only for a pointer in the bottom-left quarter', () => {
-    expect(popupAtTop({ x: 100, y: 700 }, map)).toBe(true);
-    expect(popupAtTop({ x: 100, y: 100 }, map)).toBe(false);
-    expect(popupAtTop({ x: 900, y: 700 }, map)).toBe(false);
-    expect(popupAtTop({ x: 900, y: 100 }, map)).toBe(false);
+  it('is near on the box and within the margin of it', () => {
+    expect(nearBox(box, { x: 200, y: 600 }, 40)).toBe(true);
+    expect(nearBox(box, { x: 430, y: 600 }, 40)).toBe(true);
+    expect(nearBox(box, { x: 200, y: 470 }, 40)).toBe(true);
+  });
+
+  it('is not near beyond the margin', () => {
+    expect(nearBox(box, { x: 450, y: 600 }, 40)).toBe(false);
+    expect(nearBox(box, { x: 200, y: 440 }, 40)).toBe(false);
   });
 });
