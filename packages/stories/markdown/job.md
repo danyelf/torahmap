@@ -9,7 +9,7 @@ The Torahmap can help see different writing styles in the Biblical Canon.
 
 <!-- stop: verse_length | camera: Ketuvim | overlay: verse-length -->
 
-A simple measure that shows interesting effects is counting the number of words in a verse. Short verses are {■ short}, longer ones {■ long}.
+A simple measure that shows interesting effects is counting the number of words in a verse, from {■ short} short verses to {■ long} long.
 
 <!-- stop: book | camera: Job | overlay: verse-length -->
 
