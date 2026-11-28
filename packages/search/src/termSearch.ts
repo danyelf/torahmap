@@ -423,10 +423,13 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
 
     settingsFromUrl,
 
-    summary(settings) {
+    summary(settings, data) {
+      const context = contextFor(data);
+      const shown = (term: SearchTerm): string | null =>
+        byExtra(context, term) ? (context.extra.shownAs?.(context.x, term) ?? null) : null;
       return {
         terms: activeTerms(settings).map((t) => ({
-          text: t.text.trim(),
+          text: shown(t) ?? t.text.trim(),
           color: colorToCss(TERM_PALETTE[t.colorIndex]),
         })),
       };

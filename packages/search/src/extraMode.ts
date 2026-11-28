@@ -42,6 +42,8 @@ export interface ExtraMode<X, D = unknown> {
   hoverNote?(x: X, term: SearchTerm, itemId: string): string;
   /** What a collapsed row says after the mode's name, or null for nothing. */
   summary?(x: X, term: SearchTerm): string | null;
+  /** What the search's one-line summary shows in place of the term's text, or null for the text. */
+  shownAs?(x: X, term: SearchTerm): string | null;
   /** A button in the open row that undoes what was chosen, shown while there is something to undo. */
   readonly restore?: {
     readonly label: string;
