@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createResultsList, type ResultRow } from '../src/resultsList.ts';
 
 const toRow =
@@ -103,7 +103,7 @@ describe('the results list from the keyboard', () => {
 
   it('walks the rows with the arrows, showing each one', () => {
     const { container, list, shown, press, focused } = keyed(3);
-    expect(list.enter(container)).toBe(true);
+    expect(list.enter(container, () => {})).toBe(true);
     press('ArrowDown');
     press('ArrowDown');
     press('ArrowDown');
@@ -115,7 +115,7 @@ describe('the results list from the keyboard', () => {
 
   it('draws the next batch when ↓ reaches the last row drawn', () => {
     const { container, list, press } = keyed(500);
-    list.enter(container);
+    list.enter(container, () => {});
     const drawn = refs(container).length;
     for (let i = 0; i < drawn; i++) press('ArrowDown');
     expect(refs(container).length).toBeGreaterThan(drawn);
@@ -124,7 +124,7 @@ describe('the results list from the keyboard', () => {
 
   it('shows a row on Enter, as a click does', () => {
     const { container, list, shown, press } = keyed(3);
-    list.enter(container);
+    list.enter(container, () => {});
     shown.length = 0;
     press('Enter');
     expect(shown).toEqual([0]);
@@ -132,14 +132,25 @@ describe('the results list from the keyboard', () => {
 
   it('keeps focus on its row when drawn again', () => {
     const { container, list, rowOf, press, focused } = keyed(3);
-    list.enter(container);
+    list.enter(container, () => {});
     press('ArrowDown');
     list.redraw(container, rowOf);
     expect(focused()).toBe('1');
   });
 
+  it('goes back on ↑ from the first row', () => {
+    const { container, list, press } = keyed(3);
+    const back = vi.fn();
+    list.enter(container, back);
+    press('ArrowDown');
+    press('ArrowUp');
+    expect(back).not.toHaveBeenCalled();
+    press('ArrowUp');
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
   it('has nothing to enter when empty', () => {
     const { container, list } = keyed(0);
-    expect(list.enter(container)).toBe(false);
+    expect(list.enter(container, () => {})).toBe(false);
   });
 });

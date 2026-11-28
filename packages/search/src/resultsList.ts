@@ -104,8 +104,8 @@ export interface ResultsList<T> {
   redraw(container: HTMLDivElement, toRow: (item: T) => ResultRow): void;
   /** Stop listening for scrolls, for a container about to be thrown away. */
   detach(container: HTMLDivElement | null): void;
-  /** Moves focus to the first row and shows it, as ↓ does; false with no rows. */
-  enter(container: HTMLDivElement): boolean;
+  /** Moves focus to the first row and shows it; false with no rows. ↑ from that row calls `back`. */
+  enter(container: HTMLDivElement, back: () => void): boolean;
 }
 
 export function createResultsList<T>(): ResultsList<T> {
@@ -114,6 +114,7 @@ export function createResultsList<T>(): ResultsList<T> {
   let toRow: ((item: T) => ResultRow) | null = null;
   let renderedCount = 0;
   let scrollHandler: (() => void) | null = null;
+  let back: (() => void) | null = null;
 
   /** The list is one tab stop, at the row last moved to, which is shown as a click shows it. */
   function moveTo(container: HTMLDivElement, row: HTMLElement): void {
@@ -133,6 +134,7 @@ export function createResultsList<T>(): ResultsList<T> {
     if (e.key === 'ArrowDown' && !row.nextElementSibling) appendResultsBatch(container);
     const next = e.key === 'ArrowDown' ? row.nextElementSibling : row.previousElementSibling;
     if (next?.classList.contains('search-result')) moveTo(container, next as HTMLElement);
+    else if (e.key === 'ArrowUp') back?.();
   }
 
   function appendResultsBatch(container: HTMLDivElement): void {
@@ -197,7 +199,8 @@ export function createResultsList<T>(): ResultsList<T> {
     scrollHandler = null;
   }
 
-  function enter(container: HTMLDivElement): boolean {
+  function enter(container: HTMLDivElement, backTo: () => void): boolean {
+    back = backTo;
     const first = container.querySelector<HTMLElement>('.search-result');
     if (first) moveTo(container, first);
     return first !== null;

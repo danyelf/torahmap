@@ -946,7 +946,7 @@ describe('Search Overlay', () => {
       expect(heard).not.toHaveBeenCalled();
     });
 
-    it('leaves Escape to the map in a word the reader has moved on from', () => {
+    it('only leaves a word the reader has moved on from on Escape, the panel open', () => {
       const container = inPage();
       type(container, 'God');
       container.querySelector<HTMLInputElement>('.term-input')!.focus();
@@ -959,7 +959,8 @@ describe('Search Overlay', () => {
       press('Escape');
       window.removeEventListener('keydown', heard);
       expect(words()).toEqual(['God', 'earth']);
-      expect(heard).toHaveBeenCalled();
+      expect(document.activeElement).toBe(document.body);
+      expect(heard).not.toHaveBeenCalled();
     });
 
     it('opens a folded row on Enter', () => {
@@ -980,6 +981,16 @@ describe('Search Overlay', () => {
       expect(press('ArrowDown').defaultPrevented).toBe(true);
       expect(document.activeElement?.classList.contains('search-result')).toBe(true);
       expect(onVerseClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('comes back up to the box on ↑ from the first hit', () => {
+      const container = inPage();
+      type(container, 'God');
+      const box = container.querySelector<HTMLInputElement>('.term-input')!;
+      box.focus();
+      press('ArrowDown');
+      press('ArrowUp');
+      expect(document.activeElement).toBe(box);
     });
 
     it('names every ×', () => {

@@ -43,8 +43,8 @@ export interface TermRowsHost<X> {
   openRow(id: string): void;
   /** Add an empty row and work in that. */
   addRow(): void;
-  /** Moves focus into the list of items, onto the first; false with none listed. */
-  enterList(): boolean;
+  /** Moves focus into the list of items, onto the first; false with none listed. ↑ from it calls `back`. */
+  enterList(back: () => void): boolean;
 }
 
 export interface TermRowsOptions<X> {
@@ -362,16 +362,17 @@ export function mountTermRows<X>(
       if (!input.value.trim() || !addTermButton || addTermButton.disabled) return;
       e.preventDefault();
       onAddClick();
-    } else if (e.key === 'Escape' && adding === id) {
-      // The map's Escape would close the panel.
+    } else if (e.key === 'Escape') {
+      // The map's Escape would close the panel; here it only leaves the word.
       e.stopPropagation();
+      if (adding !== id) return input.blur();
       adding = null;
       const list = host.terms();
       const before = list[list.findIndex((term) => term.id === id) - 1];
       host.edit((terms) => removeTerm(terms, id));
       if (before) openRow(before.id);
     } else if (e.key === 'ArrowDown') {
-      if (host.enterList()) e.preventDefault();
+      if (host.enterList(() => input.focus())) e.preventDefault();
     }
   }
 

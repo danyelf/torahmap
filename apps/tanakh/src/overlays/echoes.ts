@@ -303,6 +303,7 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     // The app empties the container itself when another overlay takes the panel.
     if (!container.firstChild || !before?.every((part, i) => part === drawnFor[i])) {
       listDrawnFor.set(container, drawnFor);
+      const hadFocus = container.contains(document.activeElement);
       container.replaceChildren(
         parallelList(focus, settings, data, (id, held) => {
           if (compares && id !== focus.id && !held) return compare.hold(id);
@@ -314,9 +315,16 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
       if (compares) {
         for (const row of parallelRows(container)) {
           if (row.dataset.verse === focus.id) continue;
-          row.addEventListener('mouseenter', () => compare.hover(row.dataset.verse!));
-          row.addEventListener('mouseleave', () => compare.hover(null));
+          for (const on of ['mouseenter', 'focus']) {
+            row.addEventListener(on, () => compare.hover(row.dataset.verse!));
+          }
+          for (const off of ['mouseleave', 'blur'])
+            row.addEventListener(off, () => compare.hover(null));
         }
+      }
+      // Going to a parallel redraws the list around it; focus follows.
+      if (hadFocus) {
+        container.querySelector<HTMLElement>(`.parallel-list [data-verse="${focus.id}"]`)?.focus();
       }
     }
     for (const row of parallelRows(container)) {
@@ -454,6 +462,18 @@ function parallelList(
     row.addEventListener('click', () => click(place.id, row.classList.contains(HELD_ROW)));
     list.appendChild(row);
   }
+  list.addEventListener('keydown', (e) => {
+    const row = e.target as HTMLElement;
+    const next =
+      e.key === 'ArrowDown'
+        ? row.nextElementSibling
+        : e.key === 'ArrowUp'
+          ? row.previousElementSibling
+          : null;
+    if (!(next instanceof HTMLElement)) return;
+    e.preventDefault();
+    next.focus();
+  });
   note.append(heading, list);
   return note;
 }
