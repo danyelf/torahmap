@@ -1,6 +1,27 @@
 # Working in the repository
 
-What CLAUDE.md leaves out because most tasks don't need it.
+What AGENTS.md leaves out because most tasks don't need it.
+
+## Features in brief
+
+- How a search term is matched (substring, whole word, or meanings) belongs to that term. Meanings
+  mode resolves a written form to the dictionary words it can be.
+- Text Dating is written and tested but off the menu on purpose.
+- The stories are the Markdown files in `packages/stories/markdown/`, built into the page; each
+  one's header sets its title, description, `order` and `draft`. The dev server hot-reloads them.
+- The URL carries the search, the overlay and its settings, the pinned verse, the camera and, while
+  reading, the story and its stop (`@torahmap/link`, with the browser half in
+  `packages/shell/src/urlState.ts`), so any view can be linked to. *Share* in the menu copies that
+  link, or opens the share sheet on a touch screen; the tab's title names the view
+  (`describeLink`).
+
+## Which browser tests to run
+
+`npm run test:browser` reads the files changed since `origin/main` and runs the layout suite, the
+loading suite or both, by the rules in `scripts/test-browser.ts`, and of each only the tests of the
+texts the change belongs to. Run the loading suite by hand after changing what `main.ts` asks of
+the loader and `viewFiles.ts` (the comment above `createLoader` lists it), or which files an
+overlay or the search asks for.
 
 ## The pre-commit hook
 
