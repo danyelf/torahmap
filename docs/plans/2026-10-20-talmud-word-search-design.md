@@ -713,24 +713,30 @@ settles it. All shares below are of all the Talmud's words.
 
 1. **Small words** (the list in "Before the full run"): left out of the
    search, so never tagged. 19.0% of words.
-2. **Words with one possible entry.** The entries are Sefaria's list for the
-   spelling, without the entries only Sefaria's prefix program found (Guideline
-   3b, which 12a's candidate lists did not yet apply), and Jastrow looked up by
-   the word itself. When one is left, it is the answer. This is not safe on its
-   own: בָּרוּךְ "blessed" has only the entry "neck of an animal" in the list,
-   so the step is scored before it is trusted, and its commonest forms are read
-   as the table's are.
+2. **Words with one possible entry** (`possibleEntries` in `model-pilot.ts`).
+   The entries are Sefaria's list for the word as written, without the entries
+   only its prefix program found (Guideline 3b), and Jastrow's headwords
+   spelled as the word is; of these, only those whose spellings carry the
+   word's vowels, as written or with prefix letters taken off. An Aramaic entry
+   counts as its Hebrew twin (7b), and a bare cross-reference (יָמִים, "v.
+   יוֹם") as the entry it points to. When one is left, it is the answer.
 
-   **Measured 2026-11-28** (`model-pilot.ts score-steps` on the full run): with
-   3b and 7b it settles 24.3% of all words, but the model's answer in context
-   agrees on only 71.3% of the 72,000 it answered. Most of the disagreements
-   are the step's: one entry left means the list knows one, not that the word
-   has one, and taking off a prefix often finds the wrong word (בְנוֹ "his son"
-   under נוּ, עָלֶיהָ "on her" under עֲלִיָּה "upper room", אָמְרוּ under
-   אִימַר). The errors are spread thin, with the 500 commonest kinds holding
-   only 41% of them, so a table cannot catch them. Until the lookup is
-   fixed, step 2 settles no word on its own; its entry is a hint, as the vowel
-   match is.
+   Measured on the full run against the model's answers in context: it
+   settles 32.8% of all words, and the model agrees on 87.9% of the 98,000 it
+   answered. Judged by passage, about a quarter of a random 50 disagreements
+   are the step's errors, so it is about 97% right. The rest are entries
+   Jastrow gives a form of its own (צָרִיךְ, אָסוּר), words he files where the
+   model would not (מוּתָּר under נָתַר), or the model's errors. Its errors are
+   homographs the list knows one side of: תְּנַן "we learned" under "to
+   smoke", דָמֵי "is like" under דָּמִין, בְעִיר "in a city" under "cattle",
+   and בָּרוּךְ. They gather in common forms (the 500 commonest kinds hold 57%
+   of the disagreements), so the step's commonest forms are read as the
+   table's are, and those it gets wrong become the table's exceptions.
+
+   Each narrowing was measured on its own: taking prefixes off the unvowelled
+   spelling finds other words (בְנוֹ "his son" under נוּ), and so does
+   Jastrow's lookup guessing at roots; without the vowels, the step settles
+   24% of words and agrees on 71%.
 3. **A table of the commonest forms that are left.** Before steps 1 and 2 take
    their share, the top 100 forms that are not small words hold 18.5% of all
    words, the top 500 33.4%, the top 1,000 40.9%; what they hold after step 2
@@ -833,7 +839,7 @@ of the finished tagging are judged, as the reader's 100 were.
    then on all that is left.
 6. The random 100 on the finished tagging.
 
-**Open:** how to make step 2 safe (above); how many of
+**Open:** how many of
 the top forms "depend"; how many words reach step 5; whether 500 forms is
 where the table stops paying.
 
