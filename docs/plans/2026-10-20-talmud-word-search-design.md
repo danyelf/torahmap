@@ -1,6 +1,6 @@
 # Searching the Talmud by dictionary word
 
-**Status:** Plan. Danyel took decisions 1 to 11 by 2026-11-25. The full run (decision 11b) stopped on 2026-11-28 at 604 of 4,090 batches; decision 12 piloted two one-round versions with the English on 2026-11-28, and decision 13 proposes settling the easy words before the model. Issue #382.
+**Status:** Plan. Danyel chose guidelines 1 to 11 by 2026-11-25. Each guideline records what was chosen and why; any of them changes when new evidence says it should. The full run (guideline 11b) stopped on 2026-11-28 at 604 of 4,090 batches; guideline 12 piloted two one-round versions with the English on 2026-11-28, and guideline 13 proposes settling the easy words before the model. Issue #382.
 
 ## What we want
 
@@ -11,7 +11,7 @@ dictionary word.
 
 Nobody has done that for the Babylonian Talmud. We want the same search
 there. This document sets out what we can build from data that already exists,
-as a series of numbered decisions. Each one gives the choices, examples, and
+as a series of numbered guidelines. Each one gives the choices, examples, and
 what I recommend.
 
 ## Words used here
@@ -97,9 +97,9 @@ definitions are the first words of Jastrow's entry.
 **ליה**: יָהּ ("Yah"), יָהּ II ("Oh!") and, picked by Sefaria, לְ־ ("to").
 The first two come only from the program that takes prefixes off.
 
-## The decisions
+## The guidelines
 
-### Decision 1. Build on Sefaria's word list at all?
+### Guideline 1. Build on Sefaria's word list at all?
 
 - **1a. Yes.** It is the only existing data that links Talmud spellings to
   Jastrow.
@@ -110,11 +110,11 @@ The first two come only from the program that takes prefixes off.
 - **1c. Don't build a dictionary search for the Talmud.** Search keeps finding
   exact spellings, as it does now.
 
-**Decided: 1a.** The rest of this document assumes it.
+**Guideline: 1a.** The rest of this document assumes it.
 
-### Decision 2. Should our lookup take prefixes off?
+### Guideline 2. Should our lookup take prefixes off?
 
-This decision and the next are about two different programs. This one is ours:
+This guideline and the next are about two different programs. This one is ours:
 the lookup that will run when we build the file. The next is Sefaria's, which
 made part of the list before we got it.
 
@@ -136,12 +136,12 @@ word it isn't.
 The list already holds most prefixed spellings as they appear (דאמר, ליה),
 which is why 2a reaches as far as it does.
 
-**Decided: 2a.** Our lookup never takes letters off.
+**Guideline: 2a.** Our lookup never takes letters off.
 
-### Decision 3. Drop the entries that only Sefaria's prefix program found?
+### Guideline 3. Drop the entries that only Sefaria's prefix program found?
 
 Sefaria made the first kind of link above with a program of its own that does
-take prefixes off, so the list arrives with the mistakes Decision 2 keeps out of
+take prefixes off, so the list arrives with the mistakes Guideline 2 keeps out of
 our lookup. It gives מאי eight entries spelled אי, and ליה the entry "Yah". We
 can't stop that program; we can only throw away what it alone produced.
 
@@ -154,9 +154,9 @@ can't stop that program; we can only throw away what it alone produced.
 The risk of 3b is dropping a right entry that only the program found. I have
 not measured how often that happens.
 
-**Decided: 3b.**
+**Guideline: 3b.**
 
-### Decision 4. Use Sefaria's hand-picked entries?
+### Guideline 4. Use Sefaria's hand-picked entries?
 
 For 279 spellings, Sefaria chose one entry. Using the pick means every
 occurrence of that spelling counts under that entry, and under no other.
@@ -180,9 +180,9 @@ by me rather than by someone who reads the Talmud, I found:
 That is 1 to 5 wrong in 100. The sample is mostly the commonest words, so the
 rarer picks are barely tested.
 
-**Decided: 4a.**
+**Guideline: 4a.**
 
-### Decision 5. Use the passages to tell entries apart?
+### Guideline 5. Use the passages to tell entries apart?
 
 It looks as if the passage lists should say which entry is meant at each
 place: a link from אמר to אֲמַר that lists Berakhot 2a:3 seems to say "at 2a:3,
@@ -200,13 +200,13 @@ the passage for only 1.6% of occurrences, and the page for 2.6%.
   they settle up to 6.5% of the ambiguous occurrences.
 - **5b. Ignore the passages.**
 
-**Decided: 5a.** It costs little and is right when it applies.
+**Guideline: 5a.** It costs little and is right when it applies.
 
-**Decisions 3, 4 and 5 together** leave 56.1% of occurrences found in the list
+**Guidelines 3, 4 and 5 together** leave 56.1% of occurrences found in the list
 with a single entry, against 30.6% with none of them. The other 44% are still
-ambiguous, which is what Decision 6 is about.
+ambiguous, which is what Guideline 6 is about.
 
-### Decision 6. What happens to an occurrence that could be several entries?
+### Guideline 6. What happens to an occurrence that could be several entries?
 
 Take אמר, with six entries and no pick. The reader types אמר and then chooses
 "to say".
@@ -223,9 +223,9 @@ Take אמר, with six entries and no pick. The reader types אמר and then choo
   have yet, and the rule that each search term gets one colour constrains how
   it could look.
 
-**Decided: 6a for the first version,** and look at it before deciding on 6c.
+**Guideline: 6a for the first version,** and look at it before deciding on 6c.
 
-### Decision 7. How to show Jastrow's entries in the list of meanings?
+### Guideline 7. How to show Jastrow's entries in the list of meanings?
 
 Jastrow often has several entries for what a reader thinks of as one word.
 רבי has seven, and six of them are other words that never mean "Rabbi" in the
@@ -236,13 +236,13 @@ Talmud.
 - **7b. Merge entries that are really one word.** This needs a rule for which
   entries belong together, and Jastrow's numbering (I, II, ²) doesn't give one:
   אָמַר I and אֲמַר are one word in two languages; אָמַר II is a different word.
-- **7c. Show the picked entry first and the others below it**, where Decision 4
+- **7c. Show the picked entry first and the others below it**, where Guideline 4
   gives a pick.
 
-**Decided: 7a,** then look at real words in the built search before choosing
+**Guideline: 7a,** then look at real words in the built search before choosing
 7b or 7c.
 
-### Decision 8. What about the 22% the list doesn't reach?
+### Guideline 8. What about the 22% the list doesn't reach?
 
 The spellings the list misses are spread thin: 45,636 different spellings,
 the commonest 100 make up a quarter of the missed occurrences. Read by hand,
@@ -268,13 +268,13 @@ spellings.
   enough.
 - **8c. Generate them.** Take common endings (ו, ה, יו, ים, ין, ות) and
   prefixes off a missing spelling and look up the rest. No hand work, but
-  Decision 2 shows how often taking letters off goes wrong, and it would
+  Guideline 2 shows how often taking letters off goes wrong, and it would
   read תניא ("it was taught") as תנא ("a teacher").
 
-**Decided: 8a for the first version and 8b after it,** in batches, each
+**Guideline: 8a for the first version and 8b after it,** in batches, each
 measured with the report.
 
-### Decision 9. Use the vowels to tell entries apart?
+### Guideline 9. Use the vowels to tell entries apart?
 
 The text the map shows already has vowels, Koren's, word for word the same
 text as the search's.
@@ -285,11 +285,11 @@ entries whose own vowelled spellings (Jastrow's headword, its other headwords,
 and the vowelled forms in Sefaria's list) match the occurrence's vowels, first
 as shown, then with prefix letters and their vowels taken off (דְּאָמַר as
 אָמַר). It only chooses among the entries the spelling already has, so it
-cannot add a wrong one the way Decision 2b would.
+cannot add a wrong one the way Guideline 2b would.
 
 Of the occurrences with several entries, the vowels match exactly one entry for
 41% (30% as shown, 11% with prefixes off), several for 38% and none for 21%. For
-25% they settle an occurrence that nothing in Decisions 3 to 5 does. With them,
+25% they settle an occurrence that nothing in Guidelines 3 to 5 does. With them,
 **73.4% of occurrences found in the list come down to one entry**, against
 56.1% without.
 
@@ -321,20 +321,20 @@ time. In the commonest cases where they differ, each is right in places: the
 vowels for כְּרַבִּי "like Rabbi" (the pick is כְּרַב "to plough") and for סָבַר
 "to think" (the pick is סְבַר "to show a bright face"), the pick for תנן and
 תימא. So the pick stays first, and the vowels decide only what the pick and
-Decisions 3 and 5 leave open.
+Guidelines 3 and 5 leave open.
 
 Costs: the search reads a text without vowels, so the file needs a second
 table, keyed by the vowelled form: 7,740 forms, about 46 KB compressed, beside
 the 0.4 MB of the first.
 
 - **9a. Not now.**
-- **9b. Use the map's vowels after Decisions 3 to 5.** As above.
+- **9b. Use the map's vowels after Guidelines 3 to 5.** As above.
 
-**Decided: 9b,** on 2026-11-25, with Decision 10 asked in the same answer.
+**Guideline: 9b,** on 2026-11-25, with Guideline 10 asked in the same answer.
 
-### Decision 10. Have a language model choose the entry at each occurrence?
+### Guideline 10. Have a language model choose the entry at each occurrence?
 
-Decisions 3, 5 and 9 are three rules, each over noisy data, and each settles a
+Guidelines 3, 5 and 9 are three rules, each over noisy data, and each settles a
 slice. A model reading the passage can weigh all of it at once: the vowels, the
 words around it, the part of speech, what Sefaria picked. The rules then stop
 being rules and become what the model is shown.
@@ -363,7 +363,7 @@ tokens for vowelled Hebrew.
 The money is small. What it would take is mostly the checking:
 
 1. **A test set we already have.** Where Jastrow quotes a passage under one
-   entry, it says which entry is meant there (Decision 5): about 23,000
+   entry, it says which entry is meant there (Guideline 5): about 23,000
    occurrences. The model's answers can be scored against those, by spelling,
    before anyone reads anything.
 2. **A pilot.** 200 segments through Haiku and through Opus, scored against
@@ -374,8 +374,8 @@ The money is small. What it would take is mostly the checking:
    Neither the models nor I can stand in for that.
 
 What it does not change: **it cannot find an entry the list lacks.** For the 22% the list misses
-  (Decision 8), the model could choose among entries proposed by taking letters
-  off, which is Decision 8c with a reader in place of the rule. That is a
+  (Guideline 8), the model could choose among entries proposed by taking letters
+  off, which is Guideline 8c with a reader in place of the rule. That is a
   second step, scored the same way.
 
 **Without the word list.** The model can also work from Jastrow alone. It reads
@@ -388,7 +388,7 @@ definitions, as above. This differs from the version above in three ways:
 - It needs nothing from the word list, so the program-made links (the first
   kind, the ones that are often wrong) never enter. The hand-picked entries
   could still be shown to it as a hint, or left out.
-- It reaches the 22% the list misses (Decision 8) in the same run, since the
+- It reaches the 22% the list misses (Guideline 8) in the same run, since the
   model names the dictionary form whether or not the list has the spelling.
 - It can fail in a way the list cannot: a dictionary form spelled or vowelled
   differently from Jastrow's headword finds nothing, and a model can name a
@@ -398,12 +398,12 @@ The test set from Jastrow's quotations serves both versions.
 
 Choices:
 
-- **10a. Keep the rules** (Decisions 3 to 5 and 9b) and stop there.
+- **10a. Keep the rules** (Guidelines 3 to 5 and 9b) and stop there.
 - **10b. Run the pilot first,** then decide on the whole run from its scores.
 - **10c. Rules first, model for what they leave open.** The rules settle 73%
   of occurrences cheaply; the model reads only the rest, about 400,000.
 
-**Decided: 10b,** on 2026-11-25, through Claude Code's own Haiku agents, which
+**Guideline: 10b,** on 2026-11-25, through Claude Code's own Haiku agents, which
 suit 200 segments but not 16,000 requests. Both versions ran on the same 200
 segments, and the version without the word list was not shown Sefaria's picks.
 
@@ -439,7 +439,7 @@ What this says:
   Hebrew and Aramaic entries of one word (אָמַר I for אֲמַר, לָא I for לֹא).
   Counted as right, that would give 95.7% with the list and 87.3% without. But
   not every pair of twins is one word: שְׁמַע I is "to hear", שְׁמַע II is "the
-  Shema". This is Decision 7b's question,
+  Shema". This is Guideline 7b's question,
   which entries belong together, met from the other side.
 - **Without the list, the model often names a neighbour of Jastrow's entry:**
   the Hebrew word where Jastrow has a separate Aramaic one (הֲלָכָה for
@@ -493,20 +493,20 @@ count as the verb.
 
 So the model gives a wrong meaning for about 4% of these hard words. What a
 reader would notice depends on the middle row: the search can treat the
-headings of one word as one entry, Decision 7b, and then those 41 are right.
+headings of one word as one entry, Guideline 7b, and then those 41 are right.
 
 The figure does not carry over to the whole Talmud. The test words lean to rare
 words; common words that the list gives several entries for are mostly pairs like אמר and
 לא, the middle row. A random draw from the whole Talmud, not from Jastrow's
 quotations, is what would measure it, and that is the reader's 100.
 
-### Decision 11. What next?
+### Guideline 11. What next?
 
 - **11a. Run the version with the word list over the whole Talmud.** The most
   accurate.
 - **11b. Run the version without the word list.** Seven points less accurate
   on the hard words, but it reaches the 17% the list lacks.
-- **11c. Settle which twins are one word first** (Decision 7b), then run
+- **11c. Settle which twins are one word first** (Guideline 7b), then run
   whichever version. Most of the model's mistakes are between twins, so this
   decides how much of what is left matters to a reader.
 - **11d. Have a reader of the Talmud judge 100 occurrences first,** as step 3
@@ -516,7 +516,7 @@ quotations, is what would measure it, and that is the reader's 100.
 My recommendation: 11d, then 11b. A reader's judgement is what the test set
 cannot give, and 11b reaches more words.
 
-**Decided: 11d, then 11b,** on 2026-11-25. The 100 are to be drawn from the
+**Guideline: 11d, then 11b,** on 2026-11-25. The 100 are to be drawn from the
 whole Talmud, so that they measure it.
 
 ### A random passage, word by word
@@ -571,7 +571,7 @@ read` writes them), for Danyel to judge.
 
 ### Before the full run: small words, and the lookup
 
-**Decided on 2026-11-27:** leave the commonest small words out, and fix the
+**Guideline since 2026-11-27:** leave the commonest small words out, and fix the
 lookup before the full run.
 
 **The small words** are `SMALL_WORDS` in `model-pilot.ts`: 81 spellings of
@@ -622,7 +622,7 @@ answer counts only while the entries it chose among are still the ones found.
 
 ### The full run
 
-**Decided on 2026-11-27:** through `claude -p` on Danyel's subscription, Haiku,
+**Guideline since 2026-11-27:** through `claude -p` on Danyel's subscription, Haiku,
 with the small words left out as above.
 
 `model-pilot.ts prepare-all` writes every segment holding a word the model is
@@ -641,7 +641,7 @@ other occurrence of the same vowelled word, and most of the rest is the model
 disagreeing with itself (דִּכְתִיב as כְּתַב 264 times and כָּתַב 213), not the
 word meaning something else.
 
-### Decision 12. One round, with the English in the question
+### Guideline 12. One round, with the English in the question
 
 The second round exists only because the version without the list does not see
 the entries. The English translation, which states the sense outright (שַׁפִּיר
@@ -661,7 +661,7 @@ round:
   and the forms that depend, go through 12a. For the whole Talmud that is about
   225 requests for the common forms and 700 for the rest.
 
-**Decided on 2026-11-28: pilot both** on the first pilot's 200 segments,
+**Guideline since 2026-11-28: pilot both** on the first pilot's 200 segments,
 scored against Jastrow's quotations beside the first pilot's answers:
 `model-pilot.ts prepare-english ~/data/torahmap/talmud/model-pilot <folder>`,
 then `model-answer.ts <folder>` (41 requests), then `score-english <folder>`.
@@ -685,71 +685,97 @@ left out of every version since the new ones do not ask them:
   answered "depends" for only 21 of 1,219 spellings.
 - In every version the largest error is an entry with the same letters as the
   right one, mostly Jastrow's Hebrew and Aramaic entries for one word. Whether
-  those count as one word for search (Decision 7b) decides most of what is
+  those count as one word for search (Guideline 7b) decides most of what is
   left.
 - 12b groups spellings by `pointedFold`, which drops the mappiq and the ׳
   mark, so לַה׳ "to the Lord" fell in with "to her". 41 of the 1,219 groups
   hold a second printed word, nearly all the same word with and without a
   dagesh; this does not account for 12b's lower score.
 
-### Decision 13. Settle the easy words first, and ask the model only about the rest
 
-Asking the model about every word of the Talmud pays for words that need no
-reading: most are a common form that is always the same word. So each word goes
+### Guideline 13. Settle the easy words first, and ask the model only about the rest
+
+Asking the model about every word pays for many words that need no reading.
+Settling those first buys two things. The first is consistency: the model files
+one word two ways (רַבִּי under רַבִּי and under רַב), and a word settled once
+cannot be. The second is volume: 12a on every passage would be roughly 270
+million tokens in, scaled from its share of the pilot. So each word goes
 through cheaper steps first, in this order, and reaches the model only if none
-settles it.
+settles it. All shares below are of all the Talmud's words.
 
-1. **Small words** (Decision 10's list): left out of the search, so never
-   tagged. 19% of words.
+1. **Small words** (the list in "Before the full run"): left out of the
+   search, so never tagged. 19.0% of words.
 2. **Words with one possible entry.** The entries are Sefaria's list for the
-   spelling and Jastrow looked up by the word itself, as in 12a; when there is
-   one, it is the answer.
-3. **A hand table of the commonest forms.** Leaving the small words out, the
-   top 100 vowelled forms hold 22.8% of the words, the top 500 41.2%, the top
-   1,000 50.5%. For each form, Claude reads its entries and a handful of its
-   passages with their English and writes down the entry, or "depends", with
-   a short note. The table is checked into the repo, so it can be read and
-   corrected. Decision 8b held that Claude's readings are not reliable enough
-   for hand entries; what answers that here is the check in step 6, not the
-   care taken.
+   spelling, without the entries only Sefaria's prefix program found (Guideline
+   3b, which 12a's candidate lists did not yet apply), and Jastrow looked up by
+   the word itself. When one is left, it is the answer. This is not safe on its
+   own: בָּרוּךְ "blessed" has only the entry "neck of an animal" in the list,
+   so the step is scored before it is trusted, and its commonest forms are read
+   as the table's are.
+3. **A table of the commonest forms that are left.** Before steps 1 and 2 take
+   their share, the top 100 forms that are not small words hold 18.5% of all
+   words, the top 500 33.4%, the top 1,000 40.9%; what they hold after step 2
+   is measured first. The full run's 604 batches already answer most of these
+   forms in context. Where its answers for a form agree almost always (in half of the run, 481
+   forms seen 20 times or more got the same answer at least 98% of the time,
+   compared by letters), that answer, looked up to its entry,
+   goes in the table. Claude reads only the forms where they disagree: their
+   entries and a handful of passages with their English, and writes down the
+   entry or "depends", with a short note. The table is checked into the repo,
+   so it can be read and corrected.
+
+   12b, one answer per spelling from five passages, trailed 12a and said
+   "depends" for only 21 of 1,219 spellings, so a table is likely to be too
+   sure of itself. It has to beat 12b on the same 200 segments before it grows
+   past 100 forms.
 4. **Rules on a neighboring word**, written by hand where a form depends but a
    neighbor settles it: a title (רַבִּי, רַב, רַבָּן, בַּר) before a name is the
    title, never "many" or "son". Counting pairs in the full run's answers found
-   few such rules (2–3% of words) because it had too little data and because the
-   model files one word two ways (רַבִּי under רַבִּי and under רַב), so these are
-   written, not learned.
+   few such rules (2–3% of words), because it had too little data and the
+   model's two filings of one word hid them, so these are written, not learned.
 5. **The model, one pass in context** (12a), for what is left. Each passage
    lists entries only for the words still open, so a request is mostly the
    passage itself.
 
-**What it is measured against.** Jastrow's quotations, as in the pilots,
-step by step: how many words each step settles and how often it is right.
-The full run's 604 batches are an answer key for the hand table only where
-they agree with it; where they disagree, the table is read again.
+Sefaria's picks (Guideline 4a) and the vowel match (9b) settle no word on their
+own here; they are shown as hints to Claude in step 3 and to the model in step
+5, since a pick is what reads דמי in שַׁפִּיר דָּמֵי as "to be dumb".
+
+**How each step is checked.** Every step is scored on the 200 segments of the
+first pilot against Jastrow's quotations, as the pilots were: how many words it
+settles and how often it is right. That includes step 2, whose single-entry
+words the pilots never scored. A table error repeats at every occurrence of its
+form, so the table is also judged by occurrence: Danyel reads a sample of the
+table's rows with a passage for each, and at the end a random 100 occurrences
+of the finished tagging are judged, as the reader's 100 were.
 
 **The order of work.**
 
-1. Decide 7b first: whether Jastrow's Hebrew and Aramaic entries for one word
-   (אָמַר I and אֲמַר) are one word for search. It is most of the error left in
-   every pilot version, and it changes what the table's answers are.
-2. Steps 1 and 2 as a script, with their share of words.
-3. The hand table for the top 100 forms. Danyel reads a sample of it; the next
-   400 follow only if the sample holds up.
-4. The neighbor rules found while writing the table.
-5. Step 5 on a sample, then on all that is left.
+1. Steps 1 and 2 as a script, scored, with their share of words; and, beside
+   it, settle 7b: whether Jastrow's Hebrew and Aramaic entries for one word
+   (אָמַר I and אֲמַר) are one word for search. 7b is most of the error left in
+   every pilot version and changes what the table's answers are, but not steps
+   1 and 2.
+2. The table for the 100 commonest forms left, scored against 12b on the 200
+   segments, and Danyel's sample. The next 400 follow only if both hold up.
+3. The neighbor rules found while writing the table.
+4. Step 5 on a sample, then on all that is left.
+5. The random 100 on the finished tagging.
 
-**Open:** how many words step 2 settles beyond the 30.6% the list alone
-gives; how many of the top forms "depend"; whether 500 forms is where the
-table stops paying.
+**Open:** how many words step 2 settles and how often it is right; how many of
+the top forms "depend"; how many words reach step 5; whether 500 forms is
+where the table stops paying.
 
 ## The plan
 
-1. Tag every word through Decision 13's steps, in one file keyed by
-   occurrence, beside a list of entries.
+1. Tag every word through Guideline 13's steps. Most words are settled by
+   their form, so the file links forms to entries and lists the occurrences
+   that differ, beside a list of entries; its size is measured once the steps
+   have run.
 2. The Talmud gets its own dictionary search through the slot the Tanakh's
    uses (`ExtraMode` in `packages/search/src/extraMode.ts`), with no change to
    the shared search.
-3. Look at it with real words, then decide 6c and 7c.
+3. Look at it with real words, then settle 6c and 7c.
 
 ## Other uses of the same data, later
 
@@ -766,6 +792,6 @@ Both wanted, neither started:
 
 - How often Sefaria's picks are wrong in context. A sample drawn by spelling
   rather than by occurrence, judged by a reader of the Talmud, would say.
-- How often Decision 3b drops a right entry.
+- How often Guideline 3b drops a right entry.
 - With 9b, how often the vowels choose wrong.
 - Whether an entry with no language note in Jastrow is Hebrew.
