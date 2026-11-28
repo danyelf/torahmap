@@ -700,8 +700,7 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
     if (event.type === 'choose' && frame.open === 'goto' && !phone) goToPanel.focus();
   }
 
-  // Tabbing out of the menu closes it. A click elsewhere moves focus to nothing, and the map
-  // closes it then.
+  // Tab out of the menu closes it. A click elsewhere moves focus to nothing; the map closes it then.
   droppedMenu.addEventListener('focusout', (e) => {
     const to = e.relatedTarget as Node | null;
     if (frame.menu && to && !droppedMenu.contains(to) && to !== menuToggle) {

@@ -9,6 +9,7 @@ import { colorToCss } from '@torahmap/utils';
 import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { SEARCH_BOX_ID } from '@torahmap/shell/app/search.ts';
+import { actAsButton } from '@torahmap/shell/keys.ts';
 import type { ExtraMode } from './extraMode.ts';
 import type { SearchLanguage } from './language.ts';
 import {
@@ -101,8 +102,7 @@ export function mountTermRows<X>(
   const labelOf = (mode: string) => (mode === extra?.id ? extra.label : mode);
   const modeOf = host.modeOf;
 
-  // The row just added, by Enter or + add a word, until the reader leaves it: Escape there backs
-  // out of adding it.
+  // The row just added, until the reader leaves it.
   let adding: string | null = null;
 
   const onAddClick = () => {
@@ -199,13 +199,7 @@ export function mountTermRows<X>(
     // Click, never hover: hover does not exist on touch, and a control that
     // appears under the pointer is a control you cannot aim at.
     summary.addEventListener('click', () => openRow(term.id));
-    summary.setAttribute('role', 'button');
-    summary.tabIndex = 0;
-    summary.addEventListener('keydown', (e) => {
-      if (e.target !== summary || (e.key !== 'Enter' && e.key !== ' ')) return;
-      e.preventDefault();
-      openRow(term.id);
-    });
+    actAsButton(summary, 0);
 
     summary.appendChild(makeSwatch());
 
@@ -361,18 +355,15 @@ export function mountTermRows<X>(
     extra?.renderBody?.(body, term, modeOf(term) === extra.id, x, (change) => host.edit(change));
   }
 
-  /**
-   * Enter adds a row for another word, as + add a word does; Escape in a row just added backs out
-   * of it, back to the word before; ↓ goes down into the list.
-   */
   function onTermKey(e: KeyboardEvent, id: string, input: HTMLInputElement): void {
-    if (e.isComposing) return;
+    // Safari sends the Enter that ends a composition with keyCode 229 and isComposing false.
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Enter') {
       if (!input.value.trim() || !addTermButton || addTermButton.disabled) return;
       e.preventDefault();
       onAddClick();
     } else if (e.key === 'Escape' && adding === id) {
-      // Not the map's Escape too, which would close the panel.
+      // The map's Escape would close the panel.
       e.stopPropagation();
       adding = null;
       const list = host.terms();

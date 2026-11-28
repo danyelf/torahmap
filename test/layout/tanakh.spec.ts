@@ -300,6 +300,21 @@ test('the menu closes when Tab leaves it', async ({ page }) => {
   await expect(menu).toBeHidden();
 });
 
+test("Tab in a popup word's menu closes it, back to the word", async ({ page }) => {
+  desktopOnly('a keyboard');
+  await openMap(page, 'verse=Genesis.30.11');
+  const word = page.locator('#popup .popup-word').first();
+  await word.focus();
+  await expect(async () => {
+    if (await page.locator('.word-menu').count()) await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.word-menu-choice').first()).toBeFocused({ timeout: 500 });
+  }).toPass();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.word-menu')).toHaveCount(0);
+  await expect(word).toBeFocused();
+});
+
 test('↓ in the search box walks the hits, pinning each', async ({ page }) => {
   desktopOnly('a keyboard');
   await openMap(page, `search=${ABRAHAM}`);

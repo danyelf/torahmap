@@ -249,4 +249,11 @@ describe('words in the popup from the keyboard', () => {
     const again = show();
     expect(document.activeElement).toBe(again[1]);
   });
+
+  it('let go of focus when clicked with the mouse, leaving the arrows to the map', () => {
+    const words = show();
+    words[1].focus();
+    words[1].dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(document.activeElement).not.toBe(words[1]);
+  });
 });

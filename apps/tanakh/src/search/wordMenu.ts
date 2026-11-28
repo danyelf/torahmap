@@ -15,7 +15,7 @@ export interface WordMenuOptions {
   /** What the verse supports: usually one, sometimes a few, sometimes none. */
   meanings: Meaning[];
   anchor: HTMLElement;
-  /** The anchor as drawn now, which choosing can replace. */
+  /** The anchor as drawn now; choosing can draw it again. */
   findAnchor?: () => HTMLElement | null;
   paletteFull: boolean;
   /** A reading of the word, or null for the written form itself. */
@@ -33,7 +33,7 @@ let open: HTMLElement | null = null;
 let dismiss: ((event: MouseEvent | KeyboardEvent) => void) | null = null;
 let goStale: (() => void) | null = null;
 let onClose: (() => void) | null = null;
-/** The word the menu was opened on from the keyboard, which focus goes back to. */
+/** Where focus goes back to, when the menu was opened from the keyboard. */
 let returnTo: (() => HTMLElement | null) | null = null;
 
 export function closeWordMenu(): void {
@@ -169,12 +169,6 @@ export function openWordMenu(options: WordMenuOptions): void {
     returnTo = () => (anchor.isConnected ? anchor : (findAnchor?.() ?? null));
     menu.querySelector<HTMLElement>('.word-menu-choice:not(:disabled)')?.focus();
   }
-  // Tabbing out of the menu closes it.
-  menu.addEventListener('focusout', (e) => {
-    const to = e.relatedTarget as Node | null;
-    if (to && !menu.contains(to)) closeWordMenu();
-  });
-
   const { width, height } = menu.getBoundingClientRect();
   const goesBelow = height <= roomBelow || (height > roomAbove && roomBelow >= roomAbove);
   const room = goesBelow ? roomBelow : roomAbove;
@@ -184,10 +178,16 @@ export function openWordMenu(options: WordMenuOptions): void {
 
   // A menu that cannot be dismissed is worse than no menu: the reader who did
   // not mean to click has to be able to get back to exactly where they were.
+  // Tab closes it too, back to the word: as the last thing on the page, the menu has nowhere to
+  // Tab on to.
   dismiss = (event) => {
-    if (event instanceof KeyboardEvent && event.key !== 'Escape') return;
+    if (event instanceof KeyboardEvent && event.key !== 'Escape' && event.key !== 'Tab') return;
+    if (event instanceof KeyboardEvent && event.key === 'Tab') {
+      if (!menu.contains(event.target as Node)) return;
+      event.preventDefault();
+    }
     if (event instanceof MouseEvent && menu.contains(event.target as Node)) return;
-    // Escape closes the menu alone, not the map's Escape too, which would unpin the verse.
+    // The map's Escape would unpin the verse too.
     if (event instanceof KeyboardEvent) event.stopPropagation();
     closeWordMenu();
   };

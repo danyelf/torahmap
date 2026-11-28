@@ -5,6 +5,7 @@ import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
 import type { SearchResult, Snippet } from './textIndex.ts';
 import { colorIndexAt, type SearchTerm } from './terms.ts';
 import { markRange } from './highlight.ts';
+import { actAsButton } from '@torahmap/shell/keys.ts';
 
 /** Everything one pass of the list needs to know. */
 export interface ResultsView {
@@ -37,8 +38,7 @@ export interface ResultRow {
 export function resultRow(row: ResultRow): HTMLDivElement {
   const div = document.createElement('div');
   div.className = 'search-result';
-  div.setAttribute('role', 'button');
-  div.tabIndex = -1;
+  actAsButton(div, -1);
 
   const refDiv = document.createElement('div');
   refDiv.className = 'ref';
@@ -63,11 +63,6 @@ export function resultRow(row: ResultRow): HTMLDivElement {
   div.appendChild(snippetDiv);
 
   div.addEventListener('click', row.onSelect);
-  div.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault();
-    row.onSelect();
-  });
 
   return div;
 }
@@ -120,10 +115,7 @@ export function createResultsList<T>(): ResultsList<T> {
   let renderedCount = 0;
   let scrollHandler: (() => void) | null = null;
 
-  /**
-   * The list is one stop in the tab order, on the row last moved to; ↓ and ↑ move along it and
-   * show each row as a click would.
-   */
+  /** The list is one tab stop, at the row last moved to, which is shown as a click shows it. */
   function moveTo(container: HTMLDivElement, row: HTMLElement): void {
     for (const other of container.querySelectorAll<HTMLElement>('.search-result[tabindex="0"]')) {
       other.tabIndex = -1;
@@ -135,18 +127,12 @@ export function createResultsList<T>(): ResultsList<T> {
 
   function onKey(container: HTMLDivElement, e: KeyboardEvent): void {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const rows = [...container.querySelectorAll<HTMLElement>('.search-result')];
-    const at = rows.indexOf(e.target as HTMLElement);
-    if (at === -1) return;
+    const row = e.target as HTMLElement;
+    if (!row.classList.contains('search-result')) return;
     e.preventDefault();
-    if (e.key === 'ArrowDown' && at === rows.length - 1) {
-      appendResultsBatch(container);
-      rows.push(
-        ...[...container.querySelectorAll<HTMLElement>('.search-result')].slice(rows.length),
-      );
-    }
-    const next = rows[at + (e.key === 'ArrowDown' ? 1 : -1)];
-    if (next) moveTo(container, next);
+    if (e.key === 'ArrowDown' && !row.nextElementSibling) appendResultsBatch(container);
+    const next = e.key === 'ArrowDown' ? row.nextElementSibling : row.previousElementSibling;
+    if (next?.classList.contains('search-result')) moveTo(container, next as HTMLElement);
   }
 
   function appendResultsBatch(container: HTMLDivElement): void {

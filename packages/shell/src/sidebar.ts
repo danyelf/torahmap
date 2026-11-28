@@ -5,6 +5,7 @@ import type { MapItem, ScreenPoint, Viewport } from '@torahmap/engine';
 import { ENGLISH, HEBREW, type TextLanguage } from './language.ts';
 import type { PopupActions, ToolOnMap } from './overlays/types.ts';
 import { textWords, wrapWordsInFragment } from './textWords.ts';
+import { actAsButton } from './keys.ts';
 import { combineMarks } from './textMarks.ts';
 import { insertReferences, linkStretches, type TextLink, type TextReference } from './textLinks.ts';
 import type { TextRange } from '@torahmap/utils';
@@ -57,19 +58,18 @@ export function setWordClickHandler<I extends MapItem>(
 }
 
 /**
- * The words are one stop in the tab order. A word drawn in several pieces, split by a mark, is
- * reached at its first; ← and → walk the words in reading order, and Enter clicks one.
+ * The words are one tab stop, reached at a word's first piece when a mark splits it; ← and → walk
+ * them in reading order. `focused` names the word to keep focus on, drawn again.
  */
 function makeWordsFocusable(container: HTMLElement, focused: string | undefined): void {
   const firsts = new Map<string, HTMLElement>();
   for (const span of container.querySelectorAll<HTMLElement>('.popup-word')) {
-    if (firsts.has(span.dataset.wordIndex!)) continue;
-    firsts.set(span.dataset.wordIndex!, span);
-    span.setAttribute('role', 'button');
-    span.tabIndex = firsts.size === 1 ? 0 : -1;
+    const index = span.dataset.wordIndex!;
+    if (firsts.has(index)) continue;
+    firsts.set(index, span);
+    actAsButton(span, firsts.size === 1 ? 0 : -1);
   }
   const words = [...firsts.values()];
-  // Drawn again under the keyboard, as when a file lands, the popup keeps focus on its word.
   const refocus = focused === undefined ? undefined : firsts.get(focused);
   if (refocus) {
     words[0].tabIndex = -1;
@@ -79,14 +79,8 @@ function makeWordsFocusable(container: HTMLElement, focused: string | undefined)
   const rtl = getComputedStyle(container).direction === 'rtl';
   container.onkeydown = (e) => {
     const at = words.indexOf(e.target as HTMLElement);
-    if (at === -1) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      words[at].click();
-      return;
-    }
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    // Not the map's arrows too, which would step to the next verse.
+    if (at === -1 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    // The map's arrows would step to the next verse.
     e.preventDefault();
     e.stopPropagation();
     const next = words[at + ((e.key === 'ArrowLeft') === rtl ? 1 : -1)];
@@ -109,6 +103,8 @@ function attachWordClicks(
   container.onclick = (event) => {
     const span = (event.target as HTMLElement)?.closest?.('.popup-word');
     if (!(span instanceof HTMLElement)) return;
+    // A mouse click focuses the word too; let go, so the arrows stay the map's.
+    if (event.detail > 0) span.blur();
 
     const index = Number(span.dataset.wordIndex);
     const word = words[index];
@@ -347,9 +343,11 @@ export function updateSidebar<I extends MapItem>(
     const container = hebrew as HTMLElement;
     container.onclick = null;
     container.onkeydown = null;
-    const focusedWord = container.contains(document.activeElement)
-      ? (document.activeElement as HTMLElement).dataset.wordIndex
-      : undefined;
+    const focusedWord =
+      container.dataset.itemId === item.id && container.contains(document.activeElement)
+        ? (document.activeElement as HTMLElement).dataset.wordIndex
+        : undefined;
+    container.dataset.itemId = item.id;
     if (!text.hebrew) {
       container.replaceChildren();
     } else {
