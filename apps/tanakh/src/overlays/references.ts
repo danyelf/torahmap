@@ -3,6 +3,8 @@ import {
   type Color,
   type ColorStop,
   colorToCss,
+  oklchToRgb,
+  rgbToOklch,
   scale,
   LOG,
   memoByValueAndKey,
@@ -12,6 +14,7 @@ import type { TanakhIdentity } from '../types.ts';
 import { axisStrip, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
+import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
 
 const HEATMAP_STOPS: ColorStop[] = [
@@ -25,9 +28,6 @@ const HEATMAP_STOPS: ColorStop[] = [
 // A verse no one has linked to sits one shade above the background: a hint of
 // where the verse is, not a count.
 const NEVER_LINKED = MAP_BACKGROUND.map((c) => c + 0.01) as Color;
-
-// A commentator's layer shows only whether they comment on a verse, in the top of the palette.
-const COMMENTED = HEATMAP_STOPS[HEATMAP_STOPS.length - 1].color;
 
 /** How each category reads after "42 references in …". */
 const WHERE: Record<string, string> = {
@@ -53,6 +53,8 @@ interface VerseReferences {
   categories: Record<string, number>;
   /** Which of `COMMENTATORS` comment on the verse; absent when none do. */
   commentators?: string[];
+  /** Which of `COMMENTATORS` cite the verse only while writing on another. */
+  citedBy?: string[];
 }
 
 /** { [book]: { [chapter]: { [verse]: VerseReferences } } } */
@@ -72,8 +74,21 @@ function isCommentator(category: string): category is Commentator {
   return (COMMENTATORS as readonly string[]).includes(category);
 }
 
-function comments(entry: VerseReferences | undefined, commentator: Commentator): boolean {
-  return entry?.commentators?.includes(commentator) ?? false;
+/**
+ * Each commentator draws in a search term's color: full where they comment on a verse, darker and
+ * duller where they only cite it while writing on another.
+ */
+function commentatorColors(commentator: Commentator): { comments: Color; cites: Color } {
+  const comments = TERM_PALETTE[COMMENTATORS.indexOf(commentator)];
+  const { l, c, h } = rgbToOklch(comments);
+  return { comments, cites: oklchToRgb(l * 0.6, c * 0.6, h) };
+}
+
+function commentatorColorAt(entry: VerseReferences | undefined, commentator: Commentator): Color {
+  const colors = commentatorColors(commentator);
+  if (entry?.commentators?.includes(commentator)) return colors.comments;
+  if (entry?.citedBy?.includes(commentator)) return colors.cites;
+  return NEVER_LINKED;
 }
 
 function countIn(entry: VerseReferences | undefined, category: string): number {
@@ -104,7 +119,7 @@ function referencesColorAt(
   category: string,
 ): Color | null {
   const entry = entryAt(data, verse);
-  if (isCommentator(category)) return comments(entry, category) ? COMMENTED : NEVER_LINKED;
+  if (isCommentator(category)) return commentatorColorAt(entry, category);
   const count = countIn(entry, category);
   if (count === 0) return NEVER_LINKED;
   return scaleFor(data, category).scale.colorOf(count);
@@ -184,10 +199,12 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
       return;
     }
     if (isCommentator(settings.category)) {
+      const colors = commentatorColors(settings.category);
       container.replaceChildren(
         ...swatchList([
-          { color: COMMENTED, name: `${settings.category} comments` },
-          { color: NEVER_LINKED, name: 'No comment' },
+          { color: colors.comments, name: `${settings.category} comments` },
+          { color: colors.cites, name: 'Cites it in passing' },
+          { color: NEVER_LINKED, name: 'Neither' },
         ]),
       );
       return;
@@ -207,7 +224,11 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
 
   summary(settings, data) {
     if (isCommentator(settings.category)) {
-      return { detail: settings.category, colors: [colorToCss(COMMENTED)] };
+      const colors = commentatorColors(settings.category);
+      return {
+        detail: settings.category,
+        colors: [colorToCss(colors.comments), colorToCss(colors.cites)],
+      };
     }
     return {
       detail: settings.category === 'total' ? undefined : settings.category,
@@ -220,7 +241,9 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     if (!entry) return null;
     if (isCommentator(settings.category)) {
       const name = settings.category;
-      return comments(entry, name) ? `${name} comments here` : `no comment by ${name}`;
+      if (entry.commentators?.includes(name)) return `${name} comments here`;
+      if (entry.citedBy?.includes(name)) return `${name} cites this in passing`;
+      return `no comment by ${name}`;
     }
     const count = countIn(entry, settings.category);
     const counted =

@@ -677,7 +677,21 @@ describe('Commentary Overlay', () => {
       testData.Genesis['1']['1'].commentators = ['Rashi', 'Ramban'];
       testData.Genesis['1']['2'].commentators = ['Rashi'];
       testData.Exodus['1']['1'].commentators = ['Ramban'];
+      testData.Exodus['1']['2'].citedBy = ['Rashi'];
       referencesOverlay.setData({ counts: testData });
+    });
+
+    it('draws a verse they only cite apart from one they comment on and one they pass over', () => {
+      const colors = [testVerses[0], testVerses[5], testVerses[4]].map(rashiOn);
+      expect(new Set(colors.map(String)).size).toBe(3);
+    });
+
+    it('each draw in a color of their own', () => {
+      const colors = COMMENTATORS.map((name) => {
+        referencesOverlay.restore({ category: name });
+        return String(referencesOverlay.summary().colors);
+      });
+      expect(new Set(colors).size).toBe(COMMENTATORS.length);
     });
 
     it('draws every verse they comment on alike, however many links it has', () => {
@@ -698,16 +712,21 @@ describe('Commentary Overlay', () => {
       expect(referencesOverlay.getHoverInfo(testVerses[0])).not.toEqual(
         referencesOverlay.getHoverInfo(testVerses[1]),
       );
+      referencesOverlay.restore({ category: 'Rashi' });
+      const hovers = [testVerses[0], testVerses[5], testVerses[4]].map((v) =>
+        referencesOverlay.getHoverInfo(v),
+      );
+      expect(new Set(hovers).size).toBe(3);
     });
 
-    it('keys its two colors in the legend and names the commentator in the summary', () => {
+    it('keys its three colors in the legend and names the commentator in the summary', () => {
       referencesOverlay.restore({ category: 'Rashi' });
       const legend = document.createElement('div');
       referencesOverlay.renderLegend(legend);
-      expect(legend.querySelectorAll('.legend-row')).toHaveLength(2);
+      expect(legend.querySelectorAll('.legend-row')).toHaveLength(3);
       expect(referencesOverlay.summary()).toEqual({
         detail: 'Rashi',
-        colors: [colorToCss(rashiOn(testVerses[0]) as Color)],
+        colors: [testVerses[0], testVerses[5]].map((v) => colorToCss(rashiOn(v) as Color)),
       });
     });
 

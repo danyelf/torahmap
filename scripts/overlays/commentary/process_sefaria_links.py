@@ -343,33 +343,41 @@ def corrections_applied() -> list[tuple[str, tuple[str, int, int], int, int]]:
 COMMENTATORS = ("Rashi", "Ramban", "Ibn Ezra", "Radak", "Abarbanel")
 
 
-def commentator_of(work: str, export_shelf: str, connection: str) -> str | None:
-    """The commentator whose comment on a verse this link is, or None.
+def commentator_of(work: str, export_shelf: str, connection: str,
+                   verse_book: str) -> tuple[str, bool] | None:
+    """Which of COMMENTATORS this link is from, and whether it is their comment
+    on the verse; None when it is from none of them.
 
-    A comment is a `commentary` link from the commentator's work on a book of
-    the Tanakh, which the export files under Tanakh: "Rashi on Genesis",
-    "Abarbanel on Torah, Exodus". Rashi on the Talmud and Abarbanel on the
-    Guide for the Perplexed are commentaries too, but not on a verse's book.
-    Ibn Ezra's short commentary on Exodus, "Ibn Ezra HaKatzar on Exodus", is
-    his.
+    The link is from a commentator when it is from their commentary on a book
+    of the Tanakh, which the export files under Tanakh: "Rashi on Genesis",
+    "Abarbanel on Torah, Exodus", "Ibn Ezra HaKatzar on Exodus" (his short
+    commentary). Rashi on the Talmud and Abarbanel on the Guide for the
+    Perplexed are commentaries too, but not on a verse.
+
+    It is a comment on the verse when it is a `commentary` link from the
+    commentary on the verse's own book. Anything else is a citation in passing:
+    Ibn Ezra on Psalms 10:3 reaching for I Kings 21:13, which Sefaria types as
+    `commentary` all the same.
     """
-    if connection.strip() != "commentary" or export_shelf.strip() != "Tanakh":
+    if export_shelf.strip() != "Tanakh":
         return None
     for name in COMMENTATORS:
-        if work.startswith((name + " on ", name + " HaKatzar on ")):
-            return name
+        for prefix in (name + " on ", name + " HaKatzar on "):
+            if work.startswith(prefix):
+                on = {part.strip() for part in work[len(prefix):].split(",")}
+                return name, connection.strip() == "commentary" and verse_book in on
     return None
 
 
 def process_file(filepath: Path) -> tuple[dict, dict]:
-    """Process a single links CSV file: the counts by category, and who of
-    COMMENTATORS comments on each verse."""
+    """Process a single links CSV file: the counts by category, and which of
+    COMMENTATORS comment on or cite each verse."""
     global seen_link_pairs
 
     # verse_counts[book][chapter][verse][category] = count
     verse_counts = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(int))))
-    # commented[book][chapter][verse] = {commentator, ...}
-    commented = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
+    # commented[book][chapter][verse][commentator] = whether any link is a comment
+    commented = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
     duplicates_skipped = 0
     index = shelves()
 
@@ -402,10 +410,12 @@ def process_file(filepath: Path) -> tuple[dict, dict]:
                 verse_refs = parse_verse_refs(verse_side)
                 if not verse_refs:
                     continue
-                commentator = commentator_of(other_work, other_category, connection)
-                if commentator is not None:
-                    for book, chapter, verse in verse_refs:
-                        commented[book][chapter][verse].add(commentator)
+                for book, chapter, verse in verse_refs:
+                    found = commentator_of(other_work, other_category, connection, book)
+                    if found is not None:
+                        name, comment = found
+                        names = commented[book][chapter][verse]
+                        names[name] = names.get(name, False) or comment
                 shelf = resolve_shelf(other_work, other_category, index)
                 bucket = link_bucket(shelf, connection)
                 if bucket is None:
@@ -440,7 +450,7 @@ def merge_counts(target: dict, source: dict):
 def main():
     global seen_link_pairs
     all_counts = {}
-    all_commented: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
+    all_commented: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
 
     # Reset seen pairs
     seen_link_pairs = set()
@@ -469,7 +479,9 @@ def main():
         for book, chapters in commented.items():
             for chapter, verses in chapters.items():
                 for verse, names in verses.items():
-                    all_commented[book][chapter][verse] |= names
+                    merged = all_commented[book][chapter][verse]
+                    for name, comment in names.items():
+                        merged[name] = merged.get(name, False) or comment
 
     print(f"\nTotal unique link pairs processed: {len(seen_link_pairs)}")
 
@@ -494,8 +506,12 @@ def main():
                 entry = {"total": total, "categories": dict(categories)}
                 # Apart from the categories, so `total` counts each link once.
                 names = all_commented[book][chapter][verse]
-                if names:
-                    entry["commentators"] = [n for n in COMMENTATORS if n in names]
+                comments = [n for n in COMMENTATORS if names.get(n) is True]
+                cites = [n for n in COMMENTATORS if names.get(n) is False]
+                if comments:
+                    entry["commentators"] = comments
+                if cites:
+                    entry["citedBy"] = cites
                 output[book][str(chapter)][str(verse)] = entry
 
     # Write output
@@ -541,15 +557,17 @@ def main():
         if bucket not in by_bucket:
             print(f"  {'0':>9}  {bucket}   <- nothing landed here, check why")
 
-    print("\nVerses and books each commentator comments on:")
+    print("\nVerses each commentator comments on, books they comment on, verses they only cite:")
     for name in COMMENTATORS:
+        entries = [entry for chapters in output.values()
+                   for verses_ in chapters.values() for entry in verses_.values()]
         books = {b for b, chapters in all_commented.items()
-                 for verses in chapters.values() for names in verses.values() if name in names}
-        verses = sum(name in entry.get("commentators", ())
-                     for chapters in output.values()
-                     for verses_ in chapters.values() for entry in verses_.values())
-        flag = "   <- nothing landed here, check why" if verses == 0 else ""
-        print(f"  {verses:>9,}  {len(books):>2}  {name}{flag}")
+                 for verses_ in chapters.values() for names in verses_.values()
+                 if names.get(name) is True}
+        verses = sum(name in entry.get("commentators", ()) for entry in entries)
+        cited = sum(name in entry.get("citedBy", ()) for entry in entries)
+        flag = "   <- nothing landed here, check why" if verses == 0 or cited == 0 else ""
+        print(f"  {verses:>9,}  {len(books):>2}  {cited:>7,}  {name}{flag}")
 
     # Sample: Exodus 23:5
     if "Exodus" in output and "23" in output["Exodus"] and "5" in output["Exodus"]["23"]:

@@ -339,24 +339,28 @@ def test_a_correction_that_matches_nothing_reports_no_links(tmp_path, monkeypatc
     assert corrections_applied() == [("Piled Up", ("Numbers", 33, 1), 0, 2)]
 
 
-# Who comments on a verse, for the commentators offered one at a time.
+# Who comments on or cites a verse, for the commentators offered one at a time.
 
 
 @pytest.mark.parametrize(
-    "work, export_shelf, connection, expected",
+    "work, export_shelf, connection, verse_book, expected",
     [
-        ("Rashi on Genesis", "Tanakh", "commentary", "Rashi"),
-        ("Abarbanel on Torah, Exodus", "Tanakh", "commentary", "Abarbanel"),
-        ("Ibn Ezra on Isaiah, Prelude", "Tanakh", "commentary", "Ibn Ezra"),
-        ("Ibn Ezra HaKatzar on Exodus", "Tanakh", "commentary", "Ibn Ezra"),
-        # Citing a verse while writing on another is not a comment on it.
-        ("Ramban on Genesis", "Tanakh", "quotation", None),
+        ("Rashi on Genesis", "Tanakh", "commentary", "Genesis", ("Rashi", True)),
+        ("Abarbanel on Torah, Exodus", "Tanakh", "commentary", "Exodus", ("Abarbanel", True)),
+        ("Ibn Ezra on Isaiah, Prelude", "Tanakh", "commentary", "Isaiah", ("Ibn Ezra", True)),
+        ("Ibn Ezra HaKatzar on Exodus", "Tanakh", "commentary", "Exodus", ("Ibn Ezra", True)),
+        # Citing a verse while writing on another.
+        ("Ramban on Genesis", "Tanakh", "quotation", "Genesis", ("Ramban", False)),
+        ("Ibn Ezra on Genesis", "Tanakh", "", "I Kings", ("Ibn Ezra", False)),
+        # Typed as commentary, but from his commentary on another book.
+        ("Ibn Ezra on Psalms", "Tanakh", "commentary", "I Kings", ("Ibn Ezra", False)),
         # A commentary on something other than a book of the Tanakh.
-        ("Rashi on Sanhedrin", "Talmud", "commentary", None),
-        ("Abarbanel on Guide for the Perplexed, Part 1", "Jewish Thought", "commentary", None),
+        ("Rashi on Sanhedrin", "Talmud", "commentary", "Genesis", None),
+        ("Abarbanel on Guide for the Perplexed, Part 1", "Jewish Thought", "commentary",
+         "Genesis", None),
         # Someone else writing on Rashi.
-        ("Siftei Chakhamim, Genesis", "Tanakh", "commentary", None),
+        ("Siftei Chakhamim, Genesis", "Tanakh", "commentary", "Genesis", None),
     ],
 )
-def test_commentator_of(work, export_shelf, connection, expected):
-    assert commentator_of(work, export_shelf, connection) == expected
+def test_commentator_of(work, export_shelf, connection, verse_book, expected):
+    assert commentator_of(work, export_shelf, connection, verse_book) == expected

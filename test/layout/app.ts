@@ -200,7 +200,7 @@ export const STATES: State[] = [
   },
   {
     name: 'explore-commentator',
-    link: 'overlay=references&category=Rashi',
+    link: 'overlay=references&category=Ibn+Ezra',
     then: (page) => viaMenu(page, 'overlay'),
     shown: ['#overlay-select', '#category-select', '#map-legend'],
   },

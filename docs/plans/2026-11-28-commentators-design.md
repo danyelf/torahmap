@@ -81,7 +81,7 @@ A is the simplest that does what was decided; B and C buy only the look of nesti
   count; it can't import TypeScript, so it keeps its own list, and a test that the shipped data
   is valid checks that every commentator the menu offers has counts in `counts.json` (and the
   reverse). That test fails only when the two lists drift.
-- **Overlay.** A verse a commentator comments on draws in one color.
+- **Overlay.** A verse a commentator comments on draws in their color (see decision 4).
   One they pass over draws as the existing "never linked" shade, so silence looks like silence.
 - **Hover.** "Rashi comments here" / "no comment by Rashi", in place of "… references in …".
 - **Description.** One clause in the overlay's description saying a single commentator can be
@@ -97,22 +97,26 @@ whether the overlay's unit tests get a commentator case (they should).
 3. A commentator's layer shows only whether they comment on a verse, not how much: one color
    for a verse they comment on, the unlinked shade for one they pass over. So `counts.json`
    stores, for each verse, the list of the five who comment on it rather than a count each.
+4. Each commentator draws in their own color, a search term's (Rashi the first, Abarbanel the
+   last), with a darker, duller shade of it for a verse they only cite in passing: a link from
+   their commentary on another book, or one Sefaria does not type as a comment. Ibn Ezra on
+   Psalms 10:3 reaching for I Kings 21:13 is one. A verse they both comment on and cite takes the
+   full color. `counts.json` lists those who only cite a verse as `citedBy`.
 
 ## As built
 
 Each commentator's verses and books, from the September 2026 export:
 
-| commentator | verses | books |
-|---|---:|---:|
-| Rashi | 14,804 | 39 |
-| Radak | 11,357 | 25 |
-| Ibn Ezra | 10,823 | 30 |
-| Abarbanel | 4,025 | 26 |
-| Ramban | 2,592 | 6 |
+| commentator | verses commented on | books | verses only cited |
+|---|---:|---:|---:|
+| Rashi | 14,804 | 39 | 1,779 |
+| Radak | 11,357 | 25 | 1,236 |
+| Ibn Ezra | 10,821 | 29 | 2,394 |
+| Abarbanel | 4,025 | 26 | 3,332 |
+| Ramban | 2,592 | 6 | 5,062 |
 
 Against the table on the issue: Abarbanel gains his five Torah books, which Sefaria titles
 "Abarbanel on Torah, Genesis"; Ibn Ezra gains his short commentary on Exodus ("Ibn Ezra
-HaKatzar on Exodus") and one verse of I Kings that Sefaria links as a comment from another of his
-commentaries. Rashi matches exactly; Radak and Ramban differ by one or two verses.
+HaKatzar on Exodus"). Rashi matches exactly; Radak and Ramban differ by one or two verses.
 
-`counts.json` grows from 2.72 MB to 3.46 MB, or from 301 KB to 332 KB gzipped.
+`counts.json` grows from 2.72 MB to 3.72 MB, or from 301 KB to 378 KB gzipped.
