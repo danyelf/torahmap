@@ -26,7 +26,7 @@ describe('URL Parameter Security Validation', () => {
     });
 
     it('rejects category parameter with HTML tags, falling back to the default', () => {
-      const state = readLink('?overlay=commentary&category=<img src=x>', keys);
+      const state = readLink('?overlay=references&category=<img src=x>', keys);
       expect(state.overlayParams.category).toBe('total');
     });
 
@@ -130,7 +130,7 @@ describe('URL Parameter Security Validation', () => {
 
   describe('Overlay Name Validation', () => {
     it('accepts valid overlay names', () => {
-      const validOverlays = ['commentary', 'trop', 'search'];
+      const validOverlays = ['references', 'trop', 'search'];
       validOverlays.forEach((overlay) => {
         const state = readLink(`?overlay=${overlay}`, keys);
         expect(state.overlay).toBe(overlay);
@@ -184,7 +184,7 @@ describe('URL Parameter Security Validation', () => {
       ];
       validCategories.forEach((category) => {
         const state = readLink(
-          `?overlay=commentary&category=${encodeURIComponent(category)}`,
+          `?overlay=references&category=${encodeURIComponent(category)}`,
           keys,
         );
         expect(state.overlayParams.category).toBe(category);
@@ -192,13 +192,13 @@ describe('URL Parameter Security Validation', () => {
     });
 
     it('rejects category with special characters, falling back to the default', () => {
-      const state = readLink('?overlay=commentary&category=Test<script>', keys);
+      const state = readLink('?overlay=references&category=Test<script>', keys);
       expect(state.overlayParams.category).toBe('total');
     });
 
     it('rejects excessively long category names, falling back to the default', () => {
       const longCategory = 'a'.repeat(100);
-      const state = readLink(`?overlay=commentary&category=${longCategory}`, keys);
+      const state = readLink(`?overlay=references&category=${longCategory}`, keys);
       expect(state.overlayParams.category).toBe('total');
     });
   });

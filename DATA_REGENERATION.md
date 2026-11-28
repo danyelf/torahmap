@@ -176,7 +176,7 @@ are already present.
 Sefaria re-exports on the 1st of each month, and the script prints the export
 date it found, so there is nothing to gain by running this more than monthly.
 
-Set the `collected` date in `apps/tanakh/src/overlays/commentary.ts` to the export date the
+Set the `collected` date in `apps/tanakh/src/overlays/references.ts` to the export date the
 script printed. That is what the Credits tab shows, and it is the date of the
 export rather than of the run.
 

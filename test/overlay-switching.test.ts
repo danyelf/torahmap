@@ -16,7 +16,7 @@ import {
 import { initBookData } from '@torahmap/tanakh/books.ts';
 import { dataFor } from '../packages/shell/src/dataFiles.ts';
 import { configure as configureSearch, searchTool } from '@torahmap/tanakh/search/index.ts';
-import { commentaryOverlay, type CommentaryCounts } from '@torahmap/tanakh/overlays/commentary.ts';
+import { referencesOverlay, type ReferenceCounts } from '@torahmap/tanakh/overlays/references.ts';
 import { restoreAllMocks } from '../apps/tanakh/test/helpers/mocks.ts';
 import {
   activeOverlay,
@@ -117,17 +117,17 @@ describe('Overlay Switching Integration', () => {
   }
 
   describe('Basic Overlay Switching', () => {
-    it('switches from no overlay to commentary overlay', () => {
-      const overlay = switchToOverlay('commentary');
+    it('switches from no overlay to References overlay', () => {
+      const overlay = switchToOverlay('references');
 
-      expect(overlay.id).toBe('commentary');
-      expect(overlay.name).toBe('Commentary');
+      expect(overlay.id).toBe('references');
+      expect(overlay.name).toBe('References');
       expectColorsApplied();
     });
 
     it('switches from commentary to trop overlay', () => {
       // Start with commentary
-      switchToOverlay('commentary');
+      switchToOverlay('references');
       const commentaryColors = [...lastColors];
 
       // Switch to trop
@@ -152,7 +152,7 @@ describe('Overlay Switching Integration', () => {
     });
 
     it('switches through all overlays in sequence', () => {
-      const overlayIds = ['commentary', 'trop'];
+      const overlayIds = ['references', 'trop'];
       const results: string[] = [];
 
       for (const id of overlayIds) {
@@ -163,7 +163,7 @@ describe('Overlay Switching Integration', () => {
         expect(lastColors.length).toBe(verses.length);
 
         // For overlays that match our test data, verify at least some colors
-        if (id === 'commentary') {
+        if (id === 'references') {
           const nonNullColors = lastColors.filter((c) => c !== null);
           expect(nonNullColors.length).toBeGreaterThan(0);
         }
@@ -186,7 +186,7 @@ describe('Overlay Switching Integration', () => {
 
     it('clears controls container when switching overlays', () => {
       // Commentary has controls (category selector)
-      switchToOverlay('commentary');
+      switchToOverlay('references');
       expect(mockControlsContainer.innerHTML).not.toBe('');
 
       // Trop also has controls
@@ -195,7 +195,7 @@ describe('Overlay Switching Integration', () => {
     });
 
     it('clears legend container when switching overlays', () => {
-      switchToOverlay('commentary');
+      switchToOverlay('references');
       expect(mockLegendContainer.innerHTML).not.toBe('');
 
       const previousHTML = mockLegendContainer.innerHTML;
@@ -208,7 +208,7 @@ describe('Overlay Switching Integration', () => {
 
     it('does not leak event listeners when switching', () => {
       // Switch to commentary (registers event listener)
-      switchToOverlay('commentary');
+      switchToOverlay('references');
 
       // Check that controls were rendered
       const firstSelect = mockControlsContainer.querySelector('select');
@@ -219,7 +219,7 @@ describe('Overlay Switching Integration', () => {
       expect(mockControlsContainer.innerHTML).not.toBe('');
 
       // Switch back to commentary (registers new listener)
-      switchToOverlay('commentary');
+      switchToOverlay('references');
 
       const secondSelect = mockControlsContainer.querySelector('select');
       expect(secondSelect).not.toBeNull();
@@ -230,8 +230,8 @@ describe('Overlay Switching Integration', () => {
   });
 
   describe('UI Controls Rendering', () => {
-    it('renders controls for commentary overlay', () => {
-      switchToOverlay('commentary');
+    it('renders controls for References overlay', () => {
+      switchToOverlay('references');
 
       // The markup itself is commentary's own concern; here we only check
       // that overlay switching wires renderControls to the container.
@@ -246,8 +246,8 @@ describe('Overlay Switching Integration', () => {
   });
 
   describe('Legend Rendering', () => {
-    it('renders legend for commentary overlay', () => {
-      switchToOverlay('commentary');
+    it('renders legend for References overlay', () => {
+      switchToOverlay('references');
 
       expect(mockLegendContainer.innerHTML).toContain('legend');
       // Should have gradient or scale
@@ -255,7 +255,7 @@ describe('Overlay Switching Integration', () => {
     });
 
     it('updates legend when overlay state changes', () => {
-      const overlay = switchToOverlay('commentary');
+      const overlay = switchToOverlay('references');
       const initialLegend = mockLegendContainer.innerHTML;
 
       // Change the category through the real control, as a reader would.
@@ -279,8 +279,8 @@ describe('Overlay Switching Integration', () => {
   });
 
   describe('Color Calculation', () => {
-    it('calculates colors for commentary overlay', () => {
-      switchToOverlay('commentary');
+    it('calculates colors for References overlay', () => {
+      switchToOverlay('references');
 
       // Check that verses with commentary get heatmap colors
       const genesisVerse = verses.find(
@@ -299,8 +299,8 @@ describe('Overlay Switching Integration', () => {
   });
 
   describe('Hover Information', () => {
-    it('provides hover info for commentary overlay', () => {
-      switchToOverlay('commentary');
+    it('provides hover info for References overlay', () => {
+      switchToOverlay('references');
 
       const genesisVerse = verses.find(
         (v) => v.book === 'Genesis' && v.chapter === 1 && v.verse === 1,
@@ -319,7 +319,7 @@ describe('Overlay Switching Integration', () => {
 
   describe('Settings Changes', () => {
     it('notifies onChange when a control changes settings', () => {
-      const overlay = switchToOverlay('commentary');
+      const overlay = switchToOverlay('references');
 
       const onChange = vi.fn();
       mockControlsContainer.innerHTML = '';
@@ -339,7 +339,7 @@ describe('Overlay Switching Integration', () => {
     });
 
     it("keeps an overlay's settings after switching away", () => {
-      const overlay = switchToOverlay('commentary');
+      const overlay = switchToOverlay('references');
       tools = withOverlaySettings(tools, overlay, () => ({ category: 'Midrash' }));
 
       // Switch away (calls destroy)
@@ -351,10 +351,10 @@ describe('Overlay Switching Integration', () => {
 
   describe('Edge Cases', () => {
     it('handles switching to same overlay twice', () => {
-      switchToOverlay('commentary');
+      switchToOverlay('references');
       const firstColors = [...lastColors];
 
-      switchToOverlay('commentary');
+      switchToOverlay('references');
       const secondColors = [...lastColors];
 
       // Colors should be identical
@@ -363,25 +363,25 @@ describe('Overlay Switching Integration', () => {
 
     it('handles rapid overlay switching', () => {
       // Simulate rapid switching
-      switchToOverlay('commentary');
+      switchToOverlay('references');
       switchToOverlay('trop');
       switchToOverlay('trop');
-      switchToOverlay('commentary');
+      switchToOverlay('references');
 
       // Should end up on commentary
-      expect(overlayOn()?.id).toBe('commentary');
+      expect(overlayOn()?.id).toBe('references');
       expectColorsApplied();
     });
 
     it('handles switching to invalid overlay gracefully', () => {
-      switchToOverlay('commentary');
+      switchToOverlay('references');
 
       // Try to get invalid overlay
       const invalidOverlay = getOverlay('nonexistent');
       expect(invalidOverlay).toBeUndefined();
 
       // Current overlay should be unchanged
-      expect(overlayOn()?.id).toBe('commentary');
+      expect(overlayOn()?.id).toBe('references');
     });
 
     it('handles overlay with no destroy method', () => {
@@ -397,7 +397,7 @@ describe('Overlay Switching Integration', () => {
       switchToOverlay('test-overlay-2');
 
       // Switching away should not throw even without destroy
-      expect(switchToOverlay('commentary')).toBeDefined();
+      expect(switchToOverlay('references')).toBeDefined();
     });
   });
 
@@ -408,7 +408,7 @@ describe('Overlay Switching Integration', () => {
 
   describe('URL State Persistence', () => {
     it('provides URL params through the settings store', () => {
-      switchToOverlay('commentary');
+      switchToOverlay('references');
 
       const params = toLink(tools, textTools).overlayParams;
       expect(params).toBeDefined();
@@ -462,13 +462,13 @@ describe('Overlay Switching Integration', () => {
       const largeVerseSet = createVerses(1000);
       verses = largeVerseSet;
 
-      switchToOverlay('commentary');
+      switchToOverlay('references');
 
       expect(lastColors.length).toBe(1000);
     });
 
     it('does not recalculate colors unnecessarily', () => {
-      switchToOverlay('commentary');
+      switchToOverlay('references');
 
       const verse = verses[0];
       const color1 = overlayOn()!.colorsFor({
@@ -491,9 +491,9 @@ describe('Overlay Switching Integration', () => {
 
   describe('Error Handling', () => {
     it('handles malformed data gracefully', () => {
-      const overlay = commentaryOverlay;
+      const overlay = referencesOverlay;
       const malformed = {
-        counts: { invalidKey: 'invalid data' } as unknown as CommentaryCounts,
+        counts: { invalidKey: 'invalid data' } as unknown as ReferenceCounts,
       };
 
       expect(() => {

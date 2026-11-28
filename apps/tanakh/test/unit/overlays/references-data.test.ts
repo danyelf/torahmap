@@ -4,11 +4,11 @@ import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { COMMENTATORS } from '@torahmap/overlay-catalog';
-import { commentaryOverlay, type CommentaryCounts } from '../../../src/overlays/commentary';
+import { referencesOverlay, type ReferenceCounts } from '../../../src/overlays/references';
 
-const counts: CommentaryCounts = JSON.parse(
+const counts: ReferenceCounts = JSON.parse(
   fs.readFileSync(
-    path.join(process.cwd(), 'public', 'data', commentaryOverlay.data.counts),
+    path.join(process.cwd(), 'public', 'data', referencesOverlay.data.counts),
     'utf-8',
   ),
 );

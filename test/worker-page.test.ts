@@ -22,8 +22,8 @@ const INDEX = fillPage(
 );
 const tags = {
   title: 'Genesis 12:1 · Torahmap',
-  description: 'Commentary overlay. A Visual Concordance of the Hebrew Bible.',
-  url: 'https://torahmap.org/?verse=Genesis.12.1&overlay=commentary',
+  description: 'References overlay. A Visual Concordance of the Hebrew Bible.',
+  url: 'https://torahmap.org/?verse=Genesis.12.1&overlay=references',
 };
 
 const content = (html: string, attr: string, name: string) =>

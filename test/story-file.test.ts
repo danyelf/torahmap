@@ -13,7 +13,7 @@ import { parseUrlState } from '../packages/shell/src/urlState.ts';
 import { isSearching, searchTool } from '@torahmap/tanakh/search/index.ts';
 import { settingsFromLink } from '../packages/shell/src/overlays/settings.ts';
 import { haftarahOverlay } from '@torahmap/tanakh/overlays/haftarah.ts';
-import { commentaryOverlay } from '@torahmap/tanakh/overlays/commentary.ts';
+import { referencesOverlay } from '@torahmap/tanakh/overlays/references.ts';
 import {
   deriveHaftarah,
   HAFTARAH_FILES,
@@ -117,7 +117,7 @@ describe.each(STORIES.map((story) => [story.id, story.data] as const))('%s', (id
   it('names only commentary categories the data has', () => {
     // A category is checked for its spelling when read, not for existing.
     const counts = JSON.parse(
-      fs.readFileSync(path.join(dataDir, commentaryOverlay.data.counts), 'utf-8'),
+      fs.readFileSync(path.join(dataDir, referencesOverlay.data.counts), 'utf-8'),
     );
     const categories = new Set(['total']);
     for (const chapters of Object.values<Record<string, Record<string, { categories?: object }>>>(
@@ -128,7 +128,7 @@ describe.each(STORIES.map((story) => [story.id, story.data] as const))('%s', (id
           for (const c of Object.keys(verse.categories ?? {})) categories.add(c);
 
     const unknown = stops
-      .filter((s) => s.overlay === 'commentary' && s.overlayParams?.category)
+      .filter((s) => s.overlay === 'references' && s.overlayParams?.category)
       .filter((s) => !categories.has(s.overlayParams!.category))
       .map((s) => `${s.id}: ${s.overlayParams!.category}`);
     expect(unknown).toEqual([]);

@@ -12,7 +12,7 @@ import type { TanakhIdentity } from '../types.ts';
 import { axisStrip, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
-import { COMMENTARY, COMMENTATORS } from '@torahmap/overlay-catalog';
+import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
 
 const HEATMAP_STOPS: ColorStop[] = [
   { t: 0, color: [0.14, 0.21, 0.33] },
@@ -47,22 +47,22 @@ const WHERE: Record<string, string> = {
   'Second Temple': 'Second Temple texts',
 };
 
-// Commentary counts from Sefaria
-interface TanakhCommentary {
+// Link counts from Sefaria
+interface VerseReferences {
   total: number;
   categories: Record<string, number>;
   /** Which of `COMMENTATORS` comment on the verse; absent when none do. */
   commentators?: string[];
 }
 
-/** { [book]: { [chapter]: { [verse]: TanakhCommentary } } } */
-export type CommentaryCounts = Record<string, Record<string, Record<string, TanakhCommentary>>>;
+/** { [book]: { [chapter]: { [verse]: VerseReferences } } } */
+export type ReferenceCounts = Record<string, Record<string, Record<string, VerseReferences>>>;
 
-export interface CommentaryData {
-  counts: CommentaryCounts;
+export interface ReferencesData {
+  counts: ReferenceCounts;
 }
 
-export interface CommentarySettings {
+export interface ReferencesSettings {
   readonly category: string;
 }
 
@@ -72,23 +72,23 @@ function isCommentator(category: string): category is Commentator {
   return (COMMENTATORS as readonly string[]).includes(category);
 }
 
-function comments(entry: TanakhCommentary | undefined, commentator: Commentator): boolean {
+function comments(entry: VerseReferences | undefined, commentator: Commentator): boolean {
   return entry?.commentators?.includes(commentator) ?? false;
 }
 
-function countIn(entry: TanakhCommentary | undefined, category: string): number {
+function countIn(entry: VerseReferences | undefined, category: string): number {
   if (!entry) return 0;
   if (category === 'total') return entry.total;
   return entry.categories[category] || 0;
 }
 
-function entryAt(data: CommentaryData, verse: TanakhIdentity): TanakhCommentary | undefined {
+function entryAt(data: ReferencesData, verse: TanakhIdentity): VerseReferences | undefined {
   return data.counts[verse.book]?.[String(verse.chapter)]?.[String(verse.verse)];
 }
 
 // Each category's highest count and color scale, worked out once per data value. The scale
 // starts at 1: zero is drawn apart, as `NEVER_LINKED`.
-const scaleFor = memoByValueAndKey((data: CommentaryData, category: string) => {
+const scaleFor = memoByValueAndKey((data: ReferencesData, category: string) => {
   let max = 0;
   for (const chapters of Object.values(data.counts)) {
     for (const verses of Object.values(chapters)) {
@@ -98,8 +98,8 @@ const scaleFor = memoByValueAndKey((data: CommentaryData, category: string) => {
   return { max, scale: scale(1, max, LOG, HEATMAP_STOPS) };
 });
 
-function commentaryColorAt(
-  data: CommentaryData,
+function referencesColorAt(
+  data: ReferencesData,
   verse: TanakhIdentity,
   category: string,
 ): Color | null {
@@ -110,8 +110,8 @@ function commentaryColorAt(
   return scaleFor(data, category).scale.colorOf(count);
 }
 
-export const commentaryOverlay: Overlay<TanakhIdentity, CommentarySettings, CommentaryData> = {
-  ...COMMENTARY,
+export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, ReferencesData> = {
+  ...REFERENCES,
   credits: [
     {
       source: 'Sefaria link exports',
@@ -122,14 +122,14 @@ export const commentaryOverlay: Overlay<TanakhIdentity, CommentarySettings, Comm
   data: { counts: 'overlays/commentary/counts.json' },
 
   colorsFor({ items, settings, data }) {
-    return items.map((item) => commentaryColorAt(data, item, settings.category));
+    return items.map((item) => referencesColorAt(data, item, settings.category));
   },
 
-  settingsFromUrl(params: UrlParamValues<typeof COMMENTARY.urlParams>): CommentarySettings {
+  settingsFromUrl(params: UrlParamValues<typeof REFERENCES.urlParams>): ReferencesSettings {
     return { category: params.category };
   },
 
-  settingsToUrl(settings: CommentarySettings): Record<string, string> {
+  settingsToUrl(settings: ReferencesSettings): Record<string, string> {
     return { category: settings.category };
   },
 
@@ -137,7 +137,7 @@ export const commentaryOverlay: Overlay<TanakhIdentity, CommentarySettings, Comm
     let select = container.querySelector<HTMLSelectElement>('#category-select');
     if (!select) {
       const wrapper = document.createElement('div');
-      wrapper.className = 'commentary-controls';
+      wrapper.className = 'references-controls';
       wrapper.innerHTML = `
         <label for="category-select">Category:</label>
         <select id="category-select" class="${CONTROL.select}">

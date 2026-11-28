@@ -60,9 +60,9 @@ King David" so each name is said as it appears; the cut drops a sigh:
 
 <!-- Beat 4: where the writing gathers. -->
 
-<!-- scene: commentary | view: overlay=commentary&x=1720&y=875&zoom=0.28 | fade: 1s | caption: Cross references from over 2,000 years of written tradition. -->
+<!-- scene: commentary | view: overlay=references&x=1720&y=875&zoom=0.28 | fade: 1s | caption: Cross references from over 2,000 years of written tradition. -->
 
-<!-- scene: commentary_half | view: overlay=commentary&x=1720&y=875&zoom=0.28 | caption: More than half of those references point to the first five books. -->
+<!-- scene: commentary_half | view: overlay=references&x=1720&y=875&zoom=0.28 | caption: More than half of those references point to the first five books. -->
 
 <!-- Beat 5: the end. -->
 

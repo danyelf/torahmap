@@ -66,27 +66,27 @@ At the burning bush, God tells Moses to tell the Israelites that he was sent by 
 
 After Genesis, he is usually named alongside {■ יצחק} Isaac and {■ יעקב} Jacob.
 
-<!-- stop: liturgy_verse | camera: Exodus.3.15 | zoom: 2.5 | overlay: commentary | category: Liturgy -->
+<!-- stop: liturgy_verse | camera: Exodus.3.15 | zoom: 2.5 | overlay: references | category: Liturgy -->
 
-Now we switch from search to the commentary overlay, which shows how often the prayer book quotes each verse.
+Now we switch from search to the References overlay, which shows how often the prayer book quotes each verse.
 
-<!-- stop: liturgy_verse_II | camera: Exodus.3.15 | zoom: 2.5 | pin: Exodus.3.15 | overlay: commentary | category: Liturgy -->
+<!-- stop: liturgy_verse_II | camera: Exodus.3.15 | zoom: 2.5 | pin: Exodus.3.15 | overlay: references | category: Liturgy -->
 
 The Amidah prayer, the central prayer said three times a day, opens with the words of this verse: “God of Abraham, God of Isaac, and God of Jacob.”
 
-<!-- stop: liturgy_verse_III | camera: Exodus.3.15 | zoom: 2.5 | pin: Exodus.3.15 | overlay: commentary | category: Liturgy -->
+<!-- stop: liturgy_verse_III | camera: Exodus.3.15 | zoom: 2.5 | pin: Exodus.3.15 | overlay: references | category: Liturgy -->
 
 Of all the verses that name Abraham, this is the one the prayer book cites most. You can click on the Sefaria link to see the citations on their website.
 
-<!-- stop: liturgy_zoom_out | camera: Exodus.3.15 | zoom: 1.5 | pin: Exodus.3.15 | overlay: commentary | category: Liturgy -->
+<!-- stop: liturgy_zoom_out | camera: Exodus.3.15 | zoom: 1.5 | pin: Exodus.3.15 | overlay: references | category: Liturgy -->
 
 The prayer book’s Abraham comes from the places that look back at him: the burning bush;
 
-<!-- stop: liturgy_leviticus | camera: Leviticus.26.42 | zoom: 1.5 | pin: Leviticus.26.42 | overlay: commentary | category: Liturgy -->
+<!-- stop: liturgy_leviticus | camera: Leviticus.26.42 | zoom: 1.5 | pin: Leviticus.26.42 | overlay: references | category: Liturgy -->
 
 Leviticus’s “I will remember My covenant with Abraham”;
 
-<!-- stop: liturgy_micah | camera: Micah.7.20 | zoom: 2 | pin: Micah.7.20 | overlay: commentary | category: Liturgy -->
+<!-- stop: liturgy_micah | camera: Micah.7.20 | zoom: 2 | pin: Micah.7.20 | overlay: references | category: Liturgy -->
 
 and Micah’s “loyalty to Abraham”.
 
@@ -94,6 +94,6 @@ and Micah’s “loyalty to Abraham”.
 
 Even though the Tanakh allows him to slip into the background, the prayer book is built from the places where the Tanakh remembers.
 
-<!-- stop: conclusion | camera: everything | overlay: commentary | category: total-->
+<!-- stop: conclusion | camera: everything | overlay: references | category: total-->
 
 There’s a lot to explore in the Torahmap. Try the different overlays and see what you discover!

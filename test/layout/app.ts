@@ -131,7 +131,7 @@ export const STATES: State[] = [
     then: (page) => page.locator('#menu-toggle').click(),
     shown: ['#menu', '.menu-item[data-action="share"]', '#map-legend'],
   },
-  { name: 'explore-link', link: 'overlay=commentary', shown: ['#map-legend'] },
+  { name: 'explore-link', link: 'overlay=references', shown: ['#map-legend'] },
   {
     name: 'overlay-none',
     link: '',
@@ -165,19 +165,19 @@ export const STATES: State[] = [
   },
   {
     name: 'explore-panel-closed',
-    link: 'overlay=commentary',
+    link: 'overlay=references',
     then: (page) => page.keyboard.press('Escape'),
     shown: ['#menu-toggle', '#map-legend'],
   },
   {
     name: 'explore-menu-down',
-    link: 'overlay=commentary',
+    link: 'overlay=references',
     then: (page) => page.locator('#menu-toggle').click(),
     shown: ['#menu', '.menu-item[data-action="share"]', '#map-legend'],
   },
   {
     name: 'explore-link-copied',
-    link: 'overlay=commentary',
+    link: 'overlay=references',
     then: async (page) => {
       await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
       // Freezes the menu's 1500ms auto-close so it can never fire mid-screenshot.
@@ -194,7 +194,7 @@ export const STATES: State[] = [
   },
   {
     name: 'explore-overlay-open',
-    link: 'overlay=commentary',
+    link: 'overlay=references',
     then: (page) => viaMenu(page, 'overlay'),
     shown: ['#overlay-select', '#map-legend'],
   },
@@ -415,18 +415,18 @@ export const STATES: State[] = [
     link: `search=${ABRAHAM}&overlay=haftarah`,
     then: async (page) => {
       await viaMenu(page, 'overlay');
-      await page.locator('#overlay-select').selectOption('commentary');
+      await page.locator('#overlay-select').selectOption('references');
     },
     shown: ['#overlay-select', ...BOTH_ROWS],
   },
   {
     name: 'explore-search-and-overlay-pinned',
-    link: `search=${ABRAHAM}&overlay=commentary&verse=Genesis.17.5`,
+    link: `search=${ABRAHAM}&overlay=references&verse=Genesis.17.5`,
     shown: ['#popup', ...BOTH_ROWS],
   },
   {
     name: 'explore-verse-pinned',
-    link: 'overlay=commentary&verse=Genesis.12.1',
+    link: 'overlay=references&verse=Genesis.12.1',
     shown: ['#popup', '#map-legend'],
   },
   {
@@ -434,7 +434,7 @@ export const STATES: State[] = [
     // Which word a click is on arrives after the map does; clicked before it,
     // the menu offers only the exact search, so it is clicked until it is not.
     name: 'explore-word-menu',
-    link: 'overlay=commentary&verse=Genesis.30.11',
+    link: 'overlay=references&verse=Genesis.30.11',
     then: async (page) => {
       const word = page.locator('#popup .popup-word', { hasText: 'בגד' });
       await expect(async () => {
@@ -478,14 +478,14 @@ export const STATES: State[] = [
   },
   {
     name: 'stories-panel',
-    link: 'overlay=commentary',
+    link: 'overlay=references',
     then: (page) => viaMenu(page, 'stories'),
     shown: ['.story-card[data-story="tour"]'],
   },
   {
     // On a phone the sheet holds about one card; the rest scroll into it.
     name: 'stories-panel-scrolled',
-    link: 'overlay=commentary',
+    link: 'overlay=references',
     then: async (page) => {
       await viaMenu(page, 'stories');
       await page.locator('.story-card[data-story="sample"]').scrollIntoViewIfNeeded();
@@ -506,7 +506,7 @@ export const STATES: State[] = [
   },
   {
     name: 'about-panel',
-    link: 'overlay=commentary',
+    link: 'overlay=references',
     then: (page) => viaMenu(page, 'about'),
     shown: ['#language-choice'],
   },
@@ -523,7 +523,7 @@ export const STATES: State[] = [
   })),
   ...Object.entries({ hebrew: 'he', both: 'both', english: 'en' }).map(([name, choice]) => ({
     name: `languages-${name}`,
-    link: 'overlay=commentary&verse=Genesis.12.1',
+    link: 'overlay=references&verse=Genesis.12.1',
     then: async (page: Page) => {
       await viaMenu(page, 'about');
       await page.locator(`#language-choice [data-languages="${choice}"]`).click();

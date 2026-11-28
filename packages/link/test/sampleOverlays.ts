@@ -4,7 +4,7 @@ import type { LinkKeys, OverlayParamSpecLookup } from '../src/index.ts';
 // declarations go through readLink and writeLink in the catalog's own test.
 export const lookup: OverlayParamSpecLookup = (id) => {
   switch (id) {
-    case 'commentary':
+    case 'references':
       return [{ key: 'category', kind: 'category', default: 'total' }];
     case 'trop':
       return [{ key: 'trop', kind: 'token' }];

@@ -10,7 +10,7 @@ import {
   type LandingView,
 } from '../packages/shell/src/downloads.ts';
 import type { Loaded } from '../packages/shell/src/dataFiles.ts';
-import { commentaryOverlay } from '@torahmap/tanakh/overlays/commentary.ts';
+import { referencesOverlay } from '@torahmap/tanakh/overlays/references.ts';
 import { tropOverlay } from '@torahmap/tanakh/overlays/trop.ts';
 import { HAFTARAH_FILES } from '@torahmap/tanakh/overlays/haftarah/readings.ts';
 import { searchTool } from '@torahmap/tanakh/search/index.ts';
@@ -18,7 +18,7 @@ import { DICTIONARY_FILES, SEARCH_FILES } from '@torahmap/tanakh/search/data.ts'
 import { STRUCTURE_FILE, TEXTS_FILE } from '@torahmap/tanakh/verseTexts.ts';
 import { SAMPLE_LOADED, SAMPLE_STRUCTURE } from '../apps/tanakh/test/helpers/fixtures.ts';
 
-const COUNTS = commentaryOverlay.data.counts;
+const COUNTS = referencesOverlay.data.counts;
 const HAFTARAH = HAFTARAH_FILES.mappings;
 const LEXICON = DICTIONARY_FILES.lexicon;
 const PARSE = SEARCH_FILES.parse.optional;
@@ -45,7 +45,7 @@ const NOTHING = {
 
 describe('filesFirst', () => {
   it('names the files of the tools the opening view shows', () => {
-    expect(filesFirst({ tools: [commentaryOverlay], popup: [] })).toEqual([COUNTS]);
+    expect(filesFirst({ tools: [referencesOverlay], popup: [] })).toEqual([COUNTS]);
   });
 
   it('names the files search requires, and not the per-word parse', () => {
@@ -76,7 +76,7 @@ describe('downloadStages', () => {
   const structureOnly: Loaded = new Map([[STRUCTURE_FILE, SAMPLE_STRUCTURE]]);
 
   it('downloads the opening view first, then every other required file, then the optional ones', () => {
-    const stages = downloadStages([COUNTS], [searchTool, commentaryOverlay], structureOnly);
+    const stages = downloadStages([COUNTS], [searchTool, referencesOverlay], structureOnly);
     expect(stages[0]).toEqual([COUNTS]);
     expect(stages[1]).toEqual(expect.arrayContaining([TEXTS_FILE, LEXICON]));
     expect(stages[1]).not.toContain(COUNTS);
@@ -86,7 +86,7 @@ describe('downloadStages', () => {
   });
 
   it('goes straight to the other files when the opening view needs none', () => {
-    expect(downloadStages([], [commentaryOverlay], structureOnly)).toEqual([[COUNTS]]);
+    expect(downloadStages([], [referencesOverlay], structureOnly)).toEqual([[COUNTS]]);
   });
 
   it('downloads a file several tools name once, in the first stage that names it', () => {
@@ -140,7 +140,7 @@ describe('staleAfterLanding', () => {
       staleAfterLanding(
         without(HAFTARAH),
         SAMPLE_LOADED,
-        explore([commentaryOverlay], commentaryOverlay, [TEXTS_FILE]),
+        explore([referencesOverlay], referencesOverlay, [TEXTS_FILE]),
       ),
     ).toEqual(NOTHING);
   });
@@ -182,7 +182,7 @@ describe('staleAfterLanding', () => {
   it('fades the blend when the overlay of a stop the story is between lands', () => {
     const view: LandingView<TanakhIdentity> = {
       source: 'blend',
-      map: [commentaryOverlay],
+      map: [referencesOverlay],
       panel: null,
       search: searchTool,
       popup: [],
@@ -193,7 +193,7 @@ describe('staleAfterLanding', () => {
   it('re-aims the ease when the overlay of the stop it eases to lands', () => {
     const view: LandingView<TanakhIdentity> = {
       source: 'ease',
-      map: [commentaryOverlay],
+      map: [referencesOverlay],
       panel: null,
       search: searchTool,
       popup: [],
@@ -216,7 +216,7 @@ describe('staleAfterLanding', () => {
       staleAfterLanding(
         without(COUNTS),
         SAMPLE_LOADED,
-        explore([commentaryOverlay], commentaryOverlay, []),
+        explore([referencesOverlay], referencesOverlay, []),
       ),
     ).toEqual({ ...NOTHING, map: 'overlay', overlayPanel: true });
   });

@@ -19,24 +19,24 @@ export interface OverlayEntry<S extends readonly UrlParamSpec[] = readonly UrlPa
   readonly urlParams?: S;
 }
 
-const COMMENTARY_PARAMS = [
+const REFERENCES_PARAMS = [
   { key: 'category', kind: 'category', default: 'total' },
 ] as const satisfies readonly UrlParamSpec[];
 
 /**
- * The commentators Commentary offers one at a time, as its menu shows them and its link carries
+ * The commentators References offers one at a time, as its menu shows them and its link carries
  * them; `process_sefaria_links.py` keeps the same list.
  */
 export const COMMENTATORS = ['Rashi', 'Ramban', 'Ibn Ezra', 'Radak', 'Abarbanel'] as const;
 
-export const COMMENTARY = {
-  id: 'commentary',
-  name: 'Commentary',
+export const REFERENCES = {
+  id: 'references',
+  name: 'References',
   description:
     'Cross-references from later texts. Shades each verse by how many it has: the ' +
-    'brighter the verse, the more commentary Sefaria records on it. Choose a kind of ' +
-    'commentary to count only that one, or a commentator to see where they comment.',
-  urlParams: COMMENTARY_PARAMS,
+    'brighter the verse, the more later texts Sefaria links to it. Choose a kind ' +
+    'of text to count only that one, or a commentator to see where they comment.',
+  urlParams: REFERENCES_PARAMS,
 } as const satisfies OverlayEntry;
 
 /** The two chant systems the trop overlay has a tab for, the first shown by default. */
@@ -98,7 +98,7 @@ export const ECHOES = {
 } as const satisfies OverlayEntry;
 
 /** Every overlay the menu offers, in the order it offers them. */
-export const OVERLAYS = [COMMENTARY, TROP, HAFTARAH, VERSE_LENGTH, ECHOES] as const;
+export const OVERLAYS = [REFERENCES, TROP, HAFTARAH, VERSE_LENGTH, ECHOES] as const;
 
 export type OverlayId = (typeof OVERLAYS)[number]['id'];
 
@@ -130,9 +130,9 @@ export const LINK_KEYS: LinkKeys = {
 export const overlayName = (id: string): string | undefined => BY_ID.get(id)?.name;
 
 /** The Tanakh's map on `verse`, with each verse shaded by how much commentary of `category` it has. */
-export function commentaryLink(verse: string, category: string): string {
+export function referencesLink(verse: string, category: string): string {
   const query = writeLink(
-    { square: verse, overlay: COMMENTARY.id, overlayParams: { category } },
+    { square: verse, overlay: REFERENCES.id, overlayParams: { category } },
     LINK_KEYS,
   );
   return `${TANAKH_PATH}${query}`;
