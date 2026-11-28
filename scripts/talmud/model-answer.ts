@@ -1,9 +1,10 @@
 #!/usr/bin/env tsx
 /**
  * Answers the batches `model-pilot.ts` writes, through `claude -p` on Danyel's subscription:
- * each `without-list-*.md` or `choose-*.md` in the folder without its `.json` is sent as one
- * request, and the JSON answer is written beside it. What is answered already is skipped, so
- * a stopped run picks up where it left off. The first failure stops the run.
+ * each `without-list-*.md`, `choose-*.md`, `one-pass-*.md` or `per-spelling-*.md` in the folder
+ * without its `.json` is sent as one request, and the JSON answer is written beside it. What is
+ * answered already is skipped, so a stopped run picks up where it left off. The first failure
+ * stops the run.
  *
  *   npx tsx scripts/talmud/model-answer.ts <folder> [--limit N] [--parallel N] [--model M]
  *
@@ -33,7 +34,7 @@ const cwd = mkdtempSync(join(tmpdir(), 'model-answer-'));
 
 const files = new Set(readdirSync(folder));
 const pending = [...files]
-  .filter((f) => /^(without-list|choose)-\d+\.md$/.test(f))
+  .filter((f) => /^(without-list|choose|one-pass|per-spelling)-\d+\.md$/.test(f))
   .filter((f) => !files.has(f.replace(/\.md$/, '.json')))
   .sort()
   .slice(0, values.limit ? Number(values.limit) : undefined);

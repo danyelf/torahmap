@@ -1,6 +1,6 @@
 # Searching the Talmud by dictionary word
 
-**Status:** Plan. Danyel took decisions 1 to 10 on 2026-11-25; the pilot in decision 10 has run, and decision 11 was taken on 2026-11-25. The lookup was fixed on 2026-11-27, and the full run is ready to start. Issue #382.
+**Status:** Plan. Danyel took decisions 1 to 11 by 2026-11-25. The full run (decision 11b) stopped on 2026-11-28 at 604 of 4,090 batches; decision 12 piloted two one-round versions with the English on 2026-11-28. Issue #382.
 
 ## What we want
 
@@ -632,9 +632,65 @@ that round adds about 2,400 more. `scripts/talmud/model-answer.ts` sends each
 batch not yet answered as one request, a few at a time, and stops at the first
 failure; run again, it carries on.
 
-**Not yet tried against the model:** the `claude -p` this machine runs is not
-signed in (`claude auth status`), so the runner was checked only against a
-stand-in that returns a fixed answer.
+**Stopped on 2026-11-28 at 604 of the 4,090 batches** (12,044 segments). The
+model answered 99.6% of the words asked; the 985 it missed are the tails of 57
+long segments. But 47% of the answers name a form several entries share, so
+they wait on the second round, which would add about 3,100 requests, not 2,400.
+And the model barely uses the passage: 88% of words get the same form as every
+other occurrence of the same vowelled word, and most of the rest is the model
+disagreeing with itself (דִּכְתִיב as כְּתַב 264 times and כָּתַב 213), not the
+word meaning something else.
+
+### Decision 12. One round, with the English in the question
+
+The second round exists only because the version without the list does not see
+the entries. The English translation, which states the sense outright (שַׁפִּיר
+דָּמֵי "it is fine"), was never shown at all. Two versions put both in one
+round:
+
+- **12a. One pass.** Each passage with its English, and for each word its
+  entries: Sefaria's list for the spelling and Jastrow looked up by the word
+  itself, Sefaria's pick marked as a hint. The model chooses one, or names the
+  form when none fits. Only the small words and words with one possible entry
+  are left out; a pick is not trusted on its own, since it is what reads דמי as
+  "to be dumb".
+- **12b. Per spelling for the common forms.** The Talmud has 108,200 vowelled
+  forms, but the 8,980 seen 20 times or more hold 83% of its words. Each common
+  form is asked about once, in five of its passages with their word-for-word
+  English, and answered with one entry for all of them or "depends". The rest,
+  and the forms that depend, go through 12a. For the whole Talmud that is about
+  225 requests for the common forms and 700 for the rest.
+
+**Decided on 2026-11-28: pilot both** on the first pilot's 200 segments,
+scored against Jastrow's quotations beside the first pilot's answers:
+`model-pilot.ts prepare-english ~/data/torahmap/talmud/model-pilot <folder>`,
+then `model-answer.ts <folder>` (41 requests), then `score-english <folder>`.
+
+**What the pilot found** (2026-11-28; 2.6 million tokens in, 0.65 million out).
+On the 303 quoted occurrences with several entries in the list, small words
+left out of every version since the new ones do not ask them:
+
+| | right | wrong, same letters | wrong, other |
+|---|---|---|---|
+| First pilot, with the list | 78.9% | 16.8% | 4.0% |
+| First pilot, without it (two rounds) | 70.6% | 16.2% | 11.6% |
+| 12a, one pass with the English | 78.2% | 16.8% | 4.3% |
+| 12b, per spelling with the English | 74.6% | 20.1% | 5.0% |
+
+- 12a matches the version with the list in one round, and also reaches the
+  words the list lacks. The English does not move the score on this test.
+- 12b is behind. Of the 504 words where it and 12a disagree, 123 are an entry
+  and the one Jastrow marks "same as" it (רַב II and רַב); most of the rest
+  are inflected forms its few passages misread (בְּאוֹתָהּ as אַתָּה "you"). It
+  answered "depends" for only 21 of 1,219 spellings.
+- In every version the largest error is an entry with the same letters as the
+  right one, mostly Jastrow's Hebrew and Aramaic entries for one word. Whether
+  those count as one word for search (Decision 7b) decides most of what is
+  left.
+- 12b groups spellings by `pointedFold`, which drops the mappiq and the ׳
+  mark, so לַה׳ "to the Lord" fell in with "to her". 41 of the 1,219 groups
+  hold a second printed word, nearly all the same word with and without a
+  dagesh; this does not account for 12b's lower score.
 
 ## The plan
 

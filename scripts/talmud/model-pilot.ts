@@ -21,6 +21,9 @@
  *
  * `prepare-all <folder>` takes every segment, in batches for the version without the list
  * only: the full run. `model-answer.ts` sends the batches of any of these to the model.
+ *
+ * `prepare-english <from> <folder>` takes an earlier pilot's segments for the two versions that
+ * add the English translation, each in one round; `score-english <folder>` scores them beside it.
  */
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -31,6 +34,8 @@ import {
   DEFAULT_DUMP,
   type FormEntry,
   JASTROW,
+  type Structure,
+  amudName,
   fold,
   isPointed,
   loadEntries,
@@ -366,6 +371,187 @@ function withoutListBatch(batch: Segment[]) {
 }
 
 // ---------------------------------------------------------------------------
+// One pass with everything in the question: the English and each word's entries. A word's
+// entries are Sefaria's list for its spelling and Jastrow looked up by the word itself, so the
+// words the list lacks are asked too, and no second round is needed.
+
+/** A form seen this often is asked about once, by spelling; rarer ones in their passage. */
+const COMMON = 20;
+const EXAMPLES = 5;
+/** Words shown either side of an example. */
+const AROUND = 12;
+const PER_SPELLING_BATCH = 40;
+
+/** The word-for-word translation in a segment's English: the parts between *stars*. */
+const literal = (english: string) =>
+  [...english.matchAll(/\*([^*]+)\*/g)].map(([, t]) => t.trim()).join(' … ');
+
+/** Each segment's English by segment name; the literal translation is between *stars*. */
+function loadEnglish(): Map<string, string> {
+  const structure: Structure = JSON.parse(
+    readFileSync('public/data/talmud/structure.json', 'utf8'),
+  );
+  const out = new Map<string, string>();
+  for (const { name, amudim } of structure.tractates) {
+    const english: string[][] = JSON.parse(
+      readFileSync(`public/data/talmud/english/${name}.json`, 'utf8'),
+    );
+    for (const [i, a] of amudim.entries())
+      for (const [s, t] of (english[i] ?? []).entries())
+        out.set(`${amudName(name, a)}:${s + 1}`, t);
+  }
+  return out;
+}
+
+const candidatesOf = (w: Word, j: ReturnType<typeof loadJastrow>) => [
+  ...new Set([...w.heads, ...lookUp(w.pointed, j).entries]),
+];
+
+/** The words a version asks about: the small words and words with one possible entry are not. */
+const inQuestion = (w: Word, j: ReturnType<typeof loadJastrow>) =>
+  asked(w) && candidatesOf(w, j).length !== 1;
+
+const entryLines = (w: Word, entries: string[], gloss: Map<string, string>) =>
+  entries.length
+    ? entries.map(
+        (h, k) =>
+          `  ${k + 1}. ${h}${w.pick.includes(h) ? " (Sefaria's pick)" : ''}: ${gloss.get(h) ?? ''}`,
+      )
+    : ['  (no entries found)'];
+
+const CHOOSE_OR_NAME = [
+  'Choose the entry of Jastrow\'s dictionary the word is an instance of. "Sefaria\'s pick" marks',
+  "the entry Sefaria's editors chose for the spelling in general; it is a hint, not always right.",
+  'If no listed entry fits, or none is listed, answer instead with the form it would be listed',
+  'under in Jastrow, with vowels, and a short English gloss of its sense: ["אָמַר", "to say"].',
+];
+
+function onePassBatch(
+  batch: Segment[],
+  j: ReturnType<typeof loadJastrow>,
+  english: Map<string, string>,
+) {
+  const out = [
+    'You are reading passages of the Babylonian Talmud (Hebrew and Aramaic, vowelled), each with',
+    'its English translation: the parts between *stars* translate the text word for word, the rest',
+    'explains it. For each numbered word below, as it is used here, in this passage:',
+    ...CHOOSE_OR_NAME,
+    '',
+    'Answer as one JSON object: segment name → word number → entry number or [form, gloss], for',
+    'example {"Berakhot 2a:1": {"3": 2, "7": ["קָרָא", "to read"]}}. Answer every word listed.',
+    '',
+  ];
+  for (const s of batch) {
+    out.push(context(s), `English: ${english.get(s.id) ?? ''}`, '');
+    for (const w of s.words.filter((w) => inQuestion(w, j))) {
+      out.push(`Word ${w.n}: ${w.pointed}`, ...entryLines(w, candidatesOf(w, j), j.gloss));
+    }
+    out.push('');
+  }
+  return out.join('\n');
+}
+
+/**
+ * The common forms of the segments, each asked about once with passages drawn from the whole
+ * Talmud; the model answers one entry for every occurrence, or "depends" when it varies.
+ */
+function perSpellingBatches(
+  segments: Segment[],
+  j: ReturnType<typeof loadJastrow>,
+  english: Map<string, string>,
+): string[] {
+  const forms = new Map<string, Word>();
+  for (const s of segments)
+    for (const w of s.words)
+      if (inQuestion(w, j) && !forms.has(pointedFold(w.pointed)))
+        forms.set(pointedFold(w.pointed), w);
+  const text = new Map<string, string[]>();
+  const seen = new Map<string, string[]>();
+  for (const tok of tokens()) {
+    const t = text.get(tok.segment) ?? [];
+    text.set(tok.segment, t);
+    t.push(tok.pointed ?? tok.written);
+    const k = tok.pointed && pointedFold(tok.pointed);
+    if (k && forms.has(k)) {
+      if (!seen.has(k)) seen.set(k, []);
+      seen.get(k)!.push(`${tok.segment}#${t.length}`);
+    }
+  }
+  const random = mulberry32(SEED + 2);
+  const items: string[] = [];
+  const numbered: Record<string, string> = {};
+  for (const [k, w] of forms) {
+    const places = seen.get(k) ?? [];
+    if (places.length < COMMON) continue;
+    for (let i = places.length - 1; i > 0; i--) {
+      const r = Math.floor(random() * (i + 1));
+      [places[i], places[r]] = [places[r], places[i]];
+    }
+    const id = String(items.length + 1);
+    numbered[id] = k;
+    items.push(
+      [
+        `Spelling ${id}: ${w.pointed}, found ${places.length} times`,
+        ...places.slice(0, EXAMPLES).flatMap((p) => {
+          const [seg, n] = p.split('#');
+          const at = Number(n) - 1;
+          const words = text.get(seg)!;
+          const shown = words
+            .map((x, i) => (i === at ? `[${x}]` : x))
+            .slice(Math.max(0, at - AROUND), at + AROUND + 1);
+          return [
+            `  In ${seg}: ${shown.join(' ')}`,
+            `  English: ${literal(english.get(seg) ?? '')}`,
+          ];
+        }),
+        ...entryLines(w, candidatesOf(w, j), j.gloss),
+      ].join('\n'),
+    );
+  }
+  const head = [
+    'You are reading words of the Babylonian Talmud (Hebrew and Aramaic, vowelled). Each spelling',
+    'is shown in a few of its passages, the word in [brackets] with the words around it, and the',
+    "passage's word-for-word English translation. For each spelling, if it is the same word in",
+    'every passage it is likely to occur in:',
+    ...CHOOSE_OR_NAME,
+    'If it is different words in different passages, answer "depends".',
+    '',
+    'Answer as one JSON object: spelling number → entry number, [form, gloss] or "depends", for',
+    'example {"1": 2, "2": "depends", "3": ["קָרָא", "to read"]}. Answer every spelling.',
+    '',
+  ].join('\n');
+  const batches: string[] = [];
+  for (let b = 0; b * PER_SPELLING_BATCH < items.length; b++)
+    batches.push(
+      [head, ...items.slice(b * PER_SPELLING_BATCH, (b + 1) * PER_SPELLING_BATCH)].join('\n\n'),
+    );
+  return { batches, numbered };
+}
+
+/** Both versions' batches for the segments of an earlier pilot, in a folder of their own. */
+function prepareWithEnglish(from: string, folder: string) {
+  const j = loadJastrow(DEFAULT_DUMP);
+  const english = loadEnglish();
+  const segments = segmentsOf(from);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, 'segments.json'), JSON.stringify(segments, null, 1));
+  writeFileSync(join(folder, 'from.txt'), from);
+  const name = (b: number) => String(b + 1).padStart(2, '0');
+  let onePass = 0;
+  for (let b = 0; b * PER_BATCH < segments.length; b++, onePass++)
+    writeFileSync(
+      join(folder, `one-pass-${name(b)}.md`),
+      onePassBatch(segments.slice(b * PER_BATCH, (b + 1) * PER_BATCH), j, english),
+    );
+  const spelling = perSpellingBatches(segments, j, english);
+  spelling.batches.forEach((t, b) => writeFileSync(join(folder, `per-spelling-${name(b)}.md`), t));
+  writeFileSync(join(folder, 'spellings.json'), JSON.stringify(spelling.numbered, null, 1));
+  console.log(
+    `${onePass} one-pass batches; ${Object.keys(spelling.numbered).length} common spellings in ${spelling.batches.length} per-spelling batches.`,
+  );
+}
+
+// ---------------------------------------------------------------------------
 
 type Answers<T> = Record<string, Record<string, T>>;
 
@@ -473,64 +659,80 @@ function lookup(folder: string) {
 
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : '—');
 
-function score(folder: string) {
-  const j = loadJastrow(DEFAULT_DUMP);
+/** An entry reached for a word in a segment, or why none was. */
+type Version = (s: Segment, w: Word) => string;
+const NOT_REACHED = ['undecided', 'no answer', 'none fits', 'not a headword', 'several'];
+
+/** The rules and the two versions of the first pilot, as answered in `folder`. */
+function firstVersions(folder: string, j: ReturnType<typeof loadJastrow>) {
   const { pointed } = loadForms(DEFAULT_DUMP);
   loadEntries(DEFAULT_DUMP, pointed);
-  const segments = segmentsOf(folder);
   const chosen = readAnswers<number>(folder, 'with-list-');
   const named = readAnswers<[string, string]>(folder, 'without-list-');
   const second = choices(folder);
-
-  const withoutList = (s: Segment, w: Word) =>
+  const withoutList: Version = (s, w) =>
     reach(`${s.id}#${w.n}`, named[s.id]?.[w.n]?.[0], j, second);
-  const withList = (s: Segment, w: Word): string => {
+  const withList: Version = (s, w) => {
     if (w.heads.length === 1) return w.heads[0];
     const k = chosen[s.id]?.[w.n];
     return k ? (w.heads[k - 1] ?? 'no answer') : k === 0 ? 'none fits' : 'no answer';
   };
   /** Sefaria's pick, else the one headword whose spellings carry the word's vowels. */
-  const rules = (w: Word): string => {
+  const rules: Version = (_, w) => {
     if (w.heads.length === 1) return w.heads[0];
     if (w.pick.length === 1) return w.pick[0];
     const v = vowelMatches(w.heads, pointedFold(w.pointed), pointed);
     return v.length === 1 ? v[0] : 'undecided';
   };
+  return { rules, withList, withoutList, named };
+}
 
-  const all = segments.flatMap((s) => s.words.map((w) => ({ s, w })));
-  const report = (title: string, set: typeof all) => {
-    console.log(`\n## ${title}: ${set.length} occurrences`);
-    console.log('| | right | wrong, same letters as the right entry | wrong, other | other |');
-    console.log('|---|---|---|---|---|');
-    for (const [name, f] of [
-      ['Rules (Sefaria pick, then vowels)', ({ w }: (typeof all)[0]) => rules(w)],
-      ['Model with the word list', ({ s, w }: (typeof all)[0]) => withList(s, w)],
-      ['Model without the word list', ({ s, w }: (typeof all)[0]) => withoutList(s, w)],
-    ] as const) {
-      const got = set.map((x) => ({ x, a: f(x) }));
-      const right = got.filter(({ x, a }) => a === x.w.truth).length;
-      const other = new Map<string, number>();
-      for (const { a } of got)
-        if (['undecided', 'no answer', 'none fits', 'not a headword'].includes(a))
-          other.set(a, (other.get(a) ?? 0) + 1);
-      const others = [...other].reduce((t, [, n]) => t + n, 0);
-      const twin = got.filter(
-        ({ x, a }) =>
-          a !== x.w.truth &&
-          !other.has(a) &&
-          fold(bareHeadword(a)) === fold(bareHeadword(x.w.truth!)),
-      ).length;
-      console.log(
-        `| ${name} | ${pct(right, set.length)} | ${pct(twin, set.length)} | ${pct(set.length - right - twin - others, set.length)} | ${[...other].map(([k, n]) => `${k} ${pct(n, set.length)}`).join(', ') || '—'} |`,
-      );
-    }
-  };
+type Occurrence = { s: Segment; w: Word };
+
+function report(title: string, set: Occurrence[], versions: [string, Version][]) {
+  console.log(`\n## ${title}: ${set.length} occurrences`);
+  console.log('| | right | wrong, same letters as the right entry | wrong, other | other |');
+  console.log('|---|---|---|---|---|');
+  for (const [name, f] of versions) {
+    const got = set.map((x) => ({ x, a: f(x.s, x.w) }));
+    const right = got.filter(({ x, a }) => a === x.w.truth).length;
+    const other = new Map<string, number>();
+    for (const { a } of got) if (NOT_REACHED.includes(a)) other.set(a, (other.get(a) ?? 0) + 1);
+    const others = [...other].reduce((t, [, n]) => t + n, 0);
+    const twin = got.filter(
+      ({ x, a }) =>
+        a !== x.w.truth &&
+        !other.has(a) &&
+        fold(bareHeadword(a)) === fold(bareHeadword(x.w.truth!)),
+    ).length;
+    console.log(
+      `| ${name} | ${pct(right, set.length)} | ${pct(twin, set.length)} | ${pct(set.length - right - twin - others, set.length)} | ${[...other].map(([k, n]) => `${k} ${pct(n, set.length)}`).join(', ') || '—'} |`,
+    );
+  }
+}
+
+/** The two ways of scoring the quoted occurrences every report gives. */
+function reportQuoted(all: Occurrence[], versions: [string, Version][]) {
   const quoted = all.filter(({ w }) => w.truth);
   report(
     'Quoted occurrences with several headwords in the list',
     quoted.filter(({ w }) => w.heads.length > 1),
+    versions,
   );
-  report('All quoted occurrences', quoted);
+  report('All quoted occurrences', quoted, versions);
+  return quoted;
+}
+
+function score(folder: string) {
+  const j = loadJastrow(DEFAULT_DUMP);
+  const segments = segmentsOf(folder);
+  const { rules, withList, withoutList, named } = firstVersions(folder, j);
+  const all = segments.flatMap((s) => s.words.map((w) => ({ s, w })));
+  const quoted = reportQuoted(all, [
+    ['Rules (Sefaria pick, then vowels)', rules],
+    ['Model with the word list', withList],
+    ['Model without the word list', withoutList],
+  ]);
 
   const listed = all.filter(({ w }) => w.heads.length > 0);
   const agree = listed.filter(({ s, w }) => withList(s, w) === withoutList(s, w)).length;
@@ -566,6 +768,91 @@ function score(folder: string) {
         `- ${s.id} ${w.pointed}: ${w.truth} | ${a} | ${b} (${named[s.id]?.[w.n]?.join(' "') ?? ''}")`,
       );
   }
+}
+
+type Answer = number | [string, string] | 'depends';
+
+/** The entry an answer reaches among a word's entries: by number, or by the form it names. */
+function resolve(answer: Answer | undefined, entries: string[], j: ReturnType<typeof loadJastrow>) {
+  if (answer === undefined || answer === 'depends') return 'no answer';
+  if (typeof answer === 'number')
+    return answer ? (entries[answer - 1] ?? 'no answer') : 'none fits';
+  const found = lookUp(answer[0], j).entries;
+  if (found.length === 1) return found[0];
+  const among = found.filter((h) => entries.includes(h));
+  return among.length === 1 ? among[0] : found.length ? 'several' : 'not a headword';
+}
+
+/**
+ * Scores the versions with the English, prepared by `prepare-english <from> <folder>`, beside the
+ * first pilot's answers in <from>; then lists where the new versions disagree with each other.
+ */
+function scoreWithEnglish(folder: string) {
+  const j = loadJastrow(DEFAULT_DUMP);
+  const from = readFileSync(join(folder, 'from.txt'), 'utf8').trim();
+  const segments = segmentsOf(folder);
+  const first = firstVersions(from, j);
+  const onePassAnswers = readAnswers<Answer>(folder, 'one-pass-');
+  const bySpelling: Record<string, Answer> = {};
+  for (const f of readdirSync(folder).filter((f) => /^per-spelling-\d+\.json$/.test(f)))
+    Object.assign(bySpelling, JSON.parse(readFileSync(join(folder, f), 'utf8')));
+  const numbered: Record<string, string> = JSON.parse(
+    readFileSync(join(folder, 'spellings.json'), 'utf8'),
+  );
+  const spellingAnswer = new Map(Object.entries(numbered).map(([id, k]) => [k, bySpelling[id]]));
+
+  const onePass: Version = (s, w) => {
+    const entries = candidatesOf(w, j);
+    if (entries.length === 1) return entries[0];
+    return resolve(onePassAnswers[s.id]?.[w.n], entries, j);
+  };
+  /** The spelling's answer for a common form, unless it depends; else the word's in its passage. */
+  const perSpelling: Version = (s, w) => {
+    const a = spellingAnswer.get(pointedFold(w.pointed));
+    return a !== undefined && a !== 'depends' ? resolve(a, candidatesOf(w, j), j) : onePass(s, w);
+  };
+
+  // The small words were asked in the first pilot and are not now, so every version is scored without them.
+  const all = segments.flatMap((s) => s.words.filter(asked).map((w) => ({ s, w })));
+  reportQuoted(all, [
+    ['Rules (Sefaria pick, then vowels)', first.rules],
+    ['First pilot, with the word list', first.withList],
+    ['First pilot, without it (two rounds)', first.withoutList],
+    ['One pass, with the English', onePass],
+    ['Per spelling, with the English', perSpelling],
+  ]);
+
+  const answers = [...spellingAnswer.values()].filter((a) => a !== undefined);
+  const depends = answers.filter((a) => a === 'depends').length;
+  console.log(
+    `\n${spellingAnswer.size} common spellings, ${answers.length} answered; ${depends} answered "depends".`,
+  );
+  const questioned = all.filter(({ w }) => inQuestion(w, j));
+  const common = questioned.filter(({ w }) => {
+    const a = spellingAnswer.get(pointedFold(w.pointed));
+    return a !== undefined && a !== 'depends';
+  });
+  const agree = common.filter(({ s, w }) => onePass(s, w) === perSpelling(s, w)).length;
+  console.log(
+    `${questioned.length} words asked; ${common.length} settled by their spelling, where the two versions agree on ${pct(agree, common.length)}.`,
+  );
+  const sheet = common
+    .filter(({ s, w }) => onePass(s, w) !== perSpelling(s, w))
+    .map(({ s, w }) => {
+      const words = s.words.map((x) => (x === w ? `**[${x.pointed}]**` : x.pointed)).join(' ');
+      const line = (h: string) => `${h}${j.gloss.has(h) ? `: ${j.gloss.get(h)}` : ''}`;
+      return [
+        `### ${s.id}, word ${w.n}: ${w.pointed}${w.truth ? ` (Jastrow quotes it under ${w.truth})` : ''}`,
+        '',
+        words,
+        '',
+        `- In its passage: ${line(onePass(s, w))}`,
+        `- By its spelling: ${line(perSpelling(s, w))}`,
+        '',
+      ].join('\n');
+    });
+  writeFileSync(join(folder, 'disagreements.md'), sheet.join('\n'));
+  console.log(`${sheet.length} disagreements written to disagreements.md.`);
 }
 
 // ---------------------------------------------------------------------------
@@ -653,7 +940,7 @@ function read(folder: string) {
 const [command, folder, phrase] = process.argv.slice(2);
 if (!folder)
   throw new Error(
-    'Usage: model-pilot.ts prepare|prepare-whole|prepare-all|lookup|score|read <folder>',
+    'Usage: model-pilot.ts prepare|prepare-whole|prepare-all|lookup|score|score-english|read <folder>, or prepare-english <from> <folder>',
   );
 if (!command.startsWith('prepare') && !existsSync(join(folder, 'segments.json')))
   throw new Error(`No segments.json in ${folder}; run prepare first.`);
@@ -661,8 +948,10 @@ const commands: Record<string, (folder: string) => void> = {
   prepare: (f) => prepare(f, 'test'),
   'prepare-whole': (f) => prepare(f, 'whole', phrase),
   'prepare-all': (f) => prepare(f, 'all'),
+  'prepare-english': (f) => prepareWithEnglish(f, phrase),
   lookup,
   score,
+  'score-english': scoreWithEnglish,
   read,
 };
 if (!commands[command]) throw new Error(`Unknown command ${command}`);
