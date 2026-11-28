@@ -741,6 +741,56 @@ Sefaria's picks (Guideline 4a) and the vowel match (9b) settle no word on their
 own here; they are shown as hints to Claude in step 3 and to the model in step
 5, since a pick is what reads דמי in שַׁפִּיר דָּמֵי as "to be dumb".
 
+**Where one answer per form goes wrong.** A per-form mistake repeats at every
+occurrence and nothing flags it, so steps 2 to 4 give each form a default that
+occurrences can depart from, not a final answer. The known ways it fails:
+
+- **A minority meaning vanishes.** If שַׁפִּיר דָּמֵי "it is fine" and דָּמֵי "blood,
+  price" share a form, narrowing to the rarer meaning finds nothing and the
+  commoner one finds both. 12b said "depends" for only 21 of 1,219 spellings,
+  so a per-form answer leans toward too much certainty. Guard: a form whose
+  answers in the full run's 604 batches split (in context, compared by
+  letters, beyond the model's known two filings of one word) is marked
+  "depends", whatever the table says.
+- **Names that are also words:** אַבָּא "father" and אבא שאול, רַבָּה a name and
+  "great", בַּר "son" in names. Guard: step 4's rules on the next word.
+- **One form, two languages:** a form in the Mishnah (Hebrew) and in the Gemara
+  (mostly Aramaic) can be different entries. The English marks each segment's
+  *MISHNA:* and *GEMARA:*, so the default is per form and part.
+- **Bible quotations** use a word in its biblical sense. A quotation is found
+  by matching the Tanakh's text, and its words are handled apart (below).
+- **What counts as one form.** Too coarse merges words, as 12b's `pointedFold`
+  put לַה׳ with לַהּ; too fine splits one word by a dagesh. The key keeps the
+  mappiq and the ׳ mark and folds only the dagesh.
+- **The checks can miss it.** A few wrong common forms move many words at
+  once, and Jastrow's quotations are not a random sample, so the final check
+  draws occurrences at random from the whole Talmud.
+
+**Ideas from a brainstorm, to measure.** Five agents, three of them without
+this document, looked at the problem on 2026-11-28. Their ideas not already
+here:
+
+- **Data that may already exist.** The Comprehensive Aramaic Lexicon (CAL,
+  Hebrew Union College) has the Talmud's Aramaic parsed with lemmas, by
+  request; its own blog notes uncorrected typos, and it leaves out the Hebrew
+  passages. Dicta has a lexicon of Aramaic word forms, also by request.
+  TalmudLab's talmud-word-translation (GitHub, last changed 2021) built
+  Jastrow candidates from these for one tractate, Meilah, and stopped; it lists
+  candidates, not the entry meant. If CAL shares its data, it could settle most
+  of the Aramaic before step 3.
+- **A classifier from the answers already paid for.** Train a small classifier
+  on the full run's 244,000 answers, with the neighboring words and the
+  English as features, to choose among a word's entries; send step 5 only what
+  it is unsure of. It copies the model's habits, so it is scored on Jastrow's
+  quotations, which it never trains on.
+- **Bible quotations carry the Tanakh's tags.** A quoted verse's words take
+  their lexemes from the Tanakh's data, mapped once to Jastrow's entries.
+- **Jastrow's own phrases.** His definitions quote about 58,000 multi-word
+  phrases; matched into the text, they settle idioms such as דבר אחר.
+- **A fallback with no dictionary.** Group a word's forms by rule and let the
+  reader untick the wrong ones. It gives up narrowing by meaning, so it is only
+  for forms none of the steps reach.
+
 **How each step is checked.** Every step is scored on the 200 segments of the
 first pilot against Jastrow's quotations, as the pilots were: how many words it
 settles and how often it is right. That includes step 2, whose single-entry
@@ -751,20 +801,28 @@ of the finished tagging are judged, as the reader's 100 were.
 
 **The order of work.**
 
-1. Steps 1 and 2 as a script, scored, with their share of words; and, beside
-   it, settle 7b: whether Jastrow's Hebrew and Aramaic entries for one word
-   (אָמַר I and אֲמַר) are one word for search. 7b is most of the error left in
-   every pilot version and changes what the table's answers are, but not steps
-   1 and 2.
-2. The table for the 100 commonest forms left, scored against 12b on the 200
+1. Three things side by side:
+   - Steps 1 and 2 as a script, with the form key above and the Mishnah and
+     Gemara split, scored, with their share of words.
+   - 7b: whether Jastrow's Hebrew and Aramaic entries for one word (אָמַר I and
+     אֲמַר) are one word for search. It is most of the error left in every
+     pilot version and changes what the table's answers are, but not steps 1
+     and 2.
+   - Danyel writes to CAL, and perhaps Dicta, asking for their tagged data.
+2. From the 604 batches, the forms whose answers split, marked "depends".
+3. The table for the 100 commonest forms left, scored against 12b on the 200
    segments, and Danyel's sample. The next 400 follow only if both hold up.
-3. The neighbor rules found while writing the table.
-4. Step 5 on a sample, then on all that is left.
-5. The random 100 on the finished tagging.
+4. The neighbor rules found while writing the table, and the Bible quotations.
+5. The classifier, scored; then step 5 on a sample of what it is unsure of,
+   then on all that is left.
+6. The random 100 on the finished tagging.
+
+What CAL answers may reorder this: its lemmas would replace steps 3 and 5 for
+the Aramaic it covers.
 
 **Open:** how many words step 2 settles and how often it is right; how many of
 the top forms "depend"; how many words reach step 5; whether 500 forms is
-where the table stops paying.
+where the table stops paying; how good CAL's tagging is, if it comes.
 
 ## The plan
 
