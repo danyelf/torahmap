@@ -753,6 +753,27 @@ settles it. All shares below are of all the Talmud's words.
    "depends" for only 21 of 1,219 spellings, so a table is likely to be too
    sure of itself. It has to beat 12b on the same 200 segments before it grows
    past 100 forms.
+
+   **The first 100, 2026-11-28** (`scripts/talmud/common-forms.json`; drafted
+   by `model-pilot.ts draft-table`, judged by `sample-table`). After steps 1 and
+   2, the commonest 100 forms left hold 12.7% of all words, 500 hold 20.8%,
+   and 1,000 hold 24.7%; so steps 1 to 3 settle about 64% of words before the
+   model. The run's answers could not fill the table by vote: a form the model
+   names often reaches several entries (אמר has several), so "agree" and
+   "depend" were mostly naming noise, and for many forms the right entry is not
+   among the word's listed ones (אָמְרוּ lists only אִימַר "to retract", תַּנְיָא
+   only "tale"). Claude chose every row's entry by reading, from any of
+   Jastrow's entries; three abbreviations (וְגוֹ׳, וְכוּ׳, כוּ׳, "etc.") are
+   small words. A row's note says when it does not hold, for step 4: רַב
+   after a noun is "great", שְׁמַע after קְרִיאַת is the Shema.
+
+   Scored: on the 200 segments the table's forms are quoted only 20 times,
+   where it matches 12a and beats 12b (65% right against 30%, the rest Hebrew
+   and Aramaic twins in all three), too few to settle anything. Claude judged
+   25 rows at random, each in a random passage: 24 right, and שָׁאנֵי "is
+   different", filed under "to repeat", was moved to "to change". Only 1,160
+   of the 5,370 forms seen 20 times have 10 or more answers in the 604
+   batches, so going past the first few hundred forms needs more of the run.
 4. **Rules on a neighboring word**, written by hand where a form depends but a
    neighbor settles it: a title (רַבִּי, רַב, רַבָּן, בַּר) before a name is the
    title, never "many" or "son". Counting pairs in the full run's answers found
