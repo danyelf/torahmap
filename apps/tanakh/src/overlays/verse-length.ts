@@ -29,6 +29,11 @@ interface WordCounts {
   byVerse: Map<string, number>;
   min: number;
   max: number;
+  /**
+   * The 10th and 90th percentile lengths, which "short" and "long" name: 90% of verses sit in the
+   * lower 60% of the scale, so its own ends are colors the map hardly shows.
+   */
+  typical: [low: number, high: number];
   scale: Scale;
 }
 
@@ -39,22 +44,26 @@ interface WordCounts {
  */
 const wordCountsOf = memoByValue(({ texts }: VerseLengthData): WordCounts => {
   const byVerse = new Map<string, number>();
-  let min = Infinity;
-  let max = 0;
+  const lengths: number[] = [];
   for (const book in texts) {
     for (const chapter in texts[book]) {
       for (const verse in texts[book][chapter]) {
         const wordCount = wordsRead(texts[book][chapter][verse].he).length;
         byVerse.set(verseId(book, parseInt(chapter), parseInt(verse)), wordCount);
-        if (wordCount > 0) {
-          min = Math.min(min, wordCount);
-          max = Math.max(max, wordCount);
-        }
+        if (wordCount > 0) lengths.push(wordCount);
       }
     }
   }
-  min = min === Infinity ? 0 : min;
-  return { byVerse, min, max, scale: scale(min, max, SQRT, PLASMA_STOPS) };
+  lengths.sort((a, b) => a - b);
+  const at = (fraction: number) => lengths[Math.floor(fraction * (lengths.length - 1))] ?? 0;
+  const [min, max] = [at(0), at(1)];
+  return {
+    byVerse,
+    min,
+    max,
+    typical: [at(0.1), at(0.9)],
+    scale: scale(min, max, SQRT, PLASMA_STOPS),
+  };
 });
 
 function wordCountAt(data: VerseLengthData, verse: TanakhLayout): number | undefined {
@@ -98,7 +107,8 @@ export const verseLengthOverlay: Overlay<TanakhIdentity, void, VerseLengthData> 
   },
 
   summary(_settings, data) {
-    return { strip: axisStrip(wordCountsOf(data).scale, ENDS) };
+    const { scale, typical } = wordCountsOf(data);
+    return { strip: axisStrip(scale, ENDS, typical) };
   },
 
   getHoverInfo(verse, _settings, data) {

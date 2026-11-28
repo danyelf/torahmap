@@ -65,12 +65,19 @@ export function axisGradient(scale: Scale): string {
   );
 }
 
-/** A continuous scale as a summary's strip, between words for its two ends. */
+/**
+ * A continuous scale as a summary's strip, between words for its two ends. The ends' colors are
+ * the scale's own, or those of `typical`, a low and a high value, when few items reach the ends.
+ */
 export function axisStrip(
   scale: Scale,
   ends: [low: string, high: string],
+  typical?: [low: number, high: number],
 ): NonNullable<OverlaySummary['strip']> {
-  const [low, high] = [0, 1].map((at) => colorToCss(interpolateGradient(at, scale.palette)));
+  const at = typical ? typical.map(scale.positionOf) : [0, 1];
+  const [low, high] = at.map((position) =>
+    colorToCss(interpolateGradient(position, scale.palette)),
+  );
   return { gradient: axisGradient(scale), ends, colors: [low, high] };
 }
 
