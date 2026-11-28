@@ -53,6 +53,7 @@ beforeEach(() => {
     STORIES,
     null,
     (stops) => stops.map((stop) => ({ ...stop, camera: { x: 0, y: 0, zoom: 1 } })),
+    () => new Map(),
   );
 });
 

@@ -7,4 +7,5 @@ export {
   STORY_HEADER_KEYS,
 } from './parser.ts';
 export { firstSentence } from './names.ts';
+export { replaceSwatches, swatchNames } from './swatches.ts';
 export { listedStories, storyToOpen } from './storyIndex.ts';

@@ -42,7 +42,7 @@ In Genesis 12, God calls to Abram: *Lekh lekha* — “Go forth from your native
 
 <!-- stop: abraham_rename | camera: Genesis.17.5 | zoom: 2.5 | pin: Genesis.17.5 | search: אברם,אברהם -->
 
-Five chapters later, God gives Abram a new name: “you shall no longer be called Abram, but your name shall be Abraham.” This verse, showing the rename, holds both colors.
+Five chapters later, God gives Abram a new name: “you shall no longer be called Abram, but your name shall be Abraham.” This verse, showing the rename, holds both colors: {■ אברם} Abram and {■ אברהם} Abraham.
 
 <!-- stop: genesis_full | camera: Genesis.24.20 | zoom: 0.8 | pin: Genesis.25.11 | search: אברם,אברהם -->
 
@@ -64,7 +64,7 @@ At the burning bush, God tells Moses to tell the Israelites that he was sent by 
 
 <!-- stop: name_in_list_worldwide_three_names | camera: everything | pin: Exodus.3.15 | search: אברם,אברהם,יצחק,יעקב -->
 
-After Genesis, he is usually named alongside Isaac and Jacob. (Jacob’s name, in violet, appears more often.)
+After Genesis, he is usually named alongside Isaac and Jacob. (Jacob’s name, {■ יעקב}, appears more often.)
 
 <!-- stop: liturgy_verse | camera: Exodus.3.15 | zoom: 2.5 | overlay: commentary | category: Liturgy -->
 

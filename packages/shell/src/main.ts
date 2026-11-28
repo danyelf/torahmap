@@ -138,6 +138,7 @@ import {
   type StopPlace,
 } from './scrollytelling/storyColumn.ts';
 import { computeBlendedColors, stopTools, createStoryTools } from './scrollytelling/overlayBlender';
+import { stopSwatchColors } from './scrollytelling/swatches.ts';
 import {
   REJOIN_EASE_MS,
   STORY_DRIVING,
@@ -1467,6 +1468,7 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
     parseUrlState(source.link).story ?? null,
     (stops) =>
       text.stories.resolve(stops, initialCamera, items, squares, mapFocus(), mapViewport()),
+    (stop) => stopSwatchColors(stop, storyTools, loader.loaded()),
   );
   storyColumn.onMove(storyMoved);
   // None's places to start list the stories, so the overlay panel waits for the column.
@@ -1907,6 +1909,7 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
       // What the overlay says about the focused square may quote the texts.
       renderOverlayFocus();
     }
+    storyColumn.recolor();
     if (frame.open === 'goto') goToPanel.redraw();
   }
 

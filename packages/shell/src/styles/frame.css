@@ -378,6 +378,18 @@ body[data-menu] #story-cue {
   margin: 0;
 }
 
+/* A square in the map's color for a name, the size of a letter. The ring keeps a dark color,
+   such as verse length's low end, from vanishing into the column, and is all there is while
+   the color's files download. */
+.story-swatch {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+  vertical-align: -0.05em;
+}
+
 .story-leave {
   margin-top: 20px;
   min-height: var(--tap);

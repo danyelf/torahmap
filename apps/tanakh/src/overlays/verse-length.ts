@@ -5,7 +5,7 @@ import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { verseId } from '@torahmap/link/tanakh';
 import { TEXTS_FILE, type VerseTexts } from '../verseTexts.ts';
 import { wordsRead } from '../search/dictionary.ts';
-import { axisGradient, legendCaption, renderAxis } from './legend.ts';
+import { axisStrip, legendCaption, renderAxis } from './legend.ts';
 import { VERSE_LENGTH } from '@torahmap/overlay-catalog';
 import { NO_DATA } from './colors.ts';
 
@@ -98,7 +98,7 @@ export const verseLengthOverlay: Overlay<TanakhIdentity, void, VerseLengthData> 
   },
 
   summary(_settings, data) {
-    return { strip: { gradient: axisGradient(wordCountsOf(data).scale), ends: ENDS } };
+    return { strip: axisStrip(wordCountsOf(data).scale, ENDS) };
   },
 
   getHoverInfo(verse, _settings, data) {

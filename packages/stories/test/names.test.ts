@@ -29,6 +29,10 @@ describe('firstSentence', () => {
     );
   });
 
+  it('leaves out squares', () => {
+    expect(firstSentence({ text: 'Jacob {■ יעקב} is named. More.' })).toBe('Jacob is named.');
+  });
+
   it('is undefined for a stop with no text', () => {
     expect(firstSentence({ text: '' })).toBeUndefined();
   });

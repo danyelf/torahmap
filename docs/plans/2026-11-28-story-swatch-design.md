@@ -2,7 +2,7 @@
 
 **Issue:** #381
 **Date:** 2026-11-28
-**Status:** Design, waiting on Danyel.
+**Status:** Built (approach 2). Every square has a faint ring; `tour.md` and `job.md` use it.
 
 ## The problem
 
