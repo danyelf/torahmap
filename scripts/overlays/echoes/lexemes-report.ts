@@ -1,54 +1,20 @@
 /**
  * What matching on dictionary words instead of spellings does to Echoes: how many verses light,
- * how many of them only through a formula, which books gain most, and the famous parallels.
+ * how many of them only through a formula, and which books and chapters gain most. report.ts
+ * prints the famous parallels.
  *
  * Run with: npx tsx scripts/overlays/echoes/lexemes-report.ts
  */
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { readBooks } from './generate.ts';
-import { echoesAnywhere, FORMULA_VERSES, type Book } from './echoes.ts';
-import { checklist } from './checklist.ts';
+import { gloss as glossOf, readBooks, readDictionary } from './generate.ts';
+import { FORMULA_VERSES, type Book } from './echoes.ts';
 
-// The attached "and" and "the" are dropped when matching, so ויאמר matches יאמר. A word's last
-// morpheme is its stem, and is kept: אם "if" and כי are conjunctions too.
-const PREFIXES = new Set(['conj', 'art']);
-
-const DATA = join(import.meta.dirname, '../../../public/data/search');
-const morph = JSON.parse(readFileSync(join(DATA, 'verse-morphology.json'), 'utf8'));
-const lexicon: string[][] = JSON.parse(readFileSync(join(DATA, 'lexicon.json'), 'utf8')).lexemes;
-
-const { books, refs } = readBooks();
+const dictionary = readDictionary();
+const { books, refs } = readBooks(null);
+const lexemeBooks: Book[] = readBooks(dictionary).books;
 const bookOf = books.flatMap(({ name }, b) => refs[b].map(() => name));
 const chapterOf = books.flatMap((_, b) => refs[b].map(([c]) => Number(c)));
-
-/** Each verse as its dictionary words; a printed word's morphemes join with '+'. */
-const lexemeBooks: Book[] = books.map(({ name }, b) => ({
-  name,
-  verses: refs[b].map(([c, v]) => {
-    const [morphemes, counts] = morph.verses[`${name.replace(/ /g, '.')}.${c}.${v}`] as [
-      [number, number][],
-      number[],
-    ];
-    const out: string[] = [];
-    let at = 0;
-    for (const n of counts) {
-      const kept = morphemes
-        .slice(at, at + n)
-        .map(([l]) => l)
-        .filter((l, i) => i === n - 1 || !PREFIXES.has(lexicon[l][3]));
-      at += n;
-      if (kept.length) out.push(kept.join('+'));
-    }
-    return out;
-  }),
-}));
-const gloss = (word: string) =>
-  word
-    .split('+')
-    .map((l) => lexicon[Number(l)][2])
-    .join('-');
+const gloss = (word: string) => glossOf(dictionary, word);
 
 /** The verses each run of `n` words is in. */
 function runs(bs: Book[], n: number) {
@@ -174,12 +140,3 @@ console.log(
   `\nVerses lit by spelling but not by dictionary words at ${WORDS} words: ${lost.length}`,
 );
 for (const v of lost.slice(0, 12)) console.log(`  ${bookOf[v]} ${flat[v][0]}:${flat[v][1]}`);
-
-console.log(`\nThe famous parallels, verses that find their partner`);
-const read = { books, refs };
-const spellingEchoes = echoesAnywhere(books);
-const lexemeEchoes = echoesAnywhere(lexemeBooks);
-for (const n of [5, 8]) {
-  console.log(`  ${n} words, spelling:         ${checklist(spellingEchoes, read, n).join(' | ')}`);
-  console.log(`  ${n} words, dictionary words: ${checklist(lexemeEchoes, read, n).join(' | ')}`);
-}

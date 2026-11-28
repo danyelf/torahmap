@@ -8,6 +8,7 @@ import { initBookData } from '../../../src/books';
 import type { TanakhLayout } from '../../../src/types';
 import { hostOverlay } from '../../helpers/overlayHost';
 import { ENGLISH, HEBREW } from '@torahmap/shell/language.ts';
+import type { LexiconFile } from '../../../src/search/search';
 
 const data: EchoesData = {
   // Verses 1 and 4 share a run of five words.
@@ -19,6 +20,8 @@ const data: EchoesData = {
       ),
     },
   },
+  parse: null,
+  lexicon: null,
 };
 
 const verse = (n: number) => createVerse({ book: 'Genesis', chapter: 1, verse: n });
@@ -424,6 +427,7 @@ describe('Echoes overlay', () => {
       };
       const [ours, theirs] = echoesOverlay.compareTexts!(
         verse(1),
+        verse(4),
         [three.texts!.Genesis['1'][1].he, three.texts!.Genesis['1'][4].he],
         echoSettings,
         three,
@@ -432,6 +436,52 @@ describe('Echoes overlay', () => {
       expect(fainter).toEqual([first.join(' ')]);
       expect(marked(ours).filter((text) => !fainter.includes(text))).toEqual([second.join(' ')]);
       expect(marked(theirs)).toEqual([second.join(' ')]);
+    });
+
+    it('marks a word the two verses spell or inflect differently, once the parse is in', () => {
+      const lexeme = (id: string, pos: string): LexiconFile['lexemes'][number] => [
+        id,
+        '',
+        id,
+        pos,
+        'heb',
+        '',
+      ];
+      const parsed: EchoesData = {
+        ...data,
+        echoes: { 0: [3, 5] },
+        texts: {
+          Genesis: {
+            '1': {
+              1: he(['ויאמר', 'דוד', 'אבג', 'דהו', 'זחט']),
+              4: he(['יאמר', 'דויד', 'אבג', 'דהו', 'זחט']),
+            },
+          },
+        },
+        lexicon: {
+          source: 'test',
+          lexemes: [
+            lexeme('and', 'conj'),
+            ...['say', 'David', 'a', 'b', 'c'].map((id) => lexeme(id, 'subs')),
+          ],
+        },
+        parse: {
+          realigned: {},
+          verses: {
+            'Genesis.1.1': [[0, 1, 2, 3, 4, 5].map((id) => [id, 0]), [2, 1, 1, 1, 1], []],
+            'Genesis.1.4': [[1, 2, 3, 4, 5].map((id) => [id, 0]), [1, 1, 1, 1, 1], []],
+          },
+        },
+      };
+      const [ours, theirs] = echoesOverlay.compareTexts!(
+        verse(1),
+        verse(4),
+        [parsed.texts!.Genesis['1'][1].he, parsed.texts!.Genesis['1'][4].he],
+        echoSettings,
+        parsed,
+      );
+      expect(marked(ours)).toEqual(['ויאמר דוד אבג דהו זחט']);
+      expect(marked(theirs)).toEqual(['יאמר דויד אבג דהו זחט']);
     });
 
     describe('the list beside a pinned verse', () => {

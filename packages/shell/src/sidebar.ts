@@ -250,6 +250,7 @@ export function updateSidebar<I extends MapItem>(
     comparison && text.hebrew && other?.hebrew
       ? currentOverlay?.compareTexts?.(
           item,
+          comparison.item,
           [text.hebrew, other.hebrew],
           overlaySettings,
           overlayData,
