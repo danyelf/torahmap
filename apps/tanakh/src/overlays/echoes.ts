@@ -325,11 +325,11 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
           row.addEventListener('blur', off);
         }
       }
-      // Focus stays on its verse's row; a parallel gone to heads the new list.
+      // Focus stays on its verse's row, else the list's own verse; a parallel gone to heads the new list.
       if (focusedVerse) {
-        container
-          .querySelector<HTMLElement>(`.parallel-list [data-verse="${focusedVerse}"]`)
-          ?.focus();
+        const row = (verse: string) =>
+          container.querySelector<HTMLElement>(`.parallel-list [data-verse="${verse}"]`);
+        (row(focusedVerse) ?? row(focus.id))?.focus();
       }
     }
     for (const row of parallelRows(container)) {

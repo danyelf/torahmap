@@ -517,14 +517,15 @@ describe('Echoes overlay', () => {
         const panel = document.createElement('div');
         document.body.replaceChildren(panel);
         draw(panel, null);
-        parallel(panel).focus();
+        // Verse 1's row, which verse 4's list holds too, but not at its head.
+        panel.querySelector<HTMLElement>(`[data-verse="${verse(1).id}"]`)!.focus();
         echoesOverlay.renderFocus!(panel, null, verse(4), echoSettings, marking, travel, {
           compared: null,
           held: null,
           hover,
           hold,
         });
-        expect((document.activeElement as HTMLElement).dataset.verse).toBe(verse(4).id);
+        expect((document.activeElement as HTMLElement).dataset.verse).toBe(verse(1).id);
       });
 
       it('keeps its rows when only the comparison changes, so a scrolled list stays put', () => {
