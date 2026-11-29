@@ -7,9 +7,9 @@ const describeQuery = (q: string) => describeLink(readLink(q, LINK_KEYS));
 
 describe('describeLink', () => {
   it('names a pinned verse, with the overlay in the description', () => {
-    expect(describeQuery('?verse=Genesis.12.1&overlay=commentary')).toEqual({
+    expect(describeQuery('?verse=Genesis.12.1&overlay=references')).toEqual({
       title: 'Genesis 12:1 · Torahmap',
-      description: `Commentary overlay. ${TAGLINE}`,
+      description: `References overlay. ${TAGLINE}`,
     });
   });
 
@@ -21,9 +21,9 @@ describe('describeLink', () => {
   });
 
   it('puts the verse before the search', () => {
-    expect(describeQuery('?search=אברם&overlay=commentary&verse=Genesis.12.1')).toEqual({
+    expect(describeQuery('?search=אברם&overlay=references&verse=Genesis.12.1')).toEqual({
       title: 'Genesis 12:1 · Search: אברם · Torahmap',
-      description: `Commentary overlay. ${TAGLINE}`,
+      description: `References overlay. ${TAGLINE}`,
     });
   });
 

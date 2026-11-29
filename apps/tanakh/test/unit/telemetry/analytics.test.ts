@@ -153,7 +153,7 @@ describe('analytics', () => {
       what: 'view',
       story: '',
       stop_id: '',
-      overlay: 'commentary',
+      overlay: 'references',
       searching: 1,
       pinned: 0,
     });
@@ -168,7 +168,7 @@ describe('analytics', () => {
           what: 'view',
           story: '',
           stop_id: '',
-          overlay: 'commentary',
+          overlay: 'references',
           searching: 1,
           pinned: 0,
         },

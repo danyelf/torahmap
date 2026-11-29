@@ -43,13 +43,13 @@ Abraham first appears in Genesis 12.`;
   });
 
   it('sends the search its own keys and the overlay the rest', () => {
-    const md = `<!-- stop: both | camera: initial | search: אברם,אברהם | mode: ,w | overlay: commentary | category: Liturgy -->
+    const md = `<!-- stop: both | camera: initial | search: אברם,אברהם | mode: ,w | overlay: references | category: Liturgy -->
 # Both
 
 Text.`;
     const [stop] = parse(md).stops;
     expect(stop.searchParams).toEqual({ search: 'אברם,אברהם', mode: ',w' });
-    expect(stop.overlay).toBe('commentary');
+    expect(stop.overlay).toBe('references');
     expect(stop.overlayParams).toEqual({ category: 'Liturgy' });
   });
 

@@ -11,7 +11,7 @@ import {
   overlayParamSpecs,
   LINK_KEYS,
   SEARCH_KEYS,
-  COMMENTARY,
+  REFERENCES,
   OVERLAYS,
   type OverlayEntry,
 } from '@torahmap/overlay-catalog';
@@ -20,12 +20,12 @@ const ALL: readonly OverlayEntry[] = OVERLAYS;
 
 describe('the overlay catalog', () => {
   it('names each overlay by id', () => {
-    expect(overlayName('commentary')).toBe('Commentary');
+    expect(overlayName('references')).toBe('References');
     expect(overlayName('nope')).toBeUndefined();
   });
 
   it('gives each overlay its link keys', () => {
-    expect(overlayParamSpecs('commentary')).toBe(COMMENTARY.urlParams);
+    expect(overlayParamSpecs('references')).toBe(REFERENCES.urlParams);
     expect(overlayParamSpecs('nope')).toBeUndefined();
   });
 

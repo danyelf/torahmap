@@ -28,8 +28,8 @@ describe('readLink', () => {
   });
 
   it('parses overlay parameter', () => {
-    const state = readLink('?overlay=commentary', keys);
-    expect(state.overlay).toBe('commentary');
+    const state = readLink('?overlay=references', keys);
+    expect(state.overlay).toBe('references');
   });
 
   it('parses verse parameter', () => {
@@ -94,8 +94,8 @@ describe('readLink', () => {
   });
 
   it('parses category overlay parameter', () => {
-    const state = readLink('?overlay=commentary&category=Midrash', keys);
-    expect(state.overlay).toBe('commentary');
+    const state = readLink('?overlay=references&category=Midrash', keys);
+    expect(state.overlay).toBe('references');
     expect(state.overlayParams.category).toBe('Midrash');
   });
 
@@ -116,9 +116,9 @@ describe('readLink', () => {
   });
 
   it('parses complete state with all parameters', () => {
-    const state = readLink('?overlay=commentary&verse=Exodus.20.1&zoom=3&category=Talmud', keys);
+    const state = readLink('?overlay=references&verse=Exodus.20.1&zoom=3&category=Talmud', keys);
     expect(state).toEqual({
-      overlay: 'commentary',
+      overlay: 'references',
       square: 'Exodus.20.1',
       zoom: 3,
       overlayParams: {
@@ -209,10 +209,10 @@ describe('writeLink', () => {
 
   it('builds query with overlay', () => {
     const state: UrlState = {
-      overlay: 'commentary',
+      overlay: 'references',
       overlayParams: {},
     };
-    expect(writeLink(state, keys)).toBe('?overlay=commentary');
+    expect(writeLink(state, keys)).toBe('?overlay=references');
   });
 
   it('builds query with verse', () => {
@@ -302,7 +302,7 @@ describe('writeLink', () => {
 
   it('includes category parameter (non-all)', () => {
     const state: UrlState = {
-      overlay: 'commentary',
+      overlay: 'references',
       overlayParams: {
         category: 'Midrash',
       },
@@ -314,7 +314,7 @@ describe('writeLink', () => {
     // Overlays leave a setting out entirely when it is at its default, so an
     // empty string means "nothing to say" rather than "set to empty".
     const state: UrlState = {
-      overlay: 'commentary',
+      overlay: 'references',
       overlayParams: {
         category: '',
       },
@@ -324,7 +324,7 @@ describe('writeLink', () => {
 
   it("refuses overlay parameters that would collide with the link's or the text's keys", () => {
     const state: UrlState = {
-      overlay: 'commentary',
+      overlay: 'references',
       zoom: 2,
       square: 'Genesis.1.1',
       searchParams: { search: 'light' },
@@ -369,7 +369,7 @@ describe('writeLink', () => {
 
   it('builds complete query with multiple parameters', () => {
     const state: UrlState = {
-      overlay: 'commentary',
+      overlay: 'references',
       square: 'Exodus.20.1',
       zoom: 3.5,
       overlayParams: {
@@ -377,7 +377,7 @@ describe('writeLink', () => {
       },
     };
     const query = writeLink(state, keys);
-    expect(query).toContain('overlay=commentary');
+    expect(query).toContain('overlay=references');
     expect(query).toContain('verse=Exodus.20.1');
     expect(query).toContain('zoom=3.5');
     expect(query).toContain('category=Talmud');
@@ -415,7 +415,7 @@ describe('readLink and writeLink roundtrip', () => {
 
   it('roundtrips full state', () => {
     const original: UrlState = {
-      overlay: 'commentary',
+      overlay: 'references',
       square: 'Psalms.23.1',
       zoom: 2.5,
       overlayParams: {
@@ -669,7 +669,7 @@ describe('sparse and malformed queries', () => {
   });
 
   it('accepts a category name containing a space', () => {
-    const state = readLink('?overlay=commentary&category=Modern%20Commentary', keys);
+    const state = readLink('?overlay=references&category=Modern%20Commentary', keys);
     expect(state.overlayParams.category).toBe('Modern Commentary');
   });
 });
@@ -731,7 +731,7 @@ describe('special character encoding', () => {
 
   it('handles slashes in category names', () => {
     const state: UrlState = {
-      overlay: 'commentary',
+      overlay: 'references',
       overlayParams: {
         category: 'Talmud/Mishnah',
       },
@@ -914,25 +914,25 @@ describe('validateOverlayParams defaults', () => {
 
 describe('the search in a link', () => {
   it('is read whatever overlay is on', () => {
-    const state = readLink('?overlay=commentary&search=אברם&mode=w', keys);
-    expect(state.overlay).toBe('commentary');
+    const state = readLink('?overlay=references&search=אברם&mode=w', keys);
+    expect(state.overlay).toBe('references');
     expect(state.searchParams).toEqual({ search: 'אברם', mode: 'w' });
   });
 
   it('is left out of a link that does not search', () => {
-    expect(readLink('?overlay=commentary', keys).searchParams).toBeUndefined();
+    expect(readLink('?overlay=references', keys).searchParams).toBeUndefined();
   });
 
   it('is written first, before the overlay it sits over', () => {
     const query = writeLink(
       {
         searchParams: { search: 'אברם' },
-        overlay: 'commentary',
+        overlay: 'references',
         overlayParams: { category: 'Liturgy' },
       },
       keys,
     );
-    expect(query).toBe(`?search=${encodeURIComponent('אברם')}&overlay=commentary&category=Liturgy`);
+    expect(query).toBe(`?search=${encodeURIComponent('אברם')}&overlay=references&category=Liturgy`);
   });
 });
 

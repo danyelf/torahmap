@@ -10,7 +10,7 @@ import {
 } from '../packages/shell/src/scrollytelling/overlayBlender.ts';
 import { searchTool } from '@torahmap/tanakh/search/index.ts';
 import { getOverlay, registerOverlay } from '@torahmap/tanakh/overlays/registry.ts';
-import { commentaryOverlay } from '@torahmap/tanakh/overlays/commentary.ts';
+import { referencesOverlay } from '@torahmap/tanakh/overlays/references.ts';
 import { settingsFromLink } from '../packages/shell/src/overlays/settings.ts';
 import type { ResolvedStoryStop } from '../packages/shell/src/scrollytelling/types.ts';
 import type { TanakhLayout } from '@torahmap/tanakh/types.ts';
@@ -242,7 +242,7 @@ describe('story stop settings reach the overlay', () => {
 
 describe('the blender evaluates without disturbing the overlay', () => {
   beforeEach(() => {
-    registerOverlay(commentaryOverlay);
+    registerOverlay(referencesOverlay);
   });
 
   it("a blend leaves Commentary's colors for the held settings unchanged", () => {
@@ -251,9 +251,9 @@ describe('the blender evaluates without disturbing the overlay', () => {
     // holds cannot be touched, by construction. What this guards is the
     // shared per-category memo: blending two other categories must not leave
     // it painting the held one differently.
-    const held = settingsFromLink(commentaryOverlay, { category: 'Midrash' });
+    const held = settingsFromLink(referencesOverlay, { category: 'Midrash' });
     const verse = verses[0];
-    const before = commentaryOverlay.colorsFor({
+    const before = referencesOverlay.colorsFor({
       items: [verse],
       settings: held,
       data: {
@@ -267,7 +267,7 @@ describe('the blender evaluates without disturbing the overlay', () => {
       title: 'A',
       text: '',
       camera: { x: 0, y: 0, zoom: 1 },
-      overlay: 'commentary',
+      overlay: 'references',
       overlayParams: { category: 'Talmud' },
     };
     const toStop: ResolvedStoryStop = {
@@ -275,7 +275,7 @@ describe('the blender evaluates without disturbing the overlay', () => {
       title: 'B',
       text: '',
       camera: { x: 0, y: 0, zoom: 1 },
-      overlay: 'commentary',
+      overlay: 'references',
       overlayParams: { category: 'Mishnah' },
     };
     computeBlendedColors(
@@ -290,7 +290,7 @@ describe('the blender evaluates without disturbing the overlay', () => {
     );
 
     expect(
-      commentaryOverlay.colorsFor({
+      referencesOverlay.colorsFor({
         items: [verse],
         settings: held,
         data: {
@@ -566,10 +566,10 @@ describe('stopTools', () => {
   });
 
   it("names the stop's overlay, and search when the stop searches", () => {
-    registerOverlay(commentaryOverlay);
+    registerOverlay(referencesOverlay);
     expect(
-      stopTools(stop({ overlay: 'commentary', searchParams: { search: 'אור' } }), textTools),
-    ).toEqual([commentaryOverlay, searchTool]);
+      stopTools(stop({ overlay: 'references', searchParams: { search: 'אור' } }), textTools),
+    ).toEqual([referencesOverlay, searchTool]);
   });
 
   it('names nothing for a stop with no overlay and no word to search', () => {
@@ -583,6 +583,6 @@ describe('stopTools', () => {
       overlay: (id) => (id === 'own' ? own : undefined),
     });
     expect(stopTools(stop({ overlay: 'own' }), tools)).toEqual([own]);
-    expect(stopTools(stop({ overlay: 'commentary' }), tools)).toEqual([]);
+    expect(stopTools(stop({ overlay: 'references' }), tools)).toEqual([]);
   });
 });

@@ -111,7 +111,7 @@ test('choosing None offers the places to start, and an overlay takes them away',
   page,
 }) => {
   desktopAndPhoneOnly();
-  await openMap(page, 'overlay=commentary');
+  await openMap(page, 'overlay=references');
   await viaMenu(page, 'overlay');
   const start = page.locator('[data-start="search"]');
   await expect(start).toHaveCount(0);
@@ -135,7 +135,7 @@ test("the haftarah legend's key shows only in the desktop layout", async ({ page
 
 test('each language choice hides the other language in the popup', async ({ page }) => {
   desktopAndPhoneOnly();
-  await openMap(page, 'overlay=commentary&verse=Genesis.12.1');
+  await openMap(page, 'overlay=references&verse=Genesis.12.1');
   await viaMenu(page, 'about');
   const hebrew = page.locator('#popup .popup-hebrew');
   const english = page.locator('#popup .popup-english');
@@ -179,7 +179,7 @@ test.describe('the drawn map', () => {
         if (/^draw(Arrays|Elements|RangeElements)/.test(name)) proto[name] = () => {};
       }
     });
-    await page.goto('/?overlay=commentary');
+    await page.goto('/?overlay=references');
     await allLoaded(page);
     expect(await drawnPixels(page)).toBeLessThan(DRAWN_FLOOR);
   });

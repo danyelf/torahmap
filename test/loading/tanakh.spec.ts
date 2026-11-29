@@ -92,7 +92,7 @@ test('the texts download once, however often the popup asks for them before they
   page,
 }) => {
   const requests = requestsFor(page, TEXTS_FILE);
-  const { release, errors } = await open(page, 'overlay=commentary', [TEXTS_FILE]);
+  const { release, errors } = await open(page, 'overlay=references', [TEXTS_FILE]);
   const map = (await page.locator('#canvas').boundingBox())!;
   for (let i = 1; i < 10; i++) {
     await page.mouse.move(map.x + (map.width * i) / 10, map.y + map.height / 2);
@@ -212,9 +212,9 @@ test.describe('the drawn map', () => {
   test('an overlay link draws a plain map, says it is loading, and colors in when its file lands', async ({
     page,
   }) => {
-    const { release, errors } = await open(page, 'overlay=commentary', [COMMENTARY]);
+    const { release, errors } = await open(page, 'overlay=references', [COMMENTARY]);
     await expectPlainMap(page);
-    await expect(page.locator('#overlay-select')).toHaveValue('commentary');
+    await expect(page.locator('#overlay-select')).toHaveValue('references');
     await expect(page.locator(`${overlayRow}[data-loading]`)).toBeVisible();
     const before = await stillShot(page);
     release();
@@ -222,7 +222,7 @@ test.describe('the drawn map', () => {
     await expect(page.locator(overlayRow)).toBeVisible();
     await expect(page.locator(overlayRow)).not.toHaveAttribute('data-loading');
     await allLoaded(page);
-    expect(param(page, 'overlay')).toBe('commentary');
+    expect(param(page, 'overlay')).toBe('references');
     expect(errors).toEqual([]);
   });
 
@@ -278,14 +278,14 @@ test.describe('the drawn map', () => {
     const { release, errors } = await open(page, 'story=tour&stop=intro', [COMMENTARY]);
     await page.keyboard.press('Escape');
     await viaMenu(page, 'overlay');
-    await page.locator('#overlay-select').selectOption('commentary');
+    await page.locator('#overlay-select').selectOption('references');
     await expectPlainMap(page);
     const before = await stillShot(page);
     release();
     await mapChangesFrom(page, before);
-    await expect(page.locator('#overlay-select')).toHaveValue('commentary');
+    await expect(page.locator('#overlay-select')).toHaveValue('references');
     await allLoaded(page);
-    expect(param(page, 'overlay')).toBe('commentary');
+    expect(param(page, 'overlay')).toBe('references');
     expect(errors).toEqual([]);
   });
 
@@ -326,7 +326,7 @@ test.describe('the drawn map', () => {
   test('an overlay and a search fill in each as its own files land', async ({ page }) => {
     const { release, errors } = await open(
       page,
-      `search=${encodeURIComponent(WORD)}&overlay=commentary`,
+      `search=${encodeURIComponent(WORD)}&overlay=references`,
       [COMMENTARY],
     );
     // Search in first, so the change after release can only be the overlay's.
@@ -347,7 +347,7 @@ test.describe('the drawn map', () => {
   }) => {
     await fail(page, [COMMENTARY]);
     // The browser and the app both log the failed download; only uncaught errors count here.
-    const { errors } = await open(page, 'overlay=commentary', [], {
+    const { errors } = await open(page, 'overlay=references', [], {
       console: false,
       until: 'loaded',
     });

@@ -337,12 +337,47 @@ def corrections_applied() -> list[tuple[str, tuple[str, int, int], int, int]]:
     ]
 
 
-def process_file(filepath: Path) -> dict:
-    """Process a single links CSV file."""
+# The commentators the overlay offers one at a time. The menu's list is
+# COMMENTATORS in packages/overlay-catalog; the test that the shipped data is
+# valid checks the two agree.
+COMMENTATORS = ("Rashi", "Ramban", "Ibn Ezra", "Radak", "Abarbanel")
+
+
+def commentator_of(work: str, export_shelf: str, connection: str,
+                   verse_book: str) -> tuple[str, bool] | None:
+    """Which of COMMENTATORS this link is from, and whether it is their comment
+    on the verse; None when it is from none of them.
+
+    The link is from a commentator when it is from their commentary on a book
+    of the Tanakh, which the export files under Tanakh: "Rashi on Genesis",
+    "Abarbanel on Torah, Exodus", "Ibn Ezra HaKatzar on Exodus" (his short
+    commentary). Rashi on the Talmud and Abarbanel on the Guide for the
+    Perplexed are commentaries too, but not on a verse.
+
+    It is a comment on the verse when it is a `commentary` link from the
+    commentary on the verse's own book. Anything else is a citation in passing:
+    Ibn Ezra on Psalms 10:3 reaching for I Kings 21:13, which Sefaria types as
+    `commentary` all the same.
+    """
+    if export_shelf.strip() != "Tanakh":
+        return None
+    for name in COMMENTATORS:
+        for prefix in (name + " on ", name + " HaKatzar on "):
+            if work.startswith(prefix):
+                on = {part.strip() for part in work[len(prefix):].split(",")}
+                return name, connection.strip() == "commentary" and verse_book in on
+    return None
+
+
+def process_file(filepath: Path) -> tuple[dict, dict]:
+    """Process a single links CSV file: the counts by category, and which of
+    COMMENTATORS comment on or cite each verse."""
     global seen_link_pairs
 
     # verse_counts[book][chapter][verse][category] = count
     verse_counts = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(int))))
+    # commented[book][chapter][verse] = {(commentator, True for a comment, False for a citation)}
+    commented = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
     duplicates_skipped = 0
     index = shelves()
 
@@ -375,6 +410,10 @@ def process_file(filepath: Path) -> dict:
                 verse_refs = parse_verse_refs(verse_side)
                 if not verse_refs:
                     continue
+                for book, chapter, verse in verse_refs:
+                    found = commentator_of(other_work, other_category, connection, book)
+                    if found is not None:
+                        commented[book][chapter][verse].add(found)
                 shelf = resolve_shelf(other_work, other_category, index)
                 bucket = link_bucket(shelf, connection)
                 if bucket is None:
@@ -386,7 +425,7 @@ def process_file(filepath: Path) -> dict:
     if duplicates_skipped > 0:
         print(f"  Skipped {duplicates_skipped} duplicate link pairs")
 
-    return verse_counts
+    return verse_counts, commented
 
 
 def merge_counts(target: dict, source: dict):
@@ -409,6 +448,7 @@ def merge_counts(target: dict, source: dict):
 def main():
     global seen_link_pairs
     all_counts = {}
+    all_commented: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
 
     # Reset seen pairs
     seen_link_pairs = set()
@@ -432,8 +472,12 @@ def main():
     print(f"Found {len(csv_files)} CSV files")
 
     for filepath in csv_files:
-        counts = process_file(filepath)
+        counts, commented = process_file(filepath)
         merge_counts(all_counts, counts)
+        for book, chapters in commented.items():
+            for chapter, verses in chapters.items():
+                for verse, found in verses.items():
+                    all_commented[book][chapter][verse] |= found
 
     print(f"\nTotal unique link pairs processed: {len(seen_link_pairs)}")
 
@@ -455,10 +499,16 @@ def main():
             output[book][str(chapter)] = {}
             for verse, categories in verses.items():
                 total = sum(categories.values())
-                output[book][str(chapter)][str(verse)] = {
-                    "total": total,
-                    "categories": dict(categories)
-                }
+                entry = {"total": total, "categories": dict(categories)}
+                # Apart from the categories, so `total` counts each link once.
+                found = all_commented[book][chapter][verse]
+                comments = [n for n in COMMENTATORS if (n, True) in found]
+                cites = [n for n in COMMENTATORS if (n, False) in found]
+                if comments:
+                    entry["commentators"] = comments
+                if cites:
+                    entry["citedBy"] = cites
+                output[book][str(chapter)][str(verse)] = entry
 
     # Write output
     output_path = COMMENTARY_COUNTS
@@ -502,6 +552,18 @@ def main():
     for bucket in sorted(COUNTED_CATEGORIES | {COMMENTARY, QUOTING_COMMENTARY}):
         if bucket not in by_bucket:
             print(f"  {'0':>9}  {bucket}   <- nothing landed here, check why")
+
+    print("\nVerses each commentator comments on, books they comment on, verses they cite in passing:")
+    entries = [entry for chapters in output.values()
+               for verses_ in chapters.values() for entry in verses_.values()]
+    for name in COMMENTATORS:
+        books = {b for b, chapters in all_commented.items()
+                 for verses_ in chapters.values() for found in verses_.values()
+                 if (name, True) in found}
+        verses = sum(name in entry.get("commentators", ()) for entry in entries)
+        cited = sum(name in entry.get("citedBy", ()) for entry in entries)
+        flag = "   <- nothing landed here, check why" if verses == 0 or cited == 0 else ""
+        print(f"  {verses:>9,}  {len(books):>2}  {cited:>7,}  {name}{flag}")
 
     # Sample: Exodus 23:5
     if "Exodus" in output and "23" in output["Exodus"] and "5" in output["Exodus"]["23"]:

@@ -2,9 +2,9 @@
 import { verseId } from '@torahmap/link/tanakh';
 import type { TanakhIdentity, TanakhLayout, TorahData } from '../../src/types.ts';
 import type { Overlay } from '@torahmap/shell/overlays/types.ts';
-import type { CommentaryCounts } from '../../src/overlays/commentary.ts';
+import type { ReferenceCounts } from '../../src/overlays/references.ts';
 import { HAFTARAH_FILES, type HaftarahMappings } from '../../src/overlays/haftarah/readings.ts';
-import { commentaryOverlay } from '../../src/overlays/commentary.ts';
+import { referencesOverlay } from '../../src/overlays/references.ts';
 import { echoesOverlay } from '../../src/overlays/echoes.ts';
 import type { Loaded } from '@torahmap/shell/dataFiles.ts';
 import { STRUCTURE_FILE, TEXTS_FILE } from '../../src/verseTexts.ts';
@@ -54,7 +54,7 @@ export const SAMPLE_VERSES: TanakhLayout[] = [
   createVerse({ book: 'Psalms', chapter: 119, verse: 1, x: 10, y: 1100 }),
 ];
 
-export const SAMPLE_COMMENTARY_COUNTS: CommentaryCounts = {
+export const SAMPLE_COMMENTARY_COUNTS: ReferenceCounts = {
   'Genesis': {
     '1': {
       '1': {
@@ -248,7 +248,7 @@ export const EMPTY_DICTIONARY_FILES: DictionaryFiles = {
 
 /** The sample files, under the paths the overlays name. */
 export const SAMPLE_LOADED: Loaded = new Map<string, unknown>([
-  [commentaryOverlay.data.counts, SAMPLE_COMMENTARY_COUNTS],
+  [referencesOverlay.data.counts, SAMPLE_COMMENTARY_COUNTS],
   [TEXTS_FILE, SAMPLE_VERSE_TEXTS],
   [HAFTARAH_FILES.mappings, SAMPLE_HAFTARAH_MAPPINGS],
   [echoesOverlay.data.echoes, {}],

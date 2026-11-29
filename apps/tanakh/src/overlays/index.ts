@@ -1,6 +1,6 @@
 import type { TanakhOverlay } from './tanakhTypes.ts';
 import { registerOverlay, clearOverlays } from './registry.ts';
-import { commentaryOverlay } from './commentary.ts';
+import { referencesOverlay } from './references.ts';
 import { tropOverlay } from './trop.ts';
 import { haftarahOverlay } from './haftarah.ts';
 import { verseLengthOverlay } from './verse-length.ts';
@@ -13,7 +13,7 @@ export { registerOverlay, getOverlay, getAllOverlays } from './registry.ts';
 // The catalog decides which overlays the menu offers and in what order; this
 // supplies the drawing code for each.
 const IMPLEMENTATIONS: Record<OverlayId, TanakhOverlay> = {
-  commentary: commentaryOverlay,
+  references: referencesOverlay,
   trop: tropOverlay,
   haftarah: haftarahOverlay,
   'verse-length': verseLengthOverlay,

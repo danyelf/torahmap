@@ -176,7 +176,7 @@ are already present.
 Sefaria re-exports on the 1st of each month, and the script prints the export
 date it found, so there is nothing to gain by running this more than monthly.
 
-Set the `collected` date in `apps/tanakh/src/overlays/commentary.ts` to the export date the
+Set the `collected` date in `apps/tanakh/src/overlays/references.ts` to the export date the
 script printed. That is what the Credits tab shows, and it is the date of the
 export rather than of the run.
 
@@ -225,8 +225,9 @@ all the judgment, and their docstrings are the full account: `resolve_shelf()`
 decides what a work actually is — a commentary is filed under the shelf of
 whatever it comments on, not under "Commentary" — and `link_bucket()` decides
 whether a link is commentary on the verse or a citation of it in passing. Read
-both, and `parse_verse_refs()` for how a range of verses is counted, before
-changing anything here.
+both, `commentator_of()` for which commentator a link is from and whether it
+is their comment, and `parse_verse_refs()` for how a range of verses is
+counted, before changing anything here.
 
 `REAL_NOTE_COUNTS` in the same file lists the places where the export links
 notes that Sefaria's site does not have. The generator prints what each
@@ -238,6 +239,7 @@ The generator prints how many links landed in each category, and names any
 category that got none. This is worth a glance every refresh. `Commentary` sat
 in the category list for months with zero links in it, because every commentary
 was arriving under the Tanakh label and being thrown away, and nothing said so.
+It also prints how many verses and books each commentator comments on.
 
 ### Data staleness
 

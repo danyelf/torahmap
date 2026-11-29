@@ -134,8 +134,8 @@ describe('sidebar', () => {
       expect(url).toBe('https://www.sefaria.org/Genesis.1.1?with=all');
     });
 
-    it('adds ?with=all when commentary overlay shows all categories', () => {
-      const mockOverlay = { id: 'commentary', getSefariaConnectionParam: () => null } as any;
+    it('adds ?with=all when References overlay shows all categories', () => {
+      const mockOverlay = { id: 'references', getSefariaConnectionParam: () => null } as any;
       // No category filter is set, so the link opens to all commentary
       const url = getSefariaUrl(createVerse({ book: 'Genesis', chapter: 1, verse: 1 }), {
         tool: mockOverlay,
@@ -145,7 +145,7 @@ describe('sidebar', () => {
       expect(url).toBe('https://www.sefaria.org/Genesis.1.1?with=all');
     });
 
-    it('adds ?with=all when non-commentary overlay is active', () => {
+    it('adds ?with=all when non-References overlay is active', () => {
       const mockOverlay = { id: 'search' } as any;
       const url = getSefariaUrl(createVerse({ book: 'Genesis', chapter: 1, verse: 1 }), {
         tool: mockOverlay,
@@ -162,7 +162,7 @@ describe('sidebar', () => {
 
       it('passes the selected category straight through as ?with=<category>', () => {
         const mockOverlay = {
-          id: 'commentary',
+          id: 'references',
           getSefariaConnectionParam: () => 'Talmud',
         } as any;
         const url = getSefariaUrl(createVerse({ book: 'Genesis', chapter: 1, verse: 1 }), {
@@ -175,7 +175,7 @@ describe('sidebar', () => {
 
       it('encodes category names with spaces', () => {
         const mockOverlay = {
-          id: 'commentary',
+          id: 'references',
           getSefariaConnectionParam: () => 'Jewish Thought',
         } as any;
         const url = getSefariaUrl(createVerse({ book: 'Genesis', chapter: 1, verse: 1 }), {
@@ -653,7 +653,7 @@ describe('sidebar', () => {
 
         it("shows the overlay's line, then the search's", () => {
           const overlay = testOverlay({
-            id: 'commentary',
+            id: 'references',
             name: 'Commentary',
             getHoverInfo: () => '680 references',
           });
