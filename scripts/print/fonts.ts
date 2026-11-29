@@ -5,6 +5,8 @@
 // Chromium embeds a variable font in a PDF as Type 3, which some print shops'
 // software handles badly.
 
+import { chromium, type Page } from 'playwright';
+
 export const HEBREW = 'David Libre';
 export const LATIN = 'Inter';
 
@@ -56,4 +58,30 @@ export function unloadedFaces(faces: Face[], loaded: LoadedFace[]): Face[] {
           l.status === 'loaded',
       ),
   );
+}
+
+/** A blank page in a fresh Chromium with every face loaded; throws when one fails. */
+export async function openPage(): Promise<Page> {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  page.on('pageerror', (e) => console.error(`page error: ${e.message}`));
+  await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
+    ${FONT_HEAD}<style>@page { margin: 0 } body { margin: 0 }</style>
+    </head><body></body></html>`);
+  const loaded = await page.evaluate(async (faces) => {
+    await Promise.all(
+      faces.map((f) => document.fonts.load(`${f.weight} 20px "${f.family}"`, 'אבג abc')),
+    );
+    return [...document.fonts].map((f) => ({
+      family: f.family,
+      weight: f.weight,
+      status: f.status,
+    }));
+  }, FACES);
+  const missing = unloadedFaces(FACES, loaded);
+  if (missing.length) {
+    const names = missing.map((f) => `${f.family} ${f.weight}`).join(', ');
+    throw new Error(`These fonts did not load: ${names}`);
+  }
+  return page;
 }

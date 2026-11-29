@@ -1,6 +1,7 @@
 // The print picture of every echo: each pair of verses sharing a run of at least 5 words is drawn
 // all the way from one to the other as a faint curve, once from each end, coloured by the wheel
-// at the verse it lands on. Writes a PNG to scripts/print/out/.
+// at the verse it lands on, under the wall print's book and section titles. Writes an SVG (for
+// Figma, which has both faces) and a PNG of it to scripts/print/out/.
 //
 //   node scripts/print/echoes/echoes.ts [--tilt 0] [--rise 0] [--lean 0.125] [--width 2400]
 //
@@ -15,11 +16,11 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { chromium } from 'playwright';
 import { computeLayout } from '@torahmap/tanakh/layout.ts';
 import { initBookData, readingOrder } from '@torahmap/tanakh/books.ts';
 import { ECHOES_FILE, echoesAt, type EchoesFile } from '@torahmap/tanakh/overlays/echoes/data.ts';
-import { loadStructure } from '../views.ts';
+import { HEBREW, LATIN, openPage } from '../fonts.ts';
+import { loadStructure, titles } from '../views.ts';
 import { wheelColors } from './wheel.ts';
 
 const WORDS = 5;
@@ -31,7 +32,16 @@ const GROUND = '#131313';
 const SQUARE = 4.4;
 const LIT = '#4a4a4a';
 const UNLIT = '#2e2e2e';
+const INK = '#b8b8b8';
+const INK_SOFT = '#7a7a7a';
 const SAMPLES = 24;
+// In map units, where a verse's square is 6 across. The type is the wall print's, 15 and 13 to
+// a book title, 25.3 to a section name, in proportion.
+const BOOK_SIZE = 30;
+const SECTION_SIZE = 50;
+const LATIN_RATIO = 13 / 15;
+const BOOK_GAP = 14;
+const SECTION_GAP = 16;
 // How far the viewer stands from the map's centre, in map heights.
 const DISTANCE = 2.2;
 
@@ -60,11 +70,11 @@ const mapHeight = Math.max(...items.map((v) => v.y + v.size));
 
 // The map's centre is the origin; x across, y down the page, z up off the map.
 const viewer = DISTANCE * mapHeight;
+const nearness = (y: number, z: number) =>
+  viewer / (viewer - (y - mapHeight / 2) * Math.sin(tilt) - z * Math.cos(tilt));
 const project = (x: number, y: number, z: number): [number, number] => {
-  const X = x - mapWidth / 2;
-  const Y = y - mapHeight / 2;
-  const f = viewer / (viewer - Y * Math.sin(tilt) - z * Math.cos(tilt));
-  return [X * f, (Y * Math.cos(tilt) - z * Math.sin(tilt)) * f];
+  const f = nearness(y, z);
+  return [(x - mapWidth / 2) * f, ((y - mapHeight / 2) * Math.cos(tilt) - z * Math.sin(tilt)) * f];
 };
 
 const squares = items.map((v) => {
@@ -103,55 +113,122 @@ const curves = items.flatMap((v) => {
   });
 });
 
-const browser = await chromium.launch();
-const page = await browser.newPage();
-await page.setContent('<canvas></canvas>');
-const png = await page.evaluate(
-  ({ squares, curves, width, style }) => {
+const { books, sections } = titles(items, structure.books);
+// Each label stands upright at its projected anchor, sized by how near that point is.
+const labels = [
+  ...books.map((b) => ({
+    at: project(b.maxX, b.minY - BOOK_GAP, 0),
+    scale: nearness(b.minY - BOOK_GAP, 0),
+    he: b.he,
+    en: b.en,
+    size: BOOK_SIZE,
+    room: b.maxX - b.minX,
+    soft: false,
+    rotate: false,
+  })),
+  ...sections.map((s) => ({
+    at: project(s.maxX + SECTION_GAP, s.minY - SECTION_GAP, 0),
+    scale: nearness(s.minY - SECTION_GAP, 0),
+    he: s.he,
+    en: s.en,
+    size: SECTION_SIZE,
+    room: Infinity,
+    soft: true,
+    rotate: true,
+  })),
+];
+
+const page = await openPage();
+const drawn = await page.evaluate(
+  ({ squares, curves, labels, width, style }) => {
     const pad = 20;
     let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
-    for (const points of [...squares.map((s) => s.corners), ...curves.map((c) => c.points)]) {
-      for (const [x, y] of points) {
-        [x0, x1] = [Math.min(x0, x - pad), Math.max(x1, x + pad)];
-        [y0, y1] = [Math.min(y0, y - pad), Math.max(y1, y + pad)];
-      }
-    }
-    const k = width / (x1 - x0);
-    const canvas = document.querySelector('canvas')!;
-    canvas.width = width;
-    canvas.height = Math.round((y1 - y0) * k);
-    const g = canvas.getContext('2d')!;
-    const path = (points: number[][]) => {
-      g.beginPath();
-      points.forEach(([x, y], i) => (i ? g.lineTo : g.moveTo).call(g, (x - x0) * k, (y - y0) * k));
+    const grow = ([x, y]: number[], margin: number) => {
+      [x0, x1] = [Math.min(x0, x - margin), Math.max(x1, x + margin)];
+      [y0, y1] = [Math.min(y0, y - margin), Math.max(y1, y + margin)];
     };
-    g.fillStyle = style.ground;
-    g.fillRect(0, 0, canvas.width, canvas.height);
-    for (const s of squares) {
-      g.fillStyle = s.lit ? style.lit : style.unlit;
-      path(s.corners);
-      g.fill();
+    for (const points of [...squares.map((s) => s.corners), ...curves.map((c) => c.points)]) {
+      for (const p of points) grow(p, pad);
     }
-    g.lineWidth = (style.stroke * width) / 2400;
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
-    for (const c of curves) {
-      g.strokeStyle = `rgba(${c.color.join(',')},${style.opacity})`;
-      path(c.points);
-      g.stroke();
+    for (const l of labels) grow(l.at, pad + 2 * l.size * l.scale);
+    const k = width / (x1 - x0);
+    const height = Math.round((y1 - y0) * k);
+    const xy = ([x, y]: number[]) => `${((x - x0) * k).toFixed(1)},${((y - y0) * k).toFixed(1)}`;
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    const measure = (text: string, family: string, size: number) => {
+      ctx.font = `700 ${size}px "${family}"`;
+      return ctx.measureText(text).width;
+    };
+
+    const parts = [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+      `<rect width="${width}" height="${height}" fill="${style.ground}"/>`,
+      '<g class="verses">',
+      ...squares.map(
+        (s) =>
+          `<polygon points="${s.corners.map(xy).join(' ')}" fill="${s.lit ? style.lit : style.unlit}"/>`,
+      ),
+      '</g>',
+      `<g class="echoes" fill="none" stroke-width="${((style.stroke * width) / 2400).toFixed(2)}" stroke-opacity="${style.opacity}" stroke-linecap="round" stroke-linejoin="round">`,
+      ...curves.map(
+        (c) => `<polyline points="${c.points.map(xy).join(' ')}" stroke="rgb(${c.color})"/>`,
+      ),
+      '</g>',
+      '<g class="labels" font-weight="700">',
+    ];
+    for (const l of labels) {
+      const scale = l.scale * k;
+      const he = l.size * scale;
+      const en = he * style.latinRatio;
+      const gap = he / 3;
+      const room = l.room * scale;
+      const both = measure(l.he, style.hebrew, he) + gap + measure(l.en, style.latin, en);
+      const [x, y] = xy(l.at).split(',');
+      const place = l.rotate
+        ? `transform="translate(${x},${y}) rotate(90)"`
+        : `x="${x}" y="${y}" text-anchor="end"`;
+      // Right-to-left isolate marks keep the Hebrew's punctuation with it beside the English.
+      const tspans = [
+        `<tspan font-family="${style.hebrew}" font-size="${he.toFixed(1)}">⁧${l.he}⁩</tspan>`,
+        ...(both <= room
+          ? [
+              `<tspan font-family="${style.latin}" font-size="${en.toFixed(1)}" dx="${gap.toFixed(1)}">${l.en}</tspan>`,
+            ]
+          : []),
+      ];
+      parts.push(
+        `<text ${place} fill="${l.soft ? style.inkSoft : style.ink}">${tspans.join('')}</text>`,
+      );
     }
-    return canvas.toDataURL('image/png').split(',')[1];
+    parts.push('</g>', '</svg>');
+    const svg = parts.join('\n');
+    document.body.innerHTML = svg;
+    return { svg, height };
   },
   {
     squares,
     curves,
+    labels,
     width,
-    style: { ground: GROUND, lit: LIT, unlit: UNLIT, stroke: STROKE, opacity: OPACITY },
+    style: {
+      ground: GROUND,
+      lit: LIT,
+      unlit: UNLIT,
+      stroke: STROKE,
+      opacity: OPACITY,
+      ink: INK,
+      inkSoft: INK_SOFT,
+      hebrew: HEBREW,
+      latin: LATIN,
+      latinRatio: LATIN_RATIO,
+    },
   },
 );
-await browser.close();
 
 mkdirSync(OUT, { recursive: true });
-const out = `${OUT}/echoes-tilt-${values.tilt}-rise-${rise}-lean-${lean}-${width}.png`;
-writeFileSync(out, Buffer.from(png, 'base64'));
-console.log(out);
+const out = `${OUT}/echoes-tilt-${values.tilt}-rise-${rise}-lean-${lean}-${width}`;
+writeFileSync(`${out}.svg`, `<?xml version="1.0" encoding="UTF-8"?>\n${drawn.svg}\n`);
+await page.setViewportSize({ width, height: drawn.height });
+await page.screenshot({ path: `${out}.png` });
+await page.context().browser()?.close();
+console.log(`${out}.svg\n${out}.png`);
