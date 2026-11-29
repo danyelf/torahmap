@@ -1,6 +1,6 @@
 # Sweep the text readers see for AI-sounding language (#680)
 
-Status: design, waiting for Danyel's approval.
+Status: built for the Tanakh and the shell; the other three maps and the References overlay follow.
 
 ## Why
 
