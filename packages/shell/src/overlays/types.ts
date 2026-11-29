@@ -275,8 +275,11 @@ interface OverlayMembers<T, S, D> {
 }
 
 export interface OverlaySummary {
-  /** Words, each in its own color, as search shows its terms. */
-  terms?: { text: string; color: string }[];
+  /**
+   * Words, each in its own color, as search shows its terms. `text` names the
+   * term, as a story's square does; the legend shows `shown` in its place.
+   */
+  terms?: { text: string; color: string; shown?: string }[];
   detail?: string;
   /** Colors shown as squares. */
   colors?: string[];

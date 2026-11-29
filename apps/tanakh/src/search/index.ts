@@ -28,7 +28,7 @@ import {
   selectedKeys,
   type MeaningsData,
 } from './meanings.ts';
-import { meaningSummary, renderMeanings } from './meaningRows.ts';
+import { meaningSummary, narrowedForms, renderMeanings } from './meaningRows.ts';
 import { TANAKH_LANGUAGES } from './languages.ts';
 import { searchTelemetry } from './telemetry.ts';
 
@@ -59,6 +59,7 @@ const meanings: ExtraMode<MeaningsData, SearchData> = {
     return `${term.text} (${here.join(', ')})`;
   },
   summary: ({ dictionary }, term) => meaningSummary(dictionary, term),
+  shownAs: ({ dictionary }, term) => narrowedForms(dictionary, term),
   restore: {
     label: 'all',
     title: 'Put every meaning back',

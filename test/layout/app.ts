@@ -400,6 +400,12 @@ export const STATES: State[] = [
     shown: ['#search-input', '#search-clear-all'],
   },
   {
+    // The second word is narrowed to one of its two meanings.
+    name: 'explore-search-narrowed',
+    link: `search=${encodeURIComponent('אברהם,אלהיך')}&m=${encodeURIComponent(',>LHJM/@heb')}`,
+    shown: ['#map-legend'],
+  },
+  {
     name: 'explore-search-and-overlay',
     link: `search=${ABRAHAM}&overlay=haftarah`,
     shown: BOTH_ROWS,

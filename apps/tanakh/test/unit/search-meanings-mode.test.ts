@@ -7,8 +7,9 @@
 import { describe, it, expect } from 'vitest';
 import { excerptForTerm, excerptOf } from '../helpers/excerpt';
 import { findLexemesForWord, getLexeme } from '../../src/search/search';
-import { addTerm } from '@torahmap/search';
-import { onlyMeaning } from '../../src/search/meanings.ts';
+import { addTerm, type SearchTerm } from '@torahmap/search';
+import { meaningsOf, onlyMeaning, toggleMeaning } from '../../src/search/meanings.ts';
+import { searchTool } from '../../src/search/index.ts';
 import { stripNikkud } from '@torahmap/hebrew';
 
 import { searchInMeaningsMode } from '../helpers/meaningsSearch';
@@ -143,6 +144,39 @@ describe('Meanings-mode search over the lexeme index', () => {
     it('finds nothing for a word the dictionary does not know', () => {
       // ויאמר half typed.
       expect(searchInMeaningsMode(files, 'ויאמ')).toEqual([]);
+    });
+  });
+
+  describe('the one-line summary', () => {
+    const shown = (terms: SearchTerm[]) => {
+      const [term] = searchTool.summary!({ terms }, files).terms!;
+      return term.shown ?? term.text;
+    };
+    const [typed] = addTerm([], 'עלה');
+    const rows = meaningsOf(dictionary, typed);
+
+    it('shows the word typed while every meaning is searched', () => {
+      expect(shown([typed])).toBe('עלה');
+    });
+
+    it('shows the form of the meaning a term is narrowed to', () => {
+      const other = rows.find((m) => m.form !== rows[0].form)!;
+      const text = shown(onlyMeaning([typed], typed.id, other.keys));
+      expect(text).toContain(other.form);
+      expect(text).not.toContain(rows[0].form);
+    });
+
+    it('still names a narrowed term by the word typed', () => {
+      const terms = onlyMeaning([typed], typed.id, rows[1].keys);
+      expect(searchTool.summary!({ terms }, files).terms![0].text).toBe('עלה');
+    });
+
+    it('shows each form when narrowed to two meanings', () => {
+      const [first, second] = [...new Map(rows.map((m) => [m.form, m])).values()];
+      const one = onlyMeaning([typed], typed.id, first.keys);
+      const text = shown(toggleMeaning(dictionary, one, typed.id, second.keys));
+      expect(text).toContain(first.form);
+      expect(text).toContain(second.form);
     });
   });
 });

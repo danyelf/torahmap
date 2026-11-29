@@ -4,7 +4,14 @@ import './meanings.css';
 import type { SearchTerm } from '@torahmap/search';
 import type { Dictionary, LexemeLanguage } from './search.ts';
 import type { Meaning } from './dictionary.ts';
-import { chosenAmong, isNarrowed, meaningsOf, onlyMeaning, toggleMeaning } from './meanings.ts';
+import {
+  chosenAmong,
+  chosenMeanings,
+  isNarrowed,
+  meaningsOf,
+  onlyMeaning,
+  toggleMeaning,
+} from './meanings.ts';
 
 type Edit = (change: (terms: SearchTerm[]) => SearchTerm[]) => void;
 
@@ -158,4 +165,20 @@ export function meaningSummary(dictionary: Dictionary, term: SearchTerm): string
     .map((m) => m.gloss)
     .join(', ');
   return chosen || null;
+}
+
+/** More chosen forms than this are counted, not listed. */
+const FORMS_SHOWN = 2;
+
+/** Unicode's first-strong isolate and its end: the Hebrew between them cannot reorder what is around it. */
+const ISOLATE = '\u2068';
+const END_ISOLATE = '\u2069';
+
+/** The forms of the meanings a term is narrowed to, for the search's summary; null while it is not narrowed. */
+export function narrowedForms(dictionary: Dictionary, term: SearchTerm): string | null {
+  if (!isNarrowed(dictionary, term)) return null;
+  const forms = [...new Set(chosenMeanings(dictionary, term).map((m) => m.form))];
+  const listed = forms.slice(0, FORMS_SHOWN).map((form) => ISOLATE + form + END_ISOLATE);
+  const more = forms.length - listed.length;
+  return listed.join(' | ') + (more > 0 ? ` +${more}` : '');
 }
