@@ -26,3 +26,7 @@ lists the options, including a tilted view.
 node scripts/print/echoes/echoes.ts                                    # flat
 node scripts/print/echoes/echoes.ts --tilt 30 --rise 0.25 --lean 0.05  # tilted 30°
 ```
+
+`echoes/spiders/` holds the sketches for drawing echoes on the map itself (#651): short hairlines
+from each verse toward its echoes, coloured by distance. `render.ts` lists its modes; `crop.ts`
+sets the direction hints side by side. Both write to `scripts/print/out/spiders/`.
