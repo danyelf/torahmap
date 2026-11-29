@@ -1,6 +1,6 @@
 # A story stop reuses the search its picture already ran
 
-Status: design, waiting for approval. Issue #200.
+Status: design, on hold: the measured cost is too small to matter. Issue #200.
 
 ## The problem
 
@@ -55,6 +55,23 @@ run that search, with that settings value, and the search tool has it cached.
   overlays' settings.
 
 Non-goals: no change to what the panel shows, to when telemetry fires, or to links.
+
+## What it costs (measured)
+
+Headless Chromium on an Apple M4 Pro, against the built site. I put timers around the search and
+around the stop's `setTools` call by hand (not committed), then scrolled the tour back and forth
+between two stops six times.
+
+- The repeat search is real: each return to a stop with a search ran it again.
+- Each repeated search took 0.1 to 2.5 ms (for `name_in_list_worldwide_three_names`, four names
+  over the whole Tanakh) and under 0.2 ms for one name (`abraham_zoom` and `abraham_call`).
+- A whole stop change, panel redraw included, took 1 to 23 ms either way. Changing between two
+  commentary stops, with no search at all, took up to 17.5 ms too, so the search is a small part
+  of it.
+- It runs once each time the nearer stop changes, not on every frame of the scroll.
+
+So on a fast machine the saving is a millisecond or two per stop change, below anything a reader
+could notice. A slow phone could be several times slower; I did not measure one.
 
 ## Open questions for Danyel
 
