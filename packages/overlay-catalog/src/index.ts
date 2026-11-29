@@ -129,7 +129,7 @@ export const LINK_KEYS: LinkKeys = {
 /** An overlay's display name, by id; undefined for an unknown id. */
 export const overlayName = (id: string): string | undefined => BY_ID.get(id)?.name;
 
-/** The Tanakh's map on `verse`, with each verse shaded by how much commentary of `category` it has. */
+/** The Tanakh's map on `verse`, with the References overlay shaded by `category`. */
 export function referencesLink(verse: string, category: string): string {
   const query = writeLink(
     { square: verse, overlay: REFERENCES.id, overlayParams: { category } },

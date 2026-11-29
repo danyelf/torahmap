@@ -108,15 +108,20 @@ const COMMENTATOR_BIOS: Record<Commentator, string> = {
     'philosopher, apologist, financier and statesman.',
 };
 
+function roleOf(entry: VerseReferences | undefined, name: Commentator) {
+  return {
+    comments: entry?.commentators?.includes(name) ?? false,
+    cites: entry?.citedBy?.includes(name) ?? false,
+  };
+}
+
 function commentatorColorAt(
   entry: VerseReferences | undefined,
   commentator: Commentator,
 ): Color | Color[] {
   const colors = COMMENTATOR_COLORS[commentator];
-  const shown = [
-    ...(entry?.commentators?.includes(commentator) ? [colors.comments] : []),
-    ...(entry?.citedBy?.includes(commentator) ? [colors.cites] : []),
-  ];
+  const { comments, cites } = roleOf(entry, commentator);
+  const shown = [...(comments ? [colors.comments] : []), ...(cites ? [colors.cites] : [])];
   if (shown.length === 0) return NEVER_LINKED;
   return shown.length === 1 ? shown[0] : shown;
 }
@@ -272,8 +277,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     if (!entry) return null;
     if (isCommentator(settings.category)) {
       const name = settings.category;
-      const comments = entry.commentators?.includes(name);
-      const cites = entry.citedBy?.includes(name);
+      const { comments, cites } = roleOf(entry, name);
       if (comments && cites) return `${name} comments here and cites this in passing`;
       if (comments) return `${name} comments here`;
       if (cites) return `${name} cites this in passing`;

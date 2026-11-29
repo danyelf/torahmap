@@ -225,9 +225,9 @@ all the judgment, and their docstrings are the full account: `resolve_shelf()`
 decides what a work actually is — a commentary is filed under the shelf of
 whatever it comments on, not under "Commentary" — and `link_bucket()` decides
 whether a link is commentary on the verse or a citation of it in passing. Read
-both, `commentator_of()` for which verses each of the five commentators the
-overlay offers comments on, and `parse_verse_refs()` for how a range of verses is counted, before
-changing anything here.
+both, `commentator_of()` for which commentator a link is from and whether it
+is their comment, and `parse_verse_refs()` for how a range of verses is
+counted, before changing anything here.
 
 `REAL_NOTE_COUNTS` in the same file lists the places where the export links
 notes that Sefaria's site does not have. The generator prints what each

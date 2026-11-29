@@ -376,9 +376,8 @@ def process_file(filepath: Path) -> tuple[dict, dict]:
 
     # verse_counts[book][chapter][verse][category] = count
     verse_counts = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(int))))
-    # commented[book][chapter][verse][commentator] = {True} for a comment, {False} for a
-    # citation in passing, {True, False} for both
-    commented = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
+    # commented[book][chapter][verse] = {(commentator, True for a comment, False for a citation)}
+    commented = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
     duplicates_skipped = 0
     index = shelves()
 
@@ -414,9 +413,7 @@ def process_file(filepath: Path) -> tuple[dict, dict]:
                 for book, chapter, verse in verse_refs:
                     found = commentator_of(other_work, other_category, connection, book)
                     if found is not None:
-                        name, comment = found
-                        names = commented[book][chapter][verse]
-                        names.setdefault(name, set()).add(comment)
+                        commented[book][chapter][verse].add(found)
                 shelf = resolve_shelf(other_work, other_category, index)
                 bucket = link_bucket(shelf, connection)
                 if bucket is None:
@@ -451,7 +448,7 @@ def merge_counts(target: dict, source: dict):
 def main():
     global seen_link_pairs
     all_counts = {}
-    all_commented: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
+    all_commented: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
 
     # Reset seen pairs
     seen_link_pairs = set()
@@ -479,10 +476,8 @@ def main():
         merge_counts(all_counts, counts)
         for book, chapters in commented.items():
             for chapter, verses in chapters.items():
-                for verse, names in verses.items():
-                    merged = all_commented[book][chapter][verse]
-                    for name, kinds in names.items():
-                        merged.setdefault(name, set()).update(kinds)
+                for verse, found in verses.items():
+                    all_commented[book][chapter][verse] |= found
 
     print(f"\nTotal unique link pairs processed: {len(seen_link_pairs)}")
 
@@ -506,9 +501,9 @@ def main():
                 total = sum(categories.values())
                 entry = {"total": total, "categories": dict(categories)}
                 # Apart from the categories, so `total` counts each link once.
-                names = all_commented[book][chapter][verse]
-                comments = [n for n in COMMENTATORS if True in names.get(n, ())]
-                cites = [n for n in COMMENTATORS if False in names.get(n, ())]
+                found = all_commented[book][chapter][verse]
+                comments = [n for n in COMMENTATORS if (n, True) in found]
+                cites = [n for n in COMMENTATORS if (n, False) in found]
                 if comments:
                     entry["commentators"] = comments
                 if cites:
@@ -559,12 +554,12 @@ def main():
             print(f"  {'0':>9}  {bucket}   <- nothing landed here, check why")
 
     print("\nVerses each commentator comments on, books they comment on, verses they cite in passing:")
+    entries = [entry for chapters in output.values()
+               for verses_ in chapters.values() for entry in verses_.values()]
     for name in COMMENTATORS:
-        entries = [entry for chapters in output.values()
-                   for verses_ in chapters.values() for entry in verses_.values()]
         books = {b for b, chapters in all_commented.items()
-                 for verses_ in chapters.values() for names in verses_.values()
-                 if True in names.get(name, ())}
+                 for verses_ in chapters.values() for found in verses_.values()
+                 if (name, True) in found}
         verses = sum(name in entry.get("commentators", ()) for entry in entries)
         cited = sum(name in entry.get("citedBy", ()) for entry in entries)
         flag = "   <- nothing landed here, check why" if verses == 0 or cited == 0 else ""

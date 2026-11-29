@@ -14,7 +14,7 @@ import type { TanakhLayout } from '../../../src/types';
 import { hostOverlay, type OverlayHost } from '../../helpers/overlayHost';
 import { COMMENTATORS } from '@torahmap/overlay-catalog';
 
-describe('Commentary Overlay', () => {
+describe('References overlay', () => {
   let testData: ReferenceCounts;
   let testVerses: TanakhLayout[];
   let referencesOverlay: OverlayHost<ReferencesSettings, ReferencesData>;
