@@ -22,7 +22,7 @@ Each week in synagogue, the Torah reading is followed by a passage from the Prop
 
 <!-- stop: overview_nev_1 | camera: Neviim | overlay: haftarah | custom: ashkenazi -->
 
-The Torahmap colors the Torah portion and its corresponding Haftarah in the same color.
+The Torahmap gives a Torah portion and its haftarah the same color.
 
 <!-- stop: overview_nev_2 | camera: Neviim | overlay: haftarah | custom: ashkenazi -->
 

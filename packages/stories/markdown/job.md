@@ -5,11 +5,11 @@ description: The prose story around Job and the poem inside it look different on
 
 <!-- stop: torah | camera: Torah | overlay: verse-length -->
 
-The Torahmap can help see different writing styles in the Biblical Canon.
+The Torahmap can show different writing styles in the Bible.
 
 <!-- stop: verse_length | camera: Ketuvim | overlay: verse-length -->
 
-A simple measure that shows interesting effects is counting the number of words in a verse, from {■ short} short verses to {■ long} long.
+One simple measure is the number of words in a verse, from {■ short} short verses to {■ long} long.
 
 <!-- stop: book | camera: Job | overlay: verse-length -->
 
@@ -23,7 +23,7 @@ The framing verses are in prose, and they’re long: descriptive paragraphs sett
 
 <!-- stop: poem_intro | camera: Job.20.1 | zoom: 1 | overlay: verse-length -->
 
-The heart of the story, from chapter 3 to 41, is a argument between Job and his three friends, in the form of a poem.
+The heart of the story, from chapter 3 to 41, is an argument between Job and his three friends, in the form of a poem.
 
 <!-- stop: poem_short | camera: Job.3.3 | zoom: 2 | pin: Job.3.3 | overlay: verse-length -->
 

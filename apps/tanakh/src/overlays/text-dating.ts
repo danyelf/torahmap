@@ -109,9 +109,8 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
   id: 'text-dating',
   name: 'Text Dating',
   description:
-    'Colors each passage by the period scholars date it to, from before the monarchy ' +
-    'through the Hellenistic era. A pinned verse shows the estimate it was given and ' +
-    'the reasoning behind it.',
+    'The period scholars date each passage to, from before the monarchy to the ' +
+    'Hellenistic era. Pin a verse to see the date and why.',
   credits: [
     {
       source: 'Wikipedia, "Dating the Bible"',

@@ -51,8 +51,8 @@ export const TROP = {
   id: 'trop',
   name: 'Trop',
   description:
-    'The frequency of cantillation marks. The brighter the verse, the more often the ' +
-    'chosen mark appears in it. Pick a mark to see which verses carry it.',
+    'How often the chosen cantillation mark appears in each verse. The brighter the ' +
+    'verse, the more often.',
   urlParams: TROP_PARAMS,
 } as const satisfies OverlayEntry;
 
@@ -69,9 +69,8 @@ export const HAFTARAH = {
   id: 'haftarah',
   name: 'Haftarah',
   description:
-    'The weekly haftarah readings. Shows each Torah portion and its passage from the ' +
-    'Prophets in the same color. Ashkenazi and Sephardi custom differ, and you can ' +
-    'switch between them.',
+    'Each Torah portion and its haftarah, the passage from the Prophets read with it, ' +
+    'share a color. Ashkenazi or Sephardi custom.',
   urlParams: HAFTARAH_PARAMS,
 } as const satisfies OverlayEntry;
 

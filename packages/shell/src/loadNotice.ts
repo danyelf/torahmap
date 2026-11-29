@@ -4,7 +4,7 @@ import './styles/load-notice.css';
 import type { LoadState } from './downloads.ts';
 
 export const LOADING = 'Loading…';
-const FAILED = "Couldn't load — please reload and try again";
+const FAILED = "Couldn't load. Reload the page to try again.";
 
 export function loadNotice(state: LoadState, onClose: () => void): HTMLElement {
   const notice = document.createElement('span');

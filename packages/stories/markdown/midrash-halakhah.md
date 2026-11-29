@@ -57,5 +57,5 @@ and the prayer book, which says it twice a day.
 
 <!-- stop: shema_all | camera: everything | pin: Deuteronomy.6.4 | overlay: references | category: total -->
 
-The Shema is at once a belief, a law (“inscribe them on the doorposts of your house”), and a prayer, so every braid of the tradition has a reason to return to it. Each reads its own Torah; here, their Torahs overlap.
+The Shema is at once a belief, a law (“inscribe them on the doorposts of your house”), and a prayer, so each part of the tradition has a reason to return to it.
 
