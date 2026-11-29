@@ -694,6 +694,12 @@ describe('Commentary Overlay', () => {
       expect(new Set(colors).size).toBe(COMMENTATORS.length);
     });
 
+    it('splits a verse they both comment on and cite between the two colors', () => {
+      testData.Genesis['1']['1'].citedBy = ['Rashi'];
+      referencesOverlay.setData({ counts: testData });
+      expect(rashiOn(testVerses[0])).toEqual([rashiOn(testVerses[1]), rashiOn(testVerses[5])]);
+    });
+
     it('draws every verse they comment on alike, however many links it has', () => {
       expect(rashiOn(testVerses[0])).toEqual(rashiOn(testVerses[1]));
     });

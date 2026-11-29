@@ -9,7 +9,7 @@ import {
 } from '@torahmap/utils';
 import type { Overlay, UrlParamValues } from '@torahmap/shell/overlays/types.ts';
 import type { TanakhIdentity } from '../types.ts';
-import { axisStrip, renderAxisWithZero } from './legend.ts';
+import { axisStrip, legendCaption, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
 import { TERM_HUES, TERM_PALETTE, paletteColor } from '@torahmap/shell/overlays/palette.ts';
@@ -51,7 +51,7 @@ interface VerseReferences {
   categories: Record<string, number>;
   /** Which of `COMMENTATORS` comment on the verse; absent when none do. */
   commentators?: string[];
-  /** Which of `COMMENTATORS` cite the verse only while writing on another. */
+  /** Which of `COMMENTATORS` cite the verse while writing on another; absent when none do. */
   citedBy?: string[];
 }
 
@@ -74,18 +74,25 @@ function isCommentator(category: string): category is Commentator {
 
 /**
  * Each commentator draws in a search term's color where they comment on a verse, and in the hue
- * opposite it where they only cite the verse while writing on another.
+ * a step round from it where they cite the verse while writing on another: different enough to
+ * tell apart, near enough to sit well beside it in a square split between the two.
  */
 function commentatorColors(commentator: Commentator): { comments: Color; cites: Color } {
   const place = COMMENTATORS.indexOf(commentator);
-  return { comments: TERM_PALETTE[place], cites: paletteColor(TERM_HUES[place] + 180) };
+  return { comments: TERM_PALETTE[place], cites: paletteColor((TERM_HUES[place] + 60) % 360) };
 }
 
-function commentatorColorAt(entry: VerseReferences | undefined, commentator: Commentator): Color {
+function commentatorColorAt(
+  entry: VerseReferences | undefined,
+  commentator: Commentator,
+): Color | Color[] {
   const colors = commentatorColors(commentator);
-  if (entry?.commentators?.includes(commentator)) return colors.comments;
-  if (entry?.citedBy?.includes(commentator)) return colors.cites;
-  return NEVER_LINKED;
+  const shown = [
+    ...(entry?.commentators?.includes(commentator) ? [colors.comments] : []),
+    ...(entry?.citedBy?.includes(commentator) ? [colors.cites] : []),
+  ];
+  if (shown.length === 0) return NEVER_LINKED;
+  return shown.length === 1 ? shown[0] : shown;
 }
 
 function countIn(entry: VerseReferences | undefined, category: string): number {
@@ -114,7 +121,7 @@ function referencesColorAt(
   data: ReferencesData,
   verse: TanakhIdentity,
   category: string,
-): Color | null {
+): Color | Color[] | null {
   const entry = entryAt(data, verse);
   if (isCommentator(category)) return commentatorColorAt(entry, category);
   const count = countIn(entry, category);
@@ -204,6 +211,10 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
           { color: NEVER_LINKED, name: 'Neither' },
         ]),
       );
+      container.insertAdjacentHTML(
+        'beforeend',
+        legendCaption('A verse they do both is split corner to corner'),
+      );
       return;
     }
     const { max: maxValue, scale: linkScale } = scaleFor(data, settings.category);
@@ -238,8 +249,11 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     if (!entry) return null;
     if (isCommentator(settings.category)) {
       const name = settings.category;
-      if (entry.commentators?.includes(name)) return `${name} comments here`;
-      if (entry.citedBy?.includes(name)) return `${name} cites this in passing`;
+      const comments = entry.commentators?.includes(name);
+      const cites = entry.citedBy?.includes(name);
+      if (comments && cites) return `${name} comments here and cites this in passing`;
+      if (comments) return `${name} comments here`;
+      if (cites) return `${name} cites this in passing`;
       return `no comment by ${name}`;
     }
     const count = countIn(entry, settings.category);

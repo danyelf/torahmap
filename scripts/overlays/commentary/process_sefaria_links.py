@@ -376,7 +376,8 @@ def process_file(filepath: Path) -> tuple[dict, dict]:
 
     # verse_counts[book][chapter][verse][category] = count
     verse_counts = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(int))))
-    # commented[book][chapter][verse][commentator] = whether any link is a comment
+    # commented[book][chapter][verse][commentator] = {True} for a comment, {False} for a
+    # citation in passing, {True, False} for both
     commented = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
     duplicates_skipped = 0
     index = shelves()
@@ -415,7 +416,7 @@ def process_file(filepath: Path) -> tuple[dict, dict]:
                     if found is not None:
                         name, comment = found
                         names = commented[book][chapter][verse]
-                        names[name] = names.get(name, False) or comment
+                        names.setdefault(name, set()).add(comment)
                 shelf = resolve_shelf(other_work, other_category, index)
                 bucket = link_bucket(shelf, connection)
                 if bucket is None:
@@ -480,8 +481,8 @@ def main():
             for chapter, verses in chapters.items():
                 for verse, names in verses.items():
                     merged = all_commented[book][chapter][verse]
-                    for name, comment in names.items():
-                        merged[name] = merged.get(name, False) or comment
+                    for name, kinds in names.items():
+                        merged.setdefault(name, set()).update(kinds)
 
     print(f"\nTotal unique link pairs processed: {len(seen_link_pairs)}")
 
@@ -506,8 +507,8 @@ def main():
                 entry = {"total": total, "categories": dict(categories)}
                 # Apart from the categories, so `total` counts each link once.
                 names = all_commented[book][chapter][verse]
-                comments = [n for n in COMMENTATORS if names.get(n) is True]
-                cites = [n for n in COMMENTATORS if names.get(n) is False]
+                comments = [n for n in COMMENTATORS if True in names.get(n, ())]
+                cites = [n for n in COMMENTATORS if False in names.get(n, ())]
                 if comments:
                     entry["commentators"] = comments
                 if cites:
@@ -557,13 +558,13 @@ def main():
         if bucket not in by_bucket:
             print(f"  {'0':>9}  {bucket}   <- nothing landed here, check why")
 
-    print("\nVerses each commentator comments on, books they comment on, verses they only cite:")
+    print("\nVerses each commentator comments on, books they comment on, verses they cite in passing:")
     for name in COMMENTATORS:
         entries = [entry for chapters in output.values()
                    for verses_ in chapters.values() for entry in verses_.values()]
         books = {b for b, chapters in all_commented.items()
                  for verses_ in chapters.values() for names in verses_.values()
-                 if names.get(name) is True}
+                 if True in names.get(name, ())}
         verses = sum(name in entry.get("commentators", ()) for entry in entries)
         cited = sum(name in entry.get("citedBy", ()) for entry in entries)
         flag = "   <- nothing landed here, check why" if verses == 0 or cited == 0 else ""
