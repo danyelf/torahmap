@@ -12,6 +12,7 @@ Sefaria's index of the library in sefaria-index.json.
   where the judgment calls about what counts as commentary live
 - Counts a citation toward every verse it covers, up to MAX_RANGE_VERSES;
   longer ranges name a whole portion rather than a passage and are ignored
+- Drops the links REAL_NOTE_COUNTS names as not existing on Sefaria's site
 """
 
 import csv
@@ -82,6 +83,21 @@ seen_link_pairs: set[frozenset[str]] = set()
 # essentially the same map, because half of all ranges are five verses or
 # fewer and a fifth cover more than a hundred. Ten sits in the empty middle.
 MAX_RANGE_VERSES = 10
+
+# Places where the export links a work's notes on a verse that Sefaria's site
+# does not have, with the number of notes the site does have. Only for errors
+# confirmed by opening the work at that verse on sefaria.org; a work that
+# really has hundreds of notes on a verse is counted in full.
+#
+# The Kehot Chumash on Numbers 33:1: the export links notes 1 to 952 and the
+# site has one. Uncorrected, this verse has twice the count of any other in
+# Commentary and sets the top of that category's color scale.
+REAL_NOTE_COUNTS: dict[tuple[str, tuple[str, int, int]], int] = {
+    ("The Kehot Chumash; A Chasidic Commentary, Numbers", ("Numbers", 33, 1)): 1,
+}
+
+# How many links the export has had so far at each place in REAL_NOTE_COUNTS.
+corrected_links_seen: dict[tuple[str, tuple[str, int, int]], int] = defaultdict(int)
 
 BOOKS_LONGEST_FIRST = sorted(TANAKH_BOOKS, key=len, reverse=True)
 
@@ -304,6 +320,23 @@ def link_bucket(shelf: str, connection: str) -> str | None:
     return shelf if shelf in COUNTED_CATEGORIES else "Other"
 
 
+def is_on_sefaria(work: str, verse: tuple[str, int, int]) -> bool:
+    """False for a link past the notes REAL_NOTE_COUNTS says a place really has."""
+    place = (work, verse)
+    if place not in REAL_NOTE_COUNTS:
+        return True
+    corrected_links_seen[place] += 1
+    return corrected_links_seen[place] <= REAL_NOTE_COUNTS[place]
+
+
+def corrections_applied() -> list[tuple[str, tuple[str, int, int], int, int]]:
+    """Each place in REAL_NOTE_COUNTS: work, verse, links the export had, notes on the site."""
+    return [
+        (*place, corrected_links_seen[place], real)
+        for place, real in REAL_NOTE_COUNTS.items()
+    ]
+
+
 def process_file(filepath: Path) -> dict:
     """Process a single links CSV file."""
     global seen_link_pairs
@@ -347,7 +380,8 @@ def process_file(filepath: Path) -> dict:
                 if bucket is None:
                     continue
                 for book, chapter, verse in verse_refs:
-                    verse_counts[book][chapter][verse][bucket] += 1
+                    if is_on_sefaria(other_work, (book, chapter, verse)):
+                        verse_counts[book][chapter][verse][bucket] += 1
 
     if duplicates_skipped > 0:
         print(f"  Skipped {duplicates_skipped} duplicate link pairs")
@@ -378,6 +412,7 @@ def main():
 
     # Reset seen pairs
     seen_link_pairs = set()
+    corrected_links_seen.clear()
 
     # Find local CSV files
     links_dir = COMMENTARY_DATA / "sefaria-links"
@@ -401,6 +436,16 @@ def main():
         merge_counts(all_counts, counts)
 
     print(f"\nTotal unique link pairs processed: {len(seen_link_pairs)}")
+
+    print("\nCorrections for links Sefaria's site does not have:")
+    for work, (book, chapter, verse), seen, real in corrections_applied():
+        if seen > real:
+            outcome = f"counted {real} of the export's {seen} links"
+        elif seen:
+            outcome = f"the export has only {seen} links   <- it looks repaired, delete this correction"
+        else:
+            outcome = "matched no links   <- check the work's name against the export"
+        print(f"  {work} on {book} {chapter}:{verse}: {outcome}")
 
     # Convert to compact format for frontend
     output = {}

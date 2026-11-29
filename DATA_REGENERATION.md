@@ -228,6 +228,10 @@ whether a link is commentary on the verse or a citation of it in passing. Read
 both, and `parse_verse_refs()` for how a range of verses is counted, before
 changing anything here.
 
+`REAL_NOTE_COUNTS` in the same file lists the places where the export links
+notes that Sefaria's site does not have. The generator prints what each
+correction did; act on a line that says to delete one or to check a name.
+
 ### Read the totals it prints
 
 The generator prints how many links landed in each category, and names any
