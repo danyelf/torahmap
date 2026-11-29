@@ -318,6 +318,8 @@ body[data-menu] #panel-body {
 }
 
 #story-content {
+  /* The stops' offset parent: storyColumn.ts reads their offsetTop against this scroll. */
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;

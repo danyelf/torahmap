@@ -501,6 +501,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
                 return { terms };
               });
             },
+            enterList: (back) => !!searchResults && resultsList.enter(searchResults, back),
           },
           { languages, extra, placeholder: spec.placeholder },
         );

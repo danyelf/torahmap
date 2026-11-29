@@ -12,6 +12,7 @@
     "./dataFiles.ts": "./src/dataFiles.ts",
     "./frame.ts": "./src/frame.ts",
     "./itemColoring.ts": "./src/itemColoring.ts",
+    "./keys.ts": "./src/keys.ts",
     "./labelTypography.ts": "./src/labelTypography.ts",
     "./language.ts": "./src/language.ts",
     "./main.ts": "./src/main.ts",
