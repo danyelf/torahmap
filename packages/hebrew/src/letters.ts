@@ -15,14 +15,13 @@ const NIKKUD_END = 0x05c7;
 // These sit inside the range above but separate words rather than sit on one.
 // Sefaria ends every verse with a sof pasuq attached to the last word, so a
 // rule that misses these loses that word.
-const SEPARATOR_CODES = [
+const SEPARATOR_CODES = new Set([
   0x05be, // ־ maqaf, the hyphen joining two words into one accent unit
   0x05c0, // ׀ paseq, a light pause drawn between two words
   0x05c3, // ׃ sof pasuq, the colon ending a verse
   0x05c6, // ׆ nun hafukha, the inverted nun bracketing Numbers 10:35-36
-];
+]);
 
-/** The four characters above, as a string. */
 export const HEBREW_SEPARATORS = String.fromCharCode(...SEPARATOR_CODES);
 
 // U+034F COMBINING GRAPHEME JOINER. Sefaria writes ירושל͏ם with one inside the
@@ -32,7 +31,7 @@ const GRAPHEME_JOINER = 0x034f;
 
 /** Is this one of the four Hebrew characters above that break words? */
 export function isHebrewSeparator(code: number): boolean {
-  return SEPARATOR_CODES.includes(code);
+  return SEPARATOR_CODES.has(code);
 }
 
 /**
@@ -49,8 +48,9 @@ export function isNikkud(code: number): boolean {
 }
 
 /**
- * The body of a regular-expression character class holding every character
- * `isNikkud` drops, and the four separators inside the point range besides.
+ * The body of a regular-expression character class matching every character
+ * `isNikkud` drops. It also matches the four separators, which sit inside the
+ * point range.
  */
 export const POINT_RANGE_CLASS =
   String.fromCharCode(GRAPHEME_JOINER) +
@@ -72,27 +72,23 @@ const BRACKETS = new Set(['(', ')', '[', ']']);
 
 /** Whitespace, hyphen, a bracket, or one of the four Hebrew characters that break words. */
 export function isWordSeparator(char: string): boolean {
-  return separatesWordsAt(char.codePointAt(0)!);
-}
-
-function separates(char: string): boolean {
   return (
     /\s/.test(char) || isHebrewSeparator(char.codePointAt(0)!) || char === '-' || BRACKETS.has(char)
   );
 }
 
-// `separates` worked out ahead for every code up to the end of the Hebrew block, which is nearly
-// every character of the text: running its regular expression on each one made splitting the
-// whole Tanakh several times slower.
+// `isWordSeparator` worked out ahead for every code below the first one past the Hebrew block,
+// which covers nearly every character of the text: running its regular expression on each one made
+// splitting the whole Tanakh about twenty times slower in a slowed-down Chrome.
 const TABLE_END = 0x0600;
 const SEPARATES_BELOW_TABLE_END = Uint8Array.from({ length: TABLE_END }, (_, code) =>
-  separates(String.fromCharCode(code)) ? 1 : 0,
+  isWordSeparator(String.fromCharCode(code)) ? 1 : 0,
 );
 
 function separatesWordsAt(code: number): boolean {
   return code < TABLE_END
     ? SEPARATES_BELOW_TABLE_END[code] === 1
-    : separates(String.fromCodePoint(code));
+    : isWordSeparator(String.fromCodePoint(code));
 }
 
 /** Is there nothing but word breaks between these two positions of the text? */

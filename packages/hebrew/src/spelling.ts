@@ -8,8 +8,8 @@ import { HEBREW_SEPARATORS, POINT_RANGE_CLASS } from './letters.ts';
 // sources would otherwise disagree about how to spell the same word. Both the generator and search
 // fold them. The displayed text has none: the bundle splits them with decomposePresentationForms.
 const PRESENTATION_FORM_MAP: Record<string, string> = {
-  '\uFB2A': 'ש', // shin with shin dot → shin (U+05E9)
-  '\uFB2B': 'ש', // shin with sin dot → shin (U+05E9)
+  '\uFB2A': 'ש', // shin with shin dot
+  '\uFB2B': 'ש', // shin with sin dot
 };
 
 const FINAL_FORM_MAP: Record<string, string> = {
@@ -20,9 +20,11 @@ const FINAL_FORM_MAP: Record<string, string> = {
   'ץ': 'צ', // tzadi sofit (U+05E5) → tzadi (U+05E6)
 };
 
+const FINAL_FORMS = new RegExp(`[${Object.keys(FINAL_FORM_MAP).join('')}]`, 'g');
+
 /** `text` with its final letters written as their plain ones. */
 export function foldFinalLetters(text: string): string {
-  return text.replace(/[ךםןףץ]/g, (char) => FINAL_FORM_MAP[char]);
+  return text.replace(FINAL_FORMS, (char) => FINAL_FORM_MAP[char]);
 }
 
 // Whitespace is already a break and is left as written; it is the Hebrew separators that have to
