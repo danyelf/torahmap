@@ -5,6 +5,7 @@ import type { MapItem, ScreenPoint, Viewport } from '@torahmap/engine';
 import { ENGLISH, HEBREW, type TextLanguage } from './language.ts';
 import type { PopupActions, ToolOnMap } from './overlays/types.ts';
 import { textWords, wrapWordsInFragment } from './textWords.ts';
+import { actAsButton } from './keys.ts';
 import { combineMarks } from './textMarks.ts';
 import { insertReferences, linkStretches, type TextLink, type TextReference } from './textLinks.ts';
 import type { TextRange } from '@torahmap/utils';
@@ -23,6 +24,8 @@ export interface WordClick<I extends MapItem = MapItem> {
   item: I;
   /** The span that was clicked, for anchoring a popover. */
   element: HTMLElement;
+  /** Focuses the word as the popup is drawn now; drawing it again replaces `element`. */
+  refocus(): void;
 }
 
 /** A fragment holding just a text node, for text no overlay has marked up. */
@@ -54,6 +57,40 @@ export function setWordClickHandler<I extends MapItem>(
   wordClickHandler = handler as ((click: WordClick) => void) | null;
 }
 
+/**
+ * The words are one tab stop, reached at a word's first piece when a mark splits it; ← and → walk
+ * them in reading order. `focused` names the word to keep focus on, drawn again.
+ */
+function makeWordsFocusable(container: HTMLElement, focused: string | undefined): void {
+  const firsts = new Map<string, HTMLElement>();
+  for (const span of container.querySelectorAll<HTMLElement>('.popup-word')) {
+    const index = span.dataset.wordIndex!;
+    if (firsts.has(index)) continue;
+    firsts.set(index, span);
+    actAsButton(span, firsts.size === 1 ? 0 : -1);
+  }
+  const words = [...firsts.values()];
+  const refocus = focused === undefined ? undefined : firsts.get(focused);
+  if (refocus) {
+    words[0].tabIndex = -1;
+    refocus.tabIndex = 0;
+    refocus.focus();
+  }
+  const rtl = getComputedStyle(container).direction === 'rtl';
+  container.onkeydown = (e) => {
+    const at = words.indexOf(e.target as HTMLElement);
+    if (at === -1 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    // The map's arrows would step to the next verse.
+    e.preventDefault();
+    e.stopPropagation();
+    const next = words[at + ((e.key === 'ArrowLeft') === rtl ? 1 : -1)];
+    if (!next) return;
+    words[at].tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+  };
+}
+
 /** One listener on the container, so drawing the popup again cannot pile them up. */
 function attachWordClicks(
   container: HTMLElement,
@@ -66,6 +103,8 @@ function attachWordClicks(
   container.onclick = (event) => {
     const span = (event.target as HTMLElement)?.closest?.('.popup-word');
     if (!(span instanceof HTMLElement)) return;
+    // A mouse click focuses the word too; let go, so the arrows stay the map's.
+    if (event.detail > 0) span.blur();
 
     const index = Number(span.dataset.wordIndex);
     const word = words[index];
@@ -77,6 +116,8 @@ function attachWordClicks(
       hebrew: text,
       item,
       element: span,
+      refocus: () =>
+        container.querySelector<HTMLElement>(`.popup-word[data-word-index="${index}"]`)?.focus(),
     });
   };
 }
@@ -302,6 +343,12 @@ export function updateSidebar<I extends MapItem>(
   if (hebrew) {
     const container = hebrew as HTMLElement;
     container.onclick = null;
+    container.onkeydown = null;
+    const focusedWord =
+      container.dataset.itemId === item.id && container.contains(document.activeElement)
+        ? (document.activeElement as HTMLElement).dataset.wordIndex
+        : undefined;
+    container.dataset.itemId = item.id;
     if (!text.hebrew) {
       container.replaceChildren();
     } else {
@@ -315,6 +362,7 @@ export function updateSidebar<I extends MapItem>(
         // finds a word whether or not anything is highlighting the text.
         container.replaceChildren(wrapWordsInFragment(fragment, text.hebrew));
         attachWordClicks(container, text.hebrew, item, heard);
+        makeWordsFocusable(container, focusedWord);
       } else {
         container.replaceChildren(fragment);
       }

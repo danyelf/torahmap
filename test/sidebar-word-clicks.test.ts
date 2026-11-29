@@ -194,3 +194,66 @@ describe('words in the popup', () => {
     });
   });
 });
+
+describe('words in the popup from the keyboard', () => {
+  function show(): HTMLElement[] {
+    // As the stylesheet sets it.
+    const hebrew = document.querySelector<HTMLElement>('.popup-hebrew')!;
+    hebrew.style.direction = 'rtl';
+    showVerse(getSidebarElements(), createVerse({ book: 'Genesis', chapter: 1, verse: 2 }), {
+      verseTexts: texts,
+      overlay: null,
+      search: null,
+      pinned: true,
+      wordsClickable: true,
+    });
+    return [...hebrew.querySelectorAll<HTMLElement>('.popup-word')];
+  }
+  const press = (key: string) => {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    document.activeElement!.dispatchEvent(event);
+    return event;
+  };
+
+  it('are one stop in the tab order, at the first word', () => {
+    expect(show().map((word) => word.tabIndex)).toEqual([0, -1, -1]);
+  });
+
+  it('walk in reading order with the arrows, and leave the map its own', () => {
+    const words = show();
+    words[0].focus();
+    const heard = vi.fn();
+    window.addEventListener('keydown', heard);
+    press('ArrowLeft');
+    press('ArrowLeft');
+    expect(document.activeElement).toBe(words[2]);
+    press('ArrowRight');
+    window.removeEventListener('keydown', heard);
+    expect(document.activeElement).toBe(words[1]);
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('click the focused word on Enter', () => {
+    const handler = vi.fn();
+    setWordClickHandler(handler);
+    const words = show();
+    words[1].focus();
+    press('Enter');
+    expect(handler).toHaveBeenCalledWith(expect.objectContaining({ index: 1 }));
+  });
+
+  it('keep focus on the word when the popup is drawn again', () => {
+    const words = show();
+    words[0].focus();
+    press('ArrowLeft');
+    const again = show();
+    expect(document.activeElement).toBe(again[1]);
+  });
+
+  it('let go of focus when clicked with the mouse, leaving the arrows to the map', () => {
+    const words = show();
+    words[1].focus();
+    words[1].dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(document.activeElement).not.toBe(words[1]);
+  });
+});

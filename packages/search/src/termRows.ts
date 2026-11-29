@@ -9,6 +9,7 @@ import { colorToCss } from '@torahmap/utils';
 import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { SEARCH_BOX_ID } from '@torahmap/shell/app/search.ts';
+import { actAsButton } from '@torahmap/shell/keys.ts';
 import type { ExtraMode } from './extraMode.ts';
 import type { SearchLanguage } from './language.ts';
 import {
@@ -42,6 +43,8 @@ export interface TermRowsHost<X> {
   openRow(id: string): void;
   /** Add an empty row and work in that. */
   addRow(): void;
+  /** Moves focus into the list of items, onto the first; false with none listed. ↑ from it calls `back`. */
+  enterList(back: () => void): boolean;
 }
 
 export interface TermRowsOptions<X> {
@@ -74,6 +77,12 @@ function makeCount(): HTMLSpanElement {
   return count;
 }
 
+/** The × reads its name aloud; the glyph alone reads as "times". */
+function nameRemove(remove: HTMLElement, name: string): void {
+  remove.title = name;
+  remove.setAttribute('aria-label', name);
+}
+
 function makeRemove(onClick: (e: MouseEvent) => void): HTMLButtonElement {
   const remove = document.createElement('button');
   remove.className = `term-remove ${CONTROL.icon}`;
@@ -93,9 +102,13 @@ export function mountTermRows<X>(
   const labelOf = (mode: string) => (mode === extra?.id ? extra.label : mode);
   const modeOf = host.modeOf;
 
+  // The row just added, until the reader leaves it.
+  let justAdded: string | null = null;
+
   const onAddClick = () => {
     host.addRow();
     focusOpenInput();
+    justAdded = host.openId();
   };
   addTermButton?.addEventListener('click', onAddClick);
 
@@ -186,6 +199,7 @@ export function mountTermRows<X>(
     // Click, never hover: hover does not exist on touch, and a control that
     // appears under the pointer is a control you cannot aim at.
     summary.addEventListener('click', () => openRow(term.id));
+    actAsButton(summary, 0);
 
     summary.appendChild(makeSwatch());
 
@@ -213,7 +227,7 @@ export function mountTermRows<X>(
       e.stopPropagation();
       removeOrClear(term.id);
     });
-    remove.title = 'Remove this word';
+    nameRemove(remove, 'Remove this word');
     summary.appendChild(remove);
 
     row.appendChild(summary);
@@ -249,6 +263,10 @@ export function mountTermRows<X>(
     input.value = term.text;
     input.addEventListener('input', () => onTermInput(term.id, input));
     input.addEventListener('paste', (e) => onTermPaste(e, input));
+    input.addEventListener('keydown', (e) => onTermKey(e, term.id, input));
+    input.addEventListener('blur', () => {
+      if (justAdded === term.id) justAdded = null;
+    });
     head.appendChild(input);
 
     head.appendChild(makeCount());
@@ -330,11 +348,36 @@ export function mountTermRows<X>(
     const remove = row.querySelector<HTMLElement>('.term-remove')!;
     const rowCount = host.terms().length;
     remove.style.display = !term.text && rowCount === 1 ? 'none' : 'block';
-    remove.title = rowCount > 1 ? 'Remove this word' : 'Clear';
+    nameRemove(remove, rowCount > 1 ? 'Remove this word' : 'Clear');
 
     const body = row.querySelector<HTMLElement>('.term-body')!;
     renderModeControl(body, term);
     extra?.renderBody?.(body, term, modeOf(term) === extra.id, x, (change) => host.edit(change));
+  }
+
+  function onTermKey(e: KeyboardEvent, id: string, input: HTMLInputElement): void {
+    // Safari sends the Enter that ends a composition with keyCode 229 and isComposing false.
+    if (e.isComposing || e.keyCode === 229) {
+      // Escape there cancels the composition; the map's Escape would close the panel too.
+      if (e.key === 'Escape') e.stopPropagation();
+      return;
+    }
+    if (e.key === 'Enter') {
+      if (!input.value.trim() || !addTermButton || addTermButton.disabled) return;
+      e.preventDefault();
+      onAddClick();
+    } else if (e.key === 'Escape') {
+      // The map's Escape would close the panel; here it only leaves the word.
+      e.stopPropagation();
+      if (justAdded !== id) return input.blur();
+      justAdded = null;
+      const list = host.terms();
+      const before = list[list.findIndex((term) => term.id === id) - 1];
+      host.edit((terms) => removeTerm(terms, id));
+      if (before) openRow(before.id);
+    } else if (e.key === 'ArrowDown') {
+      if (host.enterList(() => input.focus())) e.preventDefault();
+    }
   }
 
   /** What a term keeps of what is typed: its language's own cleaning, if any. */

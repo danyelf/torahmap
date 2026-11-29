@@ -48,7 +48,7 @@ test('the rules report a layout broken on purpose', async ({ page }) => {
   const measured = await measureLayout(page, CHROME, state.shown);
   expect(measured['chrome-in-viewport']).toContain('#panel crosses the left edge');
   expect(measured['chrome-apart']).toContainEqual(
-    expect.stringMatching(/^#zoom-controls overlaps #panel by/),
+    expect.stringMatching(/^#panel overlaps #zoom-controls by/),
   );
   expect(measured['map-clear-of-panel']).toContainEqual(
     expect.stringMatching(/^#canvas overlaps #panel by/),
@@ -266,6 +266,66 @@ test('the hover popup moves to the top-left for a pointer in the bottom-left, an
   expect(await popupTop()).toBeLessThan(middle);
   await hoverIn(page, await mapPart(page, 0.65, 1, 0.5, 1));
   expect(await popupTop()).toBeGreaterThan(middle);
+});
+
+test('Tab runs through the ☰, the panel, the legend, the popup, then the zoom buttons', async ({
+  page,
+}) => {
+  desktopOnly('one layout is enough');
+  await openMap(page, `search=${ABRAHAM}&verse=Genesis.17.5`);
+  const regions: string[] = [];
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    const region = await page.evaluate(() => {
+      const at = document.activeElement;
+      for (const id of ['menu-toggle', 'panel', 'map-legend', 'popup', 'zoom-controls']) {
+        if (at?.closest(`#${id}`)) return id;
+      }
+      return 'page';
+    });
+    if (region === 'page' && regions.length > 0) break;
+    if (region !== regions.at(-1) && region !== 'page') regions.push(region);
+  }
+  expect(regions).toEqual(['menu-toggle', 'panel', 'map-legend', 'popup', 'zoom-controls']);
+});
+
+test('the menu closes when Tab leaves it', async ({ page }) => {
+  desktopOnly('one layout is enough');
+  await openMap(page, `search=${ABRAHAM}`);
+  await page.locator('#menu-toggle').press('Enter');
+  const menu = page.locator('#menu');
+  await expect(menu).toBeVisible();
+  const items = await menu.locator('.menu-item').count();
+  for (let i = 0; i < items; i++) await page.keyboard.press('Tab');
+  await expect(menu).toBeHidden();
+});
+
+test("Tab in a popup word's menu closes it, back to the word", async ({ page }) => {
+  desktopOnly('a keyboard');
+  await openMap(page, 'verse=Genesis.30.11');
+  const word = page.locator('#popup .popup-word').first();
+  await word.focus();
+  await expect(async () => {
+    if (await page.locator('.word-menu').count()) await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.word-menu-choice').first()).toBeFocused({ timeout: 500 });
+  }).toPass();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.word-menu')).toHaveCount(0);
+  await expect(word).toBeFocused();
+});
+
+test('↓ in the search box walks the hits, pinning each', async ({ page }) => {
+  desktopOnly('a keyboard');
+  await openMap(page, `search=${ABRAHAM}`);
+  await page.locator('#search-input').press('ArrowDown');
+  const first = page.locator('.search-result').first();
+  await expect(first).toBeFocused();
+  await expect.poll(() => new URL(page.url()).searchParams.get('verse')).not.toBeNull();
+  const pinned = new URL(page.url()).searchParams.get('verse');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.search-result').nth(1)).toBeFocused();
+  await expect.poll(() => new URL(page.url()).searchParams.get('verse')).not.toBe(pinned);
 });
 
 test("a word searched from a hovered verse's popup leaves the popup up", async ({ page }) => {

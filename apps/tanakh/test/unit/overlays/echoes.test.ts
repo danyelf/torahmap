@@ -489,6 +489,45 @@ describe('Echoes overlay', () => {
         expect(did).toEqual([`hover ${verse(4).id}`, 'hover null']);
       });
 
+      it('says when focus is on a parallel, as the pointer does', () => {
+        const panel = document.createElement('div');
+        draw(panel, null);
+        parallel(panel).dispatchEvent(new FocusEvent('focus'));
+        parallel(panel).dispatchEvent(new FocusEvent('blur'));
+        expect(did).toEqual([`hover ${verse(4).id}`, 'hover null']);
+      });
+
+      it('walks its rows with ↓ and ↑', () => {
+        const panel = document.createElement('div');
+        document.body.replaceChildren(panel);
+        draw(panel, null);
+        const rows = [...panel.querySelectorAll('button')];
+        rows[0].focus();
+        const press = (key: string) =>
+          document.activeElement!.dispatchEvent(
+            new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+          );
+        press('ArrowDown');
+        expect(document.activeElement).toBe(rows[1]);
+        press('ArrowUp');
+        expect(document.activeElement).toBe(rows[0]);
+      });
+
+      it('keeps focus in the list when it is drawn for another verse', () => {
+        const panel = document.createElement('div');
+        document.body.replaceChildren(panel);
+        draw(panel, null);
+        // Verse 1's row, which verse 4's list holds too, but not at its head.
+        panel.querySelector<HTMLElement>(`[data-verse="${verse(1).id}"]`)!.focus();
+        echoesOverlay.renderFocus!(panel, null, verse(4), echoSettings, marking, travel, {
+          compared: null,
+          held: null,
+          hover,
+          hold,
+        });
+        expect((document.activeElement as HTMLElement).dataset.verse).toBe(verse(1).id);
+      });
+
       it('keeps its rows when only the comparison changes, so a scrolled list stays put', () => {
         const panel = document.createElement('div');
         draw(panel, null);

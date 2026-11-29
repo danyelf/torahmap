@@ -446,6 +446,37 @@ export const STATES: State[] = [
     shown: ['.word-menu'],
   },
   {
+    // The same menu reached from the keyboard: Tab to the verse, ← to the word, Enter.
+    name: 'explore-word-menu-keyboard',
+    link: 'overlay=commentary&verse=Genesis.30.11',
+    then: async (page) => {
+      await page.locator('#popup .popup-word').first().focus();
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowLeft');
+      await expect(page.locator('#popup .popup-word', { hasText: 'בגד' })).toBeFocused();
+      await expect(async () => {
+        // Escape closes a menu opened before the word was known, and Enter opens it again.
+        if (await page.locator('.word-menu').count()) await page.keyboard.press('Escape');
+        await page.keyboard.press('Enter');
+        await expect(page.locator('.word-menu-choice').nth(1)).toBeVisible({ timeout: 500 });
+      }).toPass();
+    },
+    shown: ['.word-menu', '#popup'],
+  },
+  {
+    // ↓ from the search box into the hits, then down two more, each pinned in turn.
+    name: 'explore-search-keyboard',
+    link: `search=${ABRAHAM}`,
+    then: async (page) => {
+      await viaMenu(page, 'search');
+      await page.locator('#search-input').press('ArrowDown');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowDown');
+      await expect(page.locator('.search-result').nth(2)).toBeFocused();
+    },
+    shown: ['#popup'],
+  },
+  {
     name: 'stories-panel',
     link: 'overlay=commentary',
     then: (page) => viaMenu(page, 'stories'),

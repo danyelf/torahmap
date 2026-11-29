@@ -41,6 +41,7 @@ export function listenForWordClicks(host: WordClickHost): void {
       word: click.text,
       meanings,
       anchor: click.element,
+      refocus: click.refocus,
       paletteFull,
       onClose: host.holdPopup(),
       onChoose: (meaning) => {
