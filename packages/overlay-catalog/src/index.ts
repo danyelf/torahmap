@@ -50,8 +50,7 @@ const TROP_PARAMS = [
 export const TROP = {
   id: 'trop',
   name: 'Trop',
-  description:
-    'Shows the frequency of cantillation marks.',
+  description: 'Shows the frequency of cantillation marks.',
   urlParams: TROP_PARAMS,
 } as const satisfies OverlayEntry;
 
@@ -89,8 +88,7 @@ const ECHOES_PARAMS = [
 export const ECHOES = {
   id: 'echoes',
   name: 'Echoes',
-  description:
-    'Verses that share a phrase across the entire Tanakh.',
+  description: 'Verses that share a phrase across the entire Tanakh.',
   urlParams: ECHOES_PARAMS,
 } as const satisfies OverlayEntry;
 
