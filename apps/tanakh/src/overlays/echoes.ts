@@ -17,8 +17,10 @@ import { ECHO_WORDS, ECHOES } from '@torahmap/overlay-catalog';
 import { ECHOES_FILE, echoRun, echoesAt, type EchoesFile } from './echoes/data.ts';
 import { DISTANCE_STEPS, SAME_CHAPTER, distanceStep } from './echoes/distance.ts';
 import { TEXTS_FILE, type VerseTexts } from '../verseTexts.ts';
-import { wordsRead } from '../search/dictionary.ts';
-import { sharedStretches, words as wordsOf } from './echoes/words.ts';
+import { type Parse, wordsRead } from '../search/dictionary.ts';
+import { SEARCH_FILES } from '../search/data.ts';
+import type { LexiconFile } from '../search/search.ts';
+import { dictionaryWords, sharedStretches } from './echoes/words.ts';
 
 export interface EchoesSettings {
   /** The words in a row two verses share to be echoes. */
@@ -29,6 +31,10 @@ export interface EchoesData {
   echoes: EchoesFile;
   // Only the marked text and the list of parallels need the texts; the colors come before them.
   texts: VerseTexts | null;
+  // The marks need both to fall on the dictionary words the echoes were found on; until they
+  // land, they fall on words spelled alike.
+  parse: Parse | null;
+  lexicon: LexiconFile | null;
 }
 
 /** A verse's echoes, and the ids of it and them, by verse id; null for a verse with none. */
@@ -237,7 +243,12 @@ function matched(
 
 export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> = {
   ...ECHOES,
-  data: { echoes: ECHOES_FILE, texts: optional(TEXTS_FILE) },
+  data: {
+    echoes: ECHOES_FILE,
+    texts: optional(TEXTS_FILE),
+    parse: SEARCH_FILES.parse,
+    lexicon: optional(SEARCH_FILES.lexicon),
+  },
 
   settingsFromUrl(params: UrlParamValues<typeof ECHOES.urlParams>): EchoesSettings {
     return { words: Number(params.words) };
@@ -390,21 +401,41 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
 
   // The phrase the two share is marked in both; what else the pinned verse shares keeps a
   // fainter mark.
-  compareTexts(pinned, [pinnedText, comparedText], settings, data) {
+  compareTexts(pinned, compared, [pinnedText, comparedText], settings, data) {
+    const ours = wordsOf(data, pinned, pinnedText);
+    const theirs = wordsOf(data, compared, comparedText);
     return [
       markStretches(
         pinnedText,
-        sharedWith(pinnedText, [comparedText], settings),
+        sharedStretches(ours, [theirs], settings.words),
         sharedWithEchoes(pinned, pinnedText, settings, data),
       ),
-      markStretches(comparedText, sharedWith(comparedText, [pinnedText], settings)),
+      markStretches(comparedText, sharedStretches(theirs, [ours], settings.words)),
     ];
   },
 };
 
+/** A verse's words as the echoes were found on them, given its Hebrew. */
+const wordsOf = (data: EchoesData, verse: Place, text: string): string[] =>
+  dictionaryWords(
+    data.parse && data.lexicon && { parse: data.parse, lexicon: data.lexicon },
+    verse.id,
+    text,
+  );
+
 /** The stretches of a verse's Hebrew that sit in a phrase it shares with one of `others`. */
-const sharedWith = (text: string, others: string[], settings: EchoesSettings): number[] =>
-  sharedStretches(wordsOf(text), others.filter(Boolean).map(wordsOf), settings.words);
+const sharedWith = (
+  data: EchoesData,
+  verse: Place,
+  text: string,
+  others: Place[],
+  settings: EchoesSettings,
+): number[] =>
+  sharedStretches(
+    wordsOf(data, verse, text),
+    others.map((other) => wordsOf(data, other, textOf(data, other))),
+    settings.words,
+  );
 
 /** The stretches of a verse's Hebrew that it shares with any of its echoes. */
 const sharedWithEchoes = (
@@ -413,11 +444,7 @@ const sharedWithEchoes = (
   settings: EchoesSettings,
   data: EchoesData,
 ): number[] =>
-  sharedWith(
-    text,
-    (echoesOf(data, settings, verse)?.places ?? []).map((place) => textOf(data, place)),
-    settings,
-  );
+  sharedWith(data, verse, text, echoesOf(data, settings, verse)?.places ?? [], settings);
 
 const COMPARED_ROW = 'parallel-compared';
 const HELD_ROW = 'parallel-held';
@@ -458,10 +485,8 @@ function parallelList(
     quote.dir = 'auto';
     const he = textOf(data, place);
     // A parallel is marked against the focused verse, the focused verse against its parallels.
-    const partners = (place.id === focus.id ? found.places : [focus]).map((other) =>
-      textOf(data, other),
-    );
-    quote.append(markStretches(he, sharedWith(he, partners, settings)));
+    const partners = place.id === focus.id ? found.places : [focus];
+    quote.append(markStretches(he, sharedWith(data, place, he, partners, settings)));
     row.append(ref, quote);
     row.classList.toggle('parallel-source', place.id === focus.id);
     row.addEventListener('click', () => click(place.id, row.classList.contains(HELD_ROW)));

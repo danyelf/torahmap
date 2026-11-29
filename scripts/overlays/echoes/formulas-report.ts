@@ -5,13 +5,13 @@
  */
 
 import { ECHOES } from '@torahmap/overlay-catalog';
-import { readBooks } from './generate.ts';
+import { gloss, readBooks, readDictionary } from './generate.ts';
+import { FORMULA_VERSES } from './echoes.ts';
 
-// A run in more verses than this is listed as a formula.
-const FORMULA_VERSES = 15;
 const WORDS = Number(ECHOES.urlParams[0].default);
 
-const { books, refs } = readBooks();
+const dictionary = readDictionary();
+const { books, refs } = readBooks(dictionary);
 const verses = books.flatMap(({ verses }) => verses);
 const bookOf = books.flatMap(({ name }, b) => refs[b].map(() => name));
 
@@ -55,6 +55,11 @@ const printed: string[] = [];
 for (const [run, v] of formulas.sort((a, b) => b[1].size - a[1].size)) {
   if (printed.some((p) => overlapping(p, run))) continue;
   printed.push(run);
-  console.log(`  ${String(v.size).padStart(3)}  ${run}  (${spread(v)})`);
+  console.log(
+    `  ${String(v.size).padStart(3)}  ${run
+      .split(' ')
+      .map((word) => gloss(dictionary, word))
+      .join(' ')}  (${spread(v)})`,
+  );
 }
 console.log(`  ${printed.length} groups`);

@@ -11,6 +11,9 @@ export interface Book {
   verses: string[][];
 }
 
+/** A run in more verses than this is a formula. */
+export const FORMULA_VERSES = 15;
+
 /**
  * For each verse, counted from the first verse of the first book, the other verses it shares a run
  * with, as pairs of position and words in the longest such run (at most MAX_WORDS), by position.
