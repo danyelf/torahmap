@@ -2,7 +2,7 @@
 
 **Issue:** #311
 **Date:** 2026-11-29
-**Status:** Proposed, waiting on Danyel's approval.
+**Status:** Approved 2026-11-29 (approach 1 only) and built.
 
 ## The problem today
 
@@ -72,3 +72,12 @@ browser measurement with the CPU slowed 4× comes with the PR.
 - `stripNikkud` and `mapStrippedToOriginal` have the same character-at-a-time shape but run per
   shown result, not over the whole text.
 - #313 (drawing from the structure file alone) is separate.
+
+## What building it found
+
+- The two shin and sin keys of `PRESENTATION_FORM_MAP` were written as the plain letter followed by
+  its dot (two characters), not as U+FB2A and U+FB2B, so search never folded them. No shipped file
+  holds either character and the Python generator folds them itself, so nothing visible changed;
+  the keys are now written as escapes, which the one-`replace` folding needs anyway.
+- Headless Chrome, CPU slowed 4×, whole Tanakh, three fresh runs: folding ~520 → ~320 ms,
+  splitting ~700 → ~45 ms.
