@@ -28,6 +28,10 @@ describe('where a word ends', () => {
     expect(words.map((w) => w.word)).toEqual(['את', 'השמים', 'ואת', 'הארץ']);
   });
 
+  it('breaks on whitespace outside the Hebrew block too', () => {
+    expect(splitIntoWords('אב\u3000גד\u2028הו').map((w) => w.word)).toEqual(['אב', 'גד', 'הו']);
+  });
+
   it('splits a maqaf-joined pair into two words', () => {
     expect(splitIntoWords('את־יצחק').map((w) => w.word)).toEqual(['את', 'יצחק']);
   });

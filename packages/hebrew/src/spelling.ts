@@ -1,15 +1,15 @@
 // How a written form is folded to the spelling the search index and the
 // dictionary are keyed on.
 
-import { isHebrewSeparator, isNikkud } from './letters.ts';
+import { HEBREW_SEPARATORS, POINT_RANGE_CLASS } from './letters.ts';
 
 // Shin and sin written as one character each, from the Hebrew presentation forms. BHSA uses these
 // where Sefaria writes the plain letter and a dot, and the dot is stripped as a point, so the two
 // sources would otherwise disagree about how to spell the same word. Both the generator and search
 // fold them. The displayed text has none: the bundle splits them with decomposePresentationForms.
 const PRESENTATION_FORM_MAP: Record<string, string> = {
-  'שׁ': 'ש', // shin with shin dot (U+FB2A) → shin (U+05E9)
-  'שׂ': 'ש', // shin with sin dot (U+FB2B) → shin (U+05E9)
+  '\uFB2A': 'ש', // shin with shin dot
+  '\uFB2B': 'ש', // shin with sin dot
 };
 
 const FINAL_FORM_MAP: Record<string, string> = {
@@ -20,10 +20,30 @@ const FINAL_FORM_MAP: Record<string, string> = {
   'ץ': 'צ', // tzadi sofit (U+05E5) → tzadi (U+05E6)
 };
 
+const FINAL_FORMS = new RegExp(`[${Object.keys(FINAL_FORM_MAP).join('')}]`, 'g');
+
 /** `text` with its final letters written as their plain ones. */
 export function foldFinalLetters(text: string): string {
-  return text.replace(/[ךםןףץ]/g, (char) => FINAL_FORM_MAP[char]);
+  return text.replace(FINAL_FORMS, (char) => FINAL_FORM_MAP[char]);
 }
+
+// Whitespace is already a break and is left as written; it is the Hebrew separators that have to
+// become one, so that a typed space matches them.
+const SPACED_SEPARATORS = Object.fromEntries(
+  [...HEBREW_SEPARATORS, '-'].map((char) => [char, ' ']),
+);
+
+// What each changed character becomes. A point, an accent or the grapheme joiner matches
+// FOLDED_CHARS but has no entry, and is dropped.
+const FOLDED: Record<string, string> = {
+  ...PRESENTATION_FORM_MAP,
+  ...FINAL_FORM_MAP,
+  ...SPACED_SEPARATORS,
+};
+const FOLDED_CHARS = new RegExp(
+  `[${POINT_RANGE_CLASS}${Object.keys(FOLDED).join('').replace('-', '\\-')}]`,
+  'g',
+);
 
 /**
  * The spelling a word is indexed and searched under: points and accents gone,
@@ -31,15 +51,5 @@ export function foldFinalLetters(text: string): string {
  * space so that a typed space matches a maqaf.
  */
 export function normalizeHebrewForSearch(text: string): string {
-  let result = '';
-  for (const raw of text) {
-    const char = PRESENTATION_FORM_MAP[raw] ?? raw;
-    const code = char.charCodeAt(0);
-    if (isNikkud(code)) continue;
-    // Whitespace is already a break and is left as written; it is the Hebrew
-    // separators that have to become one, so that a typed space matches them.
-    const foldsToSpace = isHebrewSeparator(code) || char === '-';
-    result += foldsToSpace ? ' ' : (FINAL_FORM_MAP[char] ?? char);
-  }
-  return result;
+  return text.replace(FOLDED_CHARS, (char) => FOLDED[char] ?? '');
 }
