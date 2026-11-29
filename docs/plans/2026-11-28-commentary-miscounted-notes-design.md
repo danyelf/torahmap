@@ -1,6 +1,6 @@
 # One work's many notes on a verse (#196)
 
-Status: design, waiting on Danyel's approval. 2026-11-28. Replaces the same day's "count each work
+Status: built. Approved by Danyel 2026-11-28. Replaces the same day's "count each work
 once" design, which was built and then set aside.
 
 ## The problem

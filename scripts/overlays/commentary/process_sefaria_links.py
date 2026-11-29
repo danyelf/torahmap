@@ -91,9 +91,9 @@ MAX_RANGE_VERSES = 10
 # Exodus 16:29) is counted in full.
 #
 # The Kehot Chumash on Numbers 33:1: the export links notes 1 to 952 and the
-# site has one. No other verse in that work has more than 8, and uncorrected
-# this verse had twice the count of any other in Commentary, which set the top
-# of that category's color scale.
+# site has one. No other verse in that work has more than 8. Uncorrected, this
+# verse has twice the count of any other in Commentary and sets the top of
+# that category's color scale.
 REAL_NOTE_COUNTS: dict[tuple[str, tuple[str, int, int]], int] = {
     ("The Kehot Chumash; A Chasidic Commentary, Numbers", ("Numbers", 33, 1)): 1,
 }
