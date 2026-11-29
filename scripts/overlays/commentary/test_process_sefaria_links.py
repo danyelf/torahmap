@@ -16,7 +16,7 @@ import pytest
 import process_sefaria_links
 from process_sefaria_links import (
     MAX_RANGE_VERSES,
-    correction_report,
+    corrections_applied,
     link_bucket,
     parse_verse_refs,
     process_file,
@@ -292,13 +292,11 @@ def test_the_cases_this_scheme_exists_for(work, export_shelf, connection, expect
     assert link_bucket(shelf, connection) == expected
 
 
-
-
 # Links the export lists to notes that Sefaria's site does not have.
 
 
 def counts_with_correction(tmp_path, monkeypatch, rows: list[tuple[str, str]]):
-    """Counts for (work, verse) rows, one note each, with one place corrected to 2 notes."""
+    """Counts for (work, verse) rows, one link each, where the site has 2 of Piled Up's notes on 33:1."""
     monkeypatch.setattr(process_sefaria_links, "shelves", lambda: {})
     monkeypatch.setattr(process_sefaria_links, "seen_link_pairs", set())
     monkeypatch.setattr(
@@ -319,7 +317,7 @@ def counts_with_correction(tmp_path, monkeypatch, rows: list[tuple[str, str]]):
 def test_a_corrected_place_counts_only_the_notes_it_really_has(tmp_path, monkeypatch):
     counts = counts_with_correction(tmp_path, monkeypatch, [("Piled Up", "Numbers 33:1")] * 12)
     assert counts[1] == {"Commentary": 2}
-    assert "counted 2 of the export's 12 links" in correction_report()[0]
+    assert corrections_applied() == [("Piled Up", ("Numbers", 33, 1), 12, 2)]
 
 
 def test_a_correction_leaves_other_works_and_other_verses_alone(tmp_path, monkeypatch):
@@ -334,6 +332,7 @@ def test_a_correction_leaves_other_works_and_other_verses_alone(tmp_path, monkey
     assert counts[2] == {"Commentary": 3}
 
 
-def test_a_correction_the_export_no_longer_needs_says_so(tmp_path, monkeypatch):
-    counts_with_correction(tmp_path, monkeypatch, [("Piled Up", "Numbers 33:1")] * 2)
-    assert "delete this correction" in correction_report()[0]
+def test_a_correction_that_matches_nothing_reports_no_links(tmp_path, monkeypatch):
+    counts = counts_with_correction(tmp_path, monkeypatch, [("Renamed", "Numbers 33:1")] * 12)
+    assert counts[1] == {"Commentary": 12}
+    assert corrections_applied() == [("Piled Up", ("Numbers", 33, 1), 0, 2)]

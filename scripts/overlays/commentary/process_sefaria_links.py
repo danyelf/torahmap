@@ -86,14 +86,12 @@ MAX_RANGE_VERSES = 10
 
 # Places where the export links a work's notes on a verse that Sefaria's site
 # does not have, with the number of notes the site does have. Only for errors
-# confirmed by opening the work at that verse on sefaria.org: a work that
-# really writes hundreds of notes on a verse (Midrash Sekhel Tov has 390 on
-# Exodus 16:29) is counted in full.
+# confirmed by opening the work at that verse on sefaria.org; a work that
+# really has hundreds of notes on a verse is counted in full.
 #
 # The Kehot Chumash on Numbers 33:1: the export links notes 1 to 952 and the
-# site has one. No other verse in that work has more than 8. Uncorrected, this
-# verse has twice the count of any other in Commentary and sets the top of
-# that category's color scale.
+# site has one. Uncorrected, this verse has twice the count of any other in
+# Commentary and sets the top of that category's color scale.
 REAL_NOTE_COUNTS: dict[tuple[str, tuple[str, int, int]], int] = {
     ("The Kehot Chumash; A Chasidic Commentary, Numbers", ("Numbers", 33, 1)): 1,
 }
@@ -331,20 +329,12 @@ def is_on_sefaria(work: str, verse: tuple[str, int, int]) -> bool:
     return corrected_links_seen[place] <= REAL_NOTE_COUNTS[place]
 
 
-def correction_report() -> list[str]:
-    """One line per place in REAL_NOTE_COUNTS, saying what the correction did."""
-    lines = []
-    for (work, (book, chapter, verse)), real in REAL_NOTE_COUNTS.items():
-        seen = corrected_links_seen[(work, (book, chapter, verse))]
-        where = f"{work} on {book} {chapter}:{verse}"
-        if seen > real:
-            lines.append(f"  {where}: counted {real} of the export's {seen} links")
-        else:
-            lines.append(
-                f"  {where}: the export has {seen} links, within the {real} allowed"
-                "   <- the export looks repaired, delete this correction"
-            )
-    return lines
+def corrections_applied() -> list[tuple[str, tuple[str, int, int], int, int]]:
+    """Each place in REAL_NOTE_COUNTS: work, verse, links the export had, notes on the site."""
+    return [
+        (*place, corrected_links_seen[place], real)
+        for place, real in REAL_NOTE_COUNTS.items()
+    ]
 
 
 def process_file(filepath: Path) -> dict:
@@ -390,7 +380,7 @@ def process_file(filepath: Path) -> dict:
                 if bucket is None:
                     continue
                 for book, chapter, verse in verse_refs:
-                    if is_on_sefaria(other_work.strip(), (book, chapter, verse)):
+                    if is_on_sefaria(other_work, (book, chapter, verse)):
                         verse_counts[book][chapter][verse][bucket] += 1
 
     if duplicates_skipped > 0:
@@ -448,7 +438,14 @@ def main():
     print(f"\nTotal unique link pairs processed: {len(seen_link_pairs)}")
 
     print("\nCorrections for links Sefaria's site does not have:")
-    print("\n".join(correction_report()))
+    for work, (book, chapter, verse), seen, real in corrections_applied():
+        if seen > real:
+            outcome = f"counted {real} of the export's {seen} links"
+        elif seen:
+            outcome = f"the export has only {seen} links   <- it looks repaired, delete this correction"
+        else:
+            outcome = "matched no links   <- check the work's name against the export"
+        print(f"  {work} on {book} {chapter}:{verse}: {outcome}")
 
     # Convert to compact format for frontend
     output = {}
