@@ -91,7 +91,7 @@ export const commentaryOverlay: Overlay<TanakhIdentity, CommentarySettings, Comm
     {
       source: 'Sefaria link exports',
       url: 'https://github.com/Sefaria/Sefaria-Export',
-      collected: 'September 2026',
+      collected: 'November 2026',
     },
   ],
   data: { counts: 'overlays/commentary/counts.json' },
