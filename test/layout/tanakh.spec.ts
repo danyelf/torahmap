@@ -305,3 +305,18 @@ test("the overlay card's × turns the overlay off, and Back brings it back", asy
   await closeFromLegend(page, 'overlay');
   await expect(page.locator('.map-legend-row[data-panel="search"]')).toBeVisible();
 });
+
+test('the story reads each stop where it sits in the scrolling column', async ({ page }) => {
+  desktopOnly('one layout that stacks the stops proves it');
+  await openMap(page, 'story=tour&stop=intro');
+  const offsets = await page.evaluate(() => {
+    const content = document.getElementById('story-content')!;
+    const top = content.getBoundingClientRect().top - content.scrollTop;
+    return [...content.querySelectorAll<HTMLElement>('[data-stop-id]')].map((el) => ({
+      id: el.dataset.stopId,
+      by: el.offsetTop - (el.getBoundingClientRect().top - top),
+    }));
+  });
+  expect(offsets.length).toBeGreaterThan(1);
+  expect(offsets.filter(({ by }) => Math.abs(by) > 1)).toEqual([]);
+});
