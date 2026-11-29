@@ -2,6 +2,16 @@
 
 **Status:** Plan. Danyel chose guidelines 1 to 11 by 2026-11-25. Each guideline records what was chosen and why; any of them changes when new evidence says it should. The full run (guideline 11b) stopped on 2026-11-28 at 604 of 4,090 batches; guideline 12 piloted two one-round versions with the English on 2026-11-28, and guideline 13 proposes settling the easy words before the model. Issue #382.
 
+**Set aside on 2026-11-28**, because it had grown from a dictionary lookup into a research project. Where it stopped:
+
+- Steps 1–3 of guideline 13 settle about 64% of words before any model call. The table of the 100 commonest forms was picked by hand, and Danyel judged that unsafe at the Talmud's scale.
+- In Danyel's reading of the table's 25-row sample, #2, #5, #9 and #11 looked wrong. In each, the entry was right but the short gloss was not: it takes Jastrow's first English words, which are often his guess at the root ("[strength, endurance,]" for עוֹלָם) or only the first of several senses (שׁוּם II for מִשּׁוּם "because of").
+- Two rule-based fixes to the gloss each fixed some entries and broke others (הוי, מַר IV, תני), so neither was kept. For Hebrew entries the gloss also prints the root as "same as".
+- Proposed, not started:
+  - glosses written once per entry by a model from the whole entry, checked by sample;
+  - the table built from the full run's answers rather than by hand;
+  - judging by random occurrences across the whole Talmud.
+
 ## What we want
 
 In the Tanakh, typing a Hebrew word finds every form of it: typing אמר also
