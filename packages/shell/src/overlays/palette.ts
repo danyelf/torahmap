@@ -11,15 +11,13 @@ import { maxChroma, oklchToRgb, type Color } from '@torahmap/utils';
 const LIGHTNESS = 0.74;
 const CHROMA_CAP = 0.16;
 
-/** The palette's color at an OKLCH hue. */
-export const paletteColor = (hue: number): Color =>
-  oklchToRgb(LIGHTNESS, Math.min(0.92 * maxChroma(LIGHTNESS, hue), CHROMA_CAP), hue);
-
-const fromHues = (hues: readonly number[]): readonly Color[] => hues.map(paletteColor);
+const fromHues = (hues: readonly number[]): readonly Color[] =>
+  hues.map((hue) =>
+    oklchToRgb(LIGHTNESS, Math.min(0.92 * maxChroma(LIGHTNESS, hue), CHROMA_CAP), hue),
+  );
 
 /** OKLCH hues, each far from the one before it, the order a clashing word steps through them. */
-export const TERM_HUES = [215, 50, 320, 125, 5] as const;
-export const TERM_PALETTE = fromHues(TERM_HUES);
+export const TERM_PALETTE = fromHues([215, 50, 320, 125, 5]);
 
 /** OKLCH hues in the order picks are handed them. */
 export const PICK_PALETTE = fromHues([275, 165, 85, 245]);

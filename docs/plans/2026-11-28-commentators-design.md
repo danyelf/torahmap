@@ -97,11 +97,13 @@ whether the overlay's unit tests get a commentator case (they should).
 3. A commentator's layer shows only whether they comment on a verse, not how much: one color
    for a verse they comment on, the unlinked shade for one they pass over. So `counts.json`
    stores, for each verse, the list of the five who comment on it rather than a count each.
-4. Each commentator draws in their own color, a search term's (Rashi the first, Abarbanel the
-   last), and in the hue opposite it on the color wheel for a verse they only cite in passing,
-   so the two read as different colors rather than two shades: a link from their commentary on another book, or one Sefaria does not type as a comment. Ibn Ezra on
-   Psalms 10:3 reaching for I Kings 21:13 is one. A verse they both comment on and cite takes the
-   comment color. `counts.json` lists those who only cite a verse as `citedBy`.
+4. Each commentator draws in a pair of colors from ColorBrewer's Set2: one for a verse they
+   comment on, another for a verse they only cite in passing (a link from their commentary on
+   another book, or one Sefaria does not type as a comment; Ibn Ezra on Psalms 10:3 reaching for
+   I Kings 21:13 is one). A verse they both comment on and cite is split corner to corner
+   between the two. `counts.json` lists those who cite a verse as `citedBy`.
+5. The legend shows the commentator's short bio, the first sentence of their description on
+   Sefaria.
 
 ## As built
 

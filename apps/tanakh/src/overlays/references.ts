@@ -3,6 +3,7 @@ import {
   type Color,
   type ColorStop,
   colorToCss,
+  hex,
   scale,
   LOG,
   memoByValueAndKey,
@@ -12,7 +13,6 @@ import type { TanakhIdentity } from '../types.ts';
 import { axisStrip, legendCaption, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
-import { TERM_HUES, TERM_PALETTE, paletteColor } from '@torahmap/shell/overlays/palette.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
 
 const HEATMAP_STOPS: ColorStop[] = [
@@ -72,21 +72,47 @@ function isCommentator(category: string): category is Commentator {
   return (COMMENTATORS as readonly string[]).includes(category);
 }
 
-/**
- * Each commentator draws in a search term's color where they comment on a verse, and in the hue
- * a step round from it where they cite the verse while writing on another: different enough to
- * tell apart, near enough to sit well beside it in a square split between the two.
- */
-function commentatorColors(commentator: Commentator): { comments: Color; cites: Color } {
-  const place = COMMENTATORS.indexOf(commentator);
-  return { comments: TERM_PALETTE[place], cites: paletteColor((TERM_HUES[place] + 60) % 360) };
-}
+// ColorBrewer's Set2. Each pair is two of its colors that sit well together
+// in a square split between them.
+const TEAL = hex('#66c2a5');
+const ORANGE = hex('#fc8d62');
+const BLUE = hex('#8da0cb');
+const PINK = hex('#e78ac3');
+const LIME = hex('#a6d854');
+
+/** Where each commentator comments on a verse, and where they cite it while writing on another. */
+const COMMENTATOR_COLORS: Record<Commentator, { comments: Color; cites: Color }> = {
+  'Rashi': { comments: TEAL, cites: ORANGE },
+  'Ramban': { comments: ORANGE, cites: BLUE },
+  'Ibn Ezra': { comments: BLUE, cites: LIME },
+  'Radak': { comments: PINK, cites: TEAL },
+  'Abarbanel': { comments: LIME, cites: PINK },
+};
+
+/** The first sentence of each commentator's description on Sefaria's topic page. */
+const COMMENTATOR_BIOS: Record<Commentator, string> = {
+  'Rashi':
+    'Rabbi Shlomo ben Yitzchak, best known by the acronym "Rashi," was an influential medieval ' +
+    'Torah and Talmud commentator.',
+  'Ramban':
+    'Moshe ben Nachman, also known as Ramban, was a leading Torah scholar of the middle ages who ' +
+    'authored commentaries on Torah and the Talmud.',
+  'Ibn Ezra':
+    'Avraham ben Meir ibn Ezra, better known simply as Ibn Ezra, was a medieval Spanish Torah ' +
+    'commentator, poet, philosopher, and grammarian.',
+  'Radak':
+    'David Kimchi (Radak) was a Provencal rabbi, biblical commentator, grammarian and ' +
+    'philosopher, born to a family of grammarians and commentators.',
+  'Abarbanel':
+    'Don Isaac Abarbanel, often referred to simply as Abarbanel, was a Bible commentator, ' +
+    'philosopher, apologist, financier and statesman.',
+};
 
 function commentatorColorAt(
   entry: VerseReferences | undefined,
   commentator: Commentator,
 ): Color | Color[] {
-  const colors = commentatorColors(commentator);
+  const colors = COMMENTATOR_COLORS[commentator];
   const shown = [
     ...(entry?.commentators?.includes(commentator) ? [colors.comments] : []),
     ...(entry?.citedBy?.includes(commentator) ? [colors.cites] : []),
@@ -203,7 +229,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
       return;
     }
     if (isCommentator(settings.category)) {
-      const colors = commentatorColors(settings.category);
+      const colors = COMMENTATOR_COLORS[settings.category];
       container.replaceChildren(
         ...swatchList([
           { color: colors.comments, name: `${settings.category} comments` },
@@ -211,10 +237,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
           { color: NEVER_LINKED, name: 'Neither' },
         ]),
       );
-      container.insertAdjacentHTML(
-        'beforeend',
-        legendCaption('A verse they do both is split corner to corner'),
-      );
+      container.insertAdjacentHTML('beforeend', legendCaption(COMMENTATOR_BIOS[settings.category]));
       return;
     }
     const { max: maxValue, scale: linkScale } = scaleFor(data, settings.category);
@@ -232,7 +255,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
 
   summary(settings, data) {
     if (isCommentator(settings.category)) {
-      const colors = commentatorColors(settings.category);
+      const colors = COMMENTATOR_COLORS[settings.category];
       return {
         detail: settings.category,
         colors: [colorToCss(colors.comments), colorToCss(colors.cites)],
