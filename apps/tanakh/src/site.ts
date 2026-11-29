@@ -11,7 +11,7 @@ export const tanakhSite: Site = {
   squareName: 'verse',
   email: MAKER_EMAIL,
   aboutHtml:
-    '<p>A map of the whole Tanakh, the Hebrew Bible, with each verse a square in a fixed place.</p>',
+    '<p>A map of the whole Tanakh (Hebrew Bible); each verse is a square in a fixed location.</p>',
   credits: [
     {
       source: 'Miqra according to the Masorah',
@@ -19,7 +19,7 @@ export const tanakhSite: Site = {
       license: 'CC BY-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
       collected: 'September 2026',
-      note: 'The Hebrew text, from Hebrew Wikisource via Sefaria. Trop and Hebrew search use it.',
+      note: 'The Hebrew text, from Hebrew Wikisource via Sefaria. Used by the Trop overlay and Hebrew search.',
     },
     {
       source: 'THE JPS TANAKH: Gender-Sensitive Edition',
@@ -27,7 +27,7 @@ export const tanakhSite: Site = {
       license: 'CC BY-NC 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-nc/4.0/',
       collected: 'September 2026',
-      note: 'The English text, from the Jewish Publication Society via Sefaria. English search uses it.',
+      note: 'The English text, from the Jewish Publication Society via Sefaria. Used by English search.',
     },
   ],
   title: (link) => describeLink(link).title,
