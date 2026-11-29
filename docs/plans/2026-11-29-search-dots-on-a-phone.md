@@ -2,7 +2,7 @@
 
 **Issue:** #419
 **Date:** 2026-11-29
-**Status:** Proposed. Recommends a smaller glow only (option B), waiting on Danyel.
+**Status:** Approved and built: a smaller glow only (option B), 7.6 → 5.0 px.
 
 ## The problem
 
