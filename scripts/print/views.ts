@@ -56,7 +56,7 @@ export function loadStructure(): TorahData {
   return JSON.parse(readFileSync(`public/data/${STRUCTURE_FILE}`, 'utf8'));
 }
 
-function titles(verses: TanakhLayout[], books: Book[]) {
+export function titles(verses: TanakhLayout[], books: Book[]) {
   const bookBox = new Map<string, BookTitle>();
   const sectionBox = new Map<Book['section'], SectionTitle>();
   const sectionOf = new Map(books.map((b) => [b.name, b.section]));

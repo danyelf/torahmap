@@ -19,8 +19,9 @@ that returns a `SheetInput`, and call it from `print.ts`.
 ## Every echo
 
 `echoes/echoes.ts` draws the picture of every echo for print (#655): each pair of verses sharing a
-run of at least 5 words as a faint curve, coloured by the old colour wheel. Its opening comment
-lists the options, including a tilted view.
+run of at least 5 words as a faint curve, coloured by the old colour wheel, with the wall print's
+book and section titles, as SVG and PNG. Its opening comment lists the options, including a
+tilted view. Like the wall prints, it needs network access for the fonts.
 
 ```bash
 node scripts/print/echoes/echoes.ts                                    # flat
