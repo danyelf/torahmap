@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dictionaryWords, type Dictionary } from '../../../src/overlays/echoes/words';
+import { dictionaryWords, type ParseAndLexicon } from '../../../src/overlays/echoes/words';
 import type { LexiconFile } from '../../../src/search/search';
 
 const AND = 0;
@@ -22,9 +22,9 @@ const lexicon: LexiconFile = {
 };
 
 const dictionary = (
-  verses: Dictionary['parse']['verses'],
-  realigned: Dictionary['parse']['realigned'] = {},
-): Dictionary => ({ parse: { verses, realigned }, lexicon });
+  verses: ParseAndLexicon['parse']['verses'],
+  realigned: ParseAndLexicon['parse']['realigned'] = {},
+): ParseAndLexicon => ({ parse: { verses, realigned }, lexicon });
 
 const morphemes = (...ids: number[]) => ids.map((id) => [id, 0] as [number, number]);
 

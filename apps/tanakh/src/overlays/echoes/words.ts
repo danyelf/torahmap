@@ -6,7 +6,7 @@ import { type Parse, wordsBhsaParsed, wordsRead } from '../../search/dictionary.
 import type { LexemeId, LexiconFile } from '../../search/search.ts';
 
 /** The parse and the lexicon, which together say what dictionary words a verse's words are. */
-export interface Dictionary {
+export interface ParseAndLexicon {
   parse: Parse;
   lexicon: LexiconFile;
 }
@@ -25,7 +25,7 @@ const attached = memoByValue(
  * dropped; null when the parse's words do not line up with this text.
  */
 function lexemesByStart(
-  { parse, lexicon }: Dictionary,
+  { parse, lexicon }: ParseAndLexicon,
   verseKey: string,
   he: string,
 ): Map<number, LexemeId[]> | null {
@@ -36,8 +36,7 @@ function lexemesByStart(
   const kept = (ids: LexemeId[]) => ids.filter((id, i) => i === ids.length - 1 || !drop.has(id));
   let at = 0;
   let last: LexemeId[] = [];
-  // A word of no morphemes is a further part of the dictionary word before it, the קַיִן of
-  // תּוּבַל קַיִן, so it is that word again.
+  // A word of no morphemes, the קַיִן of תּוּבַל קַיִן, continues the dictionary word before it.
   const perWord =
     parse.realigned[verseKey]?.map(kept) ??
     counts.map((n) => {
@@ -56,7 +55,7 @@ function lexemesByStart(
  * spelling, without points or accents.
  */
 export function dictionaryWords(
-  dictionary: Dictionary | null,
+  dictionary: ParseAndLexicon | null,
   verseKey: string,
   he: string,
 ): string[] {
