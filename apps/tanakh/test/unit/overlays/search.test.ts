@@ -963,6 +963,21 @@ describe('Search Overlay', () => {
       expect(heard).not.toHaveBeenCalled();
     });
 
+    it('keeps an Escape that cancels a composition from the map, the word kept', () => {
+      const container = inPage();
+      type(container, 'God');
+      container.querySelector<HTMLInputElement>('.term-input')!.focus();
+      const heard = vi.fn();
+      window.addEventListener('keydown', heard);
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }),
+      );
+      window.removeEventListener('keydown', heard);
+      expect(heard).not.toHaveBeenCalled();
+      expect(words()).toEqual(['God']);
+      expect(document.activeElement?.classList.contains('term-input')).toBe(true);
+    });
+
     it('opens a folded row on Enter', () => {
       const container = inPage();
       type(container, 'God, earth');

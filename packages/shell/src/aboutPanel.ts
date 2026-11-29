@@ -57,7 +57,7 @@ export function aboutHtml(
         <tr><td>Click / Tap</td><td>Pin ${square} details; repeat to unpin. Where an overlay compares the pinned ${square} with another, the first click compares the two and the second pins</td></tr>
         <tr><td>${next} / ${previous} arrow keys</td><td>Next / previous ${square}</td></tr>
         <tr><td>${mod}-${key.find}</td><td>Search; ${mod}-${key.next} and Shift-${mod}-${key.next} step to the next and previous hit</td></tr>
-        <tr><td>Search box</td><td>Enter adds another word, which Escape takes back; otherwise Escape leaves the box. &darr; goes to the hits, and &uarr; from the first comes back</td></tr>
+        <tr><td>Search box</td><td>Enter adds a word, and Escape takes it back or leaves the box; &darr; goes to the hits, and &uarr; from the first comes back</td></tr>
         <tr><td>&darr; / &uarr; in a list</td><td>Move through the ${square}s listed; Enter acts as a click</td></tr>
         ${goToExample ? `<tr><td>Go to</td><td>Type a reference, such as ${escapeHtml(goToExample)}, to go there; ${mod}-${key.goTo} opens the box</td></tr>` : ''}
         <tr><td>Escape</td><td>Close the menu, stop comparing, unpin the ${square}, or close the panel or the story</td></tr>

@@ -348,9 +348,24 @@ describe('the panel from the keyboard', () => {
     word.focus();
     const redrawn = anchor();
     redrawn.tabIndex = 0;
-    open({ anchor: word, findAnchor: () => redrawn, onChoose: () => word.remove() });
+    open({ anchor: word, refocus: () => redrawn.focus(), onChoose: () => word.remove() });
     choices()[0].click();
     expect(document.activeElement).toBe(redrawn);
+  });
+
+  it('keeps ← and → from the map, which would put another verse under it', () => {
+    const word = anchor();
+    word.tabIndex = 0;
+    word.focus();
+    open({ anchor: word });
+    const heard = vi.fn();
+    window.addEventListener('keydown', heard);
+    for (const key of ['ArrowLeft', 'ArrowRight']) {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    }
+    window.removeEventListener('keydown', heard);
+    expect(heard).not.toHaveBeenCalled();
+    expect(document.querySelector('.word-menu')).not.toBeNull();
   });
 
   it('leaves focus alone when opened by a click elsewhere', () => {

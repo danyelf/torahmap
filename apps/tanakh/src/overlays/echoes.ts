@@ -1,6 +1,7 @@
 // Echoes: each verse colored by how far away the verses that share a phrase with it are.
 
 import { type Color, brighten, colorToCss, memoByValue, memoByValueAndKey } from '@torahmap/utils';
+import { rowFor } from '@torahmap/shell/keys.ts';
 import { type GrownPointer, type Pointer, squareCenter } from '@torahmap/engine';
 import './echoes.css';
 import type { Focus, Overlay, UrlParamValues } from '@torahmap/shell/overlays/types.ts';
@@ -303,7 +304,8 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     // The app empties the container itself when another overlay takes the panel.
     if (!container.firstChild || !before?.every((part, i) => part === drawnFor[i])) {
       listDrawnFor.set(container, drawnFor);
-      const hadFocus = container.contains(document.activeElement);
+      const focused = document.activeElement as HTMLElement | null;
+      const focusedVerse = container.contains(focused) ? focused?.dataset.verse : undefined;
       container.replaceChildren(
         parallelList(focus, settings, data, (id, held) => {
           if (compares && id !== focus.id && !held) return compare.hold(id);
@@ -315,16 +317,19 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
       if (compares) {
         for (const row of parallelRows(container)) {
           if (row.dataset.verse === focus.id) continue;
-          for (const on of ['mouseenter', 'focus']) {
-            row.addEventListener(on, () => compare.hover(row.dataset.verse!));
-          }
-          for (const off of ['mouseleave', 'blur'])
-            row.addEventListener(off, () => compare.hover(null));
+          const over = () => compare.hover(row.dataset.verse!);
+          const off = () => compare.hover(null);
+          row.addEventListener('mouseenter', over);
+          row.addEventListener('focus', over);
+          row.addEventListener('mouseleave', off);
+          row.addEventListener('blur', off);
         }
       }
-      // Going to a parallel redraws the list around it; focus follows.
-      if (hadFocus) {
-        container.querySelector<HTMLElement>(`.parallel-list [data-verse="${focus.id}"]`)?.focus();
+      // Focus stays on its verse's row; a parallel gone to heads the new list.
+      if (focusedVerse) {
+        container
+          .querySelector<HTMLElement>(`.parallel-list [data-verse="${focusedVerse}"]`)
+          ?.focus();
       }
     }
     for (const row of parallelRows(container)) {
@@ -463,13 +468,7 @@ function parallelList(
     list.appendChild(row);
   }
   list.addEventListener('keydown', (e) => {
-    const row = e.target as HTMLElement;
-    const next =
-      e.key === 'ArrowDown'
-        ? row.nextElementSibling
-        : e.key === 'ArrowUp'
-          ? row.previousElementSibling
-          : null;
+    const next = rowFor(e.key, e.target as Element);
     if (!(next instanceof HTMLElement)) return;
     e.preventDefault();
     next.focus();

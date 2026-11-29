@@ -5,7 +5,7 @@ import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
 import type { SearchResult, Snippet } from './textIndex.ts';
 import { colorIndexAt, type SearchTerm } from './terms.ts';
 import { markRange } from './highlight.ts';
-import { actAsButton } from '@torahmap/shell/keys.ts';
+import { actAsButton, rowFor } from '@torahmap/shell/keys.ts';
 
 /** Everything one pass of the list needs to know. */
 export interface ResultsView {
@@ -132,7 +132,7 @@ export function createResultsList<T>(): ResultsList<T> {
     if (!row.classList.contains('search-result')) return;
     e.preventDefault();
     if (e.key === 'ArrowDown' && !row.nextElementSibling) appendResultsBatch(container);
-    const next = e.key === 'ArrowDown' ? row.nextElementSibling : row.previousElementSibling;
+    const next = rowFor(e.key, row);
     if (next?.classList.contains('search-result')) moveTo(container, next as HTMLElement);
     else if (e.key === 'ArrowUp') back?.();
   }

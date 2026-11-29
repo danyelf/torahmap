@@ -103,12 +103,12 @@ export function mountTermRows<X>(
   const modeOf = host.modeOf;
 
   // The row just added, until the reader leaves it.
-  let adding: string | null = null;
+  let justAdded: string | null = null;
 
   const onAddClick = () => {
     host.addRow();
     focusOpenInput();
-    adding = host.openId();
+    justAdded = host.openId();
   };
   addTermButton?.addEventListener('click', onAddClick);
 
@@ -265,7 +265,7 @@ export function mountTermRows<X>(
     input.addEventListener('paste', (e) => onTermPaste(e, input));
     input.addEventListener('keydown', (e) => onTermKey(e, term.id, input));
     input.addEventListener('blur', () => {
-      if (adding === term.id) adding = null;
+      if (justAdded === term.id) justAdded = null;
     });
     head.appendChild(input);
 
@@ -357,7 +357,11 @@ export function mountTermRows<X>(
 
   function onTermKey(e: KeyboardEvent, id: string, input: HTMLInputElement): void {
     // Safari sends the Enter that ends a composition with keyCode 229 and isComposing false.
-    if (e.isComposing || e.keyCode === 229) return;
+    if (e.isComposing || e.keyCode === 229) {
+      // Escape there cancels the composition; the map's Escape would close the panel too.
+      if (e.key === 'Escape') e.stopPropagation();
+      return;
+    }
     if (e.key === 'Enter') {
       if (!input.value.trim() || !addTermButton || addTermButton.disabled) return;
       e.preventDefault();
@@ -365,8 +369,8 @@ export function mountTermRows<X>(
     } else if (e.key === 'Escape') {
       // The map's Escape would close the panel; here it only leaves the word.
       e.stopPropagation();
-      if (adding !== id) return input.blur();
-      adding = null;
+      if (justAdded !== id) return input.blur();
+      justAdded = null;
       const list = host.terms();
       const before = list[list.findIndex((term) => term.id === id) - 1];
       host.edit((terms) => removeTerm(terms, id));

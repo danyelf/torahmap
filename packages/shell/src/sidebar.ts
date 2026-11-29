@@ -24,8 +24,8 @@ export interface WordClick<I extends MapItem = MapItem> {
   item: I;
   /** The span that was clicked, for anchoring a popover. */
   element: HTMLElement;
-  /** The word's span as the popup is drawn now; drawing it again replaces `element`. */
-  findAgain(): HTMLElement | null;
+  /** Focuses the word as the popup is drawn now; drawing it again replaces `element`. */
+  refocus(): void;
 }
 
 /** A fragment holding just a text node, for text no overlay has marked up. */
@@ -116,7 +116,8 @@ function attachWordClicks(
       hebrew: text,
       item,
       element: span,
-      findAgain: () => container.querySelector(`.popup-word[data-word-index="${index}"]`),
+      refocus: () =>
+        container.querySelector<HTMLElement>(`.popup-word[data-word-index="${index}"]`)?.focus(),
     });
   };
 }
