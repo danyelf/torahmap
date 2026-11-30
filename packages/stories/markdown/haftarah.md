@@ -85,4 +85,4 @@ While Obadiah and Jonah are read in full, Nahum, Zephaniah, and Haggai are never
 
 <!-- stop: conclusion | camera: everything | overlay: haftarah | custom: ashkenazi -->
 
-Try switching to the Sephardi custom, or hover a reading to find its partner in the Torah.
+Try switching to the Sephardi custom.
