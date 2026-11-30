@@ -437,7 +437,7 @@ export const STATES: State[] = [
     shown: ['#popup', ...BOTH_ROWS],
   },
   {
-    // The divine name in small caps under its search mark.
+    // A search for the divine name, beside a verse whose English sets it in small caps.
     name: 'explore-search-divine-name-pinned',
     link: `search=${encodeURIComponent('יהוה')}&verse=Genesis.12.1`,
     shown: ['#popup', '#map-legend'],
