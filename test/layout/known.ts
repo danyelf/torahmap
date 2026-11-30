@@ -20,8 +20,4 @@ export const KNOWN: Record<string, Known> = {
     reason: 'Typing in a finder opens the phone sheet to full height, over the map.',
     violations: ['#canvas overlaps #panel by 390×232px'],
   },
-  'explore-quoting-commentary/phone/text-not-clipped': {
-    reason: 'The legend card\'s one line, "References · Quot. Comm.", is wider than a phone.',
-    violations: ['span.map-legend-summary needs 316px, has 293'],
-  },
 };

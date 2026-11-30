@@ -54,7 +54,7 @@ const CAPTIONS: Record<string, string> = {
 };
 
 /** Names too wide for the map's one-line legend card. */
-const SHORT_NAMES: Record<string, string> = { 'Quoting Commentary': 'Quot. Comm.' };
+const SHORT_NAMES: Record<string, string> = { 'Quoting Commentary': 'Quoting' };
 
 // Link counts from Sefaria
 interface VerseReferences {
