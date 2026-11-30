@@ -412,7 +412,7 @@ export const STATES: State[] = [
     shown: ['#map-legend'],
   },
   {
-    // Between zoom 0.73 and 1.0, verses hit by both terms are dots as big as their grown squares.
+    // Verses hit by both terms are dots as big as their grown squares.
     name: 'explore-search-two-terms-dots',
     link: `search=${encodeURIComponent('אהרן,פרעה')}&zoom=0.9&x=2880&y=330`,
     shown: ['#map-legend'],
