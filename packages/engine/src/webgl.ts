@@ -133,10 +133,10 @@ const VERTEX_SHADER = `#version 300 es
     rect.zw = max(rect.zw, rect.xy + 1.0 / u_zoom);
     // A standout smaller than u_standoutSide is a glowing dot around its own center.
     v_glow = 0.0;
-    if (side + 2.0 * grow * u_zoom < u_standoutSide) {
+    if (side < u_standoutSide) {
       vec2 center = (a_rect.xy + a_rect.zw) * 0.5 + nudge;
-      // Its core is never smaller than the square itself.
-      float core = max(u_standoutSide * ${(STANDOUT_GLOW.CORE_PX / STANDOUT_MIN_PX).toFixed(4)}, side);
+      // Its core is never smaller than the square itself, growth included.
+      float core = max(u_standoutSide * ${(STANDOUT_GLOW.CORE_PX / STANDOUT_MIN_PX).toFixed(4)}, side + 2.0 * grow * u_zoom);
       float halfSide = core * ${(STANDOUT_GLOW.SIDE_PX / STANDOUT_GLOW.CORE_PX / 2).toFixed(4)} / u_zoom;
       rect = mix(rect, vec4(center - halfSide, center + halfSide), standsOut);
       v_glow = standsOut;
