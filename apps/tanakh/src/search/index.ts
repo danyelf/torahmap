@@ -77,7 +77,7 @@ export const tanakhSearch = createTermSearch<TanakhLayout, SearchData, MeaningsD
   index: textIndexOf,
   noun: { one: 'verse', many: 'verses' },
   placeholder: 'Search Hebrew or English…',
-  description: 'Any word, Hebrew or English.',
+  description: 'Both Hebrew and English.',
   credits: [
     {
       source:

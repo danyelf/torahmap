@@ -22,7 +22,7 @@ Each week in synagogue, the Torah reading is followed by a passage from the Prop
 
 <!-- stop: overview_nev_1 | camera: Neviim | overlay: haftarah | custom: ashkenazi -->
 
-The Torahmap colors the Torah portion and its corresponding Haftarah in the same color.
+The Torahmap gives a Torah portion and its haftarah the same color.
 
 <!-- stop: overview_nev_2 | camera: Neviim | overlay: haftarah | custom: ashkenazi -->
 
@@ -85,6 +85,4 @@ While Obadiah and Jonah are read in full, Nahum, Zephaniah, and Haggai are never
 
 <!-- stop: conclusion | camera: everything | overlay: haftarah | custom: ashkenazi -->
 
-The other four-fifths is still there, waiting between the colors. 
-
-Try switching to the Sephardi custom, or hover a reading to find its partner in the Torah.
+Try switching to the Sephardi custom.

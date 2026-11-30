@@ -52,6 +52,16 @@ it belongs to, no circular dependencies.
 - Search finds the word typed, in every form it takes. A word's meanings narrow its search; each
   term gets one color, never one per meaning.
 
+## Text readers see
+
+- A legend says what the colors mean. How to hover, click or compare is said once, in the About
+  panel's Controls table.
+- Say what is on the map, not what it reveals or lets you explore. Leave out how the data was
+  processed unless the map reads wrong without it.
+- Say it once, and shorter: no doubled phrases, no lists of three for rhythm. A legend line can be
+  a fragment.
+- Names, numbers, sources and quoted text stay as they are.
+
 ## Code and comments
 
 - Shorter is better. Assume a reader who can follow the code; prefer a better name or a smaller

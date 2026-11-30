@@ -13,9 +13,9 @@ export const TANAKH_PAGE: PageCopy = {
     alt: 'The whole Hebrew Bible, Torah, Prophets and Writings, each verse a small square colored by how much commentary it has.',
   },
   noScript:
-    'Torahmap lays out all 23,000 verses of the Hebrew Bible — Torah, Prophets and Writings — as colored squares, each in a fixed place, so that search results, commentary and haftarah readings show their patterns across the whole text.',
+    'Torahmap draws all 23,000 verses of the Hebrew Bible, Torah, Prophets and Writings, as colored squares, each in a fixed place. Search, commentary and haftarah readings color the squares.',
   noWebGl:
-    'Torahmap lays out all 23,000 verses of the Hebrew Bible as colored squares, each in a fixed place.',
+    'Torahmap draws all 23,000 verses of the Hebrew Bible as colored squares, each in a fixed place.',
   textUrl: 'https://www.sefaria.org/texts/Tanakh',
   textSource: 'Sefaria',
 };

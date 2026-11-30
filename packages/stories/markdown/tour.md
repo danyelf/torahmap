@@ -1,6 +1,6 @@
 ---
 title: The Guided Tour
-description: Introduces the Torahmap by following how Abraham is remembered across the Tanakh.
+description: How Abraham is remembered across the Tanakh, as a first look at the Torahmap.
 order: 1
 easing: ease-in-out
 ---
@@ -92,8 +92,8 @@ and Micah’s “loyalty to Abraham”.
 
 <!-- stop: abraham_again | camera: everything | pin: Leviticus.26.42 | search: אברם,אברהם,, -->
 
-Even though the Tanakh allows him to slip into the background, the prayer book is built from the places where the Tanakh remembers.
+The Tanakh lets him slip into the background; the prayer book is built from the places where it remembers him.
 
 <!-- stop: conclusion | camera: everything | overlay: references | category: total-->
 
-There’s a lot to explore in the Torahmap. Try the different overlays and see what you discover!
+Try the other overlays, or search for a word of your own.

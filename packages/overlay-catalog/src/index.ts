@@ -33,9 +33,9 @@ export const REFERENCES = {
   id: 'references',
   name: 'References',
   description:
-    'Cross-references from later texts. Shades each verse by how many it has: the ' +
-    'brighter the verse, the more later texts Sefaria links to it. Choose a kind ' +
-    'of text to count only that one, or a commentator to see where they comment.',
+    'References to the Tanakh from later texts. Shades each verse by how often it is cited: ' +
+    'the brighter the verse, the more commentary Sefaria records on it. Filter by type of ' +
+    'commentary, or choose a commentator to see where they comment.',
   urlParams: REFERENCES_PARAMS,
 } as const satisfies OverlayEntry;
 
@@ -50,9 +50,7 @@ const TROP_PARAMS = [
 export const TROP = {
   id: 'trop',
   name: 'Trop',
-  description:
-    'The frequency of cantillation marks. The brighter the verse, the more often the ' +
-    'chosen mark appears in it. Pick a mark to see which verses carry it.',
+  description: 'Shows the frequency of cantillation marks.',
   urlParams: TROP_PARAMS,
 } as const satisfies OverlayEntry;
 
@@ -69,16 +67,15 @@ export const HAFTARAH = {
   id: 'haftarah',
   name: 'Haftarah',
   description:
-    'The weekly haftarah readings. Shows each Torah portion and its passage from the ' +
-    'Prophets in the same color. Ashkenazi and Sephardi custom differ, and you can ' +
-    'switch between them.',
+    'Each Torah portion and its haftarah, the passage from the Prophets read with it, ' +
+    'share a color. Toggle to Ashkenazi or Sephardi tradition.',
   urlParams: HAFTARAH_PARAMS,
 } as const satisfies OverlayEntry;
 
 export const VERSE_LENGTH = {
   id: 'verse-length',
   name: 'Verse Length',
-  description: "Each verse's length in Hebrew words. The brighter the verse, the longer it is.",
+  description: "Color corresponds to each verse's length in Hebrew words.",
 } as const satisfies OverlayEntry;
 
 /** The shortest runs of words, as the words in a row two verses must share to be echoes. */
@@ -91,9 +88,7 @@ const ECHOES_PARAMS = [
 export const ECHOES = {
   id: 'echoes',
   name: 'Echoes',
-  description:
-    'Verses that share a phrase, however far apart in the Tanakh. Colors each verse by how far ' +
-    'away its farthest echo is.',
+  description: 'Verses that share a phrase across the entire Tanakh.',
   urlParams: ECHOES_PARAMS,
 } as const satisfies OverlayEntry;
 

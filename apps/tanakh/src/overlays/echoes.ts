@@ -362,14 +362,7 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     container.replaceChildren(...swatchList(DISTANCE_STEPS));
     container.insertAdjacentHTML(
       'beforeend',
-      [
-        `Color shows how far away a verse's farthest echo is`,
-        `A verse with no echo is gray`,
-        `Hover or select a verse to light its parallels`,
-        `With a verse selected, hover or click a parallel to compare the two`,
-      ]
-        .map(legendCaption)
-        .join(''),
+      [`Color: how far away the farthest echo is`, `Gray: no echo`].map(legendCaption).join(''),
     );
   },
 

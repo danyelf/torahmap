@@ -412,9 +412,7 @@ export const haftarahOverlay: Overlay<TanakhIdentity, HaftarahSettings, Haftarah
       </div>
       <div class="haftarah-legend-notes">
         ${legendCaption(`A portion and its haftarah (${customLabel(settings.custom)}) share a color`)}
-        ${legendCaption('A verse in more than one reading is split corner to corner, one band each')}
       </div>
-      ${legendCaption('Hover a reading to light it and its haftarah; click one to pin it')}
     `;
   },
 
