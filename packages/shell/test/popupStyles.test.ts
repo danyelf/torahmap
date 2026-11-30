@@ -1,4 +1,4 @@
-// Bold and italic stretches a text hands the popup for its English.
+// Bold, italic and small-caps stretches a text hands the popup for its English.
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { MapItem } from '@torahmap/engine';
@@ -66,6 +66,16 @@ describe('styles in the popup', () => {
     expect(texts('mark b')).toEqual(['said:']);
     expect(texts('b')).toEqual(['Rava ', 'said:']);
     expect(english().textContent).toBe(ENGLISH);
+  });
+
+  it('sets small caps inside a search mark that covers the whole word', () => {
+    show(
+      { english: 'the GOD of', englishStyles: [{ start: 5, end: 7, style: 'smallCaps' }] },
+      marking(4, 7),
+    );
+    expect(texts('mark')).toEqual(['GOD']);
+    expect(texts('mark .small-caps')).toEqual(['OD']);
+    expect(english().textContent).toBe('the GOD of');
   });
 
   it('shows the text plain where it has no styles', () => {

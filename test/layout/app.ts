@@ -437,6 +437,12 @@ export const STATES: State[] = [
     shown: ['#popup', ...BOTH_ROWS],
   },
   {
+    // The divine name in small caps under its search mark.
+    name: 'explore-search-divine-name-pinned',
+    link: `search=${encodeURIComponent('יהוה')}&verse=Genesis.12.1`,
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     name: 'explore-verse-pinned',
     link: 'overlay=references&verse=Genesis.12.1',
     shown: ['#popup', '#map-legend'],
