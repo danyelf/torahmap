@@ -378,15 +378,24 @@ def first_book_named(work: str) -> int:
     return next((i for i, book in enumerate(TANAKH_BOOKS) if book in parts), len(TANAKH_BOOKS))
 
 
-def most_cited(texts: dict[tuple[int, str], int]) -> dict:
+def add_citations(texts: dict[str, tuple[int, int]], text: str, passages: int, book: int):
+    """Adds passages citing a verse from `text`, a section of it naming the book at `book`.
+
+    `texts` maps an index title to its passages and the earliest first_book_named
+    of its sections.
+    """
+    had, earliest = texts.get(text, (0, book))
+    texts[text] = (had + passages, min(earliest, book))
+
+
+def most_cited(texts: dict[str, tuple[int, int]]) -> dict:
     """A commentator's citations of one verse, as their number and the text with the most of them.
 
-    `texts` counts citing passages by (first_book_named, index title). A tie goes
-    to the text on the earlier book, so the choice does not hang on the order of
-    the export.
+    `texts` is as add_citations() builds it. A tie goes to the text on the
+    earlier book, so the choice does not hang on the order of the export.
     """
-    (_, text), _ = max(texts.items(), key=lambda item: (item[1], -item[0][0]))
-    return {"count": sum(texts.values()), "text": text}
+    text, _ = max(texts.items(), key=lambda item: (item[1][0], -item[1][1]))
+    return {"count": sum(passages for passages, _ in texts.values()), "text": text}
 
 
 def process_file(filepath: Path) -> tuple[dict, dict, dict]:
@@ -398,9 +407,8 @@ def process_file(filepath: Path) -> tuple[dict, dict, dict]:
     verse_counts = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(int))))
     # commented[book][chapter][verse] = {commentator}
     commented = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
-    # cited[book][chapter][verse][commentator][(first_book_named, index title)] = passages
-    cited = defaultdict(lambda: defaultdict(lambda: defaultdict(
-        lambda: defaultdict(lambda: defaultdict(int)))))
+    # cited[book][chapter][verse][commentator] = texts, as add_citations() builds them
+    cited = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(dict))))
     duplicates_skipped = 0
     index = shelves()
 
@@ -441,8 +449,9 @@ def process_file(filepath: Path) -> tuple[dict, dict, dict]:
                     if comments:
                         commented[book][chapter][verse].add(name)
                     else:
-                        text = index_title(other_work, index) or other_work.strip()
-                        cited[book][chapter][verse][name][(first_book_named(other_work), text)] += 1
+                        add_citations(cited[book][chapter][verse][name],
+                                      index_title(other_work, index) or other_work.strip(),
+                                      1, first_book_named(other_work))
                 shelf = resolve_shelf(other_work, other_category, index)
                 bucket = link_bucket(shelf, connection)
                 if bucket is None:
@@ -479,7 +488,7 @@ def main():
     all_counts = {}
     all_commented: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
     all_cited: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(
-        lambda: defaultdict(lambda: defaultdict(int)))))
+        lambda: defaultdict(dict))))
 
     # Reset seen pairs
     seen_link_pairs = set()
@@ -513,8 +522,9 @@ def main():
             for chapter, verses in chapters.items():
                 for verse, by_name in verses.items():
                     for name, texts in by_name.items():
-                        for text, passages in texts.items():
-                            all_cited[book][chapter][verse][name][text] += passages
+                        for text, (passages, first_book) in texts.items():
+                            add_citations(all_cited[book][chapter][verse][name],
+                                          text, passages, first_book)
 
     print(f"\nTotal unique link pairs processed: {len(seen_link_pairs)}")
 
