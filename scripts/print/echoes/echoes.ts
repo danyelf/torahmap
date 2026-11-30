@@ -4,7 +4,7 @@
 // Figma, which has both faces) and a PNG of it to scripts/print/out/.
 //
 //   node scripts/print/echoes/echoes.ts [--tilt 0] [--distance 2.2] [--rise 0] [--lean 0.125]
-//                                       [--width 2400]
+//                                       [--front writings] [--haze 0] [--width 2400]
 //
 // --tilt  degrees the map leans away from the viewer, from straight down, seen in perspective;
 //         the titles lie on the map and lean with it
@@ -13,6 +13,10 @@
 // --rise  how high each curve stands off the map, as a share of its span
 // --lean  how far each curve bends to the left of its travel, as a share of its span, so the two
 //         directions of a pair part into a thin lens
+// --front which end of the Tanakh is nearest the viewer: writings (the map as it is), torah-turned
+//         (the map turned round, so Genesis is at the near left) or torah-mirrored (the rows in
+//         reverse order, so the Torah is nearest and each row still reads from the right)
+// --haze  how much of its brightness the map's far edge loses, from 0 to 1
 // --width the picture's width in pixels; the stroke scales with it
 //
 // The defaults draw the flat picture in the issue. The tilted ones were --tilt 15|30|50
@@ -53,6 +57,8 @@ const { values } = parseArgs({
     distance: { type: 'string', default: '2.2' },
     rise: { type: 'string', default: '0' },
     lean: { type: 'string', default: '0.125' },
+    front: { type: 'string', default: 'writings' },
+    haze: { type: 'string', default: '0' },
     width: { type: 'string', default: '2400' },
   },
 });
@@ -60,16 +66,25 @@ const tilt = (Number(values.tilt) * Math.PI) / 180;
 const rise = Number(values.rise);
 const lean = Number(values.lean);
 const width = Number(values.width);
+const haze = Number(values.haze);
+if (!['writings', 'torah-turned', 'torah-mirrored'].includes(values.front)) {
+  throw new Error(`--front must be writings, torah-turned or torah-mirrored, not ${values.front}`);
+}
 
 const structure = loadStructure();
 initBookData(structure);
-const items = computeLayout(structure);
+const layout = computeLayout(structure);
 const { places, positions } = readingOrder();
 const echoes: EchoesFile = JSON.parse(readFileSync(`public/data/${ECHOES_FILE}`, 'utf8'));
-const colors = wheelColors(items);
+const colors = wheelColors(layout);
+const mapWidth = Math.max(...layout.map((v) => v.x + v.size));
+const mapHeight = Math.max(...layout.map((v) => v.y + v.size));
+const items = layout.map((v) => ({
+  ...v,
+  x: values.front === 'torah-turned' ? mapWidth - v.x - v.size : v.x,
+  y: values.front === 'writings' ? v.y : mapHeight - v.y - v.size,
+}));
 const centres = new Map(items.map((v) => [v.id, [v.x + v.size / 2, v.y + v.size / 2]]));
-const mapWidth = Math.max(...items.map((v) => v.x + v.size));
-const mapHeight = Math.max(...items.map((v) => v.y + v.size));
 
 // The map's centre is the origin; x across, y down the page, z up off the map.
 const viewer = Number(values.distance) * mapHeight;
@@ -79,6 +94,11 @@ const project = (x: number, y: number, z: number): [number, number] => {
   const f = nearness(y, z);
   return [(x - mapWidth / 2) * f, ((y - mapHeight / 2) * Math.cos(tilt) - z * Math.sin(tilt)) * f];
 };
+// How bright a point stays: 1 at the map's near edge, 1 - haze at its far edge, by nearness.
+const nearest = nearness(mapHeight, 0);
+const farthest = nearness(0, 0);
+const brightness = (y: number, z: number) =>
+  1 - haze * Math.min(1, Math.max(0, (nearest - nearness(y, z)) / (nearest - farthest || 1)));
 
 const squares = items.map((v) => {
   const [x, y] = centres.get(v.id)!;
@@ -86,6 +106,7 @@ const squares = items.map((v) => {
   const position = positions.get(v.id);
   return {
     lit: position !== undefined && echoesAt(echoes, position, WORDS).length > 0,
+    brightness: brightness(y, 0),
     corners: [
       [-h, -h],
       [h, -h],
@@ -112,7 +133,8 @@ const curves = items.flatMap((v) => {
         rise * span * bump,
       );
     });
-    return { color: colors.get(id)!.map((c) => Math.round(c * 255)), points };
+    const middle = brightness((ay + by) / 2, rise * span);
+    return { color: colors.get(id)!.map((c) => Math.round(c * 255)), points, brightness: middle };
   });
 });
 
@@ -125,6 +147,7 @@ const onMap = (x: number, y: number, [dx, dy]: number[]) => {
   const sub = ([px, py]: number[], [qx, qy]: number[]) => [px - qx, py - qy];
   return {
     at,
+    brightness: brightness(y, 0),
     along: sub(project(x + dx, y + dy, 0), at),
     down: sub(project(x - dy, y + dx, 0), at),
   };
@@ -178,12 +201,13 @@ const drawn = await page.evaluate(
       '<g class="verses">',
       ...squares.map(
         (s) =>
-          `<polygon points="${s.corners.map(xy).join(' ')}" fill="${s.lit ? style.lit : style.unlit}"/>`,
+          `<polygon points="${s.corners.map(xy).join(' ')}" fill="${s.lit ? style.lit : style.unlit}" fill-opacity="${s.brightness.toFixed(2)}"/>`,
       ),
       '</g>',
-      `<g class="echoes" fill="none" stroke-width="${((style.stroke * width) / 2400).toFixed(2)}" stroke-opacity="${style.opacity}" stroke-linecap="round" stroke-linejoin="round">`,
+      `<g class="echoes" fill="none" stroke-width="${((style.stroke * width) / 2400).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">`,
       ...curves.map(
-        (c) => `<polyline points="${c.points.map(xy).join(' ')}" stroke="rgb(${c.color})"/>`,
+        (c) =>
+          `<polyline points="${c.points.map(xy).join(' ')}" stroke="rgb(${c.color})" stroke-opacity="${(style.opacity * c.brightness).toFixed(3)}"/>`,
       ),
       '</g>',
       '<g class="labels" font-weight="700">',
@@ -205,7 +229,7 @@ const drawn = await page.evaluate(
           : []),
       ];
       parts.push(
-        `<text ${place} fill="${l.soft ? style.inkSoft : style.ink}">${tspans.join('')}</text>`,
+        `<text ${place} fill="${l.soft ? style.inkSoft : style.ink}" fill-opacity="${l.brightness.toFixed(2)}">${tspans.join('')}</text>`,
       );
     }
     parts.push('</g>', '</svg>');
@@ -234,7 +258,7 @@ const drawn = await page.evaluate(
 );
 
 mkdirSync(OUT, { recursive: true });
-const out = `${OUT}/echoes-tilt-${values.tilt}-distance-${values.distance}-rise-${rise}-lean-${lean}-${width}`;
+const out = `${OUT}/echoes-tilt-${values.tilt}-distance-${values.distance}-rise-${rise}-lean-${lean}-${values.front}-haze-${haze}-${width}`;
 writeFileSync(`${out}.svg`, `<?xml version="1.0" encoding="UTF-8"?>\n${drawn.svg}\n`);
 await page.setViewportSize({ width, height: drawn.height });
 await page.screenshot({ path: `${out}.png` });
