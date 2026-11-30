@@ -14,8 +14,10 @@
 // --lean  how far each curve bends to the left of its travel, as a share of its span, so the two
 //         directions of a pair part into a thin lens
 // --front which end of the Tanakh is nearest the viewer: writings (the map as it is), torah-turned
-//         (the map turned round, so Genesis is at the near left) or torah-mirrored (the rows in
-//         reverse order, so the Torah is nearest and each row still reads from the right)
+//         (the map turned round, so Genesis is at the near left), torah-mirrored (the rows in
+//         reverse order, so the Torah is nearest and each row still reads from the right) or
+//         right (seen from the map's right edge, where every row begins: the three sections lie
+//         side by side, the Torah on the right, and each reads away from the viewer)
 // --haze  how much of its brightness the map's far edge loses, from 0 to 1
 // --width the picture's width in pixels; the stroke scales with it
 //
@@ -67,8 +69,9 @@ const rise = Number(values.rise);
 const lean = Number(values.lean);
 const width = Number(values.width);
 const haze = Number(values.haze);
-if (!['writings', 'torah-turned', 'torah-mirrored'].includes(values.front)) {
-  throw new Error(`--front must be writings, torah-turned or torah-mirrored, not ${values.front}`);
+const FRONTS = ['writings', 'torah-turned', 'torah-mirrored', 'right'];
+if (!FRONTS.includes(values.front)) {
+  throw new Error(`--front must be one of ${FRONTS.join(', ')}, not ${values.front}`);
 }
 
 const structure = loadStructure();
@@ -77,12 +80,16 @@ const layout = computeLayout(structure);
 const { places, positions } = readingOrder();
 const echoes: EchoesFile = JSON.parse(readFileSync(`public/data/${ECHOES_FILE}`, 'utf8'));
 const colors = wheelColors(layout);
-const mapWidth = Math.max(...layout.map((v) => v.x + v.size));
-const mapHeight = Math.max(...layout.map((v) => v.y + v.size));
+const width0 = Math.max(...layout.map((v) => v.x + v.size));
+const height0 = Math.max(...layout.map((v) => v.y + v.size));
+const right = values.front === 'right';
+// Seen from the right, the map turns a quarter: its right edge comes nearest, its top to the
+// viewer's right.
+const [mapWidth, mapHeight] = right ? [height0, width0] : [width0, height0];
 const items = layout.map((v) => ({
   ...v,
-  x: values.front === 'torah-turned' ? mapWidth - v.x - v.size : v.x,
-  y: values.front === 'writings' ? v.y : mapHeight - v.y - v.size,
+  x: right ? height0 - v.y - v.size : values.front === 'torah-turned' ? width0 - v.x - v.size : v.x,
+  y: right ? v.x : values.front === 'writings' ? v.y : height0 - v.y - v.size,
 }));
 const centres = new Map(items.map((v) => [v.id, [v.x + v.size / 2, v.y + v.size / 2]]));
 
@@ -154,7 +161,8 @@ const onMap = (x: number, y: number, [dx, dy]: number[]) => {
 };
 const labels = [
   ...books.map((b) => ({
-    ...onMap(b.maxX, b.minY - BOOK_GAP, [1, 0]),
+    // Seen from the right, a book begins at its near end, so its title goes there.
+    ...onMap(b.maxX, right ? b.maxY + BOOK_GAP + BOOK_SIZE : b.minY - BOOK_GAP, [1, 0]),
     he: b.he,
     en: b.en,
     size: BOOK_SIZE,
@@ -163,13 +171,16 @@ const labels = [
     anchor: 'end',
   })),
   ...sections.map((s) => ({
-    ...onMap(s.maxX + SECTION_GAP, s.minY - SECTION_GAP, [0, 1]),
+    // Seen from the right, each section's name lies across its near edge, where it begins.
+    ...(right
+      ? onMap(s.maxX, s.maxY + BOOK_GAP + BOOK_SIZE + SECTION_GAP + SECTION_SIZE, [1, 0])
+      : onMap(s.maxX + SECTION_GAP, s.minY - SECTION_GAP, [0, 1])),
     he: s.he,
     en: s.en,
     size: SECTION_SIZE,
-    room: Infinity,
+    room: right ? s.maxX - s.minX : Infinity,
     soft: true,
-    anchor: 'start',
+    anchor: right ? 'end' : 'start',
   })),
 ];
 
