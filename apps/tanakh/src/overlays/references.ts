@@ -107,23 +107,26 @@ const COMMENTATOR_COLORS: Record<Commentator, { comments: Color; cites: Color }>
   'Abarbanel': { comments: LIME, cites: PINK },
 };
 
-/** The first sentence of each commentator's description on Sefaria's topic page. */
+/**
+ * The first sentence of each commentator's description on Sefaria's topic page, with the century
+ * they were active added after the name.
+ */
 const COMMENTATOR_BIOS: Record<Commentator, string> = {
   'Rashi':
-    'Rabbi Shlomo ben Yitzchak, best known by the acronym "Rashi," was an influential medieval ' +
-    'Torah and Talmud commentator.',
+    'Rabbi Shlomo ben Yitzchak, best known by the acronym "Rashi," 11th C., was an influential ' +
+    'medieval Torah and Talmud commentator.',
   'Ramban':
-    'Moshe ben Nachman, also known as Ramban, was a leading Torah scholar of the middle ages who ' +
-    'authored commentaries on Torah and the Talmud.',
+    'Moshe ben Nachman, also known as Ramban, 13th C., was a leading Torah scholar of the middle ' +
+    'ages who authored commentaries on Torah and the Talmud.',
   'Ibn Ezra':
-    'Avraham ben Meir ibn Ezra, better known simply as Ibn Ezra, was a medieval Spanish Torah ' +
-    'commentator, poet, philosopher, and grammarian.',
+    'Avraham ben Meir ibn Ezra, better known simply as Ibn Ezra, 12th C., was a medieval Spanish ' +
+    'Torah commentator, poet, philosopher, and grammarian.',
   'Radak':
-    'David Kimchi (Radak) was a Provencal rabbi, biblical commentator, grammarian and ' +
+    'David Kimchi (Radak), 12th C., was a Provencal rabbi, biblical commentator, grammarian and ' +
     'philosopher, born to a family of grammarians and commentators.',
   'Abarbanel':
-    'Don Isaac Abarbanel, often referred to simply as Abarbanel, was a Bible commentator, ' +
-    'philosopher, apologist, financier and statesman.',
+    'Don Isaac Abarbanel, often referred to simply as Abarbanel, 15th C., was a Bible ' +
+    'commentator, philosopher, apologist, financier and statesman.',
 };
 
 function roleOf(entry: VerseReferences | undefined, name: Commentator) {
