@@ -2,7 +2,7 @@
 
 **Issue:** #403
 **Date:** 2026-11-29
-**Status:** Proposed; waiting on Danyel's pick. Recommendation: B.
+**Status:** Built: B, picked by Danyel.
 
 ## The problem
 
