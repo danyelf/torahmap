@@ -41,8 +41,8 @@ describe('URL State Sync Integration', () => {
   });
 
   describe('Overlay Integration', () => {
-    it('integrates with commentary overlay URL params', () => {
-      const overlay = getOverlay('commentary');
+    it('integrates with References overlay URL params', () => {
+      const overlay = getOverlay('references');
 
       // Restore settings from a link
       const params = new URLSearchParams('category=talmud');
@@ -70,10 +70,10 @@ describe('URL State Sync Integration', () => {
 
     it('handles overlay switch in URL', () => {
       // Start with commentary
-      mockWindowLocation('http://localhost:5173/?overlay=commentary&category=midrash');
+      mockWindowLocation('http://localhost:5173/?overlay=references&category=midrash');
       let state = parseUrlState(LINK_KEYS);
 
-      expect(state.overlay).toBe('commentary');
+      expect(state.overlay).toBe('references');
       expect(state.overlayParams.category).toBe('midrash');
 
       // Switch to trop
@@ -88,7 +88,7 @@ describe('URL State Sync Integration', () => {
     it('clears overlay-specific params when switching overlays', () => {
       // Commentary with category
       const state1: UrlState = {
-        overlay: 'commentary',
+        overlay: 'references',
         overlayParams: { category: 'talmud' },
       };
       const query1 = writeLink(state1, LINK_KEYS);
@@ -160,7 +160,7 @@ describe('URL State Sync Integration', () => {
   describe('Browser History Integration', () => {
     it('creates history entry with pushState', () => {
       const state1: UrlState = {
-        overlay: 'commentary',
+        overlay: 'references',
         overlayParams: {},
       };
       updateUrl(state1, LINK_KEYS, true);
@@ -172,7 +172,7 @@ describe('URL State Sync Integration', () => {
       updateUrl(state2, LINK_KEYS, true);
 
       expect(historyStates.length).toBe(2);
-      expect(historyStates[0]).toContain('commentary');
+      expect(historyStates[0]).toContain('references');
       expect(historyStates[1]).toContain('trop');
     });
 
@@ -240,7 +240,7 @@ describe('URL State Sync Integration', () => {
 
     it('handles URL with many parameters', () => {
       const state: UrlState = {
-        overlay: 'commentary',
+        overlay: 'references',
         overlayParams: { category: 'talmud' },
         square: 'Genesis.1.1',
         zoom: 2.5,
@@ -253,7 +253,7 @@ describe('URL State Sync Integration', () => {
       mockWindowLocation(`http://localhost:5173/${query}`);
       const parsed = parseUrlState(LINK_KEYS);
 
-      expect(parsed.overlay).toBe('commentary');
+      expect(parsed.overlay).toBe('references');
       expect(parsed.overlayParams.category).toBe('talmud');
       expect(parsed.square).toBe('Genesis.1.1');
       expect(parsed.zoom).toBe(2.5);
@@ -302,7 +302,7 @@ describe('URL State Sync Integration', () => {
   describe('Complete State Synchronization', () => {
     it('maintains state across parse and build cycle', () => {
       const originalState: UrlState = {
-        overlay: 'commentary',
+        overlay: 'references',
         overlayParams: { category: 'midrash' },
         square: 'Exodus.20.1',
         zoom: 1.75,
@@ -319,8 +319,8 @@ describe('URL State Sync Integration', () => {
     });
 
     it('synchronizes overlay state changes to URL', () => {
-      // Start with commentary overlay
-      const overlay = getOverlay('commentary');
+      // Start with References overlay
+      const overlay = getOverlay('references');
 
       // Restore initial state
       const params1 = new URLSearchParams('category=talmud');
@@ -332,7 +332,7 @@ describe('URL State Sync Integration', () => {
 
       // Build URL state
       const state1: UrlState = {
-        overlay: 'commentary',
+        overlay: 'references',
         overlayParams: urlParams1 ?? {},
       };
       const query1 = writeLink(state1, LINK_KEYS);
@@ -341,7 +341,7 @@ describe('URL State Sync Integration', () => {
       mockWindowLocation(`http://localhost:5173/${query1}`);
       const parsed1 = parseUrlState(LINK_KEYS);
 
-      expect(parsed1.overlay).toBe('commentary');
+      expect(parsed1.overlay).toBe('references');
       expect(parsed1.overlayParams.category).toBe('talmud');
     });
 
@@ -364,14 +364,14 @@ describe('URL State Sync Integration', () => {
     it('transitions between different overlay states', () => {
       // Start with commentary
       const state1: UrlState = {
-        overlay: 'commentary',
+        overlay: 'references',
         overlayParams: { category: 'talmud' },
         zoom: 1.5,
       };
       updateUrl(state1, LINK_KEYS, true);
 
       let parsed = parseUrlState(LINK_KEYS);
-      expect(parsed.overlay).toBe('commentary');
+      expect(parsed.overlay).toBe('references');
       expect(parsed.overlayParams.category).toBe('talmud');
 
       // Switch to trop
@@ -407,7 +407,7 @@ describe('URL State Sync Integration', () => {
     it('preserves overlay state when changing view state', () => {
       // Set overlay state
       const state1: UrlState = {
-        overlay: 'commentary',
+        overlay: 'references',
         overlayParams: { category: 'midrash' },
         zoom: 1.0,
       };
@@ -415,7 +415,7 @@ describe('URL State Sync Integration', () => {
 
       // Update only zoom (replaceState)
       const state2: UrlState = {
-        overlay: 'commentary',
+        overlay: 'references',
         overlayParams: { category: 'midrash' },
         zoom: 2.0,
       };
@@ -423,7 +423,7 @@ describe('URL State Sync Integration', () => {
 
       // Parse final state
       const parsed = parseUrlState(LINK_KEYS);
-      expect(parsed.overlay).toBe('commentary');
+      expect(parsed.overlay).toBe('references');
       expect(parsed.overlayParams.category).toBe('midrash');
       expect(parsed.zoom).toBe(2.0);
 
@@ -435,7 +435,7 @@ describe('URL State Sync Integration', () => {
   describe('Real-World Scenarios', () => {
     it('handles shareable link workflow', () => {
       const state: UrlState = {
-        overlay: 'commentary',
+        overlay: 'references',
         overlayParams: { category: 'chasidut' },
         square: 'Deuteronomy.6.4',
         zoom: 2.5,
@@ -447,7 +447,7 @@ describe('URL State Sync Integration', () => {
       mockWindowLocation(url);
       const restored = parseUrlState(LINK_KEYS);
 
-      expect(restored.overlay).toBe('commentary');
+      expect(restored.overlay).toBe('references');
       expect(restored.overlayParams.category).toBe('chasidut');
       expect(restored.square).toBe('Deuteronomy.6.4');
       expect(restored.zoom).toBe(2.5);
@@ -474,7 +474,7 @@ describe('URL State Sync Integration', () => {
     });
 
     it('handles overlay exploration workflow', () => {
-      const overlays = ['commentary', 'trop', 'search'];
+      const overlays = ['references', 'trop', 'search'];
 
       for (const overlayId of overlays) {
         const state: UrlState = {
@@ -485,7 +485,7 @@ describe('URL State Sync Integration', () => {
       }
 
       expect(historyStates.length).toBe(3);
-      expect(historyStates[0]).toContain('commentary');
+      expect(historyStates[0]).toContain('references');
       expect(historyStates[1]).toContain('trop');
       expect(historyStates[2]).toContain('search');
     });

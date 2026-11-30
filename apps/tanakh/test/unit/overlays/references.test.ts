@@ -2,21 +2,22 @@ import { MAP_BACKGROUND } from '@torahmap/engine';
 import { colorToCss, type Color } from '@torahmap/utils';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
-  commentaryOverlay as overlay,
-  type CommentaryCounts,
-  type CommentaryData,
-  type CommentarySettings,
-} from '../../../src/overlays/commentary';
+  referencesOverlay as overlay,
+  type ReferenceCounts,
+  type ReferencesData,
+  type ReferencesSettings,
+} from '../../../src/overlays/references';
 
 import { createVerse } from '../../helpers/fixtures';
 import { assertNamedEnds, assertValidColor, assertColorEquals } from '../../helpers/assertions';
 import type { TanakhLayout } from '../../../src/types';
 import { hostOverlay, type OverlayHost } from '../../helpers/overlayHost';
+import { COMMENTATORS } from '@torahmap/overlay-catalog';
 
-describe('Commentary Overlay', () => {
-  let testData: CommentaryCounts;
+describe('References overlay', () => {
+  let testData: ReferenceCounts;
   let testVerses: TanakhLayout[];
-  let commentaryOverlay: OverlayHost<CommentarySettings, CommentaryData>;
+  let referencesOverlay: OverlayHost<ReferencesSettings, ReferencesData>;
 
   beforeEach(() => {
     testData = {
@@ -58,13 +59,13 @@ describe('Commentary Overlay', () => {
       createVerse({ book: 'Isaiah', chapter: 1, verse: 2 }),
     ];
 
-    commentaryOverlay = hostOverlay(overlay, { counts: testData });
+    referencesOverlay = hostOverlay(overlay, { counts: testData });
   });
 
   describe('Overlay Interface', () => {
     it('has correct id and name', () => {
-      expect(commentaryOverlay.overlay.id).toBe('commentary');
-      expect(commentaryOverlay.overlay.name).toBe('Commentary');
+      expect(referencesOverlay.overlay.id).toBe('references');
+      expect(referencesOverlay.overlay.name).toBe('References');
     });
   });
 
@@ -72,13 +73,13 @@ describe('Commentary Overlay', () => {
     it('scales to the data it is handed, not to data it was handed before', () => {
       const legend = () => {
         const el = document.createElement('div');
-        commentaryOverlay.renderLegend(el);
+        referencesOverlay.renderLegend(el);
         return el.innerHTML;
       };
       const before = legend();
       const doubled = structuredClone(testData);
       doubled.Genesis['1']['1'].total = 300;
-      commentaryOverlay.setData({ counts: doubled });
+      referencesOverlay.setData({ counts: doubled });
       expect(legend()).not.toBe(before);
     });
 
@@ -86,7 +87,7 @@ describe('Commentary Overlay', () => {
       const controls = document.createElement('div');
       overlay.renderControls!(
         controls,
-        commentaryOverlay.settings,
+        referencesOverlay.settings,
         () => {},
         null,
         () => {},
@@ -94,7 +95,7 @@ describe('Commentary Overlay', () => {
       expect(controls.querySelector('select')).not.toBeNull();
       const legend = document.createElement('div');
       legend.innerHTML = 'stale';
-      overlay.renderLegend!(legend, commentaryOverlay.settings, null);
+      overlay.renderLegend!(legend, referencesOverlay.settings, null);
       expect(legend.innerHTML).toBe('');
     });
   });
@@ -102,7 +103,7 @@ describe('Commentary Overlay', () => {
   describe('Color Computation - Total Category', () => {
     it('returns valid colors for verses with data', () => {
       const verse = testVerses[0]; // Genesis 1:1, total: 150
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
@@ -112,8 +113,8 @@ describe('Commentary Overlay', () => {
       const highVerse = testVerses[0]; // Genesis 1:1, total: 150
       const lowVerse = testVerses[5]; // Exodus 1:2, total: 5
 
-      const highColor = commentaryOverlay.getItemColor(highVerse) as [number, number, number];
-      const lowColor = commentaryOverlay.getItemColor(lowVerse) as [number, number, number];
+      const highColor = referencesOverlay.getItemColor(highVerse) as [number, number, number];
+      const lowColor = referencesOverlay.getItemColor(lowVerse) as [number, number, number];
 
       // Colors should be different (higher count = hotter/redder)
       expect(highColor).not.toEqual(lowColor);
@@ -124,7 +125,7 @@ describe('Commentary Overlay', () => {
 
     it('returns color for verses with zero commentary', () => {
       const verse = createVerse({ book: 'Genesis', chapter: 1, verse: 3 }); // total: 0
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
@@ -132,7 +133,7 @@ describe('Commentary Overlay', () => {
 
     it('returns valid color for verses not in data', () => {
       const verse = createVerse({ book: 'NonExistent', chapter: 1, verse: 1 });
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
@@ -144,9 +145,9 @@ describe('Commentary Overlay', () => {
       const v2 = testVerses[1]; // 45 total
       const v3 = testVerses[5]; // 5 total
 
-      const c1 = commentaryOverlay.getItemColor(v1) as [number, number, number];
-      const c2 = commentaryOverlay.getItemColor(v2) as [number, number, number];
-      const c3 = commentaryOverlay.getItemColor(v3) as [number, number, number];
+      const c1 = referencesOverlay.getItemColor(v1) as [number, number, number];
+      const c2 = referencesOverlay.getItemColor(v2) as [number, number, number];
+      const c3 = referencesOverlay.getItemColor(v3) as [number, number, number];
 
       // Due to log scale, the color difference between 5 and 45
       // should be greater than between 45 and 150
@@ -160,7 +161,7 @@ describe('Commentary Overlay', () => {
 
   describe('Category Filtering', () => {
     it('filters by Midrash category', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select') as HTMLSelectElement;
       select.value = 'Midrash';
@@ -169,57 +170,57 @@ describe('Commentary Overlay', () => {
       const verse1 = testVerses[0]; // Genesis 1:1, Midrash: 50
       const verse2 = testVerses[1]; // Genesis 1:2, Midrash: 20
 
-      const color1 = commentaryOverlay.getItemColor(verse1) as [number, number, number];
-      const color2 = commentaryOverlay.getItemColor(verse2) as [number, number, number];
+      const color1 = referencesOverlay.getItemColor(verse1) as [number, number, number];
+      const color2 = referencesOverlay.getItemColor(verse2) as [number, number, number];
 
       // Verse with more Midrash should have hotter color
       expect(color1[0]).toBeGreaterThan(color2[0]);
     });
 
     it('filters by Talmud category', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select') as HTMLSelectElement;
       select.value = 'Talmud';
       select.dispatchEvent(new Event('change'));
 
       const verse = testVerses[4]; // Exodus 1:1, Talmud: 50
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
     });
 
     it('filters by Halakhah category', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select') as HTMLSelectElement;
       select.value = 'Halakhah';
       select.dispatchEvent(new Event('change'));
 
       const verse = testVerses[4]; // Exodus 1:1, Halakhah: 30
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
     });
 
     it('returns dark color for verses without the filtered category', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select') as HTMLSelectElement;
       select.value = 'Kabbalah';
       select.dispatchEvent(new Event('change'));
 
       const verse = testVerses[0]; // Genesis 1:1, no Kabbalah
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number];
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number];
 
       // Dark (zero value): one shade above the background.
       expect(color[0]).toBeCloseTo(MAP_BACKGROUND[0] + 0.01, 3);
     });
 
     it('handles multiple category switches', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select') as HTMLSelectElement;
       const verse = testVerses[0]; // Genesis 1:1
@@ -227,13 +228,13 @@ describe('Commentary Overlay', () => {
       // Switch to Midrash
       select.value = 'Midrash';
       select.dispatchEvent(new Event('change'));
-      const midrashColor = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const midrashColor = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
       assertValidColor(midrashColor as [number, number, number]);
 
       // Switch to Talmud
       select.value = 'Talmud';
       select.dispatchEvent(new Event('change'));
-      const talmudColor = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const talmudColor = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
       assertValidColor(talmudColor as [number, number, number]);
 
       // Colors should be different
@@ -242,7 +243,7 @@ describe('Commentary Overlay', () => {
       // Switch back to total
       select.value = 'total';
       select.dispatchEvent(new Event('change'));
-      const totalColor = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const totalColor = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
       assertValidColor(totalColor as [number, number, number]);
     });
   });
@@ -251,25 +252,25 @@ describe('Commentary Overlay', () => {
     it('produces consistent colors for same verses', () => {
       const verse = testVerses[0];
 
-      const color1 = commentaryOverlay.getItemColor(verse);
-      const color2 = commentaryOverlay.getItemColor(verse);
+      const color1 = referencesOverlay.getItemColor(verse);
+      const color2 = referencesOverlay.getItemColor(verse);
 
       expect(color1).toEqual(color2);
     });
 
     it('recalculates colors on category change', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       // Use verse 2 which has different relative values in total vs Midrash
       // Genesis 1:2: total 45 (max 150), Midrash 20 (max 50)
       const verse = testVerses[1];
-      const totalColor = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const totalColor = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       const select = container.querySelector('select') as HTMLSelectElement;
       select.value = 'Midrash';
       select.dispatchEvent(new Event('change'));
 
-      const midrashColor = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const midrashColor = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       // Colors should be different because relative positions differ
       // In total: 45/150 = 0.3, in Midrash: 20/50 = 0.4
@@ -279,7 +280,7 @@ describe('Commentary Overlay', () => {
 
   describe('Render Controls', () => {
     it('renders category selector', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select');
       expect(select).not.toBeNull();
@@ -288,7 +289,7 @@ describe('Commentary Overlay', () => {
     });
 
     it('includes all category options', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select') as HTMLSelectElement;
       const options = Array.from(select.options).map((opt) => opt.value);
@@ -313,7 +314,7 @@ describe('Commentary Overlay', () => {
       // regeneration output instead of vanishing. Today it holds Sefaria's
       // "Guides" — introductions to the Talmud — and it is a diagnostic for
       // whoever refreshes the data, not a lens anyone would choose.
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select') as HTMLSelectElement;
       const options = Array.from(select.options).map((opt) => opt.value);
@@ -322,6 +323,7 @@ describe('Commentary Overlay', () => {
         'total',
         'Commentary',
         'Quoting Commentary',
+        ...COMMENTATORS,
         'Talmud',
         'Midrash',
         'Mishnah',
@@ -338,17 +340,17 @@ describe('Commentary Overlay', () => {
     });
 
     it('sets initial value to current category', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select') as HTMLSelectElement;
       expect(select.value).toBe('total');
     });
 
     it('notifies the app when the category changes', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const listener = vi.fn();
-      commentaryOverlay.onChange(listener);
+      referencesOverlay.onChange(listener);
 
       const select = container.querySelector('select') as HTMLSelectElement;
       select.value = 'Midrash';
@@ -359,15 +361,15 @@ describe('Commentary Overlay', () => {
   });
 
   it('names the ends of its strip in the legend card', () => {
-    assertNamedEnds(commentaryOverlay.summary());
-    commentaryOverlay.change((s) => ({ ...s, category: 'Midrash' }));
-    assertNamedEnds(commentaryOverlay.summary());
+    assertNamedEnds(referencesOverlay.summary());
+    referencesOverlay.change((s) => ({ ...s, category: 'Midrash' }));
+    assertNamedEnds(referencesOverlay.summary());
   });
 
   describe('Render Legend', () => {
     it('renders gradient element', () => {
       const container = document.createElement('div');
-      commentaryOverlay.renderLegend(container);
+      referencesOverlay.renderLegend(container);
 
       const gradient = container.querySelector('.legend-gradient');
       expect(gradient).not.toBeNull();
@@ -375,7 +377,7 @@ describe('Commentary Overlay', () => {
 
     it('renders tick marks', () => {
       const container = document.createElement('div');
-      commentaryOverlay.renderLegend(container);
+      referencesOverlay.renderLegend(container);
 
       const ticks = container.querySelector('.legend-ticks');
       expect(ticks).not.toBeNull();
@@ -387,11 +389,11 @@ describe('Commentary Overlay', () => {
       Array.from(container.querySelectorAll('.tick')).map((tick) => tick.textContent);
 
     function legendWithMax(total: number) {
-      commentaryOverlay.setData({
+      referencesOverlay.setData({
         counts: { 'Genesis': { '1': { '1': { total, categories: {} } } } },
       });
       const container = document.createElement('div');
-      commentaryOverlay.renderLegend(container);
+      referencesOverlay.renderLegend(container);
       return container;
     }
 
@@ -402,15 +404,15 @@ describe('Commentary Overlay', () => {
     it('drops the last power of ten when the maximum sits on top of it', () => {
       // The fixture tops out at 150, which is 8% from 100 on the log scale.
       const container = document.createElement('div');
-      commentaryOverlay.renderLegend(container);
+      referencesOverlay.renderLegend(container);
 
       expect(tickLabels(container)).toEqual(['1', '10', '150']);
     });
 
     it('shows zero as its own swatch, in the color of an unlinked verse', () => {
       const container = document.createElement('div');
-      commentaryOverlay.renderLegend(container);
-      const unlinked = commentaryOverlay.getItemColor(
+      referencesOverlay.renderLegend(container);
+      const unlinked = referencesOverlay.getItemColor(
         createVerse({ book: 'Genesis', chapter: 1, verse: 3 }),
       ) as Color;
 
@@ -426,20 +428,20 @@ describe('Commentary Overlay', () => {
   describe('Hover Info', () => {
     it('returns link count for total category', () => {
       const verse = testVerses[0]; // Genesis 1:1, total: 150
-      const info = commentaryOverlay.getHoverInfo(verse);
+      const info = referencesOverlay.getHoverInfo(verse);
 
       expect(info).toBe('150 references');
     });
 
     it('returns category count when filtered', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select') as HTMLSelectElement;
       select.value = 'Midrash';
       select.dispatchEvent(new Event('change'));
 
       const verse = testVerses[0]; // Genesis 1:1, Midrash: 50
-      const info = commentaryOverlay.getHoverInfo(verse);
+      const info = referencesOverlay.getHoverInfo(verse);
 
       expect(info).toBe('50 references in midrash');
     });
@@ -447,28 +449,28 @@ describe('Commentary Overlay', () => {
     it('writes one reference in the singular and large counts with a separator', () => {
       testData.Genesis['1']['2'] = { total: 1, categories: {} };
       testData.Genesis['1']['3'] = { total: 1734, categories: {} };
-      commentaryOverlay.setData({ counts: testData });
+      referencesOverlay.setData({ counts: testData });
 
-      expect(commentaryOverlay.getHoverInfo(testVerses[1])).toBe('1 reference');
-      expect(commentaryOverlay.getHoverInfo(testVerses[2])).toBe('1,734 references');
+      expect(referencesOverlay.getHoverInfo(testVerses[1])).toBe('1 reference');
+      expect(referencesOverlay.getHoverInfo(testVerses[2])).toBe('1,734 references');
     });
 
     it('returns null for verses without data', () => {
       const verse = createVerse({ book: 'NonExistent', chapter: 1, verse: 1 });
-      const info = commentaryOverlay.getHoverInfo(verse);
+      const info = referencesOverlay.getHoverInfo(verse);
 
       expect(info).toBeNull();
     });
 
     it('says "no references" for a category with zero count', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select') as HTMLSelectElement;
       select.value = 'Kabbalah';
       select.dispatchEvent(new Event('change'));
 
       const verse = testVerses[0]; // Genesis 1:1, no Kabbalah
-      const info = commentaryOverlay.getHoverInfo(verse);
+      const info = referencesOverlay.getHoverInfo(verse);
 
       expect(info).toBe('no references in Kabbalah');
     });
@@ -476,47 +478,47 @@ describe('Commentary Overlay', () => {
 
   describe('URL State Management', () => {
     it('returns empty params for total category', () => {
-      const params = commentaryOverlay.toUrl();
+      const params = referencesOverlay.toUrl();
       expect(params).toEqual({});
     });
 
     it('returns category param when filtered', () => {
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
 
       const select = container.querySelector('select') as HTMLSelectElement;
       select.value = 'Midrash';
       select.dispatchEvent(new Event('change'));
 
-      const params = commentaryOverlay.toUrl();
+      const params = referencesOverlay.toUrl();
       expect(params).toEqual({ category: 'Midrash' });
     });
 
     it('declares the category key it owns', () => {
-      expect(commentaryOverlay.overlay.urlParams).toEqual([
+      expect(referencesOverlay.overlay.urlParams).toEqual([
         { key: 'category', kind: 'category', default: 'total' },
       ]);
     });
 
     it('applies category under its own key name', () => {
-      commentaryOverlay.restore(new URLSearchParams('category=Midrash'));
-      expect(commentaryOverlay.toUrl()).toEqual({ category: 'Midrash' });
+      referencesOverlay.restore(new URLSearchParams('category=Midrash'));
+      expect(referencesOverlay.toUrl()).toEqual({ category: 'Midrash' });
     });
 
     it('applies category from URL params', () => {
-      commentaryOverlay.restore(new URLSearchParams('category=Talmud'));
+      referencesOverlay.restore(new URLSearchParams('category=Talmud'));
 
       const verse = testVerses[0]; // Genesis 1:1, Talmud: 30
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
     });
 
     it('ignores invalid URL params', () => {
-      commentaryOverlay.restore(new URLSearchParams('other=value'));
+      referencesOverlay.restore(new URLSearchParams('other=value'));
 
       const verse = testVerses[0];
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
@@ -524,11 +526,11 @@ describe('Commentary Overlay', () => {
 
     it('restoring a category from a link repaints without announcing a change', () => {
       const listener = vi.fn();
-      commentaryOverlay.onChange(listener);
+      referencesOverlay.onChange(listener);
 
-      commentaryOverlay.restore(new URLSearchParams('category=Midrash'));
+      referencesOverlay.restore(new URLSearchParams('category=Midrash'));
 
-      expect(commentaryOverlay.toUrl()).toEqual({ category: 'Midrash' });
+      expect(referencesOverlay.toUrl()).toEqual({ category: 'Midrash' });
       expect(listener).not.toHaveBeenCalled();
     });
   });
@@ -536,7 +538,7 @@ describe('Commentary Overlay', () => {
   describe('Edge Cases', () => {
     it('handles missing book data', () => {
       const verse = createVerse({ book: 'NonExistent', chapter: 1, verse: 1 });
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
@@ -544,7 +546,7 @@ describe('Commentary Overlay', () => {
 
     it('handles missing chapter data', () => {
       const verse = createVerse({ book: 'Genesis', chapter: 999, verse: 1 });
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
@@ -552,7 +554,7 @@ describe('Commentary Overlay', () => {
 
     it('handles missing verse data', () => {
       const verse = createVerse({ book: 'Genesis', chapter: 1, verse: 999 });
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
@@ -560,7 +562,7 @@ describe('Commentary Overlay', () => {
 
     it('handles verses with only zero counts', () => {
       const verse = createVerse({ book: 'Genesis', chapter: 1, verse: 3 }); // total: 0
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
 
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
@@ -569,27 +571,27 @@ describe('Commentary Overlay', () => {
     it('handles empty category object', () => {
       const verse = createVerse({ book: 'Genesis', chapter: 1, verse: 3 }); // empty categories
 
-      const container = commentaryOverlay.renderControls();
+      const container = referencesOverlay.renderControls();
       const select = container.querySelector('select') as HTMLSelectElement;
       select.value = 'Midrash';
       select.dispatchEvent(new Event('change'));
 
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
       expect(color).not.toBeNull();
     });
 
     it('handles very high commentary counts', () => {
-      const highCountData: CommentaryCounts = {
+      const highCountData: ReferenceCounts = {
         'Genesis': {
           '1': {
             '1': { total: 999999, categories: { 'Midrash': 999999 } },
           },
         },
       };
-      commentaryOverlay.setData({ counts: highCountData });
+      referencesOverlay.setData({ counts: highCountData });
       const verse = createVerse({ book: 'Genesis', chapter: 1, verse: 1 });
 
-      const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+      const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
       expect(color).not.toBeNull();
       assertValidColor(color as [number, number, number]);
     });
@@ -610,7 +612,7 @@ describe('Commentary Overlay', () => {
 
     categories.forEach((category) => {
       it(`filters by ${category} category correctly`, () => {
-        const container = commentaryOverlay.renderControls();
+        const container = referencesOverlay.renderControls();
 
         const select = container.querySelector('select') as HTMLSelectElement;
 
@@ -621,7 +623,7 @@ describe('Commentary Overlay', () => {
 
           // Get colors for all test verses
           for (const verse of testVerses) {
-            const color = commentaryOverlay.getItemColor(verse) as [number, number, number] | null;
+            const color = referencesOverlay.getItemColor(verse) as [number, number, number] | null;
             expect(color).not.toBeNull();
             assertValidColor(color as [number, number, number]);
           }
@@ -634,8 +636,8 @@ describe('Commentary Overlay', () => {
     // The colors themselves, not "whatever the color function returns" — an
     // assertion of the latter shape holds however the scale is wired up.
     it('colors a verse by where its count falls on the log scale', () => {
-      const atMax = commentaryOverlay.getItemColor(testVerses[0]); // 150 of 150
-      const partWay = commentaryOverlay.getItemColor(testVerses[1]); // 45 of 150
+      const atMax = referencesOverlay.getItemColor(testVerses[0]); // 150 of 150
+      const partWay = referencesOverlay.getItemColor(testVerses[1]); // 45 of 150
 
       assertColorEquals(atMax as number[], [1, 0.23, 0.18]);
       assertColorEquals(partWay as number[], [0.83031, 0.33996, 0.14991]);
@@ -643,10 +645,10 @@ describe('Commentary Overlay', () => {
 
     it('draws a verse with no links darker than one linked once', () => {
       testData.Genesis['1']['2'] = { total: 1, categories: {} };
-      commentaryOverlay.setData({ counts: testData });
+      referencesOverlay.setData({ counts: testData });
       const brightness = (verse: number) =>
         (
-          commentaryOverlay.getItemColor(
+          referencesOverlay.getItemColor(
             createVerse({ book: 'Genesis', chapter: 1, verse }),
           ) as number[]
         ).reduce((a, b) => a + b);
@@ -656,39 +658,117 @@ describe('Commentary Overlay', () => {
 
     it('gives the least linked verse the bottom of the palette', () => {
       testData.Genesis['1']['2'] = { total: 1, categories: {} };
-      commentaryOverlay.setData({ counts: testData });
+      referencesOverlay.setData({ counts: testData });
 
       assertColorEquals(
-        commentaryOverlay.getItemColor(testVerses[1]) as number[],
+        referencesOverlay.getItemColor(testVerses[1]) as number[],
         [0.14, 0.21, 0.33],
+      );
+    });
+  });
+
+  describe('A commentator', () => {
+    const rashiOn = (verse: TanakhLayout) => {
+      referencesOverlay.restore({ category: 'Rashi' });
+      return referencesOverlay.getItemColor(verse);
+    };
+
+    beforeEach(() => {
+      testData.Genesis['1']['1'].commentators = ['Rashi', 'Ramban'];
+      testData.Genesis['1']['2'].commentators = ['Rashi'];
+      testData.Exodus['1']['1'].commentators = ['Ramban'];
+      testData.Exodus['1']['2'].citedBy = ['Rashi'];
+      referencesOverlay.setData({ counts: testData });
+    });
+
+    it('draws a verse they only cite apart from one they comment on and one they pass over', () => {
+      const colors = [testVerses[0], testVerses[5], testVerses[4]].map(rashiOn);
+      expect(new Set(colors.map(String)).size).toBe(3);
+    });
+
+    it('each draw in a color of their own', () => {
+      const colors = COMMENTATORS.map((name) => {
+        referencesOverlay.restore({ category: name });
+        return String(referencesOverlay.summary().colors);
+      });
+      expect(new Set(colors).size).toBe(COMMENTATORS.length);
+    });
+
+    it('splits a verse they both comment on and cite between the two colors', () => {
+      testData.Genesis['1']['1'].citedBy = ['Rashi'];
+      referencesOverlay.setData({ counts: testData });
+      expect(rashiOn(testVerses[0])).toEqual([rashiOn(testVerses[1]), rashiOn(testVerses[5])]);
+    });
+
+    it('draws every verse they comment on alike, however many links it has', () => {
+      expect(rashiOn(testVerses[0])).toEqual(rashiOn(testVerses[1]));
+    });
+
+    it('draws a verse they pass over as one nobody links to', () => {
+      const unlinked = referencesOverlay.getItemColor(
+        createVerse({ book: 'Genesis', chapter: 1, verse: 3 }),
+      );
+      expect(rashiOn(testVerses[4])).toEqual(unlinked);
+      expect(rashiOn(testVerses[0])).not.toEqual(unlinked);
+    });
+
+    it('says on hover whether they comment', () => {
+      referencesOverlay.restore({ category: 'Ramban' });
+      expect(referencesOverlay.getHoverInfo(testVerses[0])).toContain('Ramban');
+      expect(referencesOverlay.getHoverInfo(testVerses[0])).not.toEqual(
+        referencesOverlay.getHoverInfo(testVerses[1]),
+      );
+      referencesOverlay.restore({ category: 'Rashi' });
+      const hovers = [testVerses[0], testVerses[5], testVerses[4]].map((v) =>
+        referencesOverlay.getHoverInfo(v),
+      );
+      expect(new Set(hovers).size).toBe(3);
+    });
+
+    it('keys its three colors in the legend and names the commentator in the summary', () => {
+      referencesOverlay.restore({ category: 'Rashi' });
+      const legend = document.createElement('div');
+      referencesOverlay.renderLegend(legend);
+      expect(legend.querySelectorAll('.legend-row')).toHaveLength(3);
+      expect(referencesOverlay.summary()).toEqual({
+        detail: 'Rashi',
+        colors: [testVerses[0], testVerses[5]].map((v) => colorToCss(rashiOn(v) as Color)),
+      });
+    });
+
+    it('is carried in the link and opens Sefaria on their comments', () => {
+      referencesOverlay.restore(new URLSearchParams('category=Ibn Ezra'));
+      expect(referencesOverlay.toUrl()).toEqual({ category: 'Ibn Ezra' });
+      expect(referencesOverlay.overlay.getSefariaConnectionParam!(referencesOverlay.settings)).toBe(
+        'Ibn Ezra',
       );
     });
   });
 
   describe('colorsFor', () => {
     it('answers for settings it is handed without changing what it is showing', () => {
-      commentaryOverlay.restore({ category: 'Midrash' });
+      referencesOverlay.restore({ category: 'Midrash' });
 
       const items = [createVerse({ book: 'Genesis', chapter: 1, verse: 1 })];
 
       // Asking about another category must not move the overlay off Midrash.
-      commentaryOverlay.overlay.colorsFor!({
+      referencesOverlay.overlay.colorsFor!({
         items,
-        settings: commentaryOverlay.fromUrl({ category: 'total' }),
-        data: commentaryOverlay.data,
+        settings: referencesOverlay.fromUrl({ category: 'total' }),
+        data: referencesOverlay.data,
         focus: { hovered: null, pinned: null },
       });
-      expect(commentaryOverlay.toUrl()).toEqual({ category: 'Midrash' });
+      expect(referencesOverlay.toUrl()).toEqual({ category: 'Midrash' });
 
       // And asking about the category it is on must agree with what it paints.
       expect(
-        commentaryOverlay.overlay.colorsFor!({
+        referencesOverlay.overlay.colorsFor!({
           items,
-          settings: commentaryOverlay.fromUrl({ category: 'Midrash' }),
-          data: commentaryOverlay.data,
+          settings: referencesOverlay.fromUrl({ category: 'Midrash' }),
+          data: referencesOverlay.data,
           focus: { hovered: null, pinned: null },
         }),
-      ).toEqual([commentaryOverlay.getItemColor(items[0])]);
+      ).toEqual([referencesOverlay.getItemColor(items[0])]);
     });
   });
 });

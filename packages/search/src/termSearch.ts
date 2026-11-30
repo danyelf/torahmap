@@ -171,7 +171,9 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     });
   };
   const countOf = (results: SearchResult[]): number => onePerWhole(results).length;
-  const extraOf = (data: D): X | null => extra?.build?.(data) ?? null;
+  /** What the extra mode last built from, for the summary, which must not build it: it is read on every file landing. */
+  let lastBuilt: X | null = null;
+  const extraOf = (data: D): X | null => (lastBuilt = extra?.build?.(data) ?? null);
   const contextOf = (x: X | null): SearchContext<X> => ({
     languages,
     extra,
@@ -423,8 +425,8 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
 
     settingsFromUrl,
 
-    summary(settings, data) {
-      const context = contextFor(data);
+    summary(settings) {
+      const context = contextOf(lastBuilt);
       return {
         terms: activeTerms(settings).map((t) => {
           const shown = byExtra(context, t) ? context.extra.shownAs?.(context.x, t) : null;

@@ -9,7 +9,7 @@ const GRADIENT_SAMPLES = 10;
 
 /**
  * How close two labels may sit before the earlier one is dropped, as a fraction
- * of the strip. Commentary's Halakhah category puts 100 and 113 within 2.6% of
+ * of the strip. References' Halakhah category puts 100 and 113 within 2.6% of
  * each other — about nine pixels in a 340-pixel legend, with labels twice that
  * wide, so the pair renders as "1003".
  */

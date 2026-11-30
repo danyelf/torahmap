@@ -67,7 +67,7 @@ test.describe('share cards', () => {
     const box = { minX: 0, minY: 0, maxX: bounds.width, maxY: bounds.height };
     await draw(page, {
       path: '/',
-      link: `overlay=commentary&${cardCamera(box, MARGIN, true)}`,
+      link: `overlay=references&${cardCamera(box, MARGIN, true)}`,
       out: 'public/og-image.jpg',
     });
   });

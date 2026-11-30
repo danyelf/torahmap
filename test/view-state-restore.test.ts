@@ -185,14 +185,14 @@ describe('restoring a link as one complete view', () => {
 
   describe('controls drawn after the settings arrive', () => {
     it('shows Midrash in the commentary category dropdown', () => {
-      const controls = controlsAfter('?overlay=commentary&category=Midrash');
+      const controls = controlsAfter('?overlay=references&category=Midrash');
 
       expect(controls.querySelector<HTMLSelectElement>('#category-select')?.value).toBe('Midrash');
     });
 
     it('returns the commentary dropdown to all links when the link names no category', () => {
-      controlsAfter('?overlay=commentary&category=Midrash');
-      const controls = controlsAfter('?overlay=commentary');
+      controlsAfter('?overlay=references&category=Midrash');
+      const controls = controlsAfter('?overlay=references');
 
       expect(controls.querySelector<HTMLSelectElement>('#category-select')?.value).toBe('total');
     });

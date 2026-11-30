@@ -12,7 +12,7 @@ export const SEARCH_REQUIRED = Object.values(SEARCH_FILES).flatMap((file) =>
 );
 export const LEXICON = DICTIONARY_FILES.lexicon;
 export const PARSE = SEARCH_FILES.parse.optional;
-// As apps/tanakh/src/overlays/commentary.ts names it; that module imports CSS, which
+// As apps/tanakh/src/overlays/references.ts names it; that module imports CSS, which
 // Playwright cannot load.
 export const COMMENTARY = 'overlays/commentary/counts.json';
 const HAFTARAH = HAFTARAH_FILES.mappings;

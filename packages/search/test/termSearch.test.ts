@@ -150,3 +150,40 @@ describe('where a term falls in a text', () => {
     expect(second).toBeUndefined();
   });
 });
+
+describe("a term search's summary", () => {
+  let builds = 0;
+  const narrowing = createTermSearch<{ id: string }, Data, string>({
+    languages: [english],
+    data: { lines: 'lines.json' },
+    index: () => index,
+    noun: { one: 'line', many: 'lines' },
+    placeholder: 'Search…',
+    description: 'Any word.',
+    urlParams: TERM_SEARCH_PARAMS,
+    extra: {
+      id: 'narrow',
+      letter: 'n',
+      label: 'narrowed',
+      offered: () => true,
+      possible: () => true,
+      isDefault: () => true,
+      build: () => {
+        builds++;
+        return 'built';
+      },
+      shownAs: (x, term) => `${term.text} as ${x}`,
+    },
+  });
+  const settings = narrowing.tool.settingsFromUrl!({ search: 'gamma' });
+  const shown = () => narrowing.tool.summary!(settings, data).terms?.map((t) => t.shown);
+
+  it('shows the word as typed, and builds nothing, until the search has built its data', () => {
+    expect(shown()).toEqual([undefined]);
+    expect(builds).toBe(0);
+
+    narrowing.tool.prebuild!(data);
+    expect(shown()).toEqual(['gamma as built']);
+    expect(builds).toBe(1);
+  });
+});

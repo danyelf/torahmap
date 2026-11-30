@@ -13,7 +13,7 @@ The map is at **[torahmap.org](https://torahmap.org)**. It opens on a short stor
 
 Overlays, in the order the map offers them:
 
-- **Commentary** — how much has been written about each verse, counted from Sefaria's links, either in total or by kind of commentary.
+- **References** — how many later texts link to each verse, counted from Sefaria's links, either in total or by kind of text, or where one chosen commentator comments.
 - **Trop** — the cantillation marks that say how the Hebrew is chanted. Pick one to see which verses carry it, and how often.
 - **Haftarah** — each weekly Torah portion and the passage from the Prophets read after it, in Ashkenazi or Sephardi custom.
 - **Verse Length** — how many Hebrew words each verse has.

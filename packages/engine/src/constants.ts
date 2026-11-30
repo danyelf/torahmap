@@ -69,7 +69,7 @@ export const STANDOUT_MIN_PX = 4;
  */
 export const STANDOUT_GLOW = {
   CORE_PX: 2.7,
-  SIDE_PX: 7.6,
+  SIDE_PX: 5,
   ALPHA: 0.45,
 } as const;
 

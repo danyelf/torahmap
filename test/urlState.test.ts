@@ -26,10 +26,10 @@ beforeAll(() => {
 
 describe('the address holds the view in its query string', () => {
   it('reads the view from the query string', () => {
-    setLink('?verse=Genesis.1.1&overlay=commentary');
+    setLink('?verse=Genesis.1.1&overlay=references');
     expect(parseUrlState(LINK_KEYS)).toMatchObject({
       square: 'Genesis.1.1',
-      overlay: 'commentary',
+      overlay: 'references',
     });
   });
 
@@ -120,7 +120,7 @@ describe('the restore guard itself', () => {
   it('lets URL writes through normally', () => {
     const { replaceState } = mockHistory('http://localhost:5173/');
 
-    updateUrl({ overlay: 'commentary', overlayParams: {} }, LINK_KEYS, false);
+    updateUrl({ overlay: 'references', overlayParams: {} }, LINK_KEYS, false);
     expect(replaceState).toHaveBeenCalled();
   });
 
@@ -129,12 +129,12 @@ describe('the restore guard itself', () => {
 
     applyingExternalState(() => {
       expect(isApplyingExternalState()).toBe(true);
-      updateUrl({ overlay: 'commentary', overlayParams: {} }, LINK_KEYS, false);
+      updateUrl({ overlay: 'references', overlayParams: {} }, LINK_KEYS, false);
     });
     expect(replaceState).not.toHaveBeenCalled();
 
     expect(isApplyingExternalState()).toBe(false);
-    updateUrl({ overlay: 'commentary', overlayParams: {} }, LINK_KEYS, false);
+    updateUrl({ overlay: 'references', overlayParams: {} }, LINK_KEYS, false);
     expect(replaceState).toHaveBeenCalledTimes(1);
   });
 
@@ -151,8 +151,8 @@ describe('the restore guard itself', () => {
 describe('whole links, parsed with the real overlay declarations', () => {
   const links: Array<[string, Record<string, string>]> = [
     ['?overlay=trop&trop=etnachta', { trop: 'etnachta', tab: 'prose' }],
-    ['?overlay=commentary&category=Midrash', { category: 'Midrash' }],
-    ['?overlay=commentary&category=Jewish%20Thought', { category: 'Jewish Thought' }],
+    ['?overlay=references&category=Midrash', { category: 'Midrash' }],
+    ['?overlay=references&category=Jewish%20Thought', { category: 'Jewish Thought' }],
   ];
 
   links.forEach(([query, expected]) => {
@@ -163,9 +163,9 @@ describe('whole links, parsed with the real overlay declarations', () => {
   });
 
   it('keeps a full link intact through a parse and rebuild', () => {
-    const query = '?overlay=commentary&verse=Exodus.20.1&zoom=3&category=Talmud';
+    const query = '?overlay=references&verse=Exodus.20.1&zoom=3&category=Talmud';
     const rebuilt = writeLink(readLink(query, LINK_KEYS), LINK_KEYS);
-    expect(rebuilt).toContain('overlay=commentary');
+    expect(rebuilt).toContain('overlay=references');
     expect(rebuilt).toContain('verse=Exodus.20.1');
     expect(rebuilt).toContain('zoom=3');
     expect(rebuilt).toContain('category=Talmud');

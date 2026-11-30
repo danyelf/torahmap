@@ -30,7 +30,7 @@ describe("the Tanakh's popup", () => {
 
   it('links to Sefaria at the commentary the overlay picks', () => {
     const commentary = testOverlay({
-      id: 'commentary',
+      id: 'references',
       name: 'Commentary',
       getSefariaConnectionParam: (settings: { category: string }) => settings.category,
     });
@@ -72,7 +72,7 @@ describe("the Talmud's popup", () => {
     expect(cited.href.startsWith('/?')).toBe(true);
     expect(readLink(cited.href.slice(1), LINK_KEYS)).toMatchObject({
       square: 'Psalms.36.7',
-      overlay: 'commentary',
+      overlay: 'references',
       overlayParams: { category: 'Talmud' },
     });
   });
@@ -83,7 +83,7 @@ describe("the Talmud's popup", () => {
     expect(englishLinks![0]).toMatchObject({ start: 4, end: 10 });
     expect(readLink(englishLinks![0].href.slice(1), LINK_KEYS)).toMatchObject({
       square: 'Genesis.1.1',
-      overlay: 'commentary',
+      overlay: 'references',
       overlayParams: { category: 'Talmud' },
     });
   });

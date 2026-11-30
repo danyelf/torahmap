@@ -22,6 +22,8 @@ const SEPARATOR_CODES = new Set([
   0x05c6, // ׆ nun hafukha, the inverted nun bracketing Numbers 10:35-36
 ]);
 
+export const HEBREW_SEPARATORS = String.fromCharCode(...SEPARATOR_CODES);
+
 // U+034F COMBINING GRAPHEME JOINER. Sefaria writes ירושל͏ם with one inside the
 // word, where it renders as nothing and matches nothing; without this, every
 // lookup of Jerusalem misses.
@@ -45,6 +47,17 @@ export function isNikkud(code: number): boolean {
   return code >= NIKKUD_START && code <= NIKKUD_END && !isHebrewSeparator(code);
 }
 
+/**
+ * The body of a regular-expression character class matching every character
+ * `isNikkud` drops. It also matches the four separators, which sit inside the
+ * point range.
+ */
+export const POINT_RANGE_CLASS =
+  String.fromCharCode(GRAPHEME_JOINER) +
+  String.fromCharCode(NIKKUD_START) +
+  '-' +
+  String.fromCharCode(NIKKUD_END);
+
 const HEBREW_LETTER = /[\u05D0-\u05EA]/;
 
 /** Does this text hold a Hebrew letter? */
@@ -62,6 +75,20 @@ export function isWordSeparator(char: string): boolean {
   return (
     /\s/.test(char) || isHebrewSeparator(char.codePointAt(0)!) || char === '-' || BRACKETS.has(char)
   );
+}
+
+// `isWordSeparator` worked out ahead for every code below the first one past the Hebrew block,
+// which covers nearly every character of the text: running its regular expression on each one made
+// splitting the whole Tanakh about twenty times slower in a slowed-down Chrome.
+const TABLE_END = 0x0600;
+const SEPARATES_BELOW_TABLE_END = Uint8Array.from({ length: TABLE_END }, (_, code) =>
+  isWordSeparator(String.fromCharCode(code)) ? 1 : 0,
+);
+
+function separatesWordsAt(code: number): boolean {
+  return code < TABLE_END
+    ? SEPARATES_BELOW_TABLE_END[code] === 1
+    : isWordSeparator(String.fromCodePoint(code));
 }
 
 /** Is there nothing but word breaks between these two positions of the text? */
@@ -88,11 +115,11 @@ export function splitIntoWords(text: string): TextWord[] {
   let start = 0;
 
   while (start < text.length) {
-    while (start < text.length && isWordSeparator(text[start])) start++;
+    while (start < text.length && separatesWordsAt(text.charCodeAt(start))) start++;
     if (start >= text.length) break;
 
     let end = start;
-    while (end < text.length && !isWordSeparator(text[end])) end++;
+    while (end < text.length && !separatesWordsAt(text.charCodeAt(end))) end++;
 
     words.push({ word: text.slice(start, end), start, end });
     start = end;
