@@ -22,7 +22,7 @@ https://github.com/danyelf/torahmap/issues. Cloudflare deploys every push to mai
   `general`). When you take one, label it `in-progress` and comment the branch it lives in; remove
   the label if you stop without a PR.
 - **Work on an issue ends with a PR** against main whose body says `Closes #N`. Push and open it
-  yourself; main is protected and Danyel merges.
+  yourself; it merges by itself once Danyel approves it and the checks are green.
 - **Mark each review on the PR.** When a review of the whole branch is done, comment one line per
   finding and what became of it. The first line is exactly ``Reviewed up to `<short sha>` ``; the
   "Review freshness" check counts the commits after it.
