@@ -1,0 +1,48 @@
+.citation-list {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.citation-list p {
+  margin: 0 0 4px;
+  color: #aaa;
+}
+
+/* About six rows show; a verse with more scrolls. */
+.citation-rows {
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.citation-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  padding: 0 10px;
+}
+
+.citation-place,
+.citation-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+.citation-place {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+button.citation-place {
+  cursor: pointer;
+}
+
+.citation-row a {
+  color: #aaa;
+}

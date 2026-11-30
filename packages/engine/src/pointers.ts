@@ -7,7 +7,7 @@ import type { Color } from '@torahmap/utils';
 import { easingFunctions } from './interpolation.ts';
 import { compileProgram } from './webgl.ts';
 
-/** A tapered line from one map point toward another, `length` map units long at rest. */
+/** A tapered line from one map point toward another, `length` map units long at rest; 0 hides it at rest. */
 export interface Pointer {
   from: { x: number; y: number };
   to: { x: number; y: number };
@@ -84,10 +84,15 @@ const VERTEX_SHADER = `#version 300 es
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
     }
-    vec2 along = (to - from) / d;
-    vec2 across = vec2(-along.y, along.x);
     float rest = min(a_length * u_zoom, d);
     v_reach = mix(rest, max(d * 0.5, rest), grown);
+    // A pointer of length 0 shows only while it grows.
+    if (v_reach == 0.0) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
+    vec2 along = (to - from) / d;
+    vec2 across = vec2(-along.y, along.x);
     v_grown = grown;
     v_color = vec4(a_color, opacity);
     // A pixel past each end and each side, to hold the antialiasing.

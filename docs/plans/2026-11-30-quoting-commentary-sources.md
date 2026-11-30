@@ -1,6 +1,6 @@
 # Where a commentator's citation comes from (#692)
 
-Status: design, answers in; waiting on Danyel to approve. 2026-11-30.
+Status: approved and built, 2026-11-30.
 
 ## The problem
 
@@ -123,3 +123,18 @@ Left to the builder:
 3. Lines only while a cited verse is hovered or pinned; none at rest.
 4. Both directions: a verse he comments on also lists, and draws lines to, the verses he cites
    there.
+
+## As built
+
+- `citedBy` keeps its name and becomes `{ text, from }`: `from` lists the citing comments' references,
+  and the number of places is its length. A comment that cites a verse twice (once alone, once in a
+  range) now counts once; that changes the count at 225 of 26,836 verse–commentator pairs, and the
+  text the Sefaria link opens at 40 of them. `counts.json` grows from 5.0 MB to 6.2 MB, 467 KB to
+  660 KB compressed.
+- A pointer of length 0 shows only while grown: the one change in `pointers.ts`.
+- Each pair of verses has a pointer each way, so a pair grows to meet from both ends, as in Echoes.
+  The hovered verse wins over the pinned one when it has citations.
+- The panel list shares the Echoes list's look, not its code: a row holds a verse that travels and
+  a link per work, which a single button cannot.
+- A comment on several verses is on its first; one on an introduction or a whole chapter is listed
+  by its own name, with no travel and no line.
