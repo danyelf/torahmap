@@ -2,7 +2,7 @@
 
 **Issue:** #101
 **Date:** 2026-11-29
-**Status:** Design, waiting on Danyel.
+**Status:** Built (approach 1, look B).
 
 ## The problem
 
