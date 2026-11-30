@@ -53,6 +53,9 @@ const CAPTIONS: Record<string, string> = {
     'Amos 1:11 quotes Genesis 49:28.',
 };
 
+/** Names too wide for the map's one-line legend card. */
+const SHORT_NAMES: Record<string, string> = { 'Quoting Commentary': 'Quot. Comm.' };
+
 // Link counts from Sefaria
 interface VerseReferences {
   total: number;
@@ -277,7 +280,10 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
       };
     }
     return {
-      detail: settings.category === 'total' ? undefined : settings.category,
+      detail:
+        settings.category === 'total'
+          ? undefined
+          : (SHORT_NAMES[settings.category] ?? settings.category),
       strip: axisStrip(scaleFor(data, settings.category).scale, ['few', 'many']),
     };
   },

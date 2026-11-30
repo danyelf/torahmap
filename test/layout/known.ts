@@ -21,16 +21,7 @@ export const KNOWN: Record<string, Known> = {
     violations: ['#canvas overlaps #panel by 390×232px'],
   },
   'explore-quoting-commentary/phone/text-not-clipped': {
-    reason:
-      'The legend card\'s one line, "References · Quoting Commentary", is wider than a phone.',
-    violations: ['span.map-legend-summary needs 369px, has 293'],
-  },
-  'explore-quoting-commentary/tablet/chrome-in-viewport': {
-    reason:
-      'The legend card\'s one line, "References · Quoting Commentary", pushes it off a tablet.',
-    violations: [
-      '#map-legend crosses the right edge',
-      'button.map-legend-close.control-icon crosses the right edge',
-    ],
+    reason: 'The legend card\'s one line, "References · Quot. Comm.", is wider than a phone.',
+    violations: ['span.map-legend-summary needs 316px, has 293'],
   },
 };
