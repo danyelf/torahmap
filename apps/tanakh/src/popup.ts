@@ -10,7 +10,8 @@ import { getVerseText, textsFrom } from './verseTexts.ts';
 
 /** Opens Sefaria to the overlay's connection type, or to all of them. */
 export function getSefariaUrl(verse: TanakhLayout, overlay: TanakhTool | null): string {
-  const param = overlay?.tool.getSefariaConnectionParam?.(overlay.settings) ?? 'all';
+  const param =
+    overlay?.tool.getSefariaConnectionParam?.(verse, overlay.settings, overlay.data) ?? 'all';
   return `${sefariaUrl(verse.book, [verse.chapter, verse.verse])}?with=${encodeURIComponent(param)}`;
 }
 

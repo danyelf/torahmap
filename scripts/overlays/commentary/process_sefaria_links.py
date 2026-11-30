@@ -21,8 +21,8 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-# All Tanakh books for detecting verses
-TANAKH_BOOKS = {
+# All Tanakh books, in order
+TANAKH_BOOKS = (
     # Torah
     "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy",
     # Nevi'im
@@ -34,7 +34,7 @@ TANAKH_BOOKS = {
     "Psalms", "Proverbs", "Job", "Song of Songs", "Ruth", "Lamentations",
     "Ecclesiastes", "Esther", "Daniel", "Ezra", "Nehemiah",
     "I Chronicles", "II Chronicles"
-}
+)
 
 # Shelves of the library that keep their own name in the counts. Anything not
 # listed here, and not handled specially below, is counted under "Other" so
@@ -227,6 +227,21 @@ def shelves() -> dict[str, str]:
     return _shelves
 
 
+def index_title(work: str, index: dict[str, str]) -> str | None:
+    """The title Sefaria's index gives the work the export names, or None if it has none.
+
+    The export usually names a node inside a book — "Midrash Lekach Tov,
+    Genesis" — where the index names the book, so trailing section names come
+    off one at a time until something matches.
+    """
+    name = work.strip()
+    while name not in index:
+        if "," not in name:
+            return None
+        name = name.rsplit(",", 1)[0].strip()
+    return name
+
+
 def resolve_shelf(work: str, fallback: str, index: dict[str, str]) -> str:
     """What kind of text a work is, according to Sefaria's own index.
 
@@ -239,11 +254,8 @@ def resolve_shelf(work: str, fallback: str, index: dict[str, str]) -> str:
     Mishnah, Mishnah Berurah as Halakhah. Counting those under the shelf they
     are filed on means a category called Mishnah is mostly not the Mishnah.
 
-    The export usually names a node inside a book — "Midrash Lekach Tov,
-    Genesis" — where the index names the book, so trailing section names come
-    off one at a time until something matches. Every work in the export
-    resolves this way; the fallback is for texts added since the index was
-    downloaded.
+    Every work in the export resolves through index_title(); the fallback is
+    for texts added since the index was downloaded.
 
     One shelf needs a correction the index does not make. Sefaria keeps the
     thirty-nine books and a handful of modern commentaries together under
@@ -258,17 +270,8 @@ def resolve_shelf(work: str, fallback: str, index: dict[str, str]) -> str:
     Esther Rabbah is a midrash on Esther, Ruth Rabbah a midrash on Ruth, and
     Ezra ben Solomon a kabbalist who wrote about Song of Songs.
     """
-    name = work.strip()
-    shelf = fallback.strip()
-    while name:
-        category = index.get(name)
-        if category is not None:
-            shelf = category
-            break
-        if "," not in name:
-            break
-        name = name.rsplit(",", 1)[0].strip()
-
+    title = index_title(work, index)
+    shelf = index[title] if title is not None else fallback.strip()
     if shelf == "Tanakh" and work.strip() not in TANAKH_BOOKS:
         return "Commentary"
     return shelf
@@ -343,6 +346,11 @@ def corrections_applied() -> list[tuple[str, tuple[str, int, int], int, int]]:
 COMMENTATORS = ("Rashi", "Ramban", "Ibn Ezra", "Radak", "Abarbanel")
 
 
+def parts_named(work: str) -> set[str]:
+    """What a commentary's title says it is on: "Abarbanel on Torah, Exodus" gives Torah and Exodus."""
+    return {part.strip() for part in work.split(" on ", 1)[-1].split(",")}
+
+
 def commentator_of(work: str, export_shelf: str, connection: str,
                    verse_book: str) -> tuple[str, bool] | None:
     """Which of COMMENTATORS this link is from, and whether it is their comment
@@ -364,20 +372,47 @@ def commentator_of(work: str, export_shelf: str, connection: str,
     for name in COMMENTATORS:
         for prefix in (name + " on ", name + " HaKatzar on "):
             if work.startswith(prefix):
-                on = {part.strip() for part in work[len(prefix):].split(",")}
-                return name, connection.strip() == "commentary" and verse_book in on
+                return name, connection.strip() == "commentary" and verse_book in parts_named(work)
     return None
 
 
-def process_file(filepath: Path) -> tuple[dict, dict]:
-    """Process a single links CSV file: the counts by category, and which of
-    COMMENTATORS comment on or cite each verse."""
+def first_book_named(work: str) -> int:
+    """The place in the Tanakh of the first book a work's title names, after every book if none."""
+    parts = parts_named(work)
+    return next((i for i, book in enumerate(TANAKH_BOOKS) if book in parts), len(TANAKH_BOOKS))
+
+
+def add_citations(texts: dict[str, tuple[int, int]], text: str, passages: int, book: int):
+    """Adds passages citing a verse from `text`, a section of it naming the book at `book`.
+
+    `texts` maps an index title to its passages and the earliest first_book_named
+    of its sections.
+    """
+    had, earliest = texts.get(text, (0, book))
+    texts[text] = (had + passages, min(earliest, book))
+
+
+def most_cited(texts: dict[str, tuple[int, int]]) -> dict:
+    """A commentator's citations of one verse, as their number and the text with the most of them.
+
+    `texts` is as add_citations() builds it. A tie goes to the text on the
+    earlier book, so the choice does not hang on the order of the export.
+    """
+    text, _ = max(texts.items(), key=lambda item: (item[1][0], -item[1][1]))
+    return {"count": sum(passages for passages, _ in texts.values()), "text": text}
+
+
+def process_file(filepath: Path) -> tuple[dict, dict, dict]:
+    """Process a single links CSV file: the counts by category, which of
+    COMMENTATORS comment on each verse, and their passages citing it."""
     global seen_link_pairs
 
     # verse_counts[book][chapter][verse][category] = count
     verse_counts = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(int))))
-    # commented[book][chapter][verse] = {(commentator, True for a comment, False for a citation)}
+    # commented[book][chapter][verse] = {commentator}
     commented = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
+    # cited[book][chapter][verse][commentator] = texts, as add_citations() builds them
+    cited = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(dict))))
     duplicates_skipped = 0
     index = shelves()
 
@@ -412,8 +447,15 @@ def process_file(filepath: Path) -> tuple[dict, dict]:
                     continue
                 for book, chapter, verse in verse_refs:
                     found = commentator_of(other_work, other_category, connection, book)
-                    if found is not None:
-                        commented[book][chapter][verse].add(found)
+                    if found is None:
+                        continue
+                    name, comments = found
+                    if comments:
+                        commented[book][chapter][verse].add(name)
+                    else:
+                        add_citations(cited[book][chapter][verse][name],
+                                      index_title(other_work, index) or other_work.strip(),
+                                      1, first_book_named(other_work))
                 shelf = resolve_shelf(other_work, other_category, index)
                 bucket = link_bucket(shelf, connection)
                 if bucket is None:
@@ -425,7 +467,7 @@ def process_file(filepath: Path) -> tuple[dict, dict]:
     if duplicates_skipped > 0:
         print(f"  Skipped {duplicates_skipped} duplicate link pairs")
 
-    return verse_counts, commented
+    return verse_counts, commented, cited
 
 
 def merge_counts(target: dict, source: dict):
@@ -449,6 +491,8 @@ def main():
     global seen_link_pairs
     all_counts = {}
     all_commented: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
+    all_cited: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(
+        lambda: defaultdict(dict))))
 
     # Reset seen pairs
     seen_link_pairs = set()
@@ -472,12 +516,19 @@ def main():
     print(f"Found {len(csv_files)} CSV files")
 
     for filepath in csv_files:
-        counts, commented = process_file(filepath)
+        counts, commented, cited = process_file(filepath)
         merge_counts(all_counts, counts)
         for book, chapters in commented.items():
             for chapter, verses in chapters.items():
-                for verse, found in verses.items():
-                    all_commented[book][chapter][verse] |= found
+                for verse, names in verses.items():
+                    all_commented[book][chapter][verse] |= names
+        for book, chapters in cited.items():
+            for chapter, verses in chapters.items():
+                for verse, by_name in verses.items():
+                    for name, texts in by_name.items():
+                        for text, (passages, first_book) in texts.items():
+                            add_citations(all_cited[book][chapter][verse][name],
+                                          text, passages, first_book)
 
     print(f"\nTotal unique link pairs processed: {len(seen_link_pairs)}")
 
@@ -501,13 +552,14 @@ def main():
                 total = sum(categories.values())
                 entry = {"total": total, "categories": dict(categories)}
                 # Apart from the categories, so `total` counts each link once.
-                found = all_commented[book][chapter][verse]
-                comments = [n for n in COMMENTATORS if (n, True) in found]
-                cites = [n for n in COMMENTATORS if (n, False) in found]
+                comments = [n for n in COMMENTATORS if n in all_commented[book][chapter][verse]]
+                by_name = all_cited[book][chapter][verse]
                 if comments:
                     entry["commentators"] = comments
-                if cites:
-                    entry["citedBy"] = cites
+                if by_name:
+                    entry["citedBy"] = {
+                        n: most_cited(by_name[n]) for n in COMMENTATORS if n in by_name
+                    }
                 output[book][str(chapter)][str(verse)] = entry
 
     # Write output
@@ -558,8 +610,8 @@ def main():
                for verses_ in chapters.values() for entry in verses_.values()]
     for name in COMMENTATORS:
         books = {b for b, chapters in all_commented.items()
-                 for verses_ in chapters.values() for found in verses_.values()
-                 if (name, True) in found}
+                 for verses_ in chapters.values() for names in verses_.values()
+                 if name in names}
         verses = sum(name in entry.get("commentators", ()) for entry in entries)
         cited = sum(name in entry.get("citedBy", ()) for entry in entries)
         flag = "   <- nothing landed here, check why" if verses == 0 or cited == 0 else ""

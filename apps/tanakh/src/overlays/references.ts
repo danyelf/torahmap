@@ -62,8 +62,15 @@ interface VerseReferences {
   categories: Record<string, number>;
   /** Which of `COMMENTATORS` comment on the verse; absent when none do. */
   commentators?: string[];
-  /** Which of `COMMENTATORS` cite the verse while writing on another; absent when none do. */
-  citedBy?: string[];
+  /** Each of `COMMENTATORS` citing the verse while writing on another; absent when none do. */
+  citedBy?: Record<string, Citations>;
+}
+
+interface Citations {
+  /** Passages citing the verse. */
+  count: number;
+  /** The title Sefaria's panel gives the text with the most of them. */
+  text: string;
 }
 
 /** { [book]: { [chapter]: { [verse]: VerseReferences } } } */
@@ -122,9 +129,11 @@ const COMMENTATOR_BIOS: Record<Commentator, string> = {
 function roleOf(entry: VerseReferences | undefined, name: Commentator) {
   return {
     comments: entry?.commentators?.includes(name) ?? false,
-    cites: entry?.citedBy?.includes(name) ?? false,
+    cites: entry?.citedBy?.[name],
   };
 }
+
+const places = (count: number) => `${count} place${count === 1 ? '' : 's'}`;
 
 function commentatorColorAt(
   entry: VerseReferences | undefined,
@@ -249,7 +258,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
       container.replaceChildren(
         ...swatchList([
           { color: colors.comments, name: `${settings.category} comments` },
-          { color: colors.cites, name: 'Cites it in passing' },
+          { color: colors.cites, name: 'Cites it' },
           { color: NEVER_LINKED, name: 'Neither' },
         ]),
       );
@@ -294,10 +303,10 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     if (isCommentator(settings.category)) {
       const name = settings.category;
       const { comments, cites } = roleOf(entry, name);
-      if (comments && cites) return `${name} comments here and cites this in passing`;
-      if (comments) return `${name} comments here`;
-      if (cites) return `${name} cites this in passing`;
-      return `no comment by ${name}`;
+      if (comments && cites) return `${name}: comments; cites in ${places(cites.count)}`;
+      if (comments) return `${name}: comments`;
+      if (cites) return `${name}: cites in ${places(cites.count)}`;
+      return `${name}: none`;
     }
     const count = countIn(entry, settings.category);
     const counted =
@@ -308,7 +317,11 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     return `${counted} in ${WHERE[settings.category] ?? settings.category}`;
   },
 
-  getSefariaConnectionParam(settings) {
-    return settings.category === 'total' ? null : settings.category;
+  // Sefaria files a citation under the citing text, in its Quoting Commentary group.
+  getSefariaConnectionParam(verse, settings, data) {
+    if (settings.category === 'total') return null;
+    if (!isCommentator(settings.category)) return settings.category;
+    const { comments, cites } = roleOf(entryAt(data, verse), settings.category);
+    return cites && !comments ? `${cites.text}|Quoting` : settings.category;
   },
 };

@@ -2,7 +2,7 @@
 """
 Tests for how citations are turned into verses.
 
-Run with:  python3 -m pytest scripts/overlays/commentary/test_process_sefaria_links.py
+Run with:  uv run --no-project --with pytest python -m pytest scripts/overlays/commentary/test_process_sefaria_links.py
 
 The interesting cases are all about ranges. A citation can name one verse
 ("Genesis 1:2"), a short passage ("Deuteronomy 6:4-9"), or an entire weekly
@@ -18,6 +18,8 @@ from process_sefaria_links import (
     MAX_RANGE_VERSES,
     corrections_applied,
     commentator_of,
+    index_title,
+    most_cited,
     link_bucket,
     parse_verse_refs,
     process_file,
@@ -364,3 +366,93 @@ def test_a_correction_that_matches_nothing_reports_no_links(tmp_path, monkeypatc
 )
 def test_commentator_of(work, export_shelf, connection, verse_book, expected):
     assert commentator_of(work, export_shelf, connection, verse_book) == expected
+
+
+# Which of a commentator's texts a verse's Sefaria link opens to.
+
+
+def test_a_section_is_named_by_the_work_it_is_in():
+    index = {"Abarbanel on Torah": "Commentary"}
+    assert index_title("Abarbanel on Torah, Deuteronomy", index) == "Abarbanel on Torah"
+
+
+def test_a_work_the_index_does_not_know_has_no_title():
+    assert index_title("Not In The Index, Genesis", {}) is None
+
+
+def test_the_text_citing_the_verse_most_often_is_chosen():
+    assert most_cited({"Ramban on Deuteronomy": (1, 4), "Ramban on Exodus": (3, 1)}) == {
+        "count": 4,
+        "text": "Ramban on Exodus",
+    }
+
+
+def test_a_tie_goes_to_the_text_on_the_earlier_book():
+    assert most_cited({"Ramban on Deuteronomy": (2, 4), "Ramban on Exodus": (2, 1)})["text"] == (
+        "Ramban on Exodus"
+    )
+
+
+def citations_of(tmp_path, monkeypatch, rows: list[tuple[str, str, str]]):
+    """What process_file finds commentators citing, for (citing passage, connection, verse) rows."""
+    monkeypatch.setattr(
+        process_sefaria_links,
+        "shelves",
+        lambda: {"Abarbanel on Torah": "Commentary", "Abarbanel on Amos": "Commentary"},
+    )
+    monkeypatch.setattr(process_sefaria_links, "seen_link_pairs", set())
+    csv_file = tmp_path / "links0.csv"
+    csv_file.write_text(
+        "Citation 1,Citation 2,Conection Type,Text 1,Text 2,Category 1,Category 2\n"
+        + "".join(
+            f'"{passage}",{verse},{connection},"{passage.rsplit(" ", 1)[0]}",'
+            f"{verse.rsplit(' ', 1)[0]},Tanakh,Tanakh\n"
+            for passage, connection, verse in rows
+        )
+    )
+    return process_file(csv_file)[2]
+
+
+def test_citations_are_counted_by_passage_under_the_whole_work(tmp_path, monkeypatch):
+    cited = citations_of(
+        tmp_path,
+        monkeypatch,
+        [
+            ("Abarbanel on Torah, Deuteronomy 2:2:2", "", "Numbers 20:18"),
+            ("Abarbanel on Torah, Deuteronomy 2:2:3", "", "Numbers 20:18"),
+            ("Abarbanel on Amos 1:11:1", "", "Numbers 20:18"),
+        ],
+    )
+    assert most_cited(cited["Numbers"][20][18]["Abarbanel"]) == {
+        "count": 3,
+        "text": "Abarbanel on Torah",
+    }
+
+
+def test_sections_of_one_work_count_together(tmp_path, monkeypatch):
+    cited = citations_of(
+        tmp_path,
+        monkeypatch,
+        [
+            ("Abarbanel on Torah, Exodus 1:1:1", "", "Numbers 20:18"),
+            ("Abarbanel on Torah, Exodus 1:1:2", "", "Numbers 20:18"),
+            ("Abarbanel on Torah, Deuteronomy 2:2:1", "", "Numbers 20:18"),
+            ("Abarbanel on Torah, Deuteronomy 2:2:2", "", "Numbers 20:18"),
+            ("Abarbanel on Amos 1:11:1", "", "Numbers 20:18"),
+            ("Abarbanel on Amos 1:11:2", "", "Numbers 20:18"),
+            ("Abarbanel on Amos 1:11:3", "", "Numbers 20:18"),
+        ],
+    )
+    assert most_cited(cited["Numbers"][20][18]["Abarbanel"]) == {
+        "count": 7,
+        "text": "Abarbanel on Torah",
+    }
+
+
+def test_a_comment_on_the_verse_is_not_a_citation(tmp_path, monkeypatch):
+    cited = citations_of(
+        tmp_path,
+        monkeypatch,
+        [("Abarbanel on Torah, Numbers 20:18:1", "commentary", "Numbers 20:18")],
+    )
+    assert "Abarbanel" not in cited["Numbers"][20][18]

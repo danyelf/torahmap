@@ -214,6 +214,12 @@ export const STATES: State[] = [
     shown: ['#category-select', '#overlay-legend .legend-caption'],
   },
   {
+    // Ramban only cites this verse, from his commentary on Deuteronomy.
+    name: 'explore-commentator-cites-pinned',
+    link: 'overlay=references&category=Ramban&zoom=1.6&verse=II.Chronicles.32.31',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     name: 'explore-haftarah',
     link: 'overlay=haftarah',
     then: (page) => viaMenu(page, 'overlay'),
