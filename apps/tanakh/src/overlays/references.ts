@@ -108,8 +108,8 @@ const COMMENTATOR_COLORS: Record<Commentator, { comments: Color; cites: Color }>
 };
 
 /**
- * The first sentence of each commentator's description on Sefaria's topic page, with the century they were
- * active added after the name.
+ * The first sentence of each commentator's description on Sefaria's topic page, with the century
+ * they were active added after the name.
  */
 const COMMENTATOR_BIOS: Record<Commentator, string> = {
   'Rashi':
