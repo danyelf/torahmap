@@ -1,6 +1,6 @@
 # Where a commentator's citation comes from (#692)
 
-Status: design, waiting on Danyel. 2026-11-30.
+Status: design, answers in; waiting on Danyel to approve. 2026-11-30.
 
 ## The problem
 
@@ -56,8 +56,7 @@ a new data file of about 323,000 citations (several megabytes, to be loaded only
 category is chosen), and a list that has to be cut short ("and 380 more") on the most-quoted
 verses. Sefaria's own panel, one click away, already answers it better than a cut-short list.
 
-I recommend **B for the five commentators**, and no change for Quoting Commentary as a whole.
-Both are questions on the board.
+Danyel chose **B for the five commentators**, and no change for Quoting Commentary as a whole.
 
 ![Mockup: Ibn Ezra's layer, I Samuel 1:20 hovered, two lines to Exodus 2:2 and 18:3, and the list in the panel](images/2026-11-30-quoting-commentary-sources/mockup-ibn-ezra-cites.png)
 
@@ -69,7 +68,7 @@ Hannah naming Samuel, is cited in Ibn Ezra's comments on Exodus 2:2 and Exodus 1
 *Echoes today, which B copies: the pinned verse, a line to its parallel, and the list in the
 panel that travels there.*
 
-## The design (B, the five commentators)
+## The design (B, the five commentators, both directions)
 
 - **Data.** `process_sefaria_links.py` keeps, for each verse a commentator cites, the comments he
   cites it from: the comment's reference as Sefaria writes it ("Ibn Ezra on Exodus 2:2:3"). That
@@ -84,7 +83,25 @@ panel that travels there.*
   Sefaria.
 - **Lines.** While a cited verse is hovered or pinned, a pointer grows from it to each verse in
   the list, in the "cites it in passing" color.
+- **The other direction.** Hovering or pinning a verse he comments on (Exodus 2:2) lists the
+  verses he cites in that comment, headed "What Ibn Ezra cites here", rows as above, and grows a
+  line to each, in the same color. It is the same data read from the other end, inverted when
+  the file loads rather than stored twice. A verse that is both commented on and cited shows both
+  lists and both sets of lines.
 - **Nothing changes at rest.** With nothing hovered, the layer looks as it does now: no lines.
+
+How long the other direction's list gets, measured the same way (cited verses per commented
+verse):
+
+| who | verses with a citation in the comment | median | 99th percentile | most |
+|---|---:|---:|---:|---:|
+| Rashi | 5,751 | 1 | 10 | 29 |
+| Ibn Ezra | 3,281 | 2 | 21 | 120 |
+| Ramban | 1,565 | 5 | 33 | 72 |
+| Abarbanel | 1,925 | 2 | 21 | 66 |
+| Radak | 1,519 | 2 | 11 | 17 |
+
+So the list is short almost always, and the panel scrolls for the few long ones; no cut-off.
 
 Left to the builder:
 
@@ -99,14 +116,10 @@ Left to the builder:
   the builder should find the smallest one.
 - Whether the panel list shares code with the Echoes list or only its look.
 
-## Questions for Danyel
+## Decisions (Danyel, on the board, 2026-11-30)
 
-1. Which citations get their sources: the five commentators only, or Quoting Commentary as a
-   whole as well? (Recommended: the five.)
-2. How to show them: the list and lines (B), or the list alone (A)? (Recommended: B.)
-3. Lines only while a verse is hovered or pinned, or at rest too, as in Echoes? (Recommended:
-   only while hovered or pinned; at rest, 43,000 lines would cover the colors that are the
-   layer's point.)
-4. The other direction: hovering Exodus 2:2, a verse Ibn Ezra comments on, should it also list
-   the verses he cites there? It is the same data read from the other end. (Recommended: not in
-   this change; the issue asks the one direction.)
+1. Sources for the five commentators only; Quoting Commentary as a whole stays as it is.
+2. The list in the panel and lines on the map (B).
+3. Lines only while a cited verse is hovered or pinned; none at rest.
+4. Both directions: a verse he comments on also lists, and draws lines to, the verses he cites
+   there.
