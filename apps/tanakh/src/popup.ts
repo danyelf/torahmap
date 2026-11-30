@@ -4,7 +4,7 @@ import { sefariaUrl } from '@torahmap/utils';
 import { verseRef } from '@torahmap/link/tanakh';
 import type { Loaded } from '@torahmap/shell/dataFiles.ts';
 import type { TanakhTool } from './overlays/index.ts';
-import type { PopupText } from '@torahmap/shell/sidebar.ts';
+import type { PopupText, TextStyle } from '@torahmap/shell/sidebar.ts';
 import type { TanakhLayout } from './types.ts';
 import { getVerseText, textsFrom } from './verseTexts.ts';
 
@@ -14,6 +14,19 @@ export function getSefariaUrl(verse: TanakhLayout, overlay: TanakhTool | null): 
   return `${sefariaUrl(verse.book, [verse.chapter, verse.verse])}?with=${encodeURIComponent(param)}`;
 }
 
+/**
+ * The letters after the first of each all-capital word. In this edition every such word was a
+ * small-caps run in the source: the divine name (GOD, ETERNAL) and the writing on the wall in
+ * Daniel 5, and the bundler accepts no other edition.
+ */
+export function smallCapsStretches(english: string): TextStyle[] {
+  return [...english.matchAll(/\b[A-Z]{2,}\b/g)].map((word) => ({
+    start: word.index + 1,
+    end: word.index + word[0].length,
+    style: 'smallCaps',
+  }));
+}
+
 export function popupText(
   verse: TanakhLayout,
   loaded: Loaded,
@@ -21,10 +34,12 @@ export function popupText(
 ): PopupText {
   const texts = textsFrom(loaded);
   const text = texts && getVerseText(texts, verse.book, verse.chapter, verse.verse);
+  const english = text?.en ?? '';
   return {
     ref: verseRef(verse),
     hebrew: text?.he ?? '',
-    english: text?.en ?? '',
+    english,
+    englishStyles: smallCapsStretches(english),
     link: getSefariaUrl(verse, overlay),
   };
 }

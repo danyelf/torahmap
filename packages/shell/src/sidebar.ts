@@ -189,7 +189,7 @@ export interface PopupText {
   hebrewReferences?: readonly TextReference[];
   /** Stretches of the English that link elsewhere, opened in a new window. */
   englishLinks?: readonly TextLink[];
-  /** Stretches of the English in bold or italic. */
+  /** Stretches of the English in bold, italic or small caps. */
   englishStyles?: readonly TextStyle[];
   /** The stretches of the English that search reads, and so marks; all of it when absent. */
   englishSearched?: readonly TextRange[];

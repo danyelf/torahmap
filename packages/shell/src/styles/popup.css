@@ -141,6 +141,11 @@
   color: #fff;
 }
 
+/* The letters stay capitals in the page, so a copied verse still reads "GOD". */
+#popup .popup-english .small-caps {
+  font-variant-caps: all-small-caps;
+}
+
 /* Under a search mark, the mark's own text color. */
 #popup .popup-english mark :is(b, i) {
   color: inherit;
