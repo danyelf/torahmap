@@ -109,17 +109,17 @@ const COMMENTATOR_COLORS: Record<Commentator, { comments: Color; cites: Color }>
 
 /**
  * The first sentence of each commentator's description on Sefaria's topic page, with the century
- * of the birth year Sefaria gives written in after the name.
+ * they did most of their work in written in after the name.
  */
 const COMMENTATOR_BIOS: Record<Commentator, string> = {
   'Rashi':
     'Rabbi Shlomo ben Yitzchak, best known by the acronym "Rashi," 11th C., was an influential ' +
     'medieval Torah and Talmud commentator.',
   'Ramban':
-    'Moshe ben Nachman, also known as Ramban, 12th C., was a leading Torah scholar of the middle ' +
+    'Moshe ben Nachman, also known as Ramban, 13th C., was a leading Torah scholar of the middle ' +
     'ages who authored commentaries on Torah and the Talmud.',
   'Ibn Ezra':
-    'Avraham ben Meir ibn Ezra, better known simply as Ibn Ezra, 11th C., was a medieval Spanish ' +
+    'Avraham ben Meir ibn Ezra, better known simply as Ibn Ezra, 12th C., was a medieval Spanish ' +
     'Torah commentator, poet, philosopher, and grammarian.',
   'Radak':
     'David Kimchi (Radak), 12th C., was a Provencal rabbi, biblical commentator, grammarian and ' +
