@@ -45,6 +45,14 @@ const WHERE: Record<string, string> = {
   'Second Temple': 'Second Temple texts',
 };
 
+/** What a category counts, for the categories whose name does not say. */
+const CAPTIONS: Record<string, string> = {
+  'Commentary': 'Commentaries written on this verse.',
+  'Quoting Commentary':
+    'Commentaries that quote this verse while explaining another passage, as Abarbanel on ' +
+    'Amos 1:11 quotes Genesis 49:28.',
+};
+
 // Link counts from Sefaria
 interface VerseReferences {
   total: number;
@@ -255,7 +263,9 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
       ticks.push(maxValue);
     }
 
-    container.innerHTML = renderAxisWithZero(NEVER_LINKED, linkScale, ticks);
+    const caption = CAPTIONS[settings.category];
+    container.innerHTML =
+      renderAxisWithZero(NEVER_LINKED, linkScale, ticks) + (caption ? legendCaption(caption) : '');
   },
 
   summary(settings, data) {

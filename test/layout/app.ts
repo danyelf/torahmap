@@ -205,6 +205,15 @@ export const STATES: State[] = [
     shown: ['#overlay-select', '#category-select', '#map-legend'],
   },
   {
+    name: 'explore-quoting-commentary',
+    link: 'overlay=references&category=Quoting+Commentary',
+    then: async (page) => {
+      await viaMenu(page, 'overlay');
+      await page.locator('#overlay-legend').scrollIntoViewIfNeeded();
+    },
+    shown: ['#category-select', '#overlay-legend .legend-caption'],
+  },
+  {
     name: 'explore-haftarah',
     link: 'overlay=haftarah',
     then: (page) => viaMenu(page, 'overlay'),

@@ -1,6 +1,6 @@
 # Saying what "Quoting Commentary" means (#681)
 
-Status: design, waiting on Danyel. 2026-11-29.
+Status: built 2026-11-29. Danyel chose a caption under the legend, a caption for plain Commentary too, and Sefaria's name kept in the menu.
 
 ## The problem
 

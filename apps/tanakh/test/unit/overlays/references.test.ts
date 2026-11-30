@@ -420,6 +420,19 @@ describe('References overlay', () => {
       expect(swatch.getAttribute('style')).toContain(colorToCss(unlinked));
     });
 
+    it('says what the two commentary categories count, and not the others', () => {
+      const captionFor = (category: string) => {
+        referencesOverlay.change((s) => ({ ...s, category }));
+        const container = document.createElement('div');
+        referencesOverlay.renderLegend(container);
+        return container.querySelector('.legend-caption');
+      };
+      expect(captionFor('Commentary')).not.toBeNull();
+      expect(captionFor('Quoting Commentary')).not.toBeNull();
+      expect(captionFor('total')).toBeNull();
+      expect(captionFor('Midrash')).toBeNull();
+    });
+
     it('writes a thousands separator rather than abbreviating', () => {
       expect(tickLabels(legendWithMax(5000))).toContain('5,000');
     });
