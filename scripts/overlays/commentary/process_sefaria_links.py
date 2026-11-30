@@ -382,36 +382,33 @@ def first_book_named(work: str) -> int:
     return next((i for i, book in enumerate(TANAKH_BOOKS) if book in parts), len(TANAKH_BOOKS))
 
 
-def add_citations(texts: dict[str, tuple[int, int]], text: str, passages: int, book: int):
-    """Adds passages citing a verse from `text`, a section of it naming the book at `book`.
+def citations(comments: dict[str, tuple[str, int]]) -> dict:
+    """A commentator's citations of one verse: the comments they come from, and the text with the most.
 
-    `texts` maps an index title to its passages and the earliest first_book_named
-    of its sections.
+    `comments` maps each citing comment's reference to the index title of its
+    text and the first_book_named of its section. Sefaria's panel can open to
+    one text only, so the link picks the one with the most comments; a tie goes
+    to the text on the earlier book, so the choice does not hang on the order
+    of the export.
     """
-    had, earliest = texts.get(text, (0, book))
-    texts[text] = (had + passages, min(earliest, book))
-
-
-def most_cited(texts: dict[str, tuple[int, int]]) -> dict:
-    """A commentator's citations of one verse, as their number and the text with the most of them.
-
-    `texts` is as add_citations() builds it. A tie goes to the text on the
-    earlier book, so the choice does not hang on the order of the export.
-    """
+    texts: dict[str, tuple[int, int]] = {}
+    for text, book in comments.values():
+        had, earliest = texts.get(text, (0, book))
+        texts[text] = (had + 1, min(earliest, book))
     text, _ = max(texts.items(), key=lambda item: (item[1][0], -item[1][1]))
-    return {"count": sum(passages for passages, _ in texts.values()), "text": text}
+    return {"text": text, "from": sorted(comments)}
 
 
 def process_file(filepath: Path) -> tuple[dict, dict, dict]:
     """Process a single links CSV file: the counts by category, which of
-    COMMENTATORS comment on each verse, and their passages citing it."""
+    COMMENTATORS comment on each verse, and the comments of theirs that cite it."""
     global seen_link_pairs
 
     # verse_counts[book][chapter][verse][category] = count
     verse_counts = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(int))))
     # commented[book][chapter][verse] = {commentator}
     commented = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
-    # cited[book][chapter][verse][commentator] = texts, as add_citations() builds them
+    # cited[book][chapter][verse][commentator] = comments, as citations() takes them
     cited = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(dict))))
     duplicates_skipped = 0
     index = shelves()
@@ -438,9 +435,9 @@ def process_file(filepath: Path) -> tuple[dict, dict, dict]:
             # A link is written once but read from both ends: either citation
             # may be the verse, and each verse it covers is credited with the
             # text at the other end.
-            for verse_side, other_work, other_category in (
-                (citation2, work1, cat1),
-                (citation1, work2, cat2),
+            for verse_side, other_side, other_work, other_category in (
+                (citation2, citation1, work1, cat1),
+                (citation1, citation2, work2, cat2),
             ):
                 verse_refs = parse_verse_refs(verse_side)
                 if not verse_refs:
@@ -453,9 +450,9 @@ def process_file(filepath: Path) -> tuple[dict, dict, dict]:
                     if comments:
                         commented[book][chapter][verse].add(name)
                     else:
-                        add_citations(cited[book][chapter][verse][name],
-                                      index_title(other_work, index) or other_work.strip(),
-                                      1, first_book_named(other_work))
+                        cited[book][chapter][verse][name][other_side.strip()] = (
+                            index_title(other_work, index) or other_work.strip(),
+                            first_book_named(other_work))
                 shelf = resolve_shelf(other_work, other_category, index)
                 bucket = link_bucket(shelf, connection)
                 if bucket is None:
@@ -525,10 +522,8 @@ def main():
         for book, chapters in cited.items():
             for chapter, verses in chapters.items():
                 for verse, by_name in verses.items():
-                    for name, texts in by_name.items():
-                        for text, (passages, first_book) in texts.items():
-                            add_citations(all_cited[book][chapter][verse][name],
-                                          text, passages, first_book)
+                    for name, comments in by_name.items():
+                        all_cited[book][chapter][verse][name].update(comments)
 
     print(f"\nTotal unique link pairs processed: {len(seen_link_pairs)}")
 
@@ -558,7 +553,7 @@ def main():
                     entry["commentators"] = comments
                 if by_name:
                     entry["citedBy"] = {
-                        n: most_cited(by_name[n]) for n in COMMENTATORS if n in by_name
+                        n: citations(by_name[n]) for n in COMMENTATORS if n in by_name
                     }
                 output[book][str(chapter)][str(verse)] = entry
 

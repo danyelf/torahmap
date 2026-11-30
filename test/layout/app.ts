@@ -220,6 +220,20 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    // Ibn Ezra cites this verse in his comments on Exodus 2:2 and 18:3.
+    name: 'explore-commentator-sources-pinned',
+    link: 'overlay=references&category=Ibn%20Ezra&zoom=0.5&verse=I.Samuel.1.20',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#popup', '#map-legend'],
+  },
+  {
+    // The verses Ibn Ezra cites in his comment on this one.
+    name: 'explore-commentator-cites-here-pinned',
+    link: 'overlay=references&category=Ibn%20Ezra&zoom=0.5&verse=Exodus.2.2',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     name: 'explore-haftarah',
     link: 'overlay=haftarah',
     then: (page) => viaMenu(page, 'overlay'),
