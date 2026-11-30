@@ -346,6 +346,11 @@ def corrections_applied() -> list[tuple[str, tuple[str, int, int], int, int]]:
 COMMENTATORS = ("Rashi", "Ramban", "Ibn Ezra", "Radak", "Abarbanel")
 
 
+def parts_named(work: str) -> set[str]:
+    """What a commentary's title says it is on: "Abarbanel on Torah, Exodus" gives Torah and Exodus."""
+    return {part.strip() for part in work.split(" on ", 1)[-1].split(",")}
+
+
 def commentator_of(work: str, export_shelf: str, connection: str,
                    verse_book: str) -> tuple[str, bool] | None:
     """Which of COMMENTATORS this link is from, and whether it is their comment
@@ -367,14 +372,13 @@ def commentator_of(work: str, export_shelf: str, connection: str,
     for name in COMMENTATORS:
         for prefix in (name + " on ", name + " HaKatzar on "):
             if work.startswith(prefix):
-                on = {part.strip() for part in work[len(prefix):].split(",")}
-                return name, connection.strip() == "commentary" and verse_book in on
+                return name, connection.strip() == "commentary" and verse_book in parts_named(work)
     return None
 
 
 def first_book_named(work: str) -> int:
     """The place in the Tanakh of the first book a work's title names, after every book if none."""
-    parts = {part.strip() for part in work.split(" on ", 1)[-1].split(",")}
+    parts = parts_named(work)
     return next((i for i, book in enumerate(TANAKH_BOOKS) if book in parts), len(TANAKH_BOOKS))
 
 
