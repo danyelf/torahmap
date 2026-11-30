@@ -108,46 +108,26 @@ const COMMENTATOR_COLORS: Record<Commentator, { comments: Color; cites: Color }>
 };
 
 /**
- * Each commentator's years and the first sentence of the description on Sefaria's topic page,
- * both as Sefaria gives them.
+ * The first sentence of each commentator's description on Sefaria's topic page, with the century
+ * of the birth year Sefaria gives written in after the name.
  */
-const COMMENTATOR_BIOS: Record<Commentator, { years: string; bio: string }> = {
-  'Rashi': {
-    years: '1040–1105',
-    bio:
-      'Rabbi Shlomo ben Yitzchak, best known by the acronym "Rashi," was an influential medieval ' +
-      'Torah and Talmud commentator.',
-  },
-  'Ramban': {
-    years: '1194–1270',
-    bio:
-      'Moshe ben Nachman, also known as Ramban, was a leading Torah scholar of the middle ages ' +
-      'who authored commentaries on Torah and the Talmud.',
-  },
-  'Ibn Ezra': {
-    years: '1089–1164',
-    bio:
-      'Avraham ben Meir ibn Ezra, better known simply as Ibn Ezra, was a medieval Spanish Torah ' +
-      'commentator, poet, philosopher, and grammarian.',
-  },
-  'Radak': {
-    years: '1160–1235',
-    bio:
-      'David Kimchi (Radak) was a Provencal rabbi, biblical commentator, grammarian and ' +
-      'philosopher, born to a family of grammarians and commentators.',
-  },
-  'Abarbanel': {
-    years: '1437–1508',
-    bio:
-      'Don Isaac Abarbanel, often referred to simply as Abarbanel, was a Bible commentator, ' +
-      'philosopher, apologist, financier and statesman.',
-  },
+const COMMENTATOR_BIOS: Record<Commentator, string> = {
+  'Rashi':
+    'Rabbi Shlomo ben Yitzchak, best known by the acronym "Rashi," 11th C., was an influential ' +
+    'medieval Torah and Talmud commentator.',
+  'Ramban':
+    'Moshe ben Nachman, also known as Ramban, 12th C., was a leading Torah scholar of the middle ' +
+    'ages who authored commentaries on Torah and the Talmud.',
+  'Ibn Ezra':
+    'Avraham ben Meir ibn Ezra, better known simply as Ibn Ezra, 11th C., was a medieval Spanish ' +
+    'Torah commentator, poet, philosopher, and grammarian.',
+  'Radak':
+    'David Kimchi (Radak), 12th C., was a Provencal rabbi, biblical commentator, grammarian and ' +
+    'philosopher, born to a family of grammarians and commentators.',
+  'Abarbanel':
+    'Don Isaac Abarbanel, often referred to simply as Abarbanel, 15th C., was a Bible ' +
+    'commentator, philosopher, apologist, financier and statesman.',
 };
-
-function commentatorCaption(name: Commentator): string {
-  const { years, bio } = COMMENTATOR_BIOS[name];
-  return `<b>${years}.</b> ${bio}`;
-}
 
 function roleOf(entry: VerseReferences | undefined, name: Commentator) {
   return {
@@ -285,10 +265,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
           { color: NEVER_LINKED, name: 'Neither' },
         ]),
       );
-      container.insertAdjacentHTML(
-        'beforeend',
-        legendCaption(commentatorCaption(settings.category)),
-      );
+      container.insertAdjacentHTML('beforeend', legendCaption(COMMENTATOR_BIOS[settings.category]));
       return;
     }
     const { max: maxValue, scale: linkScale } = scaleFor(data, settings.category);
