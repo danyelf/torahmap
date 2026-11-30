@@ -32,7 +32,8 @@ describe("the Tanakh's popup", () => {
     const commentary = testOverlay({
       id: 'references',
       name: 'Commentary',
-      getSefariaConnectionParam: (settings: { category: string }) => settings.category,
+      getSefariaConnectionParam: (_verse: typeof verse, settings: { category: string }) =>
+        settings.category,
     });
     const overlay = { tool: commentary, settings: { category: 'Midrash' }, data: undefined };
     expect(popupText(verse, loaded, overlay).link).toBe(

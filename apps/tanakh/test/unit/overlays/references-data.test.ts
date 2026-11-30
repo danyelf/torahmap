@@ -19,7 +19,7 @@ describe('the shipped commentary counts', () => {
     for (const chapters of Object.values(counts)) {
       for (const verses of Object.values(chapters)) {
         for (const entry of Object.values(verses)) {
-          for (const name of [...(entry.commentators ?? []), ...(entry.citedBy ?? [])]) {
+          for (const name of [...(entry.commentators ?? []), ...Object.keys(entry.citedBy ?? {})]) {
             named.add(name);
           }
         }

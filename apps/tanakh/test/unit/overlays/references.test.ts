@@ -690,7 +690,7 @@ describe('References overlay', () => {
       testData.Genesis['1']['1'].commentators = ['Rashi', 'Ramban'];
       testData.Genesis['1']['2'].commentators = ['Rashi'];
       testData.Exodus['1']['1'].commentators = ['Ramban'];
-      testData.Exodus['1']['2'].citedBy = ['Rashi'];
+      testData.Exodus['1']['2'].citedBy = { Rashi: { count: 3, text: 'Rashi on Psalms' } };
       referencesOverlay.setData({ counts: testData });
     });
 
@@ -708,7 +708,7 @@ describe('References overlay', () => {
     });
 
     it('splits a verse they both comment on and cite between the two colors', () => {
-      testData.Genesis['1']['1'].citedBy = ['Rashi'];
+      testData.Genesis['1']['1'].citedBy = { Rashi: { count: 1, text: 'Rashi on Psalms' } };
       referencesOverlay.setData({ counts: testData });
       expect(rashiOn(testVerses[0])).toEqual([rashiOn(testVerses[1]), rashiOn(testVerses[5])]);
     });
@@ -749,12 +749,37 @@ describe('References overlay', () => {
       });
     });
 
-    it('is carried in the link and opens Sefaria on their comments', () => {
-      referencesOverlay.restore(new URLSearchParams('category=Ibn Ezra'));
-      expect(referencesOverlay.toUrl()).toEqual({ category: 'Ibn Ezra' });
-      expect(referencesOverlay.overlay.getSefariaConnectionParam!(referencesOverlay.settings)).toBe(
-        'Ibn Ezra',
+    const sefariaParam = (verse: TanakhLayout) =>
+      referencesOverlay.overlay.getSefariaConnectionParam!(
+        verse,
+        referencesOverlay.settings,
+        referencesOverlay.data,
       );
+
+    it('is carried in the link and opens Sefaria on their comments', () => {
+      referencesOverlay.restore(new URLSearchParams('category=Rashi'));
+      expect(referencesOverlay.toUrl()).toEqual({ category: 'Rashi' });
+      expect(sefariaParam(testVerses[0])).toBe('Rashi');
+    });
+
+    it('opens Sefaria on the text that cites a verse they only cite', () => {
+      referencesOverlay.restore({ category: 'Rashi' });
+      expect(sefariaParam(testVerses[5])).toBe('Rashi on Psalms|Quoting');
+    });
+
+    it('opens Sefaria on their comments where they both comment and cite', () => {
+      testData.Genesis['1']['1'].citedBy = { Rashi: { count: 1, text: 'Rashi on Psalms' } };
+      referencesOverlay.setData({ counts: testData });
+      referencesOverlay.restore({ category: 'Rashi' });
+      expect(sefariaParam(testVerses[0])).toBe('Rashi');
+    });
+
+    it('says on hover how many places cite the verse', () => {
+      referencesOverlay.restore({ category: 'Rashi' });
+      const once = referencesOverlay.getHoverInfo(testVerses[5]);
+      testData.Exodus['1']['2'].citedBy = { Rashi: { count: 1, text: 'Rashi on Psalms' } };
+      referencesOverlay.setData({ counts: testData });
+      expect(referencesOverlay.getHoverInfo(testVerses[5])).not.toEqual(once);
     });
   });
 

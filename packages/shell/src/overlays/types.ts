@@ -267,7 +267,7 @@ interface OverlayMembers<T, S, D> {
 
   // The Sefaria `?with=` value this overlay wants an item's link to open to
   // (e.g. a chosen commentary category). Absent overlays get `with=all`.
-  getSefariaConnectionParam?(settings: S): string | null;
+  getSefariaConnectionParam?(item: SpatialItem<T>, settings: S, data: D): string | null;
 
   // Outside sources this overlay depends on, credited in the About & settings
   // panel. Omit when the overlay derives everything from already-credited text;

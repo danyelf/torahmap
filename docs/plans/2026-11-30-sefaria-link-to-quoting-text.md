@@ -40,6 +40,11 @@ Isaiah 34:1 from six). In about 12,400 the commentator also comments on the vers
   that comes first in the Tanakh. The count is of passages (links), after the script's existing
   rules for duplicates and long ranges. `citedBy` changes from a list of names to
   `{ [name]: { count, text } }`.
+- **Text name.** Sefaria's panel names a citing text by its title in Sefaria's index. The export
+  sometimes names a section instead: it has _Abarbanel on Torah, Deuteronomy_ where the panel has
+  _Abarbanel on Torah_ (checked against Sefaria's links for Numbers 20:18). The script already
+  strips trailing section names until a title is in the index, to find a work's shelf; that loop
+  becomes its own function and names the text too.
 - **Link.** `getSefariaConnectionParam` is handed the verse and the overlay's data as well as its
   settings. With a commentator chosen:
   - he comments on the verse: `with=<name>`, as today
@@ -54,3 +59,18 @@ Isaiah 34:1 from six). In about 12,400 the commentator also comments on the vers
 ## Not in this change
 
 Shading citations by their count: #694.
+
+## Plan
+
+1. **Script.** `index_title(work, index)` in `process_sefaria_links.py`, used by `resolve_shelf()`.
+   `process_file()` keeps, per verse and commentator, a count of citing passages by index title;
+   the output writes `citedBy` as `{ name: { count, text } }`. Tests: a citation from a section
+   names the whole work; the most-cited text wins; a tie goes to the earlier book; a comment is not
+   counted as a citation. Regenerate `counts.json` and check the report's citation totals are
+   unchanged.
+2. **Overlay.** `getSefariaConnectionParam(item, settings, data)` in
+   `packages/shell/src/overlays/types.ts`; `popup.ts` passes the verse and data. References returns
+   `<text>|Quoting` when the chosen commentator only cites the verse. The popup line takes the new
+   form. Update the shipped-data test for the new `citedBy` shape.
+3. **Check** II Chronicles 32:31 with Ramban chosen in the dev server: the popup line and the
+   Sefaria link, opened in the browser.
