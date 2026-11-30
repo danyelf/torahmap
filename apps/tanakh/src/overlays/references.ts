@@ -258,7 +258,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
       container.replaceChildren(
         ...swatchList([
           { color: colors.comments, name: `${settings.category} comments` },
-          { color: colors.cites, name: 'Cites it in passing' },
+          { color: colors.cites, name: 'Cites it' },
           { color: NEVER_LINKED, name: 'Neither' },
         ]),
       );
