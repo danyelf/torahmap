@@ -3,9 +3,13 @@
 // at the verse it lands on, under the wall print's book and section titles. Writes an SVG (for
 // Figma, which has both faces) and a PNG of it to scripts/print/out/.
 //
-//   node scripts/print/echoes/echoes.ts [--tilt 0] [--rise 0] [--lean 0.125] [--width 2400]
+//   node scripts/print/echoes/echoes.ts [--tilt 0] [--distance 2.2] [--rise 0] [--lean 0.125]
+//                                       [--width 2400]
 //
-// --tilt  degrees the map leans away from the viewer, from straight down, seen in perspective
+// --tilt  degrees the map leans away from the viewer, from straight down, seen in perspective;
+//         the titles lie on the map and lean with it
+// --distance how far the viewer stands from the map's centre, in map heights; nearer is
+//         stronger perspective
 // --rise  how high each curve stands off the map, as a share of its span
 // --lean  how far each curve bends to the left of its travel, as a share of its span, so the two
 //         directions of a pair part into a thin lens
@@ -42,12 +46,11 @@ const SECTION_SIZE = 50;
 const LATIN_RATIO = 13 / 15;
 const BOOK_GAP = 14;
 const SECTION_GAP = 16;
-// How far the viewer stands from the map's centre, in map heights.
-const DISTANCE = 2.2;
 
 const { values } = parseArgs({
   options: {
     tilt: { type: 'string', default: '0' },
+    distance: { type: 'string', default: '2.2' },
     rise: { type: 'string', default: '0' },
     lean: { type: 'string', default: '0.125' },
     width: { type: 'string', default: '2400' },
@@ -69,7 +72,7 @@ const mapWidth = Math.max(...items.map((v) => v.x + v.size));
 const mapHeight = Math.max(...items.map((v) => v.y + v.size));
 
 // The map's centre is the origin; x across, y down the page, z up off the map.
-const viewer = DISTANCE * mapHeight;
+const viewer = Number(values.distance) * mapHeight;
 const nearness = (y: number, z: number) =>
   viewer / (viewer - (y - mapHeight / 2) * Math.sin(tilt) - z * Math.cos(tilt));
 const project = (x: number, y: number, z: number): [number, number] => {
@@ -114,27 +117,36 @@ const curves = items.flatMap((v) => {
 });
 
 const { books, sections } = titles(items, structure.books);
-// Each label stands upright at its projected anchor, sized by how near that point is.
+// Each title lies on the map. Over a title's few verses the perspective is close enough to an
+// affine map, so the text is drawn with the projection's local axes at its anchor: `along` is
+// where one map unit in the text's direction lands, `down` one unit toward the text's foot.
+const onMap = (x: number, y: number, [dx, dy]: number[]) => {
+  const at = project(x, y, 0);
+  const sub = ([px, py]: number[], [qx, qy]: number[]) => [px - qx, py - qy];
+  return {
+    at,
+    along: sub(project(x + dx, y + dy, 0), at),
+    down: sub(project(x - dy, y + dx, 0), at),
+  };
+};
 const labels = [
   ...books.map((b) => ({
-    at: project(b.maxX, b.minY - BOOK_GAP, 0),
-    scale: nearness(b.minY - BOOK_GAP, 0),
+    ...onMap(b.maxX, b.minY - BOOK_GAP, [1, 0]),
     he: b.he,
     en: b.en,
     size: BOOK_SIZE,
     room: b.maxX - b.minX,
     soft: false,
-    rotate: false,
+    anchor: 'end',
   })),
   ...sections.map((s) => ({
-    at: project(s.maxX + SECTION_GAP, s.minY - SECTION_GAP, 0),
-    scale: nearness(s.minY - SECTION_GAP, 0),
+    ...onMap(s.maxX + SECTION_GAP, s.minY - SECTION_GAP, [0, 1]),
     he: s.he,
     en: s.en,
     size: SECTION_SIZE,
     room: Infinity,
     soft: true,
-    rotate: true,
+    anchor: 'start',
   })),
 ];
 
@@ -150,7 +162,7 @@ const drawn = await page.evaluate(
     for (const points of [...squares.map((s) => s.corners), ...curves.map((c) => c.points)]) {
       for (const p of points) grow(p, pad);
     }
-    for (const l of labels) grow(l.at, pad + 2 * l.size * l.scale);
+    for (const l of labels) grow(l.at, pad + 2 * l.size * Math.hypot(...l.along));
     const k = width / (x1 - x0);
     const height = Math.round((y1 - y0) * k);
     const xy = ([x, y]: number[]) => `${((x - x0) * k).toFixed(1)},${((y - y0) * k).toFixed(1)}`;
@@ -177,20 +189,16 @@ const drawn = await page.evaluate(
       '<g class="labels" font-weight="700">',
     ];
     for (const l of labels) {
-      const scale = l.scale * k;
-      const he = l.size * scale;
+      const he = l.size;
       const en = he * style.latinRatio;
       const gap = he / 3;
-      const room = l.room * scale;
       const both = measure(l.he, style.hebrew, he) + gap + measure(l.en, style.latin, en);
-      const [x, y] = xy(l.at).split(',');
-      const place = l.rotate
-        ? `transform="translate(${x},${y}) rotate(90)"`
-        : `x="${x}" y="${y}" text-anchor="end"`;
+      const axes = [...l.along, ...l.down].map((c) => (c * k).toFixed(4)).join(' ');
+      const place = `transform="matrix(${axes} ${xy(l.at).replace(',', ' ')})" text-anchor="${l.anchor}"`;
       // Right-to-left isolate marks keep the Hebrew's punctuation with it beside the English.
       const tspans = [
         `<tspan font-family="${style.hebrew}" font-size="${he.toFixed(1)}">⁧${l.he}⁩</tspan>`,
-        ...(both <= room
+        ...(both <= l.room
           ? [
               `<tspan font-family="${style.latin}" font-size="${en.toFixed(1)}" dx="${gap.toFixed(1)}">${l.en}</tspan>`,
             ]
@@ -226,7 +234,7 @@ const drawn = await page.evaluate(
 );
 
 mkdirSync(OUT, { recursive: true });
-const out = `${OUT}/echoes-tilt-${values.tilt}-rise-${rise}-lean-${lean}-${width}`;
+const out = `${OUT}/echoes-tilt-${values.tilt}-distance-${values.distance}-rise-${rise}-lean-${lean}-${width}`;
 writeFileSync(`${out}.svg`, `<?xml version="1.0" encoding="UTF-8"?>\n${drawn.svg}\n`);
 await page.setViewportSize({ width, height: drawn.height });
 await page.screenshot({ path: `${out}.png` });
