@@ -48,6 +48,11 @@ export function echoesAt(
 // reaches the end of II Kings 25; 8 adds little more.
 const RUN_GAP = 5;
 
+// A run that adds a single pair to an echo keeps it only if the two share this many words: a
+// stock line such as "וידבר יהוה אל משה לאמר" follows many verses, so a shorter single step is
+// mostly chance, as Leviticus 7:38 stepping onto 8:1; Isaiah 2:3-4 with Micah 4:2-3 is a real one.
+const SINGLE_STEP_WORDS = 8;
+
 /**
  * The run of parallel verses that `position`'s echoes belong to: from each echo, verse after verse
  * on both sides, as long as each next verse shares a run of at least `words` words with a verse
@@ -55,7 +60,9 @@ const RUN_GAP = 5;
  * `position`; empty for a verse without echoes.
  */
 export function echoRun(file: EchoesFile, position: number, words: number): [number, number][] {
-  const shares = (a: number, b: number) => echoesAt(file, a, words).some(([other]) => other === b);
+  const sharedWords = (a: number, b: number) =>
+    echoesAt(file, a, words).find(([other]) => other === b)?.[1];
+  const shares = (a: number, b: number) => sharedWords(a, b) !== undefined;
   // The next pair after (a, b) in direction `dir`, nearest first.
   const next = (a: number, b: number, dir: 1 | -1): [number, number] | null => {
     for (let reach = 2; reach <= 2 * (RUN_GAP + 1); reach++) {
@@ -71,13 +78,17 @@ export function echoRun(file: EchoesFile, position: number, words: number): [num
   const run = new Map<string, [number, number]>();
   for (const [echo] of echoesAt(file, position, words)) {
     run.set(`${position} ${echo}`, [position, echo]);
+    const steps: [number, number][] = [];
     for (const dir of [1, -1] as const) {
       let pair = next(position, echo, dir);
-      while (pair && !run.has(`${pair[0]} ${pair[1]}`)) {
-        run.set(`${pair[0]} ${pair[1]}`, pair);
+      while (pair) {
+        steps.push(pair);
+        if (run.has(`${pair[0]} ${pair[1]}`)) break;
         pair = next(pair[0], pair[1], dir);
       }
     }
+    if (steps.length === 1 && sharedWords(...steps[0])! < SINGLE_STEP_WORDS) continue;
+    for (const pair of steps) run.set(`${pair[0]} ${pair[1]}`, pair);
   }
   return [...run.values()];
 }
