@@ -14,6 +14,7 @@ import type { VerseTexts } from '../../../src/verseTexts';
 import { hostOverlay } from '../../helpers/overlayHost';
 import { realSearchData, searchDataFor } from '../../helpers/searchData';
 import { configureAnalytics } from '@torahmap/shell/analytics.ts';
+import { meaningsMode } from '../../../src/search/meanings.ts';
 
 const searchOverlay = hostOverlay(searchTool, searchDataFor({}));
 
@@ -587,7 +588,7 @@ describe('Search Overlay', () => {
       // Only the open row shows its control; the other says what it is doing.
       const english = [...rows[0].querySelectorAll<HTMLElement>('.term-mode-option')];
       expect(english.map((o) => o.dataset.mode)).toEqual(['substring', 'word']);
-      expect(rows[1].querySelector('.term-state')!.textContent).toBe('meanings');
+      expect(rows[1].querySelector('.term-state')!.textContent).toBe(meaningsMode.label);
     });
 
     it('turns right to left on the very first Hebrew letter typed', () => {

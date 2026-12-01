@@ -4,8 +4,9 @@ What AGENTS.md leaves out because most tasks don't need it.
 
 ## Features in brief
 
-- How a search term is matched (substring, whole word, or meanings) belongs to that term. Meanings
-  mode resolves a written form to the dictionary words it can be.
+- How a search term is matched (substring, whole word, or forms) belongs to that term. Forms mode
+  (`meanings` in the code) finds every form of the dictionary words a written form can be, and the
+  reader can narrow it to some of those words.
 - Text Dating is written and tested but off the menu on purpose.
 - The stories are the Markdown files in `packages/stories/markdown/`, built into the page; each
   one's header sets its title, description, `order` and `draft`. The dev server hot-reloads them.
