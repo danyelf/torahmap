@@ -2,7 +2,7 @@
 // could be, narrowed to the ones the reader leaves checked. The term list
 // itself is @torahmap/search's; this is what reads the dictionary.
 
-import { isSearchableWord, memoByValue, type TextRange } from '@torahmap/utils';
+import { isSearchableWord, memoByValue, memoByValueAndKey, type TextRange } from '@torahmap/utils';
 import {
   languageOf,
   type ExtraMode,
@@ -23,7 +23,7 @@ import {
   type VerseWords,
 } from './dictionary.ts';
 import type { Dictionary } from './search.ts';
-import { TANAKH_LANGUAGES, tanakhHebrew } from './languages.ts';
+import { TANAKH_LANGUAGES } from './languages.ts';
 import { HEBREW } from '@torahmap/shell/language.ts';
 
 /**
@@ -154,21 +154,23 @@ export function termIsHebrew(term: SearchTerm): boolean {
 }
 
 /**
- * The meanings each word of a phrase stands for, as keys, when the dictionary
- * does not list the phrase whole. Null for a single word, for a phrase it lists
- * (בית אל, a name), and for a phrase with a word it does not know or a single
- * letter, which is never a word.
- *
- * A word keeps every meaning: a phrase has no checkboxes. Its other words
- * already narrow it, since they must stand beside it.
+ * Each word's meanings, as keys, for a phrase the dictionary does not list
+ * whole (it lists בית אל, a name); null when any word is not a dictionary word.
+ * A word keeps every meaning, since the words beside it narrow it.
  */
+const phraseMeaningsOf = memoByValueAndKey(
+  (dictionary: Dictionary, text: string): string[][] | null => {
+    const words = splitIntoWords(text);
+    if (words.length < 2 || meaningsFor(dictionary, text.trim()).length > 0) return null;
+    const perWord = words.map(({ word }) =>
+      isSearchableWord(word) ? meaningsFor(dictionary, word).flatMap((m) => m.keys) : [],
+    );
+    return perWord.every((keys) => keys.length > 0) ? perWord : null;
+  },
+);
+
 export function phraseMeanings(dictionary: Dictionary, term: SearchTerm): string[][] | null {
-  const words = splitIntoWords(term.text);
-  if (words.length < 2 || meaningsOf(dictionary, term).length > 0) return null;
-  const perWord = words.map(({ word }) =>
-    isSearchableWord(word) ? meaningsFor(dictionary, word).flatMap((m) => m.keys) : [],
-  );
-  return perWord.every((keys) => keys.length > 0) ? perWord : null;
+  return phraseMeaningsOf(dictionary, term.text);
 }
 
 /**
@@ -227,7 +229,9 @@ export function meaningVerses(
     const text = index.byId.get(id)?.text[HEBREW];
     if (!text || !rest.every((verses) => verses.has(id))) return false;
     const words = wordsOfVerse(parse, id, text);
-    return meaningRanges(dictionary, words, term, text, tanakhHebrew).length > 0;
+    return (
+      meaningRanges(dictionary, words, term, text, languageOf(TANAKH_LANGUAGES, term)).length > 0
+    );
   };
   return new Set([...first].filter(holdsPhrase));
 }

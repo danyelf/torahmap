@@ -45,4 +45,29 @@ describe('requoting the search results', () => {
     expect(markIn(container, '19:28')).toBe('עָלָה֙');
     expect(list.scrollTop).toBe(120);
   });
+
+  it('lists the results again when the parse changes which verses are found', () => {
+    const container = document.createElement('div');
+    // Without the parse, the בן of בֶּן־עַמִּי in Genesis 19:38 is "son"; the parse files it under the name.
+    const settings = { terms: addTerm([], 'שמו בן') };
+    searchTool.renderControls!(
+      container,
+      settings,
+      () => {},
+      { ...files, parse: null },
+      () => {},
+    );
+    expect(markIn(container, '19:38')).not.toBeNull();
+
+    searchTool.renderControls!(
+      container,
+      settings,
+      () => {},
+      files,
+      () => {},
+    );
+
+    const refs = [...container.querySelectorAll('.search-result .ref')].map((r) => r.textContent);
+    expect(refs.some((ref) => ref!.endsWith('19:38'))).toBe(false);
+  });
 });

@@ -51,7 +51,7 @@ const meanings: ExtraMode<MeaningsData, SearchData> = {
       ? meaningRanges(dictionary, wordsOfVerse(parse, itemId, text), term, text, language)
       : [],
   quoted: quotedMeaning,
-  // The term as typed, then which of its checked meanings this verse holds. A phrase has none.
+  // The term as typed, then which of its checked meanings this verse holds.
   hoverNote({ dictionary }, term, itemId) {
     const here = chosenMeanings(dictionary, term)
       .filter((m) => versesFor(dictionary, m.keys).has(itemId))
