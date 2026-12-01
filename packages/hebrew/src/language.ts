@@ -1,7 +1,13 @@
 // Hebrew as search reads it. Shaped to @torahmap/search's SearchLanguage, which
 // this package does not import: the apps that pass it to search check the fit.
 import type { TextRange } from '@torahmap/utils';
-import { isHebrew, mapStrippedRangeToOriginal, splitIntoWords, stripNikkud } from './letters.ts';
+import {
+  isHebrew,
+  isWordSeparator,
+  mapStrippedRangeToOriginal,
+  splitIntoWords,
+  stripNikkud,
+} from './letters.ts';
 import { normalizeHebrewForSearch } from './spelling.ts';
 
 const LETTER = /[א-ת]/;
@@ -22,9 +28,8 @@ function wordsOf(needle: string): string[] {
  * the text writes `[לְכָה־]נָּא` and the reader types לכה נא, and a paseq folds
  * to a space between two others.
  *
- * As `whole` words, with no letter on either side. Anything else ends a word:
- * a space, a separator, a bracket, punctuation. Otherwise only a break typed at
- * the term's own start or end must be there: אל־ is not the start of אלהים.
+ * As `whole` words, with no letter on either side. Otherwise only a break typed
+ * at the term's own start or end must be there: אל־ is not the start of אלהים.
  *
  * Given `prefixes`, a whole first word may carry any run of them in front, and
  * the stretch starts at the first. A prefix is not a word, so the letter before
@@ -44,8 +49,8 @@ function phraseRanges(
 
   const ranges: TextRange[] = [];
   const edge = (i: number) => i < 0 || i >= haystack.length || !LETTER.test(haystack[i]);
-  const edgeBefore = whole || !LETTER.test(needle[0]);
-  const edgeAfter = whole || !LETTER.test(needle[needle.length - 1]);
+  const edgeBefore = whole || isWordSeparator(needle[0]);
+  const edgeAfter = whole || isWordSeparator(needle[needle.length - 1]);
   let from = 0;
   for (;;) {
     const at = haystack.indexOf(words[0], from);
