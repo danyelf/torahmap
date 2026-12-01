@@ -451,8 +451,16 @@ describe('a term matched its own way', () => {
     expect(modesOffered(terms[1], TANAKH_LANGUAGES, meaningsMode)).toEqual(['substring', 'word']);
   });
 
-  it('matches a phrase the dictionary does not have as whole words', () => {
-    let terms = addTerm([], 'וידבר יהוה');
+  it('matches a phrase holding a single letter as whole words', () => {
+    expect(modeOf(addTerm([], 'אלה ו תולדות')[0])).toBe('word');
+  });
+
+  it('keeps meanings for a phrase whose every word the dictionary knows', () => {
+    expect(modeOf(addTerm([], 'וידבר יהוה')[0])).toBe('meanings');
+  });
+
+  it('matches a phrase with a word the dictionary does not know as whole words', () => {
+    let terms = addTerm([], 'וידבר קקקק');
     expect(meaningsPossible(dictionary, terms[0])).toBe(false);
     expect(modeOf(terms[0])).toBe('word');
     terms = setMode(terms, terms[0].id, 'meanings');

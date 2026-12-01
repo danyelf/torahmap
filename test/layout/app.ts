@@ -439,6 +439,13 @@ export const STATES: State[] = [
     shown: ['#map-legend'],
   },
   {
+    // A phrase matched by meanings, word by word: every spelling of תולדות.
+    name: 'explore-search-phrase',
+    link: `search=${encodeURIComponent('אלה תולדות')}`,
+    then: (page) => viaMenu(page, 'search'),
+    shown: ['#search-input', '#search-clear-all'],
+  },
+  {
     // Verses hit by both terms are dots as big as their grown squares.
     name: 'explore-search-two-terms-dots',
     link: `search=${encodeURIComponent('אהרן,פרעה')}&zoom=0.9&x=2880&y=330`,

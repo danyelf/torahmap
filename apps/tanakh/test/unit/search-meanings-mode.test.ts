@@ -9,6 +9,7 @@ import { excerptForTerm, excerptOf } from '../helpers/excerpt';
 import { findLexemesForWord, getLexeme } from '../../src/search/search';
 import { addTerm, type SearchTerm } from '@torahmap/search';
 import { meaningsOf, onlyMeaning, toggleMeaning } from '../../src/search/meanings.ts';
+import { versesFor } from '../../src/search/dictionary.ts';
 import { searchTool } from '../../src/search/index.ts';
 import { stripNikkud } from '@torahmap/hebrew';
 
@@ -144,6 +145,45 @@ describe('Meanings-mode search over the lexeme index', () => {
     it('finds nothing for a word the dictionary does not know', () => {
       // ויאמר half typed.
       expect(searchInMeaningsMode(files, 'ויאמ')).toEqual([]);
+    });
+  });
+
+  describe('a phrase, word by word', () => {
+    const found = keys(searchInMeaningsMode(files, 'אלה תולדות'));
+
+    it('finds every spelling of each word', () => {
+      // תוֹלְדוֹת, תּוֹלְדֹת, תֹּלְדוֹת, תֹּלְדֹת
+      for (const id of ['Genesis.2.4', 'Genesis.6.9', 'Genesis.36.1', 'Genesis.25.12']) {
+        expect(found.has(id)).toBe(true);
+      }
+    });
+
+    it('finds the words across a paseq', () => {
+      // אֵ֣לֶּה ׀ תֹּלְד֣וֹת
+      expect(found.has('Genesis.37.2')).toBe(true);
+    });
+
+    it('needs the words side by side', () => {
+      // אֵ֣לֶּה מִשְׁפְּחֹ֧ת בְּנֵי־נֹ֛חַ לְתוֹלְדֹתָ֖ם
+      expect(
+        versesFor(dictionary, meaningsOf(dictionary, addTerm([], 'תולדות')[0])[0].keys),
+      ).toContain('Genesis.10.32');
+      expect(found.has('Genesis.10.32')).toBe(false);
+    });
+
+    it('needs them in the order typed', () => {
+      expect(keys(searchInMeaningsMode(files, 'תולדות אלה')).has('Genesis.2.4')).toBe(false);
+    });
+
+    it('highlights each word of the phrase', () => {
+      const snippet = excerptOf({ id: 'Genesis.25.12' }, 'אלה תולדות', 'meanings', files)!;
+      const matched = snippet.snippet.slice(snippet.matchStart, snippet.matchEnd);
+      expect(
+        stripNikkud(matched)
+          .replace(/[^א-ת ]/g, ' ')
+          .trim()
+          .split(/\s+/),
+      ).toEqual(['ואלה', 'תלדת']);
     });
   });
 

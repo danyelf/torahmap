@@ -2,25 +2,28 @@
 // could be, narrowed to the ones the reader leaves checked. The term list
 // itself is @torahmap/search's; this is what reads the dictionary.
 
-import { memoByValue, type TextRange } from '@torahmap/utils';
+import { isSearchableWord, memoByValue, type TextRange } from '@torahmap/utils';
 import {
   languageOf,
   type ExtraMode,
   type MatchMode,
   type SearchLanguage,
   type SearchTerm,
+  type TextIndex,
 } from '@torahmap/search';
 import { onlySeparators, splitIntoWords, stripNikkud } from '@torahmap/hebrew';
 import {
   meaningsFor,
   sameMeaning,
+  versesFor,
   wordMatches,
+  wordsOfVerse,
   type Meaning,
   type Parse,
   type VerseWords,
 } from './dictionary.ts';
 import type { Dictionary } from './search.ts';
-import { TANAKH_LANGUAGES } from './languages.ts';
+import { TANAKH_LANGUAGES, tanakhHebrew } from './languages.ts';
 import { HEBREW } from '@torahmap/shell/language.ts';
 
 /**
@@ -151,35 +154,82 @@ export function termIsHebrew(term: SearchTerm): boolean {
 }
 
 /**
+ * The meanings each word of a phrase stands for, as keys, when the dictionary
+ * does not list the phrase whole. Null for a single word, for a phrase it lists
+ * (בית אל, a name), and for a phrase with a word it does not know or a single
+ * letter, which is never a word.
+ *
+ * A word keeps every meaning: a phrase has no checkboxes. Its other words
+ * already narrow it, since they must stand beside it.
+ */
+export function phraseMeanings(dictionary: Dictionary, term: SearchTerm): string[][] | null {
+  const words = splitIntoWords(term.text);
+  if (words.length < 2 || meaningsOf(dictionary, term).length > 0) return null;
+  const perWord = words.map(({ word }) =>
+    isSearchableWord(word) ? meaningsFor(dictionary, word).flatMap((m) => m.keys) : [],
+  );
+  return perWord.every((keys) => keys.length > 0) ? perWord : null;
+}
+
+/**
  * Can this term be matched by meaning? Not in English, and not a Hebrew phrase
- * the dictionary does not have: it has בית אל, a name, but not וידבר יהוה. A
- * single word stays possible while it is being typed, though most of its
- * prefixes are no word at all. Without the dictionary, no phrase is.
+ * with a word the dictionary does not know. A single word stays possible while
+ * it is being typed, though most of its prefixes are no word at all. Without
+ * the dictionary, no phrase is.
  */
 export function meaningsPossible(dictionary: Dictionary | null, term: SearchTerm): boolean {
   if (!termIsHebrew(term)) return false;
   if (splitIntoWords(term.text).length < 2) return true;
-  return dictionary !== null && meaningsOf(dictionary, term).length > 0;
+  return (
+    dictionary !== null &&
+    (meaningsOf(dictionary, term).length > 0 || phraseMeanings(dictionary, term) !== null)
+  );
 }
 
 /**
- * What meanings mode works from: the dictionary, and the per-word parse that
- * says which reading each word of a verse is, once it is in.
+ * What meanings mode works from: the dictionary, the verses, and the per-word
+ * parse that says which reading each word of a verse is, once it is in.
  */
 export interface MeaningsData {
   readonly dictionary: Dictionary;
+  readonly index: TextIndex;
   readonly parse: Parse | null;
 }
 
-// Per dictionary, then per parse: the same files give the same object.
-const pairs = memoByValue((dictionary: Dictionary) => {
-  const alone: MeaningsData = { dictionary, parse: null };
-  const withParse = memoByValue((parse: Parse): MeaningsData => ({ dictionary, parse }));
-  return (parse: Parse | null) => (parse ? withParse(parse) : alone);
-});
+// Per dictionary, verses and parse: the same files give the same object.
+const triples = memoByValue((dictionary: Dictionary) =>
+  memoByValue((index: TextIndex) => {
+    const alone: MeaningsData = { dictionary, index, parse: null };
+    const withParse = memoByValue((parse: Parse): MeaningsData => ({ dictionary, index, parse }));
+    return (parse: Parse | null) => (parse ? withParse(parse) : alone);
+  }),
+);
 
-export function meaningsData(dictionary: Dictionary, parse: Parse | null = null): MeaningsData {
-  return pairs(dictionary)(parse);
+export function meaningsData(
+  dictionary: Dictionary,
+  index: TextIndex,
+  parse: Parse | null = null,
+): MeaningsData {
+  return triples(dictionary)(index)(parse);
+}
+
+/** The verses a term in meanings mode finds. */
+export function meaningVerses(
+  { dictionary, index, parse }: MeaningsData,
+  term: SearchTerm,
+): Set<string> {
+  const phrase = phraseMeanings(dictionary, term);
+  if (!phrase) return versesFor(dictionary, selectedKeys(dictionary, term));
+
+  // Only a verse holding every word can hold the phrase; only its text says whether in order.
+  const [first, ...rest] = phrase.map((keys) => versesFor(dictionary, keys));
+  const holdsPhrase = (id: string) => {
+    const text = index.byId.get(id)?.text[HEBREW];
+    if (!text || !rest.every((verses) => verses.has(id))) return false;
+    const words = wordsOfVerse(parse, id, text);
+    return meaningRanges(dictionary, words, term, text, tanakhHebrew).length > 0;
+  };
+  return new Set([...first].filter(holdsPhrase));
 }
 
 /** Meanings, offered to a Hebrew term and its default there. */
@@ -187,7 +237,7 @@ export const meaningsMode: ExtraMode<MeaningsData> = {
   id: 'meanings',
   letter: 'm',
   label: 'meanings',
-  unavailable: "Meanings mode isn't available for phrases",
+  unavailable: 'Meanings mode needs every word to be in the dictionary',
   offered: (_term, language) => language.id === HEBREW,
   possible: (x, term) => meaningsPossible(x?.dictionary ?? null, term),
   isDefault: (_term, language) => language.id === HEBREW,
@@ -201,6 +251,9 @@ export const meaningsMode: ExtraMode<MeaningsData> = {
  * spelled עלה in Genesis 8:20 — a spelling could be either, and only the place
  * in the verse says which this one is. A meaning is Hebrew, so it marks nothing
  * in English.
+ *
+ * A phrase marks its words where they stand one after another, each one of its
+ * own meanings.
  */
 export function meaningRanges(
   dictionary: Dictionary,
@@ -209,14 +262,20 @@ export function meaningRanges(
   text: string,
   language: SearchLanguage,
 ): TextRange[] {
-  const keys = selectedKeys(dictionary, term);
-  if (language.id !== HEBREW || keys.length === 0) return [];
-  const folded = language.fold(text);
+  const perWord = phraseMeanings(dictionary, term) ?? [selectedKeys(dictionary, term)];
+  if (language.id !== HEBREW || perWord[0].length === 0) return [];
+  const verseWords = splitIntoWords(language.fold(text));
+  const matches = (at: number, keys: string[]) => {
+    const { word, start } = verseWords[at];
+    return wordMatches(dictionary, words, keys, word, text, start);
+  };
   const ranges: TextRange[] = [];
-  for (const { word, start, end } of splitIntoWords(folded)) {
-    if (wordMatches(dictionary, words, keys, word, text, start)) {
+  for (let at = 0; at + perWord.length <= verseWords.length; at++) {
+    if (!perWord.every((keys, i) => matches(at + i, keys))) continue;
+    for (const { start, end } of verseWords.slice(at, at + perWord.length)) {
       ranges.push(language.toOriginalRange(text, { start, end }));
     }
+    at += perWord.length - 1;
   }
   return ranges;
 }
