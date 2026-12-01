@@ -618,7 +618,7 @@ describe('Search Overlay', () => {
       expect(input.dir).toBe('rtl');
     });
 
-    it('dims meanings for a phrase the dictionary does not have, and says why', () => {
+    it('dims meanings for a phrase with a word the dictionary does not know, and says why', () => {
       const container = render();
       const input = container.querySelector('#search-input') as HTMLInputElement;
       const option = (mode: string) =>
@@ -626,7 +626,7 @@ describe('Search Overlay', () => {
           `.term-row[data-open="true"] .term-mode-option[data-mode="${mode}"]`,
         )!;
 
-      input.value = 'וידבר יהוה';
+      input.value = 'וידבר קקקק';
       input.dispatchEvent(new Event('input', { bubbles: true }));
       expect(option('meanings').disabled).toBe(true);
       expect(option('meanings').title).not.toBe('');

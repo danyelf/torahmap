@@ -24,8 +24,8 @@ import {
   meaningRanges,
   meaningsData,
   meaningsMode,
+  meaningVerses,
   quotedMeaning,
-  selectedKeys,
   type MeaningsData,
 } from './meanings.ts';
 import { meaningSummary, narrowedForms, renderMeanings } from './meaningRows.ts';
@@ -44,19 +44,19 @@ function onlyParseDiffers(a: SearchData, b: SearchData): boolean {
 /** Meanings mode, as the search runs it. */
 const meanings: ExtraMode<MeaningsData, SearchData> = {
   ...meaningsMode,
-  build: (data) => meaningsData(dictionaryOf(data), data.parse),
-  itemsFor: ({ dictionary }, term) => versesFor(dictionary, selectedKeys(dictionary, term)),
+  build: (data) => meaningsData(dictionaryOf(data), textIndexOf(data), data.parse),
+  itemsFor: meaningVerses,
   ranges: ({ dictionary, parse }, term, { itemId, text, language }) =>
     language.id === HEBREW
       ? meaningRanges(dictionary, wordsOfVerse(parse, itemId, text), term, text, language)
       : [],
   quoted: quotedMeaning,
-  // Each word as typed, then which of its checked meanings this verse holds.
+  // The term as typed, then which of its checked meanings this verse holds.
   hoverNote({ dictionary }, term, itemId) {
     const here = chosenMeanings(dictionary, term)
       .filter((m) => versesFor(dictionary, m.keys).has(itemId))
       .map((m) => m.gloss);
-    return `${term.text} (${here.join(', ')})`;
+    return here.length > 0 ? `${term.text} (${here.join(', ')})` : term.text;
   },
   summary: ({ dictionary }, term) => meaningSummary(dictionary, term),
   shownAs: ({ dictionary }, term) => narrowedForms(dictionary, term),

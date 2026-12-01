@@ -78,7 +78,10 @@ export interface TermSearchSpec<D, X> {
   defaultMode?: MatchMode;
   /** As SearchTool's `filesNow`. */
   filesNow?(settings: TermSettings): readonly string[];
-  /** Whether going from `before` to `after` changes only what result rows quote, so they are quoted again in place. */
+  /**
+   * Whether going from `before` to `after` can change only what result rows quote, so while
+   * they find the same items the rows are quoted again in place.
+   */
   onlyQuotesChange?(before: D, after: D): boolean;
   /** What records the search, built from what it counts. */
   telemetry?(search: SearchCounts<D>): SearchTelemetry<TermSettings, D>;
@@ -214,6 +217,15 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   ): [SearchLanguage, SearchTerm[], TermMatcher] {
     const textLanguage = languages.find((l) => l.id === language) ?? languages[0];
     return [textLanguage, searchFor(data, settings).active, matcherOf(contextFor(data), item.id)];
+  }
+
+  // The same items, each matched by the same terms.
+  function sameFinds(a: Search, b: Search): boolean {
+    const termsOf = (s: Search, id: string) => s.matchingTerms.get(id)?.join() ?? '';
+    return (
+      a.results.length === b.results.length &&
+      a.results.every((r, i) => r.id === b.results[i].id && termsOf(a, r.id) === termsOf(b, r.id))
+    );
   }
 
   function searchFor(data: D, settings: TermSettings): Search {
@@ -514,7 +526,8 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
         settings === previous &&
         data &&
         previousData &&
-        spec.onlyQuotesChange?.(previousData, data)
+        spec.onlyQuotesChange?.(previousData, data) &&
+        sameFinds(searchFor(previousData, settings), searchFor(data, settings))
       ) {
         // Quote the list again in place, so the reader keeps their place in it.
         if (listed) {
