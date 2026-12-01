@@ -120,6 +120,20 @@ describe('where a term matches', () => {
     expect(find('כה נא')).toEqual([]);
   });
 
+  it('finds a substring across any run of separators', () => {
+    const find = (verse: string, term: string) => {
+      const haystack = folded(verse);
+      return matchRanges(haystack, folded(term), { mode: 'substring', language: hebrew() }).map(
+        ({ start, end }) => haystack.slice(start, end),
+      );
+    };
+    // Genesis 37:2 and 2:4
+    expect(find('אֵ֣לֶּה ׀ תֹּלְד֣וֹת יַעֲקֹ֗ב', 'אלה תלדות')).toEqual(['אלה   תלדות']);
+    expect(find('אֵ֣לֶּה תוֹלְד֧וֹת הַשָּׁמַ֛יִם', 'אלה ׀ תולדות')).toEqual(['אלה תולדות']);
+    expect(find('אֵ֣לֶּה תוֹלְד֧וֹת הַשָּׁמַ֛יִם', 'אלה ׀')).toEqual(['אלה ']);
+    expect(find('הָאֵ֣לֶּה תוֹלְד֧וֹת', 'לה תול')).toEqual(['לה תול']);
+  });
+
   it('takes the brackets around a written and a read form as word edges', () => {
     const find = (verse: string, term: string) => {
       const haystack = folded(verse);

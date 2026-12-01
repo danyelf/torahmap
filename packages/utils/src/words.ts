@@ -8,3 +8,8 @@ const LETTER = /[\p{L}\p{N}]/gu;
 export function isSearchableWord(text: string): boolean {
   return (text.match(LETTER)?.length ?? 0) >= 2;
 }
+
+/** `text` matched literally inside a regular expression: a reader's term can hold anything a regex reads. */
+export function escapeForRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
