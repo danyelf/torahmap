@@ -142,3 +142,9 @@
   color: #777;
   cursor: default;
 }
+
+/* Room for a four-digit count, so the "+ add" buttons line up. */
+.related-row .meaning-count {
+  min-width: 4ch;
+  text-align: right;
+}
