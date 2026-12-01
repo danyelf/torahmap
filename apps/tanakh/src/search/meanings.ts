@@ -241,7 +241,7 @@ export const meaningsMode: ExtraMode<MeaningsData> = {
   id: 'meanings',
   letter: 'm',
   label: 'forms',
-  unavailable: 'Forms mode needs every word to be in the dictionary',
+  unavailable: 'Needs every word to be in the dictionary',
   offered: (_term, language) => language.id === HEBREW,
   possible: (x, term) => meaningsPossible(x?.dictionary ?? null, term),
   isDefault: (_term, language) => language.id === HEBREW,

@@ -13,7 +13,6 @@ import { renderSearchControls, typeInSearch } from '../../helpers/searchOverlay'
 import type { VerseTexts } from '../../../src/verseTexts';
 import { meaningsFor } from '../../../src/search/dictionary';
 import { realSearchData } from '../../helpers/searchData';
-import { meaningsMode } from '../../../src/search/meanings.ts';
 
 // Real Hebrew, so the lexeme index has something to resolve.
 const texts: VerseTexts = {
@@ -196,7 +195,7 @@ describe('the Hebrew default', () => {
     const state = container
       .querySelectorAll<HTMLElement>('.term-row')[0]
       .querySelector('.term-state')!;
-    expect(state.textContent).toBe(`${meaningsMode.label} · all ${offered} meanings`);
+    expect(state.textContent).toBe(`forms · all ${offered} meanings`);
   });
 
   it('names the meanings once the row is narrowed', () => {
@@ -210,7 +209,7 @@ describe('the Hebrew default', () => {
     const state = container
       .querySelectorAll<HTMLElement>('.term-row')[0]
       .querySelector('.term-state')!;
-    expect(state.textContent).toBe(`${meaningsMode.label} · leafage`);
+    expect(state.textContent).toBe('forms · leafage');
   });
 
   it('leaves the mode bare when there is no choice of meaning to report', () => {
