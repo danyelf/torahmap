@@ -120,6 +120,33 @@ describe('where a term matches', () => {
     expect(find('כה נא')).toEqual([]);
   });
 
+  it('finds a phrase across a paseq or a bracket in substring mode too', () => {
+    const find = (verse: string, term: string) => {
+      const haystack = folded(verse);
+      return matchRanges(haystack, folded(term), { mode: 'substring', language: hebrew() }).map(
+        ({ start, end }) => haystack.slice(start, end),
+      );
+    };
+    // Genesis 37:2 and Numbers 23:13, as Sefaria prints them.
+    const GENESIS_37_2 = 'אֵ֣לֶּה ׀ תֹּלְד֣וֹת יַעֲקֹ֗ב יוֹסֵ֞ף';
+    const NUMBERS_23_13 = 'וַיֹּ֨אמֶר אֵלָ֜יו בָּלָ֗ק (לך) [לְכָה־]נָּ֨א אִתִּ֜י';
+    expect(find(GENESIS_37_2, 'אלה תלדות')).toEqual(['אלה   תלדות']);
+    expect(find(GENESIS_37_2, 'לה תלד')).toEqual(['לה   תלד']); // cut off mid-word
+    expect(find(GENESIS_37_2, 'אלה יעקב')).toEqual([]); // a word between
+    expect(find(NUMBERS_23_13, 'לכה נא')).toEqual(['לכה ]נא']);
+  });
+
+  it('keeps a break typed at either end of a substring', () => {
+    const haystack = folded('אֱלֹהִים אֶל־מֹשֶׁה');
+    const find = (term: string) =>
+      matchRanges(haystack, folded(term), { mode: 'substring', language: hebrew() }).map(
+        ({ start, end }) => haystack.slice(start, end),
+      );
+    expect(find('אל')).toHaveLength(2);
+    expect(find('אל־')).toEqual(['אל']); // not the start of אלהים
+    expect(find('־משה')).toEqual(['משה']);
+  });
+
   it('takes the brackets around a written and a read form as word edges', () => {
     const find = (verse: string, term: string) => {
       const haystack = folded(verse);

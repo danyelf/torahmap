@@ -446,6 +446,12 @@ export const STATES: State[] = [
     shown: ['#search-input', '#search-clear-all'],
   },
   {
+    // A substring phrase marked across the paseq between its words.
+    name: 'explore-search-substring-paseq',
+    link: `search=${encodeURIComponent('אלה תלדות')}&mode=s&verse=Genesis.37.2&zoom=1.6`,
+    shown: ['#popup'],
+  },
+  {
     // Verses hit by both terms are dots as big as their grown squares.
     name: 'explore-search-two-terms-dots',
     link: `search=${encodeURIComponent('אהרן,פרעה')}&zoom=0.9&x=2880&y=330`,

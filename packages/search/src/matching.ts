@@ -23,6 +23,7 @@ export function matchRanges(
   const { mode, language, limit = Infinity } = options;
   if (needle.length === 0 || limit <= 0) return [];
   if (mode === 'word') return language.wholeWords(haystack, needle, limit);
+  if (language.substrings) return language.substrings(haystack, needle, limit);
 
   const ranges: TextRange[] = [];
   let from = 0;
