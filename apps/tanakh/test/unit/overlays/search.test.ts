@@ -587,7 +587,7 @@ describe('Search Overlay', () => {
       // Only the open row shows its control; the other says what it is doing.
       const english = [...rows[0].querySelectorAll<HTMLElement>('.term-mode-option')];
       expect(english.map((o) => o.dataset.mode)).toEqual(['substring', 'word']);
-      expect(rows[1].querySelector('.term-state')!.textContent).toBe('meanings');
+      expect(rows[1].querySelector('.term-state')!.textContent).toBe('forms');
     });
 
     it('turns right to left on the very first Hebrew letter typed', () => {

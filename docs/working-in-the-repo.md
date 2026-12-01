@@ -4,8 +4,8 @@ What AGENTS.md leaves out because most tasks don't need it.
 
 ## Features in brief
 
-- How a search term is matched (substring, whole word, or meanings) belongs to that term. Meanings
-  mode resolves a written form to the dictionary words it can be.
+- How a search term is matched (substring, whole word, or forms) belongs to that term. Forms mode
+  (`meanings` in the code) resolves a written form to the dictionary words it can be.
 - Text Dating is written and tested but off the menu on purpose.
 - The stories are the Markdown files in `packages/stories/markdown/`, built into the page; each
   one's header sets its title, description, `order` and `draft`. The dev server hot-reloads them.
@@ -120,7 +120,7 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
     `@torahmap/shell/main.ts`.
   - `search` — a text's term search, `createTermSearch`: terms, matching through the languages a
     text gives it, results, marks and link. It knows no language but English, and the Tanakh's
-    meanings mode plugs into it as one extra mode.
+    forms mode plugs into it as one extra mode.
   - `hebrew` — Hebrew's letters, points and word breaks, and Hebrew as search reads it.
   - `telemetry` — which column of an event holds what, for the page that sends it and the Worker
     that writes it, and who can have the map, which its mode column records.

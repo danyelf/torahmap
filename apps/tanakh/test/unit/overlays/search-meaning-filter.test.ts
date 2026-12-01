@@ -195,7 +195,7 @@ describe('the Hebrew default', () => {
     const state = container
       .querySelectorAll<HTMLElement>('.term-row')[0]
       .querySelector('.term-state')!;
-    expect(state.textContent).toBe(`meanings · all ${offered} meanings`);
+    expect(state.textContent).toBe(`forms · all ${offered} meanings`);
   });
 
   it('names the meanings once the row is narrowed', () => {
@@ -209,7 +209,7 @@ describe('the Hebrew default', () => {
     const state = container
       .querySelectorAll<HTMLElement>('.term-row')[0]
       .querySelector('.term-state')!;
-    expect(state.textContent).toBe('meanings · leafage');
+    expect(state.textContent).toBe('forms · leafage');
   });
 
   it('leaves the mode bare when there is no choice of meaning to report', () => {

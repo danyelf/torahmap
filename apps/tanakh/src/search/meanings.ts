@@ -240,8 +240,8 @@ export function meaningVerses(
 export const meaningsMode: ExtraMode<MeaningsData> = {
   id: 'meanings',
   letter: 'm',
-  label: 'meanings',
-  unavailable: 'Meanings mode needs every word to be in the dictionary',
+  label: 'forms',
+  unavailable: 'Needs every word to be in the dictionary',
   offered: (_term, language) => language.id === HEBREW,
   possible: (x, term) => meaningsPossible(x?.dictionary ?? null, term),
   isDefault: (_term, language) => language.id === HEBREW,
