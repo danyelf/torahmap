@@ -380,6 +380,18 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    // Leviticus 7:38 ends its chapter: no lines grow from 8:1, a stock line after its echoes.
+    name: 'explore-echoes-chapter-end',
+    link: 'overlay=echoes&zoom=0.6&verse=Leviticus.7.38',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
+    // Isaiah 2:4 pinned: Isaiah 2:3 and Micah 4:2, a parallel two verses long, still grow.
+    name: 'explore-echoes-two-verse-parallel',
+    link: 'overlay=echoes&zoom=0.6&verse=Isaiah.2.4',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     // I Kings 22:42 pinned, the pointer on II Kings 12:2 in the list: the popup shows the two.
     name: 'explore-echoes-compare-hover',
     link: 'overlay=echoes&zoom=1.2&verse=I.Kings.22.42',

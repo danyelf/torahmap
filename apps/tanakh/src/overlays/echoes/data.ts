@@ -48,6 +48,11 @@ export function echoesAt(
 // reaches the end of II Kings 25; 8 adds little more.
 const RUN_GAP = 5;
 
+// A run that adds only one pair to an echo, on either side, keeps it only if the pair shares this
+// many words: a stock line such as "וידבר יהוה אל משה לאמר" follows many verses, as Leviticus 7:38
+// steps onto 8:1. At a shared phrase of this many words or more, every single step is kept.
+const SINGLE_STEP_WORDS = 8;
+
 /**
  * The run of parallel verses that `position`'s echoes belong to: from each echo, verse after verse
  * on both sides, as long as each next verse shares a run of at least `words` words with a verse
@@ -55,15 +60,16 @@ const RUN_GAP = 5;
  * `position`; empty for a verse without echoes.
  */
 export function echoRun(file: EchoesFile, position: number, words: number): [number, number][] {
-  const shares = (a: number, b: number) => echoesAt(file, a, words).some(([other]) => other === b);
-  // The next pair after (a, b) in direction `dir`, nearest first.
-  const next = (a: number, b: number, dir: 1 | -1): [number, number] | null => {
+  const sharedWords = (a: number, b: number) =>
+    echoesAt(file, a, words).find(([other]) => other === b)?.[1];
+  // The next pair after (a, b) in direction `dir`, nearest first, with the words the two share.
+  const next = (a: number, b: number, dir: 1 | -1): [number, number, number] | null => {
     for (let reach = 2; reach <= 2 * (RUN_GAP + 1); reach++) {
       for (let da = 1; da <= RUN_GAP + 1; da++) {
         const db = reach - da;
-        if (db >= 1 && db <= RUN_GAP + 1 && shares(a + dir * da, b + dir * db)) {
-          return [a + dir * da, b + dir * db];
-        }
+        if (db < 1 || db > RUN_GAP + 1) continue;
+        const shared = sharedWords(a + dir * da, b + dir * db);
+        if (shared !== undefined) return [a + dir * da, b + dir * db, shared];
       }
     }
     return null;
@@ -71,13 +77,17 @@ export function echoRun(file: EchoesFile, position: number, words: number): [num
   const run = new Map<string, [number, number]>();
   for (const [echo] of echoesAt(file, position, words)) {
     run.set(`${position} ${echo}`, [position, echo]);
+    const steps: [number, number, number][] = [];
     for (const dir of [1, -1] as const) {
-      let pair = next(position, echo, dir);
-      while (pair && !run.has(`${pair[0]} ${pair[1]}`)) {
-        run.set(`${pair[0]} ${pair[1]}`, pair);
-        pair = next(pair[0], pair[1], dir);
+      let step = next(position, echo, dir);
+      while (step) {
+        steps.push(step);
+        if (run.has(`${step[0]} ${step[1]}`)) break;
+        step = next(step[0], step[1], dir);
       }
     }
+    if (steps.length === 1 && steps[0][2] < SINGLE_STEP_WORDS) continue;
+    for (const [a, b] of steps) run.set(`${a} ${b}`, [a, b]);
   }
   return [...run.values()];
 }

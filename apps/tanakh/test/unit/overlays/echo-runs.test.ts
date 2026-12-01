@@ -27,10 +27,12 @@ describe('the run of parallel verses an echo belongs to', () => {
     const file = fileOf([
       [10, 50],
       [11, 51],
+      [12, 52],
     ]);
     expect(sorted(echoRun(file, 51, 5))).toEqual([
       [50, 10],
       [51, 11],
+      [52, 12],
     ]);
   });
 
@@ -38,13 +40,37 @@ describe('the run of parallel verses an echo belongs to', () => {
     const file = fileOf([
       [10, 50],
       [14, 54],
+      [15, 55],
       [30, 70],
     ]);
     expect(sorted(echoRun(file, 10, 5))).toEqual([
       [10, 50],
       [14, 54],
+      [15, 55],
     ]);
     expect(echoRun(file, 30, 5)).toEqual([[30, 70]]);
+  });
+
+  it('drops a single step on a short phrase, as a stock line after the echo', () => {
+    const file = fileOf([
+      [10, 50],
+      [11, 51],
+    ]);
+    expect(echoRun(file, 10, 5)).toEqual([[10, 50]]);
+  });
+
+  it('keeps a single step on a long phrase', () => {
+    const file = fileOf(
+      [
+        [10, 50],
+        [11, 51],
+      ],
+      8,
+    );
+    expect(sorted(echoRun(file, 10, 5))).toEqual([
+      [10, 50],
+      [11, 51],
+    ]);
   });
 
   it('keeps to echoes of at least the words asked for', () => {
