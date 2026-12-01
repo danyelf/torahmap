@@ -84,7 +84,7 @@ import {
 } from './analytics.ts';
 import { linkKind, linkNamesAView, type LinkKeys, type UrlState } from '@torahmap/link';
 import { parseUrlState, updateUrl, subscribeToHistory, applyingExternalState } from './urlState.ts';
-import { resolveViewState, cameraForView, opensFolded, type ViewState } from './viewState.ts';
+import { resolveViewState, cameraForView, opensFolded, applyViewState } from './viewState.ts';
 import { tabTitle } from './tabTitle.ts';
 import { linkForScreen, pushes } from './linkForScreen.ts';
 import { getSidebarElements, placePopup, updateSidebar } from './sidebar.ts';
@@ -1941,40 +1941,31 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
       { ...initialCamera, zoom: zoomRange.start },
       (id) => getOverlay(id) !== undefined,
     );
-    applyingExternalState(() => applyViewState(next));
+    applyingExternalState(() =>
+      applyViewState(next, {
+        foldStory(open, blank) {
+          handOver(readerTakesOver(storyColumn.position()), 'fold');
+          // Only for a story exit: a phone opens with no panel shown, so
+          // applyFrame's own tracking of the open panel can't see it land here.
+          // Any other link change (Back/Forward while already exploring) must
+          // leave frontTool at whatever the reader last chose from the legend.
+          if (frame.mode === 'story') frontTool = open;
+          closeStory(landingFrame(phone, open, blank));
+        },
+        find: (id) => squares.find(id),
+        pin: setPin,
+        moveCamera(to, item) {
+          cancelCameraGlide();
+          Object.assign(camera, cameraForView(to, item, mapFocus(), mapViewport()));
+        },
+        setTools: (view) => setTools(fromLink(view, tools, textTools), 'outside'),
+        showPin,
+        openStory: (story, stop) => openStory('cut', 'link', story, stop),
+      }),
+    );
     // The link moved the camera, not the reader.
     markViewSettled();
     showTitle(source);
-  }
-
-  /**
-   * Replace the whole view with `next`, in an order where each step can rely on
-   * the one before: settings before the controls that draw them, the square
-   * before the camera that centers on it.
-   */
-  function applyViewState(next: ViewState): void {
-    if (next.mode === 'explore') {
-      handOver(readerTakesOver(storyColumn.position()), 'fold');
-      const open = next.searchParams.search ? 'search' : 'overlay';
-      // Only for a story exit: a phone opens with no panel shown, so
-      // applyFrame's own tracking of the open panel can't see it land here.
-      // Any other link change (Back/Forward while already exploring) must
-      // leave frontTool at whatever the reader last chose from the legend.
-      if (frame.mode === 'story') frontTool = open;
-      closeStory(landingFrame(phone, open, open === 'overlay' && next.overlay === NO_OVERLAY));
-    }
-
-    const item = next.square ? squares.find(next.square) : null;
-    setPin(item);
-    cancelCameraGlide();
-    Object.assign(camera, cameraForView(next.camera, item, mapFocus(), mapViewport()));
-
-    setTools(fromLink(next, tools, textTools), 'outside');
-    if (!item) showPin();
-
-    if (next.mode === 'story') {
-      openStory('cut', 'link', next.story, next.stop);
-    }
   }
 
   const link = parseUrlState(source.link);

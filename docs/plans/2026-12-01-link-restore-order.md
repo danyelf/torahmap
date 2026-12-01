@@ -2,7 +2,7 @@
 
 **Issue:** #201
 **Date:** 2026-12-01
-**Status:** Design, awaiting review.
+**Status:** Built as approach A, tests check the order of calls.
 
 ## Problem
 

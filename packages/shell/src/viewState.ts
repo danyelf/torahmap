@@ -6,7 +6,7 @@ import {
   type Viewport,
 } from '@torahmap/engine';
 import { linkKind, type OverlayParams, type UrlParamValues, type UrlState } from '@torahmap/link';
-import type { Frame } from './frame.ts';
+import type { Frame, FrontTool } from './frame.ts';
 import { NO_OVERLAY } from './overlays/types.ts';
 
 /**
@@ -75,4 +75,38 @@ export function cameraForView(
 ): Camera {
   if (!item) return { ...camera };
   return { ...centerForFocus(item, camera.zoom, focus, viewport), zoom: camera.zoom };
+}
+
+/** What restoring a view does to the page, supplied by the app that holds it. */
+export interface RestoreSteps<I> {
+  /** Fold the story and hand the map to the reader. `blank`: no overlay to show in its panel. */
+  foldStory(open: FrontTool, blank: boolean): void;
+  find(id: string): I | null;
+  pin(item: I | null): void;
+  moveCamera(camera: Camera, item: I | null): void;
+  setTools(view: ViewState): void;
+  /** Show the popup for nothing pinned. */
+  showPin(): void;
+  openStory(story: string | null, stop: string | null): void;
+}
+
+/**
+ * Replace the whole view with `next`. Setting the tools paints the map only
+ * once the reader holds it, and redraws the popup from the pin at the camera's
+ * final place. A story opens last, so the link's tools do not overwrite its stop's.
+ */
+export function applyViewState<I>(next: ViewState, steps: RestoreSteps<I>): void {
+  if (next.mode === 'explore') {
+    const open = next.searchParams.search ? 'search' : 'overlay';
+    steps.foldStory(open, open === 'overlay' && next.overlay === NO_OVERLAY);
+  }
+
+  const item = next.square ? steps.find(next.square) : null;
+  steps.pin(item);
+  steps.moveCamera(next.camera, item);
+
+  steps.setTools(next);
+  if (!item) steps.showPin();
+
+  if (next.mode === 'story') steps.openStory(next.story, next.stop);
 }
