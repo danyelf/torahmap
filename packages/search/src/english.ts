@@ -1,7 +1,11 @@
 import { ENGLISH } from '@torahmap/shell/language.ts';
 import type { TextRange } from '@torahmap/utils';
 import type { SearchLanguage } from './language.ts';
-import { escapeForRegex } from './matching.ts';
+
+/** A term is text a reader typed, so it can hold anything a regex reads. */
+function escapeForRegex(term: string): string {
+  return term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 /** The letters beyond a–z in the shipped English, as `scripts/search/english-letters-report.ts` finds them. */
 export const ENGLISH_LETTERS = 'ḥḤéÉçÇïÏàÀĥĤ';

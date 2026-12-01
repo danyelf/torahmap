@@ -136,6 +136,17 @@ describe('where a term matches', () => {
     expect(find(NUMBERS_23_13, 'לכה נא')).toEqual(['לכה ]נא']);
   });
 
+  it('keeps a break typed at either end of a substring', () => {
+    const haystack = folded('אֱלֹהִים אֶל־מֹשֶׁה');
+    const find = (term: string) =>
+      matchRanges(haystack, folded(term), { mode: 'substring', language: hebrew() }).map(
+        ({ start, end }) => haystack.slice(start, end),
+      );
+    expect(find('אל')).toHaveLength(2);
+    expect(find('אל־')).toEqual(['אל']); // not the start of אלהים
+    expect(find('־משה')).toEqual(['משה']);
+  });
+
   it('takes the brackets around a written and a read form as word edges', () => {
     const find = (verse: string, term: string) => {
       const haystack = folded(verse);

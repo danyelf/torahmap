@@ -16,4 +16,6 @@ export interface SearchLanguage {
   toOriginalRange(text: string, folded: TextRange): TextRange;
   /** Each stretch of folded `haystack` where folded `needle` stands as whole words. */
   wholeWords(haystack: string, needle: string, limit: number): TextRange[];
+  /** Each stretch of folded `haystack` where folded `needle` stands, inside words or not. Without it, the needle as written. */
+  substrings?(haystack: string, needle: string, limit: number): TextRange[];
 }
