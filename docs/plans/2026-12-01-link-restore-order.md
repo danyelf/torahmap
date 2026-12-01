@@ -58,8 +58,6 @@ change.
 - Tests in `test/view-state-restore.test.ts`, with steps that record what was called and with what.
   One test for each kind of link:
   - a view link from the story: fold, pin, camera, tools, in that order;
-  - a view link while already exploring (Back or Forward): the same, and the story is still folded
-    the same way, as today;
   - a link with a search opens the search panel, one without opens the overlay panel;
   - a link with no verse clears the pin and shows the empty popup after the tools are set;
   - a stop link: pin, camera, tools, then the story opens at its stop, last.
