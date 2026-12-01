@@ -446,6 +446,7 @@ describe('Echoes overlay', () => {
         pos,
         'heb',
         '',
+        '',
       ];
       const parsed: EchoesData = {
         ...data,

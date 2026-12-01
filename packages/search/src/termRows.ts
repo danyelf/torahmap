@@ -352,7 +352,9 @@ export function mountTermRows<X>(
 
     const body = row.querySelector<HTMLElement>('.term-body')!;
     renderModeControl(body, term);
-    extra?.renderBody?.(body, term, modeOf(term) === extra.id, x, (change) => host.edit(change));
+    extra?.renderBody?.(body, term, host.terms(), modeOf(term) === extra.id, x, (change) =>
+      host.edit(change),
+    );
   }
 
   function onTermKey(e: KeyboardEvent, id: string, input: HTMLInputElement): void {

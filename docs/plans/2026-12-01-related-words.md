@@ -2,7 +2,7 @@
 
 **Issue:** #596
 **Date:** 2026-12-01
-**Status:** Design, waiting on Danyel.
+**Status:** Approved 2026-12-01 (A with data 1, no clicked-word menu yet); built on this branch.
 
 ## The question
 
@@ -11,7 +11,7 @@ in all their spellings. It does not lead a reader on to the other words built fr
 such as מַמְלָכָה "kingdom". The issue asks whether the word data already holds those links.
 
 It holds some of them. BHSA, the database the search index is built from, records a derivational
-root for 1,359 of its 9,230 dictionary words. The generator used to copy it into `lexicon.json`;
+root for 1,357 of its 9,230 dictionary words. The generator used to copy it into `lexicon.json`;
 #138 dropped it because nothing read it. It is still in BHSA on disk.
 
 BHSA records a root only where it differs from the word's own dictionary spelling. מַמְלָכָה has
@@ -27,9 +27,9 @@ The spelling keeps BHSA's marks that tell homographs apart, so מלך "counsel" 
 
 From `scripts/search/related-words-report.py`:
 
-- 1,041 families of two or more words, holding 2,827 dictionary words. Their words make up 147,310
+- 1,040 families of two or more words, holding 2,825 dictionary words. Their words make up 147,306
   of the 426,590 words of the Tanakh.
-- Most families are small: 655 have two words, 198 three, 97 four, and the largest has ten.
+- Most families are small: 654 have two words, 198 three, 97 four, and the largest has ten.
 
 Where a family exists it reads right:
 
@@ -115,8 +115,16 @@ Approach A with data 1, unless Danyel picks otherwise.
 - A derivations dictionary (3), until the gaps are seen to matter.
 - Talmud search: its dictionary is not BHSA.
 
-## Left to the builder
+## As built
 
-- How a word already in the search shows in the list (greyed out, or "added" in place of "+ add").
-- Whether proper names sort with the other words or after them.
-- A long list (the largest family is ten words) may want a cap with "more".
+- The list is closed under a "Same root: N words" line until the reader opens it, because Danyel
+  was worried about its length. It is short: 654 of the 1,040 families have two words, so most
+  lists hold one other word, and one root lists at most nine. A spelling that could be several
+  words lists the families of all its checked meanings together.
+- A word already in the search shows "added" in place of "+ add"; with no colors left, "+ add" is
+  disabled.
+- Proper names sort with the other words, by verse count.
+- No About panel line: its Controls table is shared by every site and lists none of the search
+  row's own buttons.
+- The rule joins words that share only a homograph mark: מֹלֶךְ Moloch and מלך "counsel" both carry
+  BHSA's MLK=, so each lists the other.

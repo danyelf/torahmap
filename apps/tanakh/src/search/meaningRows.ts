@@ -1,15 +1,18 @@
 // The meanings of the open row's term, as checkboxes beneath its mode control,
 // and what a collapsed row says about them.
 import './meanings.css';
-import type { SearchTerm } from '@torahmap/search';
+import { canAddTerm, type SearchTerm } from '@torahmap/search';
 import type { Dictionary, LexemeLanguage } from './search.ts';
-import type { Meaning } from './dictionary.ts';
+import { relatedMeanings, type Meaning } from './dictionary.ts';
 import {
+  addRelated,
   chosenAmong,
   chosenMeanings,
   isNarrowed,
+  isSearched,
   meaningsOf,
   onlyMeaning,
+  selectedKeys,
   toggleMeaning,
 } from './meanings.ts';
 
@@ -59,16 +62,7 @@ function buildMeaningRow(
   });
   row.appendChild(box);
 
-  for (const [cls, text] of [
-    ['meaning-form', meaning.form],
-    ['meaning-tag', meaningTag(meaning.pos, meaning.language)],
-    ['meaning-gloss', meaning.gloss],
-  ] as const) {
-    const span = document.createElement('span');
-    span.className = cls;
-    span.textContent = text;
-    row.appendChild(span);
-  }
+  appendWord(row, meaning);
 
   // The legend's isolate gesture, on its own target so it is not competing
   // with the checkbox for what a click means.
@@ -85,12 +79,29 @@ function buildMeaningRow(
   });
   row.appendChild(only);
 
+  appendCount(row, meaning);
+  return row;
+}
+
+/** A meaning's pointed form, part of speech and gloss. */
+function appendWord(row: HTMLElement, meaning: Meaning): void {
+  for (const [cls, text] of [
+    ['meaning-form', meaning.form],
+    ['meaning-tag', meaningTag(meaning.pos, meaning.language)],
+    ['meaning-gloss', meaning.gloss],
+  ] as const) {
+    const span = document.createElement('span');
+    span.className = cls;
+    span.textContent = text;
+    row.appendChild(span);
+  }
+}
+
+function appendCount(row: HTMLElement, meaning: Meaning): void {
   const count = document.createElement('span');
   count.className = 'meaning-count';
   count.textContent = String(meaning.verseCount);
   row.appendChild(count);
-
-  return row;
 }
 
 /**
@@ -124,7 +135,7 @@ export function renderMeanings(
       for (const meaning of rows) {
         list.appendChild(buildMeaningRow(term, meaning, dictionary, edit));
       }
-      body.appendChild(list);
+      body.insertBefore(list, body.querySelector('.term-related'));
     }
   }
 
@@ -144,6 +155,80 @@ export function renderMeanings(
     box.title = locked ? 'The last meaning cannot be unchecked' : '';
   });
 }
+
+/**
+ * The other words of the root, below the meanings: closed until the reader opens it, then a row
+ * for each with "+ add", which puts it in the search as a term of its own.
+ */
+export function renderRelated(
+  body: HTMLElement,
+  term: SearchTerm,
+  terms: readonly SearchTerm[],
+  inMeaningsMode: boolean,
+  dictionary: Dictionary | null,
+  edit: Edit,
+): void {
+  const related =
+    inMeaningsMode && dictionary ? relatedMeanings(dictionary, selectedKeys(dictionary, term)) : [];
+  const signature = related.map((m) => m.keys[0]).join(',');
+
+  if (body.dataset.related !== signature) {
+    body.dataset.related = signature;
+    body.querySelector('.term-related')?.remove();
+    if (signature && dictionary) body.appendChild(buildRelated(related, dictionary, edit));
+  }
+  if (!signature || !dictionary) return;
+
+  const full = !canAddTerm({ terms: [...terms] });
+  body.querySelectorAll<HTMLButtonElement>('.related-add').forEach((button, i) => {
+    const searched = isSearched(dictionary, terms, related[i]);
+    button.textContent = searched ? 'added' : '+ add';
+    button.disabled = searched || full;
+    button.title = searched ? '' : full ? 'No colors left' : `Search for ${related[i].gloss} too`;
+  });
+}
+
+function buildRelated(related: Meaning[], dictionary: Dictionary, edit: Edit): HTMLElement {
+  const section = document.createElement('div');
+  section.className = 'term-related';
+
+  const list = document.createElement('div');
+  list.className = 'related-list';
+  list.id = `related-${relatedLists++}`;
+  list.hidden = true;
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'related-toggle';
+  toggle.textContent = `Same root: ${related.length} ${related.length === 1 ? 'word' : 'words'}`;
+  toggle.setAttribute('aria-controls', list.id);
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.addEventListener('click', () => {
+    list.hidden = !list.hidden;
+    toggle.setAttribute('aria-expanded', String(!list.hidden));
+    // On a phone the list opens below the sheet's edge.
+    if (!list.hidden) list.scrollIntoView?.({ block: 'nearest' });
+  });
+
+  for (const meaning of related) {
+    const row = document.createElement('div');
+    row.className = 'related-row';
+    appendWord(row, meaning);
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'related-add';
+    add.addEventListener('click', () => edit((terms) => addRelated(dictionary, terms, meaning)));
+    row.appendChild(add);
+    appendCount(row, meaning);
+    list.appendChild(row);
+  }
+
+  section.append(toggle, list);
+  return section;
+}
+
+/** Numbers each list, so its toggle can name it. */
+let relatedLists = 0;
 
 /**
  * What a collapsed row in meanings mode says after the mode: how many meanings

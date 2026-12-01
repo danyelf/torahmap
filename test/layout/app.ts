@@ -446,6 +446,27 @@ export const STATES: State[] = [
     shown: ['#search-input', '#search-clear-all'],
   },
   {
+    // The other words of ממלכה's root, listed under it.
+    name: 'explore-search-related',
+    link: `search=${encodeURIComponent('ממלכה')}`,
+    then: async (page) => {
+      await viaMenu(page, 'search');
+      await page.locator('.related-toggle').click();
+    },
+    shown: ['.related-list'],
+  },
+  {
+    // One of them added as a term of its own.
+    name: 'explore-search-related-added',
+    link: `search=${encodeURIComponent('ממלכה')}`,
+    then: async (page) => {
+      await viaMenu(page, 'search');
+      await page.locator('.related-toggle').click();
+      await page.locator('.related-row', { hasText: 'king' }).first().locator('button').click();
+    },
+    shown: ['.related-list', '#map-legend'],
+  },
+  {
     // A substring phrase marked across the paseq between its words.
     name: 'explore-search-substring-paseq',
     link: `search=${encodeURIComponent('אלה תלדות')}&mode=s&verse=Genesis.37.2&zoom=1.6`,

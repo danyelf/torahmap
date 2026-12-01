@@ -240,6 +240,23 @@ export function spellingFor(
   return ids.map((id) => printedSpelling(dictionary, id)).find(Boolean) ?? null;
 }
 
+/**
+ * The other words sharing a root with any of these meanings, most verses first.
+ *
+ * BHSA's roots leave out many derived nouns (מִשְׁפָּט is not with שׁפט), so a
+ * list can be short of the words a reader expects.
+ */
+export function relatedMeanings(dictionary: Dictionary, keys: readonly string[]): Meaning[] {
+  const own = lexemesForKeys(dictionary, keys);
+  const related = new Set<LexemeId>();
+  for (const id of own) {
+    for (const other of dictionary.rootToLexemes.get(dictionary.roots[id]) ?? []) {
+      if (!own.has(other)) related.add(other);
+    }
+  }
+  return rowsFor(dictionary, [...related]).sort((a, b) => b.verseCount - a.verseCount);
+}
+
 /** The verses carrying any of these meanings. */
 export function versesFor(dictionary: Dictionary, keys: string[]): Set<string> {
   return searchByLexemes(dictionary, [...lexemesForKeys(dictionary, keys)]);

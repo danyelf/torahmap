@@ -48,6 +48,10 @@ export interface Dictionary {
   lexemes: Lexeme[];
   /** Each lexeme's commonest spelling, as printed. Parallel to `lexemes`. */
   printedSpellings: string[];
+  /** Root and language -> the lexemes sharing that root, for roots more than one word shares. */
+  rootToLexemes: Map<string, LexemeId[]>;
+  /** Each lexeme's key in `rootToLexemes`, or empty. Parallel to `lexemes`. */
+  roots: string[];
   formToLexemes: FormsFile;
   verseToLexemes: VerseLexemesFile;
   /** Lexeme -> the verses it occurs in: a meanings search is one lookup per lexeme. */
@@ -74,6 +78,8 @@ type LexemeRow = [
   pos: string,
   language: LexemeLanguage,
   printed: string,
+  // Empty where no other word of its language shares it.
+  root: string,
 ];
 
 export interface LexiconFile {
@@ -108,13 +114,17 @@ function dictionaryFrom(
 ): Dictionary {
   const lexemes: Lexeme[] = [];
   const printedSpellings: string[] = [];
-  for (const [id, form, gloss, pos, language, printed] of lexicon.lexemes) {
+  const roots: string[] = [];
+  for (const [id, form, gloss, pos, language, printed, root] of lexicon.lexemes) {
     lexemes.push({ id, form, gloss, pos, language });
     printedSpellings.push(printed);
+    roots.push(root ? `${root}@${language}` : '');
   }
   return {
     lexemes,
     printedSpellings,
+    roots,
+    rootToLexemes: groupBy(roots),
     formToLexemes: forms,
     verseToLexemes: verseLexemes,
     lexemeToVerses: buildVerseIndex(verseLexemes),
@@ -149,17 +159,18 @@ function buildVerseIndex(verseLexemes: Record<string, LexemeId[]>): Map<LexemeId
  * alone in the text.
  */
 function buildSpellingIndex(spellings: string[]): Map<string, LexemeId[]> {
+  return groupBy(spellings);
+}
+
+/** Each non-empty value -> the lexemes holding it. */
+function groupBy(values: string[]): Map<string, LexemeId[]> {
   const index = new Map<string, LexemeId[]>();
-  for (let id = 0; id < spellings.length; id++) {
-    const spelling = spellings[id];
-    if (!spelling) continue;
-    let list = index.get(spelling);
-    if (!list) {
-      list = [];
-      index.set(spelling, list);
-    }
-    list.push(id);
-  }
+  values.forEach((value, id) => {
+    if (!value) return;
+    const list = index.get(value);
+    if (list) list.push(id);
+    else index.set(value, [id]);
+  });
   return index;
 }
 

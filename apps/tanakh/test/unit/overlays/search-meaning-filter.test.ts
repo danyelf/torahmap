@@ -76,7 +76,9 @@ describe('the meaning list', () => {
     type(container, 'עלה');
 
     const expected = meaningsFor(dictionary, 'עלה');
-    const tags = [...container.querySelectorAll('.meaning-tag')].map((t) => t.textContent);
+    const tags = [...container.querySelectorAll('.term-meanings .meaning-tag')].map(
+      (t) => t.textContent,
+    );
 
     expect(tags).toHaveLength(expected.length);
     expect(expected.some((m) => m.language === 'arc')).toBe(true);
@@ -405,5 +407,43 @@ describe('the Matches line', () => {
     row.querySelector<HTMLButtonElement>('.meaning-only')!.click();
 
     expect(searchOverlay.getHoverInfo(verses[1])).toBe('Matches: עלה (burnt-offering)');
+  });
+});
+
+describe('words of the same root', () => {
+  const related = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>('.term-row[data-open="true"] .term-related');
+  const relatedRow = (container: HTMLElement, gloss: string) =>
+    [...container.querySelectorAll('.related-row')].find(
+      (r) => r.querySelector('.meaning-gloss')?.textContent === gloss,
+    )!;
+
+  it('stays closed until the reader opens it', () => {
+    const container = render();
+    type(container, 'ממלכה');
+
+    const list = related(container)!.querySelector<HTMLElement>('.related-list')!;
+    expect(list.hidden).toBe(true);
+    related(container)!.querySelector<HTMLButtonElement>('.related-toggle')!.click();
+    expect(list.hidden).toBe(false);
+  });
+
+  it('adds a word as a term of its own and keeps the row open', () => {
+    const container = render();
+    type(container, 'ממלכה');
+    related(container)!.querySelector<HTMLButtonElement>('.related-toggle')!.click();
+
+    relatedRow(container, 'king').querySelector<HTMLButtonElement>('.related-add')!.click();
+
+    const { terms } = searchOverlay.settings;
+    expect(terms.map((t) => t.text)).toEqual(['ממלכה', 'מלך']);
+    expect(related(container)).not.toBeNull();
+    expect(relatedRow(container, 'king').querySelector('button')!.disabled).toBe(true);
+  });
+
+  it('is absent for a word with no family', () => {
+    const container = render();
+    type(container, 'ארץ');
+    expect(related(container)).toBeNull();
   });
 });
