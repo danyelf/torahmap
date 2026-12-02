@@ -2,7 +2,7 @@
 
 **Issue:** #713
 **Date:** 2026-12-02
-**Status:** Design, waiting on Danyel. Option A chosen; three questions open.
+**Status:** Design, waiting on Danyel. Option A chosen, with the pairs below let through; one question open (ה after ב, כ, ל).
 
 ## The problem
 
@@ -20,8 +20,8 @@ by `hebrew({ prefixes: 'דולבכשמה' })` in `apps/talmud/src/search.ts`). S
 The letters stack only in a fixed order:
 
 - ו comes first, if at all.
-- ב, כ, ל and מ ("in, like, to, from") are mostly not followed by another of themselves (see
-  "Words A loses" for the few that are). They may be followed by ש or ד ("that"): כשהוא "when
+- ב, כ, ל and מ ("in, like, to, from") are not followed by another of themselves, except the
+  pairs מב, מל, מכ, בכ, כב and כל that directions and measures use (מבחוץ, מלמעלה, בכזית, כלאחר). They may be followed by ש or ד ("that"): כשהוא "when
   he", מדרבי "from what Rabbi…", and Aramaic לכדתניא "for what is taught", where ל and כ lead
   into ד. Each may also be the last prefix: מכאן, ממקום, ומבית.
 - ש and ד may be followed by ב, כ, ל, מ or ה: שבתורה "that is in the Torah", דכתיב "as it is
@@ -29,7 +29,7 @@ The letters stack only in a fixed order:
 - ה "the" comes last. After ב, כ and ל the written text drops it (בבית, not בהבית), so it follows
   only ו, ש, ד, מ, or stands alone.
 
-As a pattern over the run of letters in front of the word: `ו?(?:[בלמ]?כ?[שד])*(?:[בכלמ]|מ?ה)?`.
+As a pattern over the run of letters in front of the word: `ו?(?:[בלמ]?כ?[שד])*(?:מ[בכל]|בכ|כ[בל]|[בכלמ]|מ?ה)?`.
 
 ## Measured on the Talmud text
 
@@ -66,6 +66,11 @@ pattern now lets מ be the last prefix, like ב, כ and ל.
 one", where the word itself is ההוא or ההיא; a search for ההוא still finds them, a search for הוא
 does not. Open: refuse these, or allow ה after ב, כ, ל.
 
+This refuses only ה as a prefix. A word that itself starts with ה is still found after ב, כ or
+ל: a search for הלכה finds בהלכה (30) and כהלכה (5), and ההוא finds לההוא. Allowing ה after
+ב, כ, ל would let הוא find לההוא and בההוא (about 290), at the cost of about 5,000 wrong readings: בהמה "animal" as ב + ה + מה (1,092), להלן "below" as ל + ה + לן (521), בהדי "with"
+as ב + ה + די (316).
+
 **Two of ב, כ, ל, מ together.** The rule says these do not stack, but a few phrases do, nearly all
 directions and measures:
 
@@ -79,8 +84,10 @@ directions and measures:
 | כל | כלאחר 36, כלפנים 27, כלמטה 24, כלחוץ 17, כלמעלה 15 | כלים 329, כלפי 122 |
 
 About 1,200 real occurrences against about 7,700 wrong readings in the same runs; letting these
-runs through would make a search for ים find כלים and רך find מברך. Under A, a search for חוץ
-does not find מבחוץ, though it finds בחוץ and לחוץ. Open: leave these out, or let them through.
+runs through would make a search for ים find כלים and רך find מברך. 
+
+**Decided: let them through.** The pattern above allows these six pairs as the last prefixes, so
+a search for חוץ finds מבחוץ, and ים finds כלים.
 
 Nothing else turned up: the other refused runs (במ, למ, בב, לב, בל, כמ, ממ, לו, הו, כו, הב, הכ
 and so on) are words that begin with those letters, such as במקום read as במ + קום or לומר as
@@ -106,7 +113,7 @@ rules for every vowel a prefix can take. Far more work for the cases that remain
 
 A single prefix letter is still ambiguous without a dictionary: כיפה ("dome", 14 times) still
 matches יפה as כ + יפה "like the beautiful", and דכיפה likewise. No rule over letters alone can
-tell these apart; only C or a Talmud dictionary could.
+tell these apart; only C or a Talmud dictionary could. Decided: leave it.
 
 ## The change, under A
 

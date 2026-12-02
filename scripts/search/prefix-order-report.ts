@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs';
 
 const MIN = 5;
 const PREFIX = /^[דולבכשמה]+$/;
-const rule = new RegExp(`^(?:${process.argv[2] ?? 'ו?(?:[בלמ]?כ?[שד])*(?:[בכל]|מ?ה)?'})$`);
+const rule = new RegExp(
+  `^(?:${process.argv[2] ?? 'ו?(?:[בלמ]?כ?[שד])*(?:מ[בכל]|בכ|כ[בל]|[בכלמ]|מ?ה)?'})$`,
+);
 
 const text = JSON.parse(readFileSync('public/data/talmud/search.json', 'utf8'));
 const counts = new Map<string, number>();
