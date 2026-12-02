@@ -43,7 +43,7 @@ bracketed citations, so it needs the links moved across.
 
 - **Anywhere in a word**, as the Tanakh's.
 - **Whole word**, which for the Talmud also allows the letters ד ו ל ב כ ש מ ה
-  in front: רבי finds דרבי, ורבי and כשרבי. Only a phrase's first word takes
+  in front, in the order the language allows: רבי finds דרבי, ורבי and כשרבי. Only a phrase's first word takes
   them. The mark covers the whole written word, prefix included. The Tanakh
   does not turn this on, so its matching is unchanged.
 - **Phrases**: a term with spaces matches as a phrase, as it already does.

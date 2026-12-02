@@ -2,7 +2,7 @@
 
 **Issue:** #713
 **Date:** 2026-12-02
-**Status:** Design, waiting on Danyel's approval. Option A chosen, with the pairs below let through and ה refused after ב, כ, ל.
+**Status:** Built. Option A chosen, with the pairs below let through and ה refused after ב, כ, ל.
 
 ## The problem
 
@@ -47,9 +47,9 @@ The splits A drops are nearly all wrong readings: למאן read as ל + מ + א�
 ב + ה + מה, כולה ("all of it") as כ + ו + לה. The ones it keeps are the stacks the Talmud really
 writes: כשהוא, כדרב, מדרבי, ושבתורה, לכדתניא, לכשיצא.
 
-For יפה, A drops לכיפה (20), בכיפה (3), במיפה (3) and כמיפה (1), and keeps יפה, היפה, שיפה,
+For יפה, A drops לכיפה (20), במיפה (3) and כמיפה (1), and keeps יפה, היפה, שיפה,
 ויפה, ביפה, מיפה, ששיפה, דיפה. For הוא it keeps כשהוא, וכשהוא and מההוא, and drops לההוא (147) and
-בההוא (56), which are "to that one" and "in that one", spelled with ההוא.
+בההוא (56), which are "to that one" and "in that one", spelled with ההוא. It also keeps בכיפה (3), since the pairs below let בכ through.
 
 ## Words A loses
 
