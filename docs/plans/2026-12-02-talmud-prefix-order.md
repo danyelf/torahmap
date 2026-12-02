@@ -2,7 +2,7 @@
 
 **Issue:** #713
 **Date:** 2026-12-02
-**Status:** Design, waiting on Danyel. Recommends option A.
+**Status:** Design, waiting on Danyel. Option A chosen; three questions open.
 
 ## The problem
 
@@ -20,45 +20,82 @@ by `hebrew({ prefixes: 'דולבכשמה' })` in `apps/talmud/src/search.ts`). S
 The letters stack only in a fixed order:
 
 - ו comes first, if at all.
-- ב, כ, ל and מ ("in, like, to, from") are not followed by another of themselves. They may be
-  followed by ש or ד ("that"): כשהוא "when he", מדרבי "from what Rabbi…", and Aramaic לכדתניא "for
-  what is taught", where ל and כ lead into ד.
+- ב, כ, ל and מ ("in, like, to, from") are mostly not followed by another of themselves (see
+  "Words A loses" for the few that are). They may be followed by ש or ד ("that"): כשהוא "when
+  he", מדרבי "from what Rabbi…", and Aramaic לכדתניא "for what is taught", where ל and כ lead
+  into ד. Each may also be the last prefix: מכאן, ממקום, ומבית.
 - ש and ד may be followed by ב, כ, ל, מ or ה: שבתורה "that is in the Torah", דכתיב "as it is
   written".
 - ה "the" comes last. After ב, כ and ל the written text drops it (בבית, not בהבית), so it follows
   only ו, ש, ד, מ, or stands alone.
 
-As a pattern over the run of letters in front of the word: `ו?(?:[בלמ]?כ?[שד])*(?:[בכל]|מ?ה)?`.
+As a pattern over the run of letters in front of the word: `ו?(?:[בלמ]?כ?[שד])*(?:[בכלמ]|מ?ה)?`.
 
 ## Measured on the Talmud text
 
 Every way of splitting a word in the Talmud into a run of two or more prefix letters and a
-remainder that also occurs on its own (at least 5 times), counted over the whole text:
+remainder that also occurs on its own (at least 5 times), counted over the whole text by
+`scripts/search/prefix-order-report.ts`:
 
 | Rule | Splits allowed |
 | --- | --- |
-| Today: any run | 206,557 |
-| A: the order above | 78,620 |
-| B: one letter, plus ו in front | 35,878 |
+| Today: any run | 202,977 |
+| A: the order above | 101,398 |
+| B: one letter, plus ו in front | 35,445 |
 
 The splits A drops are nearly all wrong readings: למאן read as ל + מ + אן, בהמה ("animal") as
 ב + ה + מה, כולה ("all of it") as כ + ו + לה. The ones it keeps are the stacks the Talmud really
 writes: כשהוא, כדרב, מדרבי, ושבתורה, לכדתניא, לכשיצא.
 
-For יפה, A drops לכיפה (20), בכיפה (3), במיפה (3), מיפה (2) and כמיפה (1), and keeps יפה, היפה,
-שיפה, ויפה, ביפה, ששיפה, דיפה. For הוא it keeps כשהוא, וכשהוא and מההוא, and drops לההוא (147) and
+For יפה, A drops לכיפה (20), בכיפה (3), במיפה (3) and כמיפה (1), and keeps יפה, היפה, שיפה,
+ויפה, ביפה, מיפה, ששיפה, דיפה. For הוא it keeps כשהוא, וכשהוא and מההוא, and drops לההוא (147) and
 בההוא (56), which are "to that one" and "in that one", spelled with ההוא.
+
+## Words A loses
+
+Does A refuse anything the Talmud really writes? Every split A
+refuses, grouped by its run of prefix letters and read by hand (`scripts/search/prefix-order-report.ts`
+prints them; give it a pattern to try another rule).
+
+**Lone מ, now fixed.** The first version of the pattern let מ lead only into ש, ד or ה, so it
+refused מ standing alone: מכאן (798 times), מכל (519), ממאי (266), מבית (299), ממקום (211), ומבית.
+The table above counted only runs of two or more letters, which is why it missed this. The
+pattern now lets מ be the last prefix, like ב, כ and ל.
+
+**ה after ב, כ, ל.** Refused by design: לההוא (147), בההוא (56), בההיא (90). These are "to/in that
+one", where the word itself is ההוא or ההיא; a search for ההוא still finds them, a search for הוא
+does not. Open: refuse these, or allow ה after ב, כ, ל.
+
+**Two of ב, כ, ל, מ together.** The rule says these do not stack, but a few phrases do, nearly all
+directions and measures:
+
+| Run | Real stacks | Refused wrong readings, for comparison |
+| --- | --- | --- |
+| מב | מבחוץ 189, מבפנים 181, מבעוד 105 | מברך 322 (as מב + רך), מבטל 95 |
+| מל | מלמעלה 123, מלמטה 107, מלפני 54, מלפניך 35, מלפניו 27 | מלמד 451, מלוה 209 |
+| מכ | מכזית 41, מכביצה 25, מכשיעור 16 | מכשיר 186, מכפר 186 |
+| בכ | בכזית 68, בכביצה 12, בככותבת 10 | בכלי 385 (as בכ + לי) |
+| כב | כבמוחזק 24, כבחוץ 17 | כבשים 136 |
+| כל | כלאחר 36, כלפנים 27, כלמטה 24, כלחוץ 17, כלמעלה 15 | כלים 329, כלפי 122 |
+
+About 1,200 real occurrences against about 7,700 wrong readings in the same runs; letting these
+runs through would make a search for ים find כלים and רך find מברך. Under A, a search for חוץ
+does not find מבחוץ, though it finds בחוץ and לחוץ. Open: leave these out, or let them through.
+
+Nothing else turned up: the other refused runs (במ, למ, בב, לב, בל, כמ, ממ, לו, הו, כו, הב, הכ
+and so on) are words that begin with those letters, such as במקום read as במ + קום or לומר as
+לו + מר.
 
 ## Options
 
 **A. Prefixes in the order the language allows (recommended).** The search checks the run of
 letters between the start of the written word and the typed word against the pattern above.
-Fixes לכיפה and the whole class of false stacks, keeps every real stack I found. One rule in
+Fixes לכיפה and the whole class of false stacks, keeps the real stacks except the few under "Words A loses". One rule in
 `packages/hebrew/src/language.ts`.
 
 **B. One prefix letter, plus ו.** Simplest to state. Also fixes לכיפה, but loses real stacks:
-a search for רב no longer finds כדרב "as Rav says", nor הוא in כשהוא "when he". Less than half
-of what A keeps.
+a search for רב no longer finds כדרב "as Rav says", nor הוא in כשהוא "when he". About a
+third of what A keeps.
 
 **C. Read the vowel points.** The displayed text is pointed: לְכִיפָּה has a hiriq under the כ, which
 the prefix כְּ would not. This would also settle single-letter cases A cannot (below). But search
