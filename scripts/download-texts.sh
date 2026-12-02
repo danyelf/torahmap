@@ -87,5 +87,9 @@ for book in $WRITINGS_BOOKS; do
     download_book "Writings" "$book"
 done
 
+STAMP="$(dirname "${BASH_SOURCE[0]}")/stamp-collected.ts"
+node "$STAMP" tanakh hebrew-text
+node "$STAMP" tanakh english-text
+
 echo "Done! Downloaded files:"
 ls -la "$OUT_DIR"

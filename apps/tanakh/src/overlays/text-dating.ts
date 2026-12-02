@@ -4,6 +4,8 @@ import type { Overlay } from '@torahmap/shell/overlays/types.ts';
 import type { TanakhIdentity } from '../types.ts';
 import { legendCaption } from './legend.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
+import { collectedMonth } from '@torahmap/shell/credits.ts';
+import collected from '../collected.json';
 
 interface TextDatingFile {
   notes: string[];
@@ -117,7 +119,7 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
       url: 'https://en.wikipedia.org/wiki/Dating_the_Bible',
       license: 'CC BY-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-      collected: 'January 2026',
+      collected: collectedMonth(collected['text-dating-wikipedia']),
     },
   ],
 

@@ -9,6 +9,8 @@ import type { TalmudLayoutItem } from '../layout.ts';
 import { HEBREW } from '@torahmap/shell/language.ts';
 import { legendHeading, swatchRow } from '@torahmap/shell/overlays/swatchList.ts';
 import { wrapRuns } from '@torahmap/shell/textRuns.ts';
+import { collectedMonth } from '@torahmap/shell/credits.ts';
+import collected from '../collected.json';
 
 export interface DatingData {
   dating: TalmudDating;
@@ -190,7 +192,7 @@ export function datingOverlay(
         source: 'Sefaria, people tagged in the Talmud',
         url: 'https://www.sefaria.org/topics',
         note: 'Which rabbis a segment names, and each rabbi’s generation, from Sefaria’s topics.',
-        collected: 'October 2026',
+        collected: collectedMonth(collected['sefaria-topics']),
       },
     ],
     data: { dating: DATING_FILE },

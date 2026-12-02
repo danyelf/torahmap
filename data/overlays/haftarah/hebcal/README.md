@@ -66,8 +66,8 @@ curl -sL -o data/overlays/haftarah/hebcal/LICENSE \
 npx tsx scripts/overlays/haftarah/generate.ts
 ```
 
-Then update the commit hash above, and the `collected` date on the hebcal
-credit in `apps/tanakh/src/overlays/haftarah.ts`.
+Then update the commit hash above, and run
+`node scripts/stamp-collected.ts tanakh hebcal`.
 
 The generator fails rather than writing a bad file if hebcal renames a key it
 looks for, or if any reference falls outside the verse counts in

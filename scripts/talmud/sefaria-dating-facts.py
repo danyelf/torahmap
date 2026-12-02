@@ -8,7 +8,9 @@
 <dump dir> holds topic_links.bson, topics.bson and time_period.bson, extracted from
 dump_small.tar.gz (./dump/sefaria/). The rules that turn these facts into
 public/data/talmud/dating.json are in dating.ts, which is tested;
-this script only reads.
+this script only reads. After a fresh dump, record its date for the credits:
+
+    node scripts/stamp-collected.ts talmud sefaria-topics [YYYY-MM-DD]
 """
 
 import json

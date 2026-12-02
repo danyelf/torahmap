@@ -9,6 +9,7 @@
     "./app/text.ts": "./src/app/text.ts",
     "./constants.ts": "./src/constants.ts",
     "./covers.ts": "./src/covers.ts",
+    "./credits.ts": "./src/credits.ts",
     "./dataFiles.ts": "./src/dataFiles.ts",
     "./frame.ts": "./src/frame.ts",
     "./itemColoring.ts": "./src/itemColoring.ts",

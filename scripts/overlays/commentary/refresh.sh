@@ -112,4 +112,13 @@ if [[ -n "$previous" ]]; then
   rm -f "$previous"
 fi
 
+# The export's date rather than the run's: it is how old the counts are.
+echo
+if [[ -n "$export_date" ]]; then
+  node "$PROJECT_ROOT/scripts/stamp-collected.ts" tanakh sefaria-links "$export_date"
+else
+  echo "WARNING: the bucket gave no export date; stamp it by hand:" >&2
+  echo "  node scripts/stamp-collected.ts tanakh sefaria-links YYYY-MM-DD" >&2
+fi
+
 echo "Done. Review the diff to public/data/overlays/commentary/counts.json before committing."
