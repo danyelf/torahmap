@@ -5,6 +5,7 @@ import {
   resolveViewState,
   cameraForView,
   opensFolded,
+  applyViewState,
   type ViewState,
 } from '../packages/shell/src/viewState.ts';
 import { registerAllOverlays, getOverlay } from '@torahmap/tanakh/overlays/index.ts';
@@ -253,5 +254,75 @@ describe('a returning reader', () => {
 
   it('opens unfolded when the story was never folded', () => {
     expect(opensFolded(readLink('?verse=Genesis.1.1', LINK_KEYS), false)).toBe(false);
+  });
+});
+
+describe('the order in which a view is restored', () => {
+  beforeEach(() => {
+    mockHistory('http://localhost:5173/');
+    registerAllOverlays();
+  });
+
+  afterEach(() => {
+    restoreAllMocks();
+  });
+
+  function stepsFor(link: string): unknown[][] {
+    const calls: unknown[][] = [];
+    const record =
+      (name: string) =>
+      (...args: unknown[]) => {
+        calls.push([name, ...args]);
+      };
+    applyViewState(viewFor(link), {
+      foldStory: record('foldStory'),
+      find: (id) => (calls.push(['find', id]), id),
+      pin: record('pin'),
+      moveCamera: (camera, item) => calls.push(['moveCamera', camera.zoom, item]),
+      setTools: () => calls.push(['setTools']),
+      showPin: record('showPin'),
+      openStory: record('openStory'),
+    });
+    return calls;
+  }
+
+  it('folds the story before pinning the verse, moving the camera onto it and setting the tools', () => {
+    expect(stepsFor('?verse=Genesis.1.1&zoom=8&overlay=trop')).toEqual([
+      ['foldStory', 'overlay', false],
+      ['find', 'Genesis.1.1'],
+      ['pin', 'Genesis.1.1'],
+      ['moveCamera', 8, 'Genesis.1.1'],
+      ['setTools'],
+    ]);
+  });
+
+  it('opens the search panel for a link with a search', () => {
+    expect(stepsFor('?search=light&verse=Genesis.1.1')[0]).toEqual(['foldStory', 'search', false]);
+  });
+
+  it('opens an empty overlay panel for a link with neither a search nor an overlay', () => {
+    expect(stepsFor('?verse=Genesis.1.1')[0]).toEqual(['foldStory', 'overlay', true]);
+  });
+
+  it('clears the pin for a link with no verse, and shows the empty popup after the tools are set', () => {
+    expect(stepsFor('?overlay=trop&zoom=2')).toEqual([
+      ['foldStory', 'overlay', false],
+      ['pin', null],
+      ['moveCamera', 2, null],
+      ['setTools'],
+      ['showPin'],
+    ]);
+  });
+
+  it('opens a stop link’s story last', () => {
+    const calls = stepsFor('?story=creation&stop=light');
+    expect(calls.map(([name]) => name)).toEqual([
+      'pin',
+      'moveCamera',
+      'setTools',
+      'showPin',
+      'openStory',
+    ]);
+    expect(calls.at(-1)).toEqual(['openStory', 'creation', 'light']);
   });
 });
