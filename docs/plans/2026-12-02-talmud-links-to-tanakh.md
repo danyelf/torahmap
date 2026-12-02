@@ -1,6 +1,6 @@
 # Talmud citation links open the Tanakh map at torahmap.org
 
-Status: design, waiting for review (#714).
+Status: built (#714).
 
 ## The problem
 
