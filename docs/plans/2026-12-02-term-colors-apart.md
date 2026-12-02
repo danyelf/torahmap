@@ -1,6 +1,6 @@
 # Search colors far enough apart to tell at a glance
 
-Status: design, waiting on Danyel to judge P1–P3, drawn from the pairs he called too close.
+Status: design, waiting on Danyel: four colors (F2), or five assigned in typing order.
 
 ## The problem
 
@@ -138,3 +138,30 @@ fit. Three ways to follow the pattern:
   lightness it turns into a dull mustard, which may be why pink and mustard looked close at 90°.
   This breaks the rule that every color is equally light, so a yellow term may look denser than it
   is.
+
+## Blue and green, saturation, and four colors
+
+Danyel pointed out that P1–P3 ignore his other complaint: blue and green too close. The section
+above set teal–sky blue in W3 aside as the narrowest pair, but P1 puts teal and sky blue 65° apart
+and P2 puts green and sky blue 65° apart, barely more than the 60° he flagged. So no stretch of
+the circle gets by on 65°. If every step needs about 70° and the warm side more than 90°, five
+colors need more than 370°, and the circle has 360.
+
+**Saturation.** Danyel wants lightness held constant, since a lighter term looks denser when zoomed
+out, but is open on saturation. At lightness 0.74 there is little to gain: the screen cannot show
+much stronger blues, teals, oranges or pinks at that lightness, and today's colors are already
+within about 10% of the most it can. Only green and violet could get much stronger (green from 0.16
+to 0.23 in OKLCH chroma), and a stronger green would look louder than the rest. S1 and S2 are P1
+and F2 at full saturation: S1 looks nearly the same as P1.
+
+**Four colors.** P2 was not really 90° apart (two of its steps were 65°). F1 spaces four colors
+evenly; F2 gives the warm pair 110° and the rest 80–85°. Since the number of terms is the number of
+search colors (`MAX_TERMS` in `packages/search/src/terms.ts`), four colors means at most four terms.
+
+![P1, four-color sets, and both at full saturation](images/2026-12-02-term-colors-saturation.png)
+
+**Another way: choose which pairs meet.** A term's color now comes from its first letter, so any
+two of the five can meet, even in a two-term search. If terms instead took colors in the order
+they are typed, the first two would always get the pair farthest apart, the first three the best
+three, and the closest pair would only meet in a search of five terms. The cost is that a word no
+longer keeps its color from one search to the next.
