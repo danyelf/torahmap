@@ -136,13 +136,20 @@ export function onlyMeaning(
   return terms.map((t) => (t.id === id ? { ...t, chosen: [...keys] } : t));
 }
 
-/** Is this meaning already searched for, by any term? */
+/**
+ * Is this meaning already searched for, by any term in forms mode? A term with no mode is in it
+ * wherever it has meanings at all.
+ */
 export function isSearched(
   dictionary: Dictionary,
   terms: readonly SearchTerm[],
   meaning: Meaning,
 ): boolean {
-  return terms.some((t) => chosenMeanings(dictionary, t).some((m) => sameMeaning(m, meaning.keys)));
+  return terms.some(
+    (t) =>
+      (t.mode === null || t.mode === meaningsMode.id) &&
+      chosenMeanings(dictionary, t).some((m) => sameMeaning(m, meaning.keys)),
+  );
 }
 
 /**

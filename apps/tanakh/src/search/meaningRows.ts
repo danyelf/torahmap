@@ -174,8 +174,12 @@ export function renderRelated(
 
   if (body.dataset.related !== signature) {
     body.dataset.related = signature;
-    body.querySelector('.term-related')?.remove();
-    if (signature && dictionary) body.appendChild(buildRelated(related, dictionary, edit));
+    const old = body.querySelector('.term-related');
+    // Ticking a meaning can change the list; it stays open if it was.
+    const open = old?.querySelector('.related-toggle')?.getAttribute('aria-expanded') === 'true';
+    old?.remove();
+    if (signature && dictionary)
+      body.appendChild(buildRelated(term.id, related, open, dictionary, edit));
   }
   if (!signature || !dictionary) return;
 
@@ -188,21 +192,27 @@ export function renderRelated(
   });
 }
 
-function buildRelated(related: Meaning[], dictionary: Dictionary, edit: Edit): HTMLElement {
+function buildRelated(
+  termId: string,
+  related: Meaning[],
+  open: boolean,
+  dictionary: Dictionary,
+  edit: Edit,
+): HTMLElement {
   const section = document.createElement('div');
   section.className = 'term-related';
 
   const list = document.createElement('div');
   list.className = 'related-list';
-  list.id = `related-${relatedLists++}`;
-  list.hidden = true;
+  list.id = `related-${termId}`;
+  list.hidden = !open;
 
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'related-toggle';
   toggle.textContent = `Same root: ${related.length} ${related.length === 1 ? 'word' : 'words'}`;
   toggle.setAttribute('aria-controls', list.id);
-  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-expanded', String(open));
   toggle.addEventListener('click', () => {
     list.hidden = !list.hidden;
     toggle.setAttribute('aria-expanded', String(!list.hidden));
@@ -226,9 +236,6 @@ function buildRelated(related: Meaning[], dictionary: Dictionary, edit: Edit): H
   section.append(toggle, list);
   return section;
 }
-
-/** Numbers each list, so its toggle can name it. */
-let relatedLists = 0;
 
 /**
  * What a collapsed row in meanings mode says after the mode: how many meanings

@@ -128,7 +128,8 @@ function dictionaryFrom(
     formToLexemes: forms,
     verseToLexemes: verseLexemes,
     lexemeToVerses: buildVerseIndex(verseLexemes),
-    spellingToLexemes: buildSpellingIndex(lexemes.map((l) => normalizeHebrewForSearch(l.form))),
+    // A bare root typed (בסס) finds its word, though that spelling never stands alone in the text.
+    spellingToLexemes: groupBy(lexemes.map((l) => normalizeHebrewForSearch(l.form))),
     keyToLexeme: new Map(lexemes.map((lexeme, id) => [lexemeKey(lexeme), id])),
   };
 }
@@ -151,15 +152,6 @@ function buildVerseIndex(verseLexemes: Record<string, LexemeId[]>): Map<LexemeId
     }
   }
   return index;
-}
-
-/**
- * Index lexemes by the consonants of their dictionary form, so that a reader
- * who types a bare root (בסס) finds it even though that spelling never stands
- * alone in the text.
- */
-function buildSpellingIndex(spellings: string[]): Map<string, LexemeId[]> {
-  return groupBy(spellings);
 }
 
 /** Each non-empty value -> the lexemes holding it. */

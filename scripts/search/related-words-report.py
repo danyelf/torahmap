@@ -16,7 +16,6 @@ the families are keyed.
 import collections
 import importlib.util
 import os
-import re
 import sys
 
 from tf.fabric import Fabric
@@ -46,7 +45,7 @@ for n in lexemes:
 occ = lambda ns: sum(F.freq_lex.v(n) or 0 for n in ns)
 shared = [ns for ns in families.values() if len(ns) > 1]
 in_shared = [n for ns in shared for n in ns]
-explicit = [n for n in lexemes if F.root.v(n) and not re.fullmatch(r"<[A-Za-z]+>", F.root.v(n))]
+explicit = [n for n in lexemes if generator.bhsa_root(F, n)]
 
 print(f"dictionary words: {len(lexemes)}; BHSA records a root for {len(explicit)}")
 print(f"families of 2 or more: {len(shared)}, holding {len(in_shared)} words, "

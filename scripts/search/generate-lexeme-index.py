@@ -206,14 +206,20 @@ def consonants(text):
 ROOTED = ("verb", "subs", "adjv", "nmpr")
 
 
+def bhsa_root(F, node):
+    """BHSA's root, or None where it records none. Its <unknown>, <uncertain>,
+    <loan> and the like are no root."""
+    root = F.root.v(node)
+    return None if not root or re.fullmatch(r"<[A-Za-z]+>", root) else root
+
+
 def root_of(F, node):
     """A word's root: BHSA's where it records one (only where it differs from
     the spelling), else the dictionary spelling with its part-of-speech mark
     dropped. The = marks that tell homographs apart stay, so מלך "counsel" does
-    not join מלך "be king". None for a function word. BHSA's <unknown>,
-    <uncertain>, <loan> and the like are no root."""
-    root = F.root.v(node)
-    if root and not re.fullmatch(r"<[A-Za-z]+>", root):
+    not join מלך "be king". None for a function word."""
+    root = bhsa_root(F, node)
+    if root:
         return root
     if F.sp.v(node) in ROOTED:
         return re.sub(r"[\[/]", "", F.lex.v(node))

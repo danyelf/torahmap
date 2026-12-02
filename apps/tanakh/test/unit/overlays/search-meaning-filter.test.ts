@@ -441,6 +441,22 @@ describe('words of the same root', () => {
     expect(relatedRow(container, 'king').querySelector('button')!.disabled).toBe(true);
   });
 
+  it('stays open when ticking a meaning changes the list', () => {
+    const container = render();
+    type(container, 'מלך');
+    const words = () =>
+      [...related(container)!.querySelectorAll('.related-row .meaning-gloss')].map(
+        (g) => g.textContent,
+      );
+    const before = words();
+    related(container)!.querySelector<HTMLButtonElement>('.related-toggle')!.click();
+
+    container.querySelector<HTMLButtonElement>('.meaning-only')!.click();
+
+    expect(words()).not.toEqual(before);
+    expect(related(container)!.querySelector<HTMLElement>('.related-list')!.hidden).toBe(false);
+  });
+
   it('is absent for a word with no family', () => {
     const container = render();
     type(container, 'ארץ');

@@ -72,6 +72,11 @@ describe('addRelated', () => {
     );
   });
 
+  it('does not count a term that searches its letters rather than its forms', () => {
+    const kingdomBySubstring = addTerm([], 'ממלכה').map((t) => ({ ...t, mode: 'substring' }));
+    expect(isSearched(dictionary, kingdomBySubstring, kingdom())).toBe(false);
+  });
+
   it('leaves a full palette as it is', () => {
     let full = start();
     while (full.length < MAX_TERMS) full = addTerm(full, `שלום${full.length}`);
