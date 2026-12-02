@@ -2,7 +2,7 @@
 
 **Issue:** #713
 **Date:** 2026-12-02
-**Status:** Design, waiting on Danyel. Option A chosen, with the pairs below let through; one question open (ה after ב, כ, ל).
+**Status:** Design, waiting on Danyel's approval. Option A chosen, with the pairs below let through and ה refused after ב, כ, ל.
 
 ## The problem
 
@@ -64,12 +64,14 @@ pattern now lets מ be the last prefix, like ב, כ and ל.
 
 **ה after ב, כ, ל.** Refused by design: לההוא (147), בההוא (56), בההיא (90). These are "to/in that
 one", where the word itself is ההוא or ההיא; a search for ההוא still finds them, a search for הוא
-does not. Open: refuse these, or allow ה after ב, כ, ל.
+does not.
 
 This refuses only ה as a prefix. A word that itself starts with ה is still found after ב, כ or
 ל: a search for הלכה finds בהלכה (30) and כהלכה (5), and ההוא finds לההוא. Allowing ה after
 ב, כ, ל would let הוא find לההוא and בההוא (about 290), at the cost of about 5,000 wrong readings: בהמה "animal" as ב + ה + מה (1,092), להלן "below" as ל + ה + לן (521), בהדי "with"
 as ב + ה + די (316).
+
+**Decided: refuse ה after ב, כ, ל.**
 
 **Two of ב, כ, ל, מ together.** The rule says these do not stack, but a few phrases do, nearly all
 directions and measures:
