@@ -16,14 +16,19 @@ The Hebrew lexeme index behind meanings-mode search comes from the
 [ETCBC BHSA](https://github.com/ETCBC/bhsa) database instead.
 
 Every source named here is also credited in the app, in the Credits tab of the
-help modal. The collection dates shown there are hand-maintained strings in
-`apps/tanakh/src/site.ts` and beside each overlay's and tool's credits: no data file
-carries a generation timestamp, and a git commit date cannot stand in for one,
-because a commit that merely moves or refactors a data file would claim it had
-been re-collected that month. **Whenever you run one of the commands below, set
-that source's `collected` date.** A source with no `collected` line shows as
-"collection date not recorded" rather than guessing; add the field when you are
-the one collecting.
+help modal. The month each was collected comes from the map's
+`apps/<map>/src/collected.json`. The scripts that download on their own write it:
+`download-texts.sh`, the commentary `refresh.sh` and the Talmud's
+`verify-coverage.ts`. **For a source you take by hand, record the date
+yourself:**
+
+```bash
+node scripts/stamp-collected.ts <map> <source> [YYYY-MM-DD]   # date defaults to today
+```
+
+It refuses a source the map's file does not already list. A git commit date
+cannot stand in for this, because a commit that merely moves or refactors a data
+file would claim it had been re-collected that month.
 
 ## Verse Texts
 
@@ -35,7 +40,7 @@ bash scripts/download-texts.sh
 npx tsx scripts/bundle-texts.ts
 ```
 
-Then set `collected` for both editions in `apps/tanakh/src/site.ts`.
+The download records both editions' dates.
 
 ### Which editions
 
@@ -86,7 +91,7 @@ Text-Fabric the first time. Once that setup is done:
 .venv/bin/python scripts/search/generate-lexeme-index.py
 ```
 
-Then set the BHSA `collected` date in `apps/tanakh/src/search/index.ts`.
+If Text-Fabric downloaded BHSA afresh, run `node scripts/stamp-collected.ts tanakh bhsa`.
 
 Afterwards, check what the new index can name:
 
@@ -114,7 +119,7 @@ refresh them. Once the files are refreshed:
 npx tsx scripts/overlays/haftarah/generate.ts
 ```
 
-Then set the hebcal `collected` date in `apps/tanakh/src/overlays/haftarah.ts`.
+Then run `node scripts/stamp-collected.ts tanakh hebcal`.
 
 The names are not hebcal's, and they live in `data/overlays/haftarah/names.json`
 rather
@@ -154,8 +159,8 @@ npm run generate:text-dating
 
 This reads the hand-curated ranges in `data/text-dating-source.json` rather than
 fetching anything, so it does not change when the Wikipedia article behind those
-ranges was last consulted. Set `collected` in `apps/tanakh/src/overlays/text-dating.ts` only
-if you actually revisit the article.
+ranges was last consulted. Run `node scripts/stamp-collected.ts tanakh text-dating-wikipedia`
+only if you actually revisit the article.
 
 ## Commentary Counts
 
@@ -176,9 +181,8 @@ are already present.
 Sefaria re-exports on the 1st of each month, and the script prints the export
 date it found, so there is nothing to gain by running this more than monthly.
 
-Set the `collected` date in `apps/tanakh/src/overlays/references.ts` to the export date the
-script printed. That is what the Credits tab shows, and it is the date of the
-export rather than of the run.
+The script records the export's date, not the run's, as the date the Credits tab
+shows.
 
 The CSVs total about 650MB and the index is 4MB. Both live under `data/` and
 both are gitignored, so a fresh clone downloads all of it; a second run
@@ -265,7 +269,8 @@ npx tsx scripts/talmud/verify-coverage.ts
 npx tsx scripts/talmud/bundle.ts
 ```
 
-The download keeps what is already on disk; `--force` fetches it again.
+The download keeps what is already on disk; `--force` fetches it again. It
+records the date of whichever editions it actually downloaded.
 
 The popup shows Davidson's text with its points and punctuation and without its
 tags (`texts/`, one file per tractate). Search reads the same text without
@@ -299,7 +304,8 @@ does not know or one left open. Hadran lines get none.
 
 The AI Act is parsed from its EUR-Lex pages in `experiments/eu-ai-act/`: `parse.py`
 writes `ai-act.json` and `refs.py` writes `refs.json`; its README says how. The app
-reads neither; it reads what the bundler makes of them.
+reads neither; it reads what the bundler makes of them. When you save the pages
+afresh, run `node scripts/stamp-collected.ts euaiact eur-lex`.
 
 ```bash
 # Build public/data/euaiact/

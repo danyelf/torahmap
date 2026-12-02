@@ -1,6 +1,6 @@
 # Collection dates written by the scripts that fetch the data
 
-Status: design, revised after Danyel's first answers (build time; hebcal stays by hand; one dates file per map). Waiting on Danyel.
+Status: approved 2026-12-01 and built. BHSA stays stamped by hand: Text-Fabric's pinned 2021 version brings the same data on a re-download.
 
 ## The problem
 

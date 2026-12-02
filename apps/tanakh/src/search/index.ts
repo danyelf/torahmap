@@ -31,6 +31,7 @@ import {
 import { meaningSummary, narrowedForms, renderMeanings } from './meaningRows.ts';
 import { TANAKH_LANGUAGES } from './languages.ts';
 import { searchTelemetry } from './telemetry.ts';
+import { collectedOn } from '../collected.ts';
 
 export type SearchSettings = TermSettings;
 export { canAddTerm, isSearching };
@@ -86,7 +87,7 @@ export const tanakhSearch = createTermSearch<TanakhLayout, SearchData, MeaningsD
       url: 'https://doi.org/10.17026/dans-z6y-skyh',
       license: 'CC BY-NC 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-nc/4.0/',
-      collected: 'September 2026',
+      collected: collectedOn('bhsa'),
       note: 'Cite 10.17026/dans-z6y-skyh. Available on GitHub at github.com/ETCBC/bhsa.',
     },
   ],

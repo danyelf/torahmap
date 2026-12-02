@@ -199,7 +199,8 @@ uv run --no-project python -I scripts/build.py data <torahmap checkout>/public/d
 ```
 
 It writes the files into the checkout, not under `~/data/ieeevis-scrape/`, which holds only the raw
-downloads. Commit `structure.json` and `cited.json`. Then, from the torahmap checkout, pack the text and upload
+downloads. Commit `structure.json` and `cited.json`, after recording the date of the scrape's downloads with
+`node scripts/stamp-collected.ts ieeevis ieeevis-program [YYYY-MM-DD]`. Then, from the torahmap checkout, pack the text and upload
 it (needs `wrangler login`):
 
 ```bash

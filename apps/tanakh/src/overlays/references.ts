@@ -14,6 +14,7 @@ import { axisStrip, legendCaption, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
+import { collectedOn } from '../collected.ts';
 
 const HEATMAP_STOPS: ColorStop[] = [
   { t: 0, color: [0.14, 0.21, 0.33] },
@@ -189,7 +190,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     {
       source: 'Sefaria link exports',
       url: 'https://github.com/Sefaria/Sefaria-Export',
-      collected: 'November 2026',
+      collected: collectedOn('sefaria-links'),
     },
   ],
   data: { counts: 'overlays/commentary/counts.json' },

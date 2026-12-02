@@ -33,18 +33,23 @@ export interface Credit {
    */
   licenseUrl?: string;
   /**
-   * When we last took the data, at month precision, e.g. "September 2026".
-   *
-   * Hand-maintained: no data file carries a generation timestamp, and git
-   * commit dates cannot stand in for one, because a commit that moves or
-   * refactors a data file would claim it had been re-collected that month.
-   * Left undefined where no commit is plainly a collection event, and shown as
-   * "not recorded" rather than guessed. DATA_REGENERATION.md asks whoever
-   * regenerates a file to update the date here.
+   * When we last took the data, e.g. "September 2026": `collectedMonth` of a date in the map's
+   * `collected.json`, which `scripts/stamp-collected.ts` writes. Not a git commit date: a commit
+   * that moves or refactors a data file would claim it had been re-collected that month.
+   * Undefined shows as "not recorded".
    */
   collected?: string;
   /** Reserved for license obligations and caveats, not for describing the source. */
   note?: string;
+}
+
+/** "2026-09-01" as "September 2026". */
+export function collectedMonth(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleString('en-US', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 }
 
 /**

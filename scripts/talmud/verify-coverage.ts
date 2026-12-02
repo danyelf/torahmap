@@ -15,6 +15,7 @@ import { mkdir, readFile, writeFile, access } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { markersOf } from './markers.ts';
+import { collectedFile, stampCollected } from '../stamp-collected.ts';
 
 // Tractate list — hand-rolled. Source: standard Vilna Bavli table of contents.
 // 37 tractates total. Shekalim is excluded because its "Bavli" Gemara is
@@ -95,11 +96,12 @@ async function fileExists(path: string): Promise<boolean> {
 }
 
 /**
- * Download a URL to a local path if not already cached, or if force is true.
+ * Download a URL to a local path if not already cached, or if force is true. Says whether it
+ * downloaded.
  */
-async function fetchToCache(url: string, cachePath: string, force: boolean): Promise<string> {
+async function fetchToCache(url: string, cachePath: string, force: boolean): Promise<boolean> {
   if (!force && (await fileExists(cachePath))) {
-    return cachePath;
+    return false;
   }
   const dir = cachePath.substring(0, cachePath.lastIndexOf('/'));
   await mkdir(dir, { recursive: true });
@@ -110,7 +112,7 @@ async function fetchToCache(url: string, cachePath: string, force: boolean): Pro
   }
   const text = await res.text();
   await writeFile(cachePath, text, 'utf-8');
-  return cachePath;
+  return true;
 }
 
 /** What a tractate is downloaded as: its text, its chapters, its English and the verses it cites. */
@@ -152,13 +154,14 @@ export function cachePathsFor(ref: TractateRef): TractateFiles {
 async function fetchTractate(
   ref: TractateRef,
   force: boolean,
+  downloaded: Set<keyof TractateFiles>,
 ): Promise<{ davidson: unknown; wikisource: unknown; schema: unknown }> {
   const urls = urlsFor(ref);
   const paths = cachePathsFor(ref);
   await Promise.all(
-    (Object.keys(urls) as (keyof TractateFiles)[]).map((key) =>
-      fetchToCache(urls[key], paths[key], force),
-    ),
+    (Object.keys(urls) as (keyof TractateFiles)[]).map(async (key) => {
+      if (await fetchToCache(urls[key], paths[key], force)) downloaded.add(key);
+    }),
   );
   const read = async (path: string) => JSON.parse(await readFile(path, 'utf-8')) as unknown;
   return {
@@ -341,11 +344,12 @@ async function main(): Promise<void> {
   console.log('');
 
   const results: Array<VerificationResult & TractateRef> = [];
+  const downloaded = new Set<keyof TractateFiles>();
 
   for (const ref of BAVLI_TRACTATES) {
     process.stdout.write(`  ${ref.tractate.padEnd(20)} `);
     try {
-      const bundle = await fetchTractate(ref, force);
+      const bundle = await fetchTractate(ref, force, downloaded);
       const result = verifyTractate(bundle.davidson, bundle.wikisource, bundle.schema);
       results.push({ ...ref, ...result });
 
@@ -371,6 +375,12 @@ async function main(): Promise<void> {
   }
 
   await writeCoverageReport(results);
+  // A run that found everything on disk took nothing new.
+  const talmud = collectedFile('talmud');
+  if (downloaded.has('davidson') || downloaded.has('english')) {
+    stampCollected(talmud, 'talmud-texts');
+  }
+  if (downloaded.has('wikisource')) stampCollected(talmud, 'wikisource-talmud');
   printSummary(results);
 
   const passed = results.filter((r) => r.status === 'pass').length;

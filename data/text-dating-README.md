@@ -57,4 +57,4 @@ entries date the same verse, the earlier one wins.
 npm run generate:text-dating
 ```
 
-See DATA_REGENERATION.md for when to update the `collected` date.
+See DATA_REGENERATION.md for when to record the date the article was read.

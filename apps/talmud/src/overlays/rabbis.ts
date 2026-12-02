@@ -49,6 +49,7 @@ import {
   type Entry,
   type RabbiData,
 } from './rabbiPicks.ts';
+import { collectedOn } from '../collected.ts';
 
 export const RABBIS_ID = 'rabbis';
 export const RABBIS_URL_PARAMS = [
@@ -298,7 +299,7 @@ export function rabbisOverlay(
         source: 'Sefaria, people tagged in the Talmud',
         url: 'https://www.sefaria.org/topics',
         note: 'Which rabbis a segment names, and every name Sefaria records for them, from its topics.',
-        collected: 'October 2026',
+        collected: collectedOn('sefaria-topics'),
       },
     ],
     data: { dating: DATING_FILE },
