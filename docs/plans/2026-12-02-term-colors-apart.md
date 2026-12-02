@@ -1,6 +1,6 @@
 # Search colors far enough apart to tell at a glance
 
-Status: design, waiting on Danyel.
+Status: design, waiting on Danyel to choose a palette from the pictures.
 
 ## The problem
 
@@ -81,3 +81,25 @@ A or C is a two-line change to the hue lists in `palette.ts`. The palette test a
 lightness and a floor on distance; its floor (0.06) is what let violet and pink through, so pairs of
 search colors get a higher floor of their own, just under the new closest pair. The share cards and screenshots
 that show search or picks are redrawn, and the tour's color name checked by eye.
+
+## More rotations, and more room for warm colors
+
+Danyel found 2–5 still close in both A and C, asked to see more rotations of the hue circle with no
+need to keep violet, and noted that warm colors look harder to tell apart, so they can have more
+room.
+
+**Rotations.** Five hues 72° apart, turned in 12° steps (R1–R6). Since 72° is a full turn of the
+pattern, six steps cover every rotation.
+
+![Now and six rotations of five equal angles](images/2026-12-02-term-colors-rotations.png)
+
+**More room for warm colors.** At this lightness the warm side of the circle (pink through mustard,
+hues 0–115) is narrow to the eye, and equal angles always put two colors in it, 72° apart. W1–W3
+keep two warm colors but put them 90°, 105° or 120° apart around orange, and close up the cool
+colors to share the rest. W4 puts one warm color on that side and four on the cool side.
+
+![Now and four sets with more room between the warm colors](images/2026-12-02-term-colors-warm.png)
+
+In every row the pick colors sit in the gaps between search colors. In W1–W4 an orange pick lands
+in the wide warm gap, so a pick and a search color can meet there; picks are rarer on the map than
+search terms.
