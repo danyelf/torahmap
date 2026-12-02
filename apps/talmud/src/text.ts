@@ -77,10 +77,7 @@ const TALMUD_LINK_KEYS: LinkKeys = {
 // The References overlay's category for the Talmud, as public/data/overlays/commentary/ names it.
 export const TALMUD_CATEGORY = 'Talmud';
 
-/**
- * The Tanakh map on `verse`. Live links name torahmap.org, since on talmud.torahmap.org a bare path
- * reaches the Talmud again; elsewhere they stay relative, so a preview opens its own Tanakh map.
- */
+/** Live links name torahmap.org, since on talmud.torahmap.org a bare path reaches the Talmud again. */
 export const verseLink = (verse: string, live = __LIVE__) =>
   (live ? ORIGIN : '') + referencesLink(verse, TALMUD_CATEGORY);
 
