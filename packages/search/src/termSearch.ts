@@ -126,6 +126,35 @@ export function canAddTerm(settings: TermSettings): boolean {
   return typedTerms(settings).length < MAX_TERMS;
 }
 
+/**
+ * The terms with `text` added, matched as `mode`, with `chosen` for the extra mode, and the id of
+ * the term that holds it; null when the palette is full. Fills the empty row, wherever it is,
+ * rather than leave it above the new word; it keeps its place in the list.
+ */
+export function withTermAdded(
+  settings: TermSettings,
+  text: string,
+  mode: string,
+  chosen: readonly string[] | null,
+): { terms: SearchTerm[]; id: string } | null {
+  if (!canAddTerm(settings)) return null;
+
+  let terms = settings.terms;
+  const empty = terms.find((term) => term.text.trim() === '');
+  let id: string;
+  if (empty) {
+    id = empty.id;
+    terms = setTermText(terms, id, text);
+  } else {
+    terms = addTerm(terms, text);
+    id = terms[terms.length - 1].id;
+  }
+
+  terms = setMode(terms, id, mode);
+  if (chosen) terms = terms.map((t) => (t.id === id ? { ...t, chosen: [...chosen] } : t));
+  return { terms, id };
+}
+
 /** Terms that search on nothing: one empty box to type in. */
 const noTerms = (): SearchTerm[] => addTerm([], '');
 
@@ -594,27 +623,11 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     resultsFor: (data, settings) => searchFor(data, settings).results,
     excerptFor: (data, result, term) => snippetFor(data)(result, term),
     addTermOrFill(settings, text, mode, chosen) {
-      if (!canAddTerm(settings)) return null;
-
-      // Fill the empty row, wherever it is, rather than leave it above the new
-      // word; it keeps its place in the list.
-      let terms = settings.terms;
-      const empty = terms.find((term) => term.text.trim() === '');
-      let id: string;
-      if (empty) {
-        id = empty.id;
-        terms = setTermText(terms, id, text);
-      } else {
-        terms = addTerm(terms, text);
-        id = terms[terms.length - 1].id;
-      }
-
-      terms = setMode(terms, id, mode);
-      if (chosen) terms = terms.map((t) => (t.id === id ? { ...t, chosen: [...chosen] } : t));
-
+      const added = withTermAdded(settings, text, mode, chosen);
+      if (!added) return null;
       // The word just added is the one the reader is looking at.
-      openTermId = id;
-      return { terms };
+      openTermId = added.id;
+      return { terms: added.terms };
     },
   };
 }

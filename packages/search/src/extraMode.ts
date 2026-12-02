@@ -53,11 +53,13 @@ export interface ExtraMode<X, D = unknown> {
   };
   /**
    * Draw its choices for the open row, below the mode control, or clear them
-   * while the term is not matched this way. `x` is null while the data is missing.
+   * while the term is not matched this way. `x` is null while the data is missing. `terms` is the
+   * whole search, the open one among them.
    */
   renderBody?(
     body: HTMLElement,
     term: SearchTerm,
+    terms: readonly SearchTerm[],
     inThisMode: boolean,
     x: X | null,
     edit: (change: (terms: SearchTerm[]) => SearchTerm[]) => void,

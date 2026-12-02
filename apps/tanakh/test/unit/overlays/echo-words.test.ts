@@ -12,12 +12,12 @@ const IF = 5;
 const lexicon: LexiconFile = {
   source: 'test',
   lexemes: [
-    ['W', 'וְ', 'and', 'conj', 'heb', ''],
-    ['H', 'הַ', 'the', 'art', 'heb', ''],
-    ['BJT/', 'בַּיִת', 'house', 'subs', 'heb', 'בית'],
-    ['B', 'בְּ', 'in', 'prep', 'heb', 'בו'],
-    ['>MR[', 'אמר', 'say', 'verb', 'heb', 'אמר'],
-    ['>M', 'אִם', 'if', 'conj', 'heb', 'אם'],
+    ['W', 'וְ', 'and', 'conj', 'heb', '', ''],
+    ['H', 'הַ', 'the', 'art', 'heb', '', ''],
+    ['BJT/', 'בַּיִת', 'house', 'subs', 'heb', 'בית', ''],
+    ['B', 'בְּ', 'in', 'prep', 'heb', 'בו', ''],
+    ['>MR[', 'אמר', 'say', 'verb', 'heb', 'אמר', ''],
+    ['>M', 'אִם', 'if', 'conj', 'heb', 'אם', ''],
   ],
 };
 

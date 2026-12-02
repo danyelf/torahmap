@@ -43,7 +43,7 @@ BHSA_LOCATION = os.path.expanduser(
 FEATURES = (
     "otype oslots book chapter verse "
     "g_cons_utf8 g_word_utf8 trailer_utf8 qere_utf8 qere_trailer_utf8 "
-    "lex lex_utf8 voc_lex_utf8 gloss sp language "
+    "lex lex_utf8 voc_lex_utf8 gloss sp language root "
     "vs vt ps nu gn st prs"
 )
 
@@ -199,6 +199,31 @@ def consonants(text):
         for ch in text or ""
         if 0x05D0 <= ord(ch) <= 0x05EA
     )
+
+
+# The parts of speech whose dictionary spelling is a root: a verb's spelling is
+# its root, and a noun or name with no root of its own is one.
+ROOTED = ("verb", "subs", "adjv", "nmpr")
+
+
+def bhsa_root(F, node):
+    """BHSA's root, or None where it records none. Its <unknown>, <uncertain>,
+    <loan> and the like are no root."""
+    root = F.root.v(node)
+    return None if not root or re.fullmatch(r"<[A-Za-z]+>", root) else root
+
+
+def root_of(F, node):
+    """A word's root: BHSA's where it records one (only where it differs from
+    the spelling), else the dictionary spelling with its part-of-speech mark
+    dropped. The = marks that tell homographs apart stay, so מלך "counsel" does
+    not join מלך "be king". None for a function word."""
+    root = bhsa_root(F, node)
+    if root:
+        return root
+    if F.sp.v(node) in ROOTED:
+        return re.sub(r"[\[/]", "", F.lex.v(node))
+    return None
 
 
 def is_word(form):
@@ -518,6 +543,12 @@ def main():
         commonest.setdefault(lexeme, printed_as[(form, lexeme)])
     for i, row in enumerate(lexemes):
         row.append(commonest.get(i, ""))
+
+    # Each word's root, written only where another word of its language shares it.
+    roots = [root_of(F, node) for node in lex_nodes]
+    shared = collections.Counter((root, row[4]) for root, row in zip(roots, lexemes) if root)
+    for root, row in zip(roots, lexemes):
+        row.append(root if root and shared[(root, row[4])] > 1 else "")
 
     print(f"  {morpheme_total} morphemes across {len(verse_lexemes)} verses")
     print(f"  {bound_total} of them bound to the next "

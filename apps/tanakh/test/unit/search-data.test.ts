@@ -20,7 +20,7 @@ const texts: VerseTexts = {
 /** A dictionary of one word, קול, filed under Genesis 1:2 alone. */
 const lexicon: LexiconFile = {
   source: 'test',
-  lexemes: [['QWL/', 'קוֹל', 'voice', 'subs', 'heb', 'קול']],
+  lexemes: [['QWL/', 'קוֹל', 'voice', 'subs', 'heb', 'קול', '']],
 };
 const forms = { 'קול': [0] };
 const verseLexemes = { 'Genesis.1.2': [0] };

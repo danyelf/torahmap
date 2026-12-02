@@ -10,11 +10,13 @@ import {
   type SearchLanguage,
   type SearchTerm,
   type TextIndex,
+  withTermAdded,
 } from '@torahmap/search';
 import { onlySeparators, splitIntoWords, stripNikkud } from '@torahmap/hebrew';
 import {
   meaningsFor,
   sameMeaning,
+  spellingFor,
   versesFor,
   wordMatches,
   wordsOfVerse,
@@ -132,6 +134,39 @@ export function onlyMeaning(
   keys: readonly string[],
 ): SearchTerm[] {
   return terms.map((t) => (t.id === id ? { ...t, chosen: [...keys] } : t));
+}
+
+/**
+ * Is this meaning already searched for, by any term in forms mode? A term with no mode is in it
+ * wherever it has meanings at all.
+ */
+export function isSearched(
+  dictionary: Dictionary,
+  terms: readonly SearchTerm[],
+  meaning: Meaning,
+): boolean {
+  return terms.some(
+    (t) =>
+      (t.mode === null || t.mode === meaningsMode.id) &&
+      chosenMeanings(dictionary, t).some((m) => sameMeaning(m, meaning.keys)),
+  );
+}
+
+/**
+ * The search with a word of the same root added as a term of its own, in its own color, written
+ * as its dictionary spelling where that can be it, and narrowed to it when the spelling could be
+ * other words too. Unchanged when the palette is full.
+ */
+export function addRelated(
+  dictionary: Dictionary,
+  terms: SearchTerm[],
+  meaning: Meaning,
+): SearchTerm[] {
+  const spelling = spellingFor(dictionary, meaning.keys, stripNikkud(meaning.form));
+  if (spelling === null) return terms;
+  const alone = meaningsFor(dictionary, spelling).length === 1;
+  const added = withTermAdded({ terms }, spelling, meaningsMode.id, alone ? null : meaning.keys);
+  return added?.terms ?? terms;
 }
 
 /** Put every meaning back, undoing a narrowing. */

@@ -28,7 +28,7 @@ import {
   quotedMeaning,
   type MeaningsData,
 } from './meanings.ts';
-import { meaningSummary, narrowedForms, renderMeanings } from './meaningRows.ts';
+import { meaningSummary, narrowedForms, renderMeanings, renderRelated } from './meaningRows.ts';
 import { TANAKH_LANGUAGES } from './languages.ts';
 import { searchTelemetry } from './telemetry.ts';
 import { collectedMonth } from '@torahmap/shell/credits.ts';
@@ -68,8 +68,10 @@ const meanings: ExtraMode<MeaningsData, SearchData> = {
     shown: ({ dictionary }, term) => isNarrowed(dictionary, term),
     apply: allMeanings,
   },
-  renderBody: (body, term, inThisMode, x, edit) =>
-    renderMeanings(body, term, inThisMode, x?.dictionary ?? null, edit),
+  renderBody: (body, term, terms, inThisMode, x, edit) => {
+    renderMeanings(body, term, inThisMode, x?.dictionary ?? null, edit);
+    renderRelated(body, term, terms, inThisMode, x?.dictionary ?? null, edit);
+  },
   param: { key: MEANINGS_KEY, write: encodeMeanings, read: applyMeanings },
 };
 
