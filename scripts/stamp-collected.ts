@@ -27,17 +27,17 @@ export function isoDay(date: string | Date): string {
 }
 
 /**
- * Set `source` in the dates file at `file`. Refuses a source the file doesn't already list, so
+ * Set `source` in the dates file at `file`, and return the day written. Refuses a source the file doesn't already list, so
  * a typo cannot add one.
  */
-export function stampCollected(file: string, source: string, date: string | Date = new Date()) {
+export function stampCollected(file: string, source: string, date?: string): string {
   const dates = JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>;
   if (!(source in dates)) {
     throw new Error(`${file} has no source "${source}"; it has ${Object.keys(dates).join(', ')}`);
   }
-  dates[source] = isoDay(date);
-  const sorted = Object.fromEntries(Object.entries(dates).sort(([a], [b]) => a.localeCompare(b)));
-  writeFileSync(file, JSON.stringify(sorted, null, 2) + '\n');
+  dates[source] = isoDay(date ?? new Date());
+  writeFileSync(file, JSON.stringify(dates, null, 2) + '\n');
+  return dates[source];
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -47,8 +47,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(2);
   }
   try {
-    stampCollected(collectedFile(map), source, date ?? new Date());
-    console.log(`Collected: ${map} ${source} ${isoDay(date ?? new Date())}`);
+    const day = stampCollected(collectedFile(map), source, date);
+    console.log(`Collected: ${map} ${source} ${day}`);
   } catch (err) {
     console.error(`stamp-collected: ${(err as Error).message}`);
     process.exit(1);

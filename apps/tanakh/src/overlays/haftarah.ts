@@ -33,7 +33,8 @@ import {
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { buildLegendGradient, legendCaption } from './legend.ts';
 import { HAFTARAH, HAFTARAH_CUSTOMS } from '@torahmap/overlay-catalog';
-import { collectedOn } from '../collected.ts';
+import { collectedMonth } from '@torahmap/shell/credits.ts';
+import collected from '../collected.json';
 import './haftarah.css';
 
 const CATEGORY_LABELS: Record<OccasionCategory, string> = {
@@ -319,7 +320,7 @@ export const haftarahOverlay: Overlay<TanakhIdentity, HaftarahSettings, Haftarah
       url: 'https://github.com/hebcal/hebcal-leyning',
       license: 'BSD 2-Clause',
       licenseUrl: 'https://github.com/hebcal/hebcal-leyning/blob/main/LICENSE',
-      collected: collectedOn('hebcal'),
+      collected: collectedMonth(collected['hebcal']),
       note: 'Which passage is read on which occasion.',
     },
   ],

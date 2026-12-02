@@ -3,7 +3,8 @@
 import { viewTitle } from '@torahmap/site';
 import type { Site } from '@torahmap/shell/app/text.ts';
 import { IEEEVIS_PAGE, WORDS_PER_SQUARE } from './page.ts';
-import { collectedOn } from './collected.ts';
+import { collectedMonth } from '@torahmap/shell/credits.ts';
+import collected from './collected.json';
 
 export const ieeevisSite: Site = {
   page: IEEEVIS_PAGE,
@@ -16,7 +17,7 @@ export const ieeevisSite: Site = {
       source: 'IEEE VIS 2026 program',
       url: IEEEVIS_PAGE.textUrl,
       note: 'Titles, authors, sessions and times; paper text from arXiv where available.',
-      collected: collectedOn('ieeevis-program'),
+      collected: collectedMonth(collected['ieeevis-program']),
     },
   ],
   title(link) {

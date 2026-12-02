@@ -4,7 +4,8 @@ import { MAKER_EMAIL, viewTitle } from '@torahmap/site';
 import type { Site } from '@torahmap/shell/app/text.ts';
 import { actRef } from './ids.ts';
 import { EUAIACT_PAGE, EUR_LEX } from './page.ts';
-import { collectedOn } from './collected.ts';
+import { collectedMonth } from '@torahmap/shell/credits.ts';
+import collected from './collected.json';
 
 export const euaiactSite: Site = {
   page: EUAIACT_PAGE,
@@ -18,7 +19,7 @@ export const euaiactSite: Site = {
       source: 'EUR-Lex',
       url: EUR_LEX,
       note: 'Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744: the consolidated text of 27 July 2026, and the 2024 Official Journal text for the recitals.',
-      collected: collectedOn('eur-lex'),
+      collected: collectedMonth(collected['eur-lex']),
     },
   ],
   title(link) {

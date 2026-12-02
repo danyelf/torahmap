@@ -26,9 +26,7 @@ yourself:**
 node scripts/stamp-collected.ts <map> <source> [YYYY-MM-DD]   # date defaults to today
 ```
 
-It refuses a source the map's file does not already list. A git commit date
-cannot stand in for this, because a commit that merely moves or refactors a data
-file would claim it had been re-collected that month.
+It refuses a source the map's file does not already list.
 
 ## Verse Texts
 
