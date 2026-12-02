@@ -1,6 +1,6 @@
 # Search colors far enough apart to tell at a glance
 
-Status: design, waiting on Danyel to choose a palette from the pictures.
+Status: design, waiting on Danyel to judge P1–P3, drawn from the pairs he called too close.
 
 ## The problem
 
@@ -103,3 +103,38 @@ colors to share the rest. W4 puts one warm color on that side and four on the co
 In every row the pick colors sit in the gaps between search colors. In W1–W4 an orange pick lands
 in the wide warm gap, so a pick and a search color can meet there; picks are rarer on the map than
 search terms.
+
+## The pattern in what looks close
+
+Danyel judged W1–W4 by eye and named the pairs that are too close: 1–4 and 3–5 in W1, 1–3 and
+3–5 in W2, 2–5 and 3–5 in W3, 1–3 and 3–5 in W4. Drawn on the hue circle:
+
+![The pairs Danyel called too close, on the hue circle](images/2026-12-02-term-colors-judged.png)
+
+- **From sky blue round through violet and pink to orange, 64–68° is not enough.** Sky blue
+  (235°) and violet (295–303°) are called close in every set that has both. So are violet and pink
+  (W2), periwinkle and pink (W4), pink and orange (W4), and pink and mustard even at 90° (W1). The
+  crowded stretch is not only the warm side but the whole half of the circle from blue to orange.
+  It is not a rule without exceptions: pink and violet were not called close in W1 (67°) or W3
+  (60°), nor sky blue and periwinkle in W4 (220° and 285°).
+- **From mustard through green to sky blue (hues 100–235), 60–68° is enough.** Six such pairs
+  were not called close; the one that was, teal and sky blue in W3, is the narrowest at 60°.
+- **The distance measure used above does not predict any of this.** The flagged pairs measure
+  0.14–0.21 and the pairs not flagged 0.14–0.17, so the measure cannot tell them apart. The
+  picks above that relied on it (A's numbers, C's search) should not be trusted.
+
+So the circle is not even to the eye at this lightness: one stretch needs about 65° a step, the
+other more than 80°, and pink to mustard more than 90°. Five colors at one lightness do not quite
+fit. Three ways to follow the pattern:
+
+![Three sets that follow the pattern](images/2026-12-02-term-colors-pattern.png)
+
+- **P1. Mustard to sky blue 65° apart, the rest 75–80°.** Hues 30, 170, 315, 105, 235. Three
+  colors on the side that tolerates small steps, and the other two get the widest steps that are
+  left. Coral and mustard (75°) may still look close, since pink and mustard at 90° did.
+- **P2. Four search colors, not five.** Hues 20, 160, 290, 225, about 90° apart where the pattern
+  needs it. A fifth term then shares a color with an earlier one, as a sixth does today.
+- **P3. P1 with a light yellow for the mustard.** Yellow is naturally a light color; at the shared
+  lightness it turns into a dull mustard, which may be why pink and mustard looked close at 90°.
+  This breaks the rule that every color is equally light, so a yellow term may look denser than it
+  is.
