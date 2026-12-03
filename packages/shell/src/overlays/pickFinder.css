@@ -34,7 +34,7 @@
 }
 
 .pick-row:hover {
-  border-color: #6ab0f3;
+  border-color: var(--accent);
 }
 
 .pick-meta {
@@ -98,7 +98,7 @@
 }
 
 .pick-chip:hover:not(:disabled) {
-  border-color: #6ab0f3;
+  border-color: var(--accent);
 }
 
 .pick-chip.on {

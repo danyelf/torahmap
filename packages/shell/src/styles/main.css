@@ -107,5 +107,5 @@ body.no-webgl > :not(#no-webgl) {
   margin-top: 12px;
 }
 #no-webgl a {
-  color: #8ec5f7;
+  color: var(--link);
 }

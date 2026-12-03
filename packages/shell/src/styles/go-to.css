@@ -51,19 +51,19 @@
   gap: 2px 8px;
   width: 100%;
   padding: 7px 10px;
-  border-color: #6ab0f3;
+  border-color: var(--accent);
   border-radius: 6px;
-  background: rgba(106, 176, 243, 0.12);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: #eee;
   text-align: left;
 }
 
 .goto-offer:hover {
-  background: rgba(106, 176, 243, 0.22);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .goto-ref {
-  color: #6ab0f3;
+  color: var(--accent);
   font-size: 14px;
   font-weight: 600;
 }

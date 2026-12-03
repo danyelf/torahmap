@@ -36,7 +36,7 @@
 
 .trop-tabs button.selected,
 .trop-grid button.selected {
-  border-color: #6ab0f3;
+  border-color: var(--accent);
   background: #2a3f55;
 }
 

@@ -9,6 +9,7 @@ import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
 import { referencesLink } from '@torahmap/overlay-catalog';
 import { ORIGIN } from '@torahmap/site';
+import './talmud.css';
 import {
   amudName,
   computeTalmudLayout,

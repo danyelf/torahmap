@@ -46,7 +46,7 @@
 }
 
 .rabbi-name:hover {
-  color: #6ab0f3;
+  color: var(--accent);
 }
 
 .rabbi-entry {

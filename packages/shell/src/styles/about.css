@@ -67,24 +67,14 @@
   color: #bbb;
 }
 
-/* Links, in the about panel and the popup's English text.
- *
- * On the about panel (#020202 once composited), #8ec5f7 reaches 11.3:1, above the
- * body text's 10.8:1 (#bbb), so a link reads brighter than the prose around
- * it; the frame's accent, #6ab0f3, reaches only 9.0:1 and would read dimmer.
- * The underline carries the distinction without depending on color at all.
- */
-:root {
-  --link: #8ec5f7;
-  --link-hover: #b6d9fa;
-}
-
+/* Links, in the about panel and the popup's English text. The underline carries the distinction
+ * without depending on colour at all. */
 #about-panel a,
 #popup .popup-english a {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: rgba(142, 197, 247, 0.45);
+  text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent);
   text-underline-offset: 2px;
   transition:
     color 0.15s,
@@ -193,7 +183,7 @@ span.credit-source {
 /* A license pill that links to its deed, as Creative Commons 4.0 asks. Blue
    marks it as a link; the pill's border stands in for the underline. */
 #about-panel a.credit-license {
-  border-color: #3f5a73;
+  border-color: color-mix(in srgb, var(--link) 45%, transparent);
   color: var(--link);
   text-decoration: none;
 }
