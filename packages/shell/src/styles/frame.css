@@ -28,8 +28,13 @@
      background is nearly the map's own and the edge would otherwise vanish. */
   --edge: rgba(255, 255, 255, 0.25);
   --accent: #6ab0f3;
-  /* The accent as a fill behind white text, such as the button that is on. */
+  /* Fill behind white text. */
   --accent-fill: #2f5f8a;
+  /* On the about panel (#020202 once composited) the link reaches 11.3:1, above the body text's
+     10.8:1 (#bbb), so a link reads brighter than the prose around it; the accent reaches only
+     9.0:1. A map that sets its own link keeps it above the body text. */
+  --link: #8ec5f7;
+  --link-hover: #b6d9fa;
 }
 
 #canvas {
