@@ -24,12 +24,18 @@ describe('Hebrew whole words', () => {
     ]);
   });
 
-  it('takes prefixes only in the order the language stacks them', () => {
+  it('takes prefixes only in the order Hebrew and Aramaic stack them', () => {
     const language = hebrew({ prefixes: true });
     expect(words(language, 'לכיפה ביפה', 'יפה')).toEqual(['ביפה']);
     expect(words(language, 'כשהוא לההוא', 'הוא')).toEqual(['כשהוא']);
     expect(words(language, 'מדרבי לכדרבי', 'רבי')).toEqual(['מדרבי', 'לכדרבי']);
     expect(words(language, 'מבחוץ', 'חוץ')).toEqual(['מבחוץ']);
+  });
+
+  it('takes ש or ד only once in a prefix run', () => {
+    const language = hebrew({ prefixes: true });
+    expect(words(language, 'שיפה ששיפה', 'יפה')).toEqual(['שיפה']);
+    expect(words(language, 'דשמואל', 'מואל')).toEqual([]);
   });
 
   it('needs a word edge before the prefix', () => {

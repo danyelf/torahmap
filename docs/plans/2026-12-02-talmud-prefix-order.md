@@ -1,4 +1,4 @@
-# Talmud whole-word search: prefixes in the order the language allows
+# Talmud whole-word search: prefixes in the order Hebrew and Aramaic stack them, plus six pairs found in the Talmud
 
 **Issue:** #713
 **Date:** 2026-12-02
@@ -15,7 +15,7 @@ by `hebrew({ prefixes: 'דולבכשמה' })` in `apps/talmud/src/search.ts`). S
 ל + כ + יפה, though no word is written "to like beautiful". The Tanakh does not use prefixes here
 (its dictionary separates them), so only the Talmud is affected.
 
-## What the language allows
+## The order prefixes stack in
 
 The letters stack only in a fixed order:
 
@@ -24,12 +24,13 @@ The letters stack only in a fixed order:
   pairs מב, מל, מכ, בכ, כב and כל that directions and measures use (מבחוץ, מלמעלה, בכזית, כלאחר). They may be followed by ש or ד ("that"): כשהוא "when
   he", מדרבי "from what Rabbi…", and Aramaic לכדתניא "for what is taught", where ל and כ lead
   into ד. Each may also be the last prefix: מכאן, ממקום, ומבית.
-- ש and ד may be followed by ב, כ, ל, מ or ה: שבתורה "that is in the Torah", דכתיב "as it is
+- ש or ד comes once at most: one "that" never follows another, so ששיפה is not ש + ש + יפה and
+  דשמואל is not ד + ש + מואל. It may be followed by ב, כ, ל, מ or ה: שבתורה "that is in the Torah", דכתיב "as it is
   written".
 - ה "the" comes last. After ב, כ and ל the written text drops it (בבית, not בהבית), so it follows
   only ו, ש, ד, מ, or stands alone.
 
-As a pattern over the run of letters in front of the word: `ו?(?:[בלמ]?כ?[שד])*(?:מ[בכל]|בכ|כ[בל]|[בכלמ]|מ?ה)?`.
+As a pattern over the run of letters in front of the word: `ו?(?:[בלמ]?כ?[שד])?(?:מ[בכל]|בכ|כ[בל]|[בכלמ]|מ?ה)?`.
 
 ## Measured on the Talmud text
 
@@ -40,7 +41,7 @@ remainder that also occurs on its own (at least 5 times), counted over the whole
 | Rule | Splits allowed |
 | --- | --- |
 | Today: any run | 202,977 |
-| A: the order above | 101,398 |
+| A: the order above | 107,123 |
 | B: one letter, plus ו in front | 35,445 |
 
 The splits A drops are nearly all wrong readings: למאן read as ל + מ + אן, בהמה ("animal") as
@@ -48,7 +49,7 @@ The splits A drops are nearly all wrong readings: למאן read as ל + מ + א�
 writes: כשהוא, כדרב, מדרבי, ושבתורה, לכדתניא, לכשיצא.
 
 For יפה, A drops לכיפה (20), במיפה (3) and כמיפה (1), and keeps יפה, היפה, שיפה,
-ויפה, ביפה, מיפה, ששיפה, דיפה. For הוא it keeps כשהוא, וכשהוא and מההוא, and drops לההוא (147) and
+ויפה, ביפה, מיפה, דיפה. For הוא it keeps כשהוא, וכשהוא and מההוא, and drops לההוא (147) and
 בההוא (56), which are "to that one" and "in that one", spelled with ההוא. It also keeps בכיפה (3), since the pairs below let בכ through.
 
 ## Words A loses
@@ -97,7 +98,7 @@ and so on) are words that begin with those letters, such as במקום read as �
 
 ## Options
 
-**A. Prefixes in the order the language allows (recommended).** The search checks the run of
+**A. Prefixes in the order Hebrew and Aramaic stack them (recommended).** The search checks the run of
 letters between the start of the written word and the typed word against the pattern above.
 Fixes לכיפה and the whole class of false stacks, keeps the real stacks except the few under "Words A loses". One rule in
 `packages/hebrew/src/language.ts`.
@@ -128,4 +129,4 @@ tell these apart; only C or a Talmud dictionary could. Decided: leave it.
 - Unit tests in `packages/hebrew/test/language.test.ts`: לכיפה is not יפה; כשהוא, מדרבי and
   לכדתניא still match; the existing stacked-prefix test keeps passing.
 - The line in `docs/plans/2026-10-15-talmud-search-design.md` that says "the letters … in front"
-  gains "in the order the language allows".
+  gains "in the order Hebrew and Aramaic stack them, plus six pairs found in the Talmud".

@@ -14,13 +14,15 @@ const LETTER = /[א-ת]/;
 export const PREFIX_LETTER = /[דולבכשמה]/;
 
 /**
- * The runs of prefix letters Hebrew and Aramaic write in front of a word, in
- * the order they stack: ו first; then any number of ש or ד, each perhaps led
- * by ב, ל or מ and then כ (לכשיבוא); then ב, כ, ל or מ alone or as one of the
- * pairs directions and measures use (מבחוץ, כלאחר), or else ה, perhaps after
- * מ, never after ב, כ, ל, which drop it (בבית, not בהבית).
+ * The runs of prefix letters in front of a word, in the order Hebrew and
+ * Aramaic stack them, plus six pairs found in the Talmud: ו first; then one ש
+ * or ד, perhaps led by ב, ל or מ and then כ (לכשיבוא); then ב, כ, ל or מ
+ * alone or as one of the pairs מב, מל, מכ, בכ, כב, כל (מבחוץ, כלאחר), or
+ * else ה, perhaps after מ, never after ב, כ, ל, which drop it (בבית, not
+ * בהבית). The question ה, which the grammar puts first, is left out: every
+ * run in the Talmud starting הב, הכ or הל is "the" and a word.
  */
-export const PREFIX_RUN = /^ו?(?:[בלמ]?כ?[שד])*(?:מ[בכל]|בכ|כ[בל]|[בכלמ]|מ?ה)?$/;
+export const PREFIX_RUN = /^ו?(?:[בלמ]?כ?[שד])?(?:מ[בכל]|בכ|כ[בל]|[בכלמ]|מ?ה)?$/;
 
 // A search asks with the same term for every verse; splitting it each time
 // doubles the cost of the search.
