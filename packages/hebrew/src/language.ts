@@ -11,13 +11,14 @@ import {
 import { normalizeHebrewForSearch } from './spelling.ts';
 
 const LETTER = /[א-ת]/;
-const PREFIX_LETTER = /[דולבכשמה]/;
+export const PREFIX_LETTER = /[דולבכשמה]/;
 
 /**
  * The runs of prefix letters Hebrew and Aramaic write in front of a word, in
- * the order they stack: ו first; ב, כ, ל, מ lead into ש or ד, or end the run,
- * alone or as one of the pairs directions and measures use (מבחוץ, כלאחר);
- * ה last, never after ב, כ, ל, which drop it (בבית, not בהבית).
+ * the order they stack: ו first; then any number of ש or ד, each perhaps led
+ * by ב, ל or מ and then כ (לכשיבוא); then ב, כ, ל or מ alone or as one of the
+ * pairs directions and measures use (מבחוץ, כלאחר), or else ה, perhaps after
+ * מ, never after ב, כ, ל, which drop it (בבית, not בהבית).
  */
 export const PREFIX_RUN = /^ו?(?:[בלמ]?כ?[שד])*(?:מ[בכל]|בכ|כ[בל]|[בכלמ]|מ?ה)?$/;
 

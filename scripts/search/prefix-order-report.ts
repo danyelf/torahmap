@@ -3,10 +3,10 @@
 // remainder that also stands alone (at least MIN times), grouped by the run.
 // Usage: [TOP=n] node scripts/search/prefix-order-report.ts [pattern]
 import { readFileSync } from 'node:fs';
-import { PREFIX_RUN } from '../../packages/hebrew/src/language.ts';
+import { PREFIX_LETTER, PREFIX_RUN } from '../../packages/hebrew/src/language.ts';
 
 const MIN = 5;
-const PREFIX = /^[דולבכשמה]+$/;
+const PREFIX = new RegExp(`^${PREFIX_LETTER.source}+$`);
 const rule = process.argv[2] ? new RegExp(`^(?:${process.argv[2]})$`) : PREFIX_RUN;
 
 const text = JSON.parse(readFileSync('public/data/talmud/search.json', 'utf8'));
