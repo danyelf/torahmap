@@ -17,21 +17,23 @@ describe('the palette', () => {
       for (const channel of color) expect(channel).toBeLessThanOrEqual(1);
   });
 
+  const apart = (a: (typeof colors)[number], b: (typeof colors)[number]) => {
+    const [ax, ay] = [a.c * Math.cos((a.h * Math.PI) / 180), a.c * Math.sin((a.h * Math.PI) / 180)];
+    const [bx, by] = [b.c * Math.cos((b.h * Math.PI) / 180), b.c * Math.sin((b.h * Math.PI) / 180)];
+    return Math.hypot(ax - bx, ay - by);
+  };
+
   it('keeps every color well apart from every other', () => {
-    const apart = (a: (typeof colors)[number], b: (typeof colors)[number]) => {
-      const [ax, ay] = [
-        a.c * Math.cos((a.h * Math.PI) / 180),
-        a.c * Math.sin((a.h * Math.PI) / 180),
-      ];
-      const [bx, by] = [
-        b.c * Math.cos((b.h * Math.PI) / 180),
-        b.c * Math.sin((b.h * Math.PI) / 180),
-      ];
-      return Math.hypot(ax - bx, ay - by);
-    };
     for (let a = 0; a < colors.length; a++)
       for (let b = a + 1; b < colors.length; b++)
         expect(apart(colors[a], colors[b])).toBeGreaterThan(0.06);
+  });
+
+  it('keeps the search colors further apart still', () => {
+    const terms = colors.slice(0, TERM_PALETTE.length);
+    for (let a = 0; a < terms.length; a++)
+      for (let b = a + 1; b < terms.length; b++)
+        expect(apart(terms[a], terms[b])).toBeGreaterThan(0.15);
   });
 
   it('has a color for every pick allowed', () => {

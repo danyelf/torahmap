@@ -775,7 +775,7 @@ export const TALMUD_STATES: State[] = [
   },
   {
     name: 'talmud-rabbis-and-search',
-    link: `search=${encodeURIComponent('אמר')}&overlay=rabbis&rabbis=rabbi-yochanan-b-napacha,rabbi-shimon-b-lakish`,
+    link: `search=${encodeURIComponent('תוכחה,לשון הרע')}&overlay=rabbis&rabbis=rabbi-yochanan-b-napacha,rabbi-shimon-b-lakish`,
     shown: ['#map-legend'],
   },
   {

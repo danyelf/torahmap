@@ -1585,7 +1585,7 @@ describe('Search Overlay', () => {
     it('gives a word the same color whatever comes before it', () => {
       const heavens = testVerses[3];
       const [alone] = colorsFor([heavens], 'heavens');
-      const [second] = colorsFor([heavens], 'light, heavens');
+      const [second] = colorsFor([heavens], 'God, heavens');
 
       expect(second).toEqual(alone);
     });

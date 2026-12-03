@@ -10,8 +10,8 @@ export const HIGHLIGHT_CONSTANTS = {
   // Highlight color for search/selection
   HIGHLIGHT_COLOR: [0.2, 0.9, 1.0] as Color,
 
-  // Outline color for pinned squares. Violet, a hue (200-310 degrees) the
-  // search colors keep clear of, and neither the white nor the gold of hover.
+  // Outline color for pinned squares. Violet (OKLCH hue 300), in the gap between
+  // the search colors' sky blue and violet, and neither the white nor the gold of hover.
   PINNED_OUTLINE_COLOR: [0.72, 0.55, 1.0] as Color,
 
   // Outline color for hovered squares
