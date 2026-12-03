@@ -30,9 +30,10 @@ describe('the palette', () => {
   });
 
   it('keeps the search colors further apart still', () => {
-    for (let a = 0; a < TERM_PALETTE.length; a++)
-      for (let b = a + 1; b < TERM_PALETTE.length; b++)
-        expect(apart(colors[a], colors[b])).toBeGreaterThan(0.15);
+    const terms = colors.slice(0, TERM_PALETTE.length);
+    for (let a = 0; a < terms.length; a++)
+      for (let b = a + 1; b < terms.length; b++)
+        expect(apart(terms[a], terms[b])).toBeGreaterThan(0.15);
   });
 
   it('has a color for every pick allowed', () => {

@@ -26,9 +26,8 @@ export interface SearchTerm {
   /** What the reader typed. */
   text: string;
   /**
-   * Place in TERM_PALETTE: the color the first letter of the term's plain form hashes to, or the
-   * next free one among the preferred colors, or the last color when those are all held. Kept while the first letter stays and when other terms are removed; a link
-   * carries only the order, so opening it chooses again.
+   * Place in TERM_PALETTE, chosen by `colorFor`. Kept while the first letter stays and when other
+   * terms are removed; a link carries only the order, so opening it chooses again.
    */
   colorIndex: number;
   /**
@@ -59,7 +58,7 @@ export const heldColors = (terms: SearchTerm[]): number[] => terms.map((t) => t.
 const firstLetter = (text: string): string => [...plainName(text)][0] ?? '';
 
 /**
- * FNV-1a of the first letter, as a place in TERM_PALETTE to start looking from. A hash rather than
+ * FNV-1a of the first letter, as a preferred place in TERM_PALETTE to start looking from. A hash rather than
  * the code point, so that neighboring Hebrew letters do not get neighboring colors.
  */
 function hashedStart(letter: string): number {

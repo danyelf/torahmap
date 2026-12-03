@@ -26,7 +26,7 @@ const capped = (hue: number): Color =>
 export const TERM_PALETTE = [30, 315, 105, 235, 170].map(strongest);
 
 /** How many of `TERM_PALETTE`'s colors a term's first letter chooses among. */
-export const PREFERRED_TERM_COLORS = 4;
+export const PREFERRED_TERM_COLORS = TERM_PALETTE.length - 1;
 
 /**
  * OKLCH hues in the order picks are handed them, in the gaps between the search colors. None sits
