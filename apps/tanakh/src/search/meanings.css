@@ -20,7 +20,7 @@
 }
 
 .meaning-row input {
-  accent-color: #6ab0f3;
+  accent-color: var(--accent);
 }
 
 /* The only meaning left checked: still plainly on, but not turn-off-able. */
@@ -61,7 +61,7 @@
   padding: 0 4px;
   font: inherit;
   font-size: 11px;
-  color: #6ab0f3;
+  color: var(--accent);
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.1s;
@@ -101,7 +101,7 @@
   padding: 0;
   font: inherit;
   font-size: 12px;
-  color: #6ab0f3;
+  color: var(--accent);
   cursor: pointer;
 }
 
@@ -130,7 +130,7 @@
   padding: 0 4px;
   font: inherit;
   font-size: 11px;
-  color: #6ab0f3;
+  color: var(--accent);
   cursor: pointer;
 }
 

@@ -1,0 +1,9 @@
+/* The Talmud's emphasis is the gold of the Gemara's parchment, not the shared blue, so it does not
+ * look like the Tanakh. Against the about panel the accent reaches 10.7:1 (the blue, 9.0:1) and the
+ * link 13.8:1, above the body text as about.css asks. */
+:root {
+  --accent: #e0b45f;
+  --accent-fill: #6e5420;
+  --link: #ecd08f;
+  --link-hover: #f5e3b8;
+}

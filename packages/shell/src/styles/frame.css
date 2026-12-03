@@ -28,6 +28,8 @@
      background is nearly the map's own and the edge would otherwise vanish. */
   --edge: rgba(255, 255, 255, 0.25);
   --accent: #6ab0f3;
+  /* The accent as a fill behind white text, such as the button that is on. */
+  --accent-fill: #2f5f8a;
 }
 
 #canvas {
@@ -408,7 +410,7 @@ body[data-menu] #story-cue {
 }
 
 .story-leave:hover {
-  background: rgba(106, 176, 243, 0.12);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 /* The open panel scrolls. */

@@ -52,7 +52,7 @@
 }
 
 .word-menu-choice:hover {
-  background: rgba(106, 176, 243, 0.18);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .word-menu-label {
