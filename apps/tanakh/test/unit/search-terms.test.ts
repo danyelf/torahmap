@@ -6,7 +6,7 @@
 // the selection silently lands on a different word.
 
 import { describe, it, expect } from 'vitest';
-import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
+import { PREFERRED_TERM_COLORS, TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
 import { parseSearchTerms } from '@torahmap/search';
 import { meaningsInVerse, sameMeaning, versesFor } from '../../src/search/dictionary.ts';
 import {
@@ -100,7 +100,16 @@ describe('colors from the word', () => {
 
     const second = addTerm([first], 'abraham')[1];
 
-    expect(second.colorIndex).toBe((first.colorIndex + 1) % TERM_PALETTE.length);
+    expect(second.colorIndex).toBe((first.colorIndex + 1) % PREFERRED_TERM_COLORS);
+  });
+
+  it('keeps the last color for when the preferred ones are all held', () => {
+    const words = ['abel', 'abraham', 'adam', 'aaron', 'amos'];
+    const terms = words.reduce((list, text) => addTerm(list, text), [] as SearchTerm[]);
+    const preferred = terms.slice(0, PREFERRED_TERM_COLORS);
+
+    expect(heldColors(preferred)).not.toContain(TERM_PALETTE.length - 1);
+    expect(terms[PREFERRED_TERM_COLORS].colorIndex).toBe(TERM_PALETTE.length - 1);
   });
 
   it('gives an empty term a color no term is using', () => {

@@ -745,6 +745,12 @@ export const TALMUD_STATES: State[] = [
     shown: ['#map-legend'],
   },
   {
+    // Search colors and pick colors on the map at once.
+    name: 'talmud-search-and-rabbis',
+    link: `search=${encodeURIComponent('תוכחה,לשון הרע')}&overlay=rabbis&rabbis=rabbi-yochanan-b-napacha,rabbi-shimon-b-lakish`,
+    shown: ['#map-legend'],
+  },
+  {
     name: 'talmud-rabbis-pinned',
     link: 'overlay=rabbis&rabbis=rabbi-yochanan-b-napacha,rabbi-shimon-b-lakish&at=Shabbat.71b.3&zoom=3',
     shown: ['#map-legend', '#popup.visible', '.rabbi-name'],

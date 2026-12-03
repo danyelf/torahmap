@@ -1,6 +1,6 @@
 # Search colors far enough apart to tell at a glance
 
-Status: design, waiting on Danyel: approve S1 with teal kept for a fifth term.
+Status: S1 chosen, with teal kept for a fifth term; built.
 
 ## The problem
 

@@ -6,7 +6,11 @@
 // that choice the moment an earlier term is edited, because every later index
 // shifts and the choice lands silently on a different word.
 
-import { freeColor, TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
+import {
+  freeColor,
+  PREFERRED_TERM_COLORS,
+  TERM_PALETTE,
+} from '@torahmap/shell/overlays/palette.ts';
 import { plainName } from '@torahmap/shell/overlays/picks.ts';
 import { isSearchableWord } from '@torahmap/utils';
 import { TERM_SEPARATORS } from './constants.ts';
@@ -23,7 +27,7 @@ export interface SearchTerm {
   text: string;
   /**
    * Place in TERM_PALETTE: the color the first letter of the term's plain form hashes to, or the
-   * next free one. Kept while the first letter stays and when other terms are removed; a link
+   * next free one among the preferred colors, or the last color when those are all held. Kept while the first letter stays and when other terms are removed; a link
    * carries only the order, so opening it chooses again.
    */
   colorIndex: number;
@@ -61,12 +65,14 @@ const firstLetter = (text: string): string => [...plainName(text)][0] ?? '';
 function hashedStart(letter: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < letter.length; i++) hash = Math.imul(hash ^ letter.charCodeAt(i), 0x01000193);
-  return (hash >>> 0) % TERM_PALETTE.length;
+  return (hash >>> 0) % PREFERRED_TERM_COLORS;
 }
 
-/** The color for `text`'s first letter, or the next free one after it. */
-const colorFor = (text: string, held: number[]): number =>
-  freeColor(held, TERM_PALETTE.length, hashedStart(firstLetter(text)));
+/** The color for `text`'s first letter, the next free preferred one after it, or the last. */
+function colorFor(text: string, held: number[]): number {
+  const place = freeColor(held, PREFERRED_TERM_COLORS, hashedStart(firstLetter(text)));
+  return held.includes(place) ? TERM_PALETTE.length - 1 : place;
+}
 
 /** The terms with one more, in the color its first letter gives it. */
 export function addTerm(terms: SearchTerm[], text: string): SearchTerm[] {
