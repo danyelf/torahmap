@@ -1,6 +1,6 @@
 # Search colors far enough apart to tell at a glance
 
-Status: design, waiting on Danyel: four colors (F2), or five assigned in typing order.
+Status: design, waiting on Danyel: approve S1 with teal kept for a fifth term.
 
 ## The problem
 
@@ -165,3 +165,29 @@ two of the five can meet, even in a two-term search. If terms instead took color
 they are typed, the first two would always get the pair farthest apart, the first three the best
 three, and the closest pair would only meet in a search of five terms. The cost is that a word no
 longer keeps its color from one search to the next.
+
+## Chosen: S1, with teal only for a fifth term
+
+Danyel chose S1 (coral, teal, violet, mustard, sky blue at full saturation) and a rule for handing
+out its colors:
+
+- A term's color still comes from a hash of its first letter, and a clash still steps to the next
+  free color, but both only over the four colors coral, violet, mustard and sky blue.
+- Teal is used only when all four are taken, so it appears only in a search of five terms.
+
+So any two of the four can meet, even in a two-term search, and the pairs that sit 65° apart (teal
+with mustard, teal with sky blue) only meet when five terms are on the map. Among the four, the
+closest steps are coral–mustard and violet–coral, both 75°; sky blue to violet is 80° and mustard
+to sky blue 130°.
+
+The change, in `packages/shell/src/overlays/palette.ts` and `packages/search/src/terms.ts`:
+
+- `TERM_PALETTE` becomes hues 30, 315, 105, 235, 170 (coral, violet, mustard, sky blue, teal),
+  with teal last, at the strongest each hue reaches at this lightness rather than capped.
+- The first-letter hash and the step to a free color run over the first four places; a term whose
+  four are all held gets the fifth. `MAX_TERMS` stays five.
+- The pick colors move into the gaps the search colors leave: hues 68, 138, 202 and 275. The gap
+  between violet and coral (around 352) is left empty, since that stretch is where colors looked
+  closest.
+- The palette test's distance floor for pairs of search colors rises to just under the new closest
+  pair, and the share cards and screenshots that show search or picks are redrawn.
