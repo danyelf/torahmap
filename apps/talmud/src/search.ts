@@ -30,7 +30,7 @@ export interface TalmudSearchData {
   english: TalmudSearchText | null;
 }
 
-const LANGUAGES = [hebrew({ prefixes: 'דולבכשמה' }), english];
+const LANGUAGES = [hebrew({ prefixes: true }), english];
 
 function* entries(
   structure: TalmudStructure,

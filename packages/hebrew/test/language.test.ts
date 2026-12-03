@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hebrew, hebrewOrEnglish } from '../src/index.ts';
 
-const PREFIXES = 'דולבכשמה';
-
 /** The stretches of `text` where `term` stands as whole words. */
 function words(language: ReturnType<typeof hebrew>, text: string, term: string): string[] {
   return language
@@ -20,18 +18,32 @@ describe('Hebrew whole words', () => {
   });
 
   it('takes stacked prefixes, marking them with the word', () => {
-    expect(words(hebrew({ prefixes: PREFIXES }), 'אמר דרבי יוחנן וכשרבי', 'רבי')).toEqual([
+    expect(words(hebrew({ prefixes: true }), 'אמר דרבי יוחנן וכשרבי', 'רבי')).toEqual([
       'דרבי',
       'וכשרבי',
     ]);
   });
 
+  it('takes prefixes only in the order Hebrew and Aramaic stack them', () => {
+    const language = hebrew({ prefixes: true });
+    expect(words(language, 'לכיפה ביפה', 'יפה')).toEqual(['ביפה']);
+    expect(words(language, 'כשהוא לההוא', 'הוא')).toEqual(['כשהוא']);
+    expect(words(language, 'מדרבי לכדרבי', 'רבי')).toEqual(['מדרבי', 'לכדרבי']);
+    expect(words(language, 'מבחוץ', 'חוץ')).toEqual(['מבחוץ']);
+  });
+
+  it('takes ש or ד only once in a prefix run', () => {
+    const language = hebrew({ prefixes: true });
+    expect(words(language, 'שיפה ששיפה', 'יפה')).toEqual(['שיפה']);
+    expect(words(language, 'דשמואל', 'מואל')).toEqual([]);
+  });
+
   it('needs a word edge before the prefix', () => {
-    expect(words(hebrew({ prefixes: PREFIXES }), 'זרבי', 'רבי')).toEqual([]);
+    expect(words(hebrew({ prefixes: true }), 'זרבי', 'רבי')).toEqual([]);
   });
 
   it('lets only a phrase’s first word take a prefix', () => {
-    const language = hebrew({ prefixes: PREFIXES });
+    const language = hebrew({ prefixes: true });
     expect(words(language, 'מקל וחומר', 'קל וחומר')).toEqual(['מקל וחומר']);
     expect(words(language, 'קל ווחומר', 'קל וחומר')).toEqual([]);
   });

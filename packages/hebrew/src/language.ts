@@ -11,6 +11,18 @@ import {
 import { normalizeHebrewForSearch } from './spelling.ts';
 
 const LETTER = /[א-ת]/;
+export const PREFIX_LETTER = /[דולבכשמה]/;
+
+/**
+ * The runs of prefix letters in front of a word, in the order Hebrew and
+ * Aramaic stack them, plus six pairs found in the Talmud: ו first; then one ש
+ * or ד, perhaps led by ב, ל or מ and then כ (לכשיבוא); then ב, כ, ל or מ
+ * alone or as one of the pairs מב, מל, מכ, בכ, כב, כל (מבחוץ, כלאחר), or
+ * else ה, perhaps after מ, never after ב, כ, ל, which drop it (בבית, not
+ * בהבית). The question ה, which the grammar puts first, is left out: every
+ * run in the Talmud starting הב, הכ or הל is "the" and a word.
+ */
+export const PREFIX_RUN = /^ו?(?:[בלמ]?כ?[שד])?(?:מ[בכל]|בכ|כ[בל]|[בכלמ]|מ?ה)?$/;
 
 // A search asks with the same term for every verse; splitting it each time
 // doubles the cost of the search.
@@ -31,9 +43,10 @@ function wordsOf(needle: string): string[] {
  * As `whole` words, with no letter on either side. Otherwise only a break typed
  * at the term's own start or end must be there: אל־ is not the start of אלהים.
  *
- * Given `prefixes`, a whole first word may carry any run of them in front, and
- * the stretch starts at the first. A prefix is not a word, so the letter before
- * it must still end one: with ד, רבי finds דרבי but not זרבי.
+ * With `prefixes`, a whole first word may carry a run of prefix letters in
+ * front, in an order `PREFIX_RUN` allows, and the stretch starts at the first:
+ * רבי finds כשרבי, but יפה does not find לכיפה. A prefix is not a word, so the
+ * letter before it must still end one: רבי does not find זרבי.
  *
  * Checked at each occurrence of the first word rather than by splitting the
  * text into words, which costs ten times as much on every verse searched.
@@ -42,7 +55,7 @@ function phraseRanges(
   haystack: string,
   needle: string,
   limit: number,
-  { whole, prefixes }: { whole: boolean; prefixes: ReadonlySet<string> },
+  { whole, prefixes }: { whole: boolean; prefixes: boolean },
 ): TextRange[] {
   const words = wordsOf(needle);
   if (words.length === 0) return [];
@@ -57,7 +70,10 @@ function phraseRanges(
     if (at === -1) break;
     from = at + 1;
     let start = at;
-    if (whole) while (start > 0 && prefixes.has(haystack[start - 1])) start--;
+    if (whole && prefixes) {
+      while (start > 0 && PREFIX_LETTER.test(haystack[start - 1])) start--;
+      if (!PREFIX_RUN.test(haystack.slice(start, at))) continue;
+    }
     if (edgeBefore && !edge(start - 1)) continue;
 
     let end = at + words[0].length;
@@ -75,9 +91,8 @@ function phraseRanges(
   return ranges;
 }
 
-/** Hebrew, optionally taking `prefixes`: letters a whole word may carry in front, e.g. 'דולבכשמה'. */
-export function hebrew(options: { prefixes?: string } = {}) {
-  const prefixes = new Set(options.prefixes ?? '');
+/** Hebrew; with `prefixes`, a whole word may carry the letters the language attaches in front. */
+export function hebrew({ prefixes = false }: { prefixes?: boolean } = {}) {
   return {
     id: 'he',
     rtl: true,
