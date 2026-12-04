@@ -15,21 +15,22 @@ explanation of how it is computed.
 - Every claim comes with an example: a screenshot of the map in that state, and a link that opens
   the live map in that state.
 - Numbers and color scales on the pages come from the code that sets them, so a page cannot drift
-  from the map.
+  from the map, where that takes little machinery (see below).
 - Danyel reviews every line of text before it goes public, and the pages stay hidden until he says
   they are ready.
 
 ## Non-goals
 
 - Contributor docs. `docs/working-in-the-repo.md` and `docs/plans/` stay in the repo.
-- Replacing the About panel. It keeps its Controls table, which is still the one place that lists
-  the controls (AGENTS.md). The docs link to the panel and do not repeat the table.
+- Replacing the About panel. It keeps its Controls table. The docs may describe the controls too,
+  wherever a page needs them: the rule in AGENTS.md is that the map's own panels and tabs do not
+  each grow their own how-to hints, not that no other text may mention a control.
 - Docs for the AI Act or VIS maps.
 - A site generator, search across the docs, or versioned docs.
 
 ## What failure looks like even if it works
 
-- Pages that restate a number or a palette by hand and fall out of step with the map.
+- A docs build so elaborate that it costs more to keep up than the pages are worth.
 - Text Danyel never read reaching torahmap.org.
 - Talmud docs that are public while the Talmud map is still private.
 
@@ -131,7 +132,7 @@ On top of that, four placeholders:
 
 - `{{ai_draft}}` at the start of a paragraph, heading, list item or caption marks it as not yet
   reviewed. Danyel deletes the placeholder when he has edited the text. On dev and preview builds,
-  marked text is shown tinted, with a small "AI draft" label, so what is left to review is easy to
+  marked text is shown with a tinted background and no label, so what is left to review is easy to
   see. The live build fails if any page it would publish still has one.
 - `{{value <name>}}` prints a number from the code, such as `{{value echoes.minWords}}`. The names
   live in one table in the docs build, and each entry imports its constant (`MIN_WORDS` and so on)
@@ -146,6 +147,11 @@ On top of that, four placeholders:
   the app's own loader. Either way, the legend has to come from the function the map calls and
   never from a copy. The legend on a docs page cannot be clicked.
 - `{{example <id>}}` places a screenshot, its caption and its "Open in the map" link (below).
+
+**Keep `{{value}}` and `{{legend}}` only if they are cheap.** During the build, measure how much code
+each one takes. If a legend needs the app's data loaded or its loader running, or either
+placeholder adds more than a small, self-contained piece to the build, drop it. Write the number in
+the text, and let the screenshot carry the legend. Report what was measured and what was kept.
 
 Every page starts with a header block, like the stories: `title`, `order`, `draft`.
 
