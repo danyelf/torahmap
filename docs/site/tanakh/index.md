@@ -5,5 +5,5 @@ draft: true
 ---
 
 {{ai_draft}} Every verse of the Tanakh has a fixed square on the map.
-{{example echoes-whole}}
-Echoes need at least {{value echoes.minWords}} words.
+
+{{ai_draft}} {{example echoes-whole}}

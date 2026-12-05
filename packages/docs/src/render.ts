@@ -130,6 +130,9 @@ export function renderPage(markdown: string, context: RenderContext): RenderedPa
   });
 
   const body = marked.parse(stripFrontmatter(markdown), { async: false });
+  // An example or a draft mark that does not start its block is read as plain text.
+  const left = /\{\{(example|ai_draft)\b[^}]*\}\}/.exec(body);
+  if (left) throw new Error(`${left[0]} must start a block of its own, after a blank line`);
   const order = Number(header.order);
   return {
     title: header.title ?? '',

@@ -78,3 +78,13 @@ describe('numbers from the code', () => {
     expect(() => renderPage(page('{{value nope}}'), context())).toThrow(/nope/);
   });
 });
+
+describe('placeholders it cannot place', () => {
+  it('refuses an example inside a paragraph', () => {
+    expect(() => renderPage(page('Some text.\n{{example gen1}}'), context())).toThrow(/example/);
+  });
+
+  it('refuses a draft mark that does not start its block', () => {
+    expect(() => renderPage(page('Some {{ai_draft}} text.'), context())).toThrow(/ai_draft/);
+  });
+});
