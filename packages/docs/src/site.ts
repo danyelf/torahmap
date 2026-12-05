@@ -1,0 +1,102 @@
+import { escapeHtml } from '@torahmap/utils';
+import { renderPage, type Example, type RenderedPage } from './render.ts';
+
+export interface DocsText {
+  name: 'tanakh' | 'talmud';
+  /** The Markdown's folder, from the repository's root. */
+  sourceDir: string;
+  /** Where the pages sit in the build. The Worker serves the Talmud's at /docs/ on its own host. */
+  buildPath: '/docs/' | '/talmud/docs/';
+  /** The map's page, which the examples open. */
+  mapPath: '/' | '/talmud/';
+  siteName: string;
+}
+
+export const DOCS_TEXTS: readonly DocsText[] = [
+  {
+    name: 'tanakh',
+    sourceDir: 'docs/site/tanakh',
+    buildPath: '/docs/',
+    mapPath: '/',
+    siteName: 'Torah Map',
+  },
+  {
+    name: 'talmud',
+    sourceDir: 'docs/site/talmud',
+    buildPath: '/talmud/docs/',
+    mapPath: '/talmud/',
+    siteName: 'Talmud Map',
+  },
+];
+
+/** A file the build writes, from the build's root, such as `docs/echoes.html`. */
+export interface BuiltDoc {
+  file: string;
+  html: string;
+}
+
+export const STYLESHEET = 'docs.css';
+export const PICTURES_DIR = 'pictures';
+
+// Links within the docs are relative, so the Talmud's work both at /talmud/docs/ and, on its own
+// host, at /docs/.
+function shell(text: DocsText, page: RenderedPage, nav: string): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(page.title)} · ${escapeHtml(text.siteName)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=David+Libre:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${STYLESHEET}">
+</head>
+<body>
+<header class="docs-header"><a href="./">${escapeHtml(text.siteName)} docs</a><a href="${text.mapPath}">Open the map</a></header>
+<main>
+<h1>${escapeHtml(page.title)}</h1>
+${page.body}${nav}
+</main>
+</body>
+</html>
+`;
+}
+
+/**
+ * The pages of one text's docs that a build holds. A live build leaves out draft pages, and all of
+ * them if the landing page is a draft; it refuses a published page with unreviewed text.
+ */
+export function buildDocs(
+  text: DocsText,
+  sources: ReadonlyMap<string, string>,
+  examples: readonly Example[],
+  pictures: ReadonlySet<string>,
+  live: boolean,
+): BuiltDoc[] {
+  const context = {
+    examples: new Map(examples.map((e) => [e.id, e])),
+    pictureUrl: (id: string) => (pictures.has(id) ? `${PICTURES_DIR}/${id}.webp` : null),
+    mapUrl: (link: string) => `${text.mapPath}?${link}`,
+  };
+  const pages = [...sources]
+    .map(([file, markdown]) => ({
+      name: file.replace(/\.md$/, ''),
+      ...renderPage(markdown, context),
+    }))
+    .filter((page) => !(live && page.draft));
+  if (!pages.some((page) => page.name === 'index')) return [];
+  for (const page of pages)
+    if (live && page.hasDraftText)
+      throw new Error(`${text.sourceDir}/${page.name}.md is published but has {{ai_draft}} text`);
+
+  const others = pages.filter((p) => p.name !== 'index').sort((a, b) => a.order - b.order);
+  const list = `<ul class="docs-pages">\n${others
+    .map((p) => `<li><a href="${p.name}">${escapeHtml(p.title)}</a></li>`)
+    .join('\n')}\n</ul>\n`;
+  const folder = text.buildPath.slice(1);
+  return pages.map((page) => ({
+    file: `${folder}${page.name}.html`,
+    html: shell(text, page, page.name === 'index' ? list : ''),
+  }));
+}

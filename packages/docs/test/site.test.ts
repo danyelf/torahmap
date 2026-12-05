@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { buildDocs, DOCS_TEXTS } from '../src/site.ts';
+
+const tanakh = DOCS_TEXTS.find((t) => t.name === 'tanakh')!;
+
+const md = (title: string, order: number, draft: boolean, body = 'Reviewed.') =>
+  `---\ntitle: ${title}\norder: ${order}\ndraft: ${draft}\n---\n\n${body}\n`;
+
+const sources = new Map([
+  ['index.md', md('Docs', 0, false)],
+  ['echoes.md', md('Echoes', 2, false)],
+  ['trop.md', md('Trop', 1, true)],
+]);
+
+const files = (live: boolean) =>
+  buildDocs(tanakh, sources, [], new Set(), live)
+    .map((d) => d.file)
+    .sort();
+
+describe('buildDocs', () => {
+  it('leaves draft pages out of a live build', () => {
+    expect(files(true)).toEqual(['docs/echoes.html', 'docs/index.html']);
+  });
+
+  it('keeps draft pages in a preview build', () => {
+    expect(files(false)).toEqual(['docs/echoes.html', 'docs/index.html', 'docs/trop.html']);
+  });
+
+  it('refuses to publish draft text', () => {
+    const marked = new Map(sources).set('echoes.md', md('Echoes', 2, false, '{{ai_draft}} New.'));
+    expect(() => buildDocs(tanakh, marked, [], new Set(), true)).toThrow(/echoes/);
+  });
+
+  it('lets a preview build show draft text', () => {
+    const marked = new Map(sources).set('echoes.md', md('Echoes', 2, false, '{{ai_draft}} New.'));
+    expect(() => buildDocs(tanakh, marked, [], new Set(), false)).not.toThrow();
+  });
+
+  it('lists only the pages it holds on the landing page, in order', () => {
+    const index = (live: boolean) =>
+      buildDocs(tanakh, sources, [], new Set(), live).find((d) => d.file === 'docs/index.html')!
+        .html;
+    expect(index(true)).toContain('href="echoes"');
+    expect(index(true)).not.toContain('href="trop"');
+    const preview = index(false);
+    expect(preview.indexOf('href="trop"')).toBeLessThan(preview.indexOf('href="echoes"'));
+  });
+
+  it('builds the landing page even when it is a draft in a preview', () => {
+    const draftIndex = new Map(sources).set('index.md', md('Docs', 0, true));
+    expect(buildDocs(tanakh, draftIndex, [], new Set(), true)).toEqual([]);
+    expect(files(false)).toContain('docs/index.html');
+  });
+});
