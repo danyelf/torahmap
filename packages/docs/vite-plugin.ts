@@ -1,0 +1,107 @@
+import { existsSync, readdirSync, readFileSync } from 'fs';
+import { extname, resolve } from 'path';
+import type { Plugin } from 'vite';
+import type { Example } from './src/render.ts';
+import { buildDocs, DOCS_TEXTS, PICTURES_DIR, STYLESHEET, type DocsText } from './src/site.ts';
+
+const ROOT = resolve(import.meta.dirname, '../..');
+const STYLESHEET_FILE = resolve(import.meta.dirname, STYLESHEET);
+const sourceDir = (text: DocsText) => resolve(ROOT, text.sourceDir);
+const picturesDir = (text: DocsText) => resolve(sourceDir(text), PICTURES_DIR);
+
+const list = (dir: string, ext: string) =>
+  existsSync(dir) ? readdirSync(dir).filter((f) => extname(f) === ext) : [];
+
+/** The text's examples, from `examples.json` beside its Markdown. */
+export function readExamples(text: DocsText): Example[] {
+  const file = resolve(sourceDir(text), 'examples.json');
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Example[]) : [];
+}
+
+function build(text: DocsText, live: boolean) {
+  const dir = sourceDir(text);
+  const sources = new Map(list(dir, '.md').map((f) => [f, readFileSync(resolve(dir, f), 'utf8')]));
+  const pictures = new Set(list(picturesDir(text), '.webp').map((f) => f.slice(0, -5)));
+  return buildDocs(text, sources, readExamples(text), pictures, live);
+}
+
+const TYPES: Record<string, string> = {
+  '.html': 'text/html',
+  '.css': 'text/css',
+  '.webp': 'image/webp',
+};
+
+/**
+ * Writes each text's docs into the build, and serves them from the dev server, rebuilt on every
+ * request so an edit shows on reload.
+ */
+export function docsPlugin(live: boolean): Plugin {
+  return {
+    name: 'torahmap-docs',
+    generateBundle() {
+      for (const text of DOCS_TEXTS) {
+        const docs = build(text, live);
+        if (docs.length === 0) continue;
+        const folder = text.buildPath.slice(1);
+        for (const { file, html } of docs)
+          this.emitFile({ type: 'asset', fileName: file, source: html });
+        this.emitFile({
+          type: 'asset',
+          fileName: folder + STYLESHEET,
+          source: readFileSync(STYLESHEET_FILE),
+        });
+        for (const picture of list(picturesDir(text), '.webp'))
+          this.emitFile({
+            type: 'asset',
+            fileName: `${folder}${PICTURES_DIR}/${picture}`,
+            source: readFileSync(resolve(picturesDir(text), picture)),
+          });
+      }
+    },
+    configureServer(server) {
+      const watched = DOCS_TEXTS.map(sourceDir);
+      server.watcher.add([...watched, STYLESHEET_FILE]);
+      server.watcher.on('all', (_event, file) => {
+        if (file === STYLESHEET_FILE || watched.some((dir) => file.startsWith(dir)))
+          server.ws.send({ type: 'full-reload' });
+      });
+      server.middlewares.use((req, res, next) => {
+        const path = decodeURIComponent((req.url ?? '').split('?')[0]);
+        const text = DOCS_TEXTS.find(
+          (t) => path.startsWith(t.buildPath) || `${path}/` === t.buildPath,
+        );
+        if (!text) return next();
+        if (`${path}/` === text.buildPath) {
+          res.writeHead(302, { Location: text.buildPath });
+          res.end();
+          return;
+        }
+        const rest = path.slice(text.buildPath.length);
+        let body: string | Buffer | undefined;
+        let type = TYPES['.html'];
+        try {
+          if (rest === STYLESHEET) {
+            body = readFileSync(STYLESHEET_FILE);
+            type = TYPES['.css'];
+          } else if (rest.startsWith(`${PICTURES_DIR}/`)) {
+            const file = resolve(picturesDir(text), rest.slice(PICTURES_DIR.length + 1));
+            if (existsSync(file)) body = readFileSync(file);
+            type = TYPES[extname(file)] ?? 'application/octet-stream';
+          } else {
+            const name = (rest || 'index').replace(/\.html$/, '');
+            const folder = text.buildPath.slice(1);
+            // Drafts and draft text show in dev, as in a preview.
+            body = build(text, false).find((d) => d.file === `${folder}${name}.html`)?.html;
+          }
+        } catch (error) {
+          next(error);
+          return;
+        }
+        if (body === undefined) return next();
+        res.setHeader('Content-Type', type);
+        res.setHeader('Cache-Control', 'no-cache');
+        res.end(body);
+      });
+    },
+  };
+}
