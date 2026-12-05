@@ -67,7 +67,7 @@ const WHOLE_MAP: Story = {
   },
 };
 
-const TALMUD_LINK_KEYS: LinkKeys = {
+export const TALMUD_LINK_KEYS: LinkKeys = {
   square: 'at',
   search: TERM_SEARCH_PARAMS,
   overlayParams: (id) => (id === RABBIS_ID ? RABBIS_URL_PARAMS : undefined),
