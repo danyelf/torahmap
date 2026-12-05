@@ -131,6 +131,8 @@ async function linkPage(request: Request, url: URL, env: Env): Promise<Response>
 const SITE_HOST = new URL(ORIGIN).hostname;
 const OWN_HOST_PAGES = PAGES_BESIDE_TANAKH.filter((page) => page.ownHost);
 const OTHER_PAGES = PAGES_BESIDE_TANAKH.filter((page) => !page.ownHost).map(folderOf);
+// Each text's docs; the VIS map has none.
+const DOCS = '/docs';
 
 const within = (pathname: string, folder: string) =>
   pathname === folder || pathname.startsWith(`${folder}/`);
@@ -158,7 +160,7 @@ function movedTo(url: URL): string | null {
   const { hostname, pathname, search } = url;
   const home = OWN_HOST_PAGES.find((page) => page.hosts.includes(hostname));
   if (home) {
-    if (OTHER_PAGES.some((folder) => within(pathname, folder)))
+    if ([...OTHER_PAGES, DOCS].some((folder) => within(pathname, folder)))
       return `https://${SITE_HOST}${pathname}${search}`;
     if (within(pathname, folderOf(home))) return `https://${hostname}/${search}`;
   }
@@ -166,13 +168,20 @@ function movedTo(url: URL): string | null {
     const away = OWN_HOST_PAGES.find((page) => within(pathname, folderOf(page)));
     if (away) return `https://${away.hosts[0]}/${search}`;
   }
+  // Without the slash, the docs' relative links would resolve against the host's root.
+  if (hostPage(url) && pathname === DOCS) return `https://${hostname}${DOCS}/${search}`;
   return null;
 }
 
-/** The page a host serves at its root, or null for any other host. */
-function rootPage(url: URL): string | null {
-  const page = PAGES_BESIDE_TANAKH.find((p) => p.hosts.includes(url.hostname));
-  return page?.path ?? null;
+/** The page beside the Tanakh's that the host serves at its root. */
+const hostPage = (url: URL) => PAGES_BESIDE_TANAKH.find((p) => p.hosts.includes(url.hostname));
+
+/** Where the static files hold what this host serves at the address, or null if at the address. */
+function servedFrom(url: URL): string | null {
+  const page = hostPage(url);
+  if (!page) return null;
+  if (url.pathname === '/') return page.path;
+  return within(url.pathname, DOCS) ? folderOf(page) + url.pathname : null;
 }
 
 export default {
@@ -182,7 +191,7 @@ export default {
     if (url.pathname === IEEEVIS_TEXTS_PATH) return ieeevisTexts(request, env.IEEEVIS_TEXTS);
     const moved = movedTo(url);
     if (moved) return Response.redirect(moved, 302);
-    const page = url.pathname === '/' ? rootPage(url) : null;
+    const page = servedFrom(url);
     if (page) return env.ASSETS.fetch(new Request(new URL(page, url), request));
     if (url.pathname === '/' && request.method === 'GET') return linkPage(request, url, env);
     return env.ASSETS.fetch(request);
