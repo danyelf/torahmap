@@ -175,6 +175,9 @@ importers:
 
   .:
     dependencies:
+      '@torahmap/docs':
+        specifier: workspace:*
+        version: link:packages/docs
       '@torahmap/engine':
         specifier: workspace:*
         version: link:packages/engine
