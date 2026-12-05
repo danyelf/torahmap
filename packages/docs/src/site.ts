@@ -73,9 +73,11 @@ export function buildDocs(
   sources: ReadonlyMap<string, string>,
   examples: readonly Example[],
   pictures: ReadonlySet<string>,
+  values: ReadonlyMap<string, string>,
   live: boolean,
 ): BuiltDoc[] {
   const context = {
+    values,
     examples: new Map(examples.map((e) => [e.id, e])),
     pictureUrl: (id: string) => (pictures.has(id) ? `${PICTURES_DIR}/${id}${PICTURE_EXT}` : null),
     mapUrl: (link: string) => `${text.mapPath}?${link}`,

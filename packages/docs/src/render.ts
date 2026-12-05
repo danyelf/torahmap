@@ -21,6 +21,8 @@ export interface RenderContext {
   /** Null while the example's picture has not been drawn. */
   pictureUrl(id: string): string | null;
   mapUrl(link: string): string;
+  /** Numbers from the code, by the name `{{value <name>}}` gives. */
+  values: ReadonlyMap<string, string>;
 }
 
 export interface RenderedPage extends PageHeader {
@@ -61,6 +63,16 @@ const exampleBlock: TokenizerExtension = {
   },
 };
 
+const valueInline: TokenizerExtension = {
+  name: 'value',
+  level: 'inline',
+  start: (src) => src.indexOf('{{value '),
+  tokenizer(src) {
+    const match = /^\{\{value ([\w.-]+)\}\}/.exec(src);
+    return match ? { type: 'value', raw: match[0], name: match[1] } : undefined;
+  },
+};
+
 export function renderPage(markdown: string, context: RenderContext): RenderedPage {
   const header = parseFrontmatter(markdown);
   let hasDraftText = false;
@@ -68,6 +80,14 @@ export function renderPage(markdown: string, context: RenderContext): RenderedPa
 
   const marked = new Marked({
     extensions: [
+      {
+        ...valueInline,
+        renderer(token) {
+          const value = context.values.get(token.name as string);
+          if (value === undefined) throw new Error(`No value named ${token.name}`);
+          return escapeHtml(value);
+        },
+      },
       {
         ...exampleBlock,
         renderer(token) {

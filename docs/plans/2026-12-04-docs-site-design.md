@@ -220,3 +220,17 @@ the preview link.
 - The picture format and size.
 - The exact folder for the Markdown and pictures, if `docs/site/` turns out awkward.
 - Confirming the Talmud page list against the Talmud's menu.
+
+## What the build settled
+
+- Markdown: `marked`. Pages are written out by a Vite plugin (`packages/docs/vite-plugin.ts`), not
+  added as build inputs. Pictures are JPEG, which Playwright writes without a converter.
+- `{{value}}`: **kept.** About 30 lines in all: an inline extension in `render.ts`, the table in
+  `docsValues.ts` at the root, and passing it through the plugin. The constants import cleanly into
+  the Vite config. It already earned its place: the shortest echo is `MIN_WORDS` = 4, while the
+  Echoes slider opens at 5, so a number copied from a screenshot would have been wrong.
+- `{{legend}}`: **dropped.** Every legend function imports its CSS, which the build's Node side
+  cannot load, and the legends worth showing are computed from data: Verse Length's scale from the
+  word count of every verse, Dating's rows from `dating.json`. Drawing them would mean loading that
+  data at build time or running the app's loader in the page. The screenshots show the panel with
+  its legend instead.
