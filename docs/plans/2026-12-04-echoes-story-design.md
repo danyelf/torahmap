@@ -2,7 +2,7 @@
 
 **Issue:** #720
 **Date:** 2026-12-04
-**Status:** Design, waiting for approval.
+**Status:** Design, questions answered, waiting for approval.
 
 ## Why
 
@@ -90,9 +90,9 @@ before the Haftarah Cycle. My pick: leave it there; it is the newest overlay and
 - Final wording, within the text rules in AGENTS.md.
 - A layout test state for one pinned stop, and the share cards `npm run shots` redraws.
 
-## Questions for Danyel
+## Answers from Danyel (2026-12-05)
 
-1. Squares in the story (**a names field the panel does not draw** | use `steps`, panel shows names | no squares, colors in words)
-2. Keep the formula stop, Exodus 6:10, (**keep** | drop)
-3. End on the 8-word setting (**yes** | no, end on the whole map at 5)
-4. Place in the menu (**second, after the tour** | last)
+1. Squares in the story: a names field the panel does not draw.
+2. Keep the formula stop, Exodus 6:10.
+3. End on the 8-word setting.
+4. Second in the menu, after the tour.
