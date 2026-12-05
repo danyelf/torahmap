@@ -8,6 +8,7 @@ function context(pictures: boolean = true): RenderContext {
     examples: new Map([[gen1.id, gen1]]),
     pictureUrl: (id) => (pictures ? `pictures/${id}.webp` : null),
     mapUrl: (link) => `/?${link}`,
+    values: new Map([['echoes.minWords', '5']]),
   };
 }
 
@@ -64,5 +65,16 @@ describe('renderPage', () => {
 
   it('refuses an unknown example', () => {
     expect(() => renderPage(page('{{example nope}}'), context())).toThrow(/nope/);
+  });
+});
+
+describe('numbers from the code', () => {
+  it('prints a value by name', () => {
+    const { body } = renderPage(page('At least {{value echoes.minWords}} words.'), context());
+    expect(body).toContain('At least 5 words.');
+  });
+
+  it('refuses an unknown value', () => {
+    expect(() => renderPage(page('{{value nope}}'), context())).toThrow(/nope/);
   });
 });

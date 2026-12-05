@@ -25,13 +25,13 @@ export function readExamples(text: DocsText): Example[] {
   return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Example[]) : [];
 }
 
-function build(text: DocsText, live: boolean) {
+function build(text: DocsText, values: ReadonlyMap<string, string>, live: boolean) {
   const dir = sourceDir(text);
   const sources = new Map(list(dir, '.md').map((f) => [f, readFileSync(resolve(dir, f), 'utf8')]));
   const pictures = new Set(
     list(picturesDir(text), PICTURE_EXT).map((f) => f.slice(0, -PICTURE_EXT.length)),
   );
-  return buildDocs(text, sources, readExamples(text), pictures, live);
+  return buildDocs(text, sources, readExamples(text), pictures, values, live);
 }
 
 const TYPES: Record<string, string> = {
@@ -44,12 +44,12 @@ const TYPES: Record<string, string> = {
  * Writes each text's docs into the build, and serves them from the dev server, rebuilt on every
  * request so an edit shows on reload.
  */
-export function docsPlugin(live: boolean): Plugin {
+export function docsPlugin(live: boolean, values: ReadonlyMap<string, string>): Plugin {
   return {
     name: 'torahmap-docs',
     generateBundle() {
       for (const text of DOCS_TEXTS) {
-        const docs = build(text, live);
+        const docs = build(text, values, live);
         if (docs.length === 0) continue;
         const folder = text.buildPath.slice(1);
         for (const { file, html } of docs)
@@ -100,7 +100,7 @@ export function docsPlugin(live: boolean): Plugin {
             const name = (rest || 'index').replace(/\.html$/, '');
             const folder = text.buildPath.slice(1);
             // Drafts and draft text show in dev, as in a preview.
-            body = build(text, false).find((d) => d.file === `${folder}${name}.html`)?.html;
+            body = build(text, values, false).find((d) => d.file === `${folder}${name}.html`)?.html;
           }
         } catch (error) {
           next(error);
