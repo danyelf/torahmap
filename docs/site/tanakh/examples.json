@@ -1,0 +1,14 @@
+[
+  {
+    "id": "echoes-whole",
+    "link": "overlay=echoes",
+    "caption": "Echoes across the whole Tanakh",
+    "size": "desktop"
+  },
+  {
+    "id": "references-phone",
+    "link": "overlay=references",
+    "caption": "References on a phone",
+    "size": "phone"
+  }
+]

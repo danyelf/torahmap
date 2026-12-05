@@ -2,12 +2,19 @@ import { existsSync, readdirSync, readFileSync } from 'fs';
 import { extname, resolve } from 'path';
 import type { Plugin } from 'vite';
 import type { Example } from './src/render.ts';
-import { buildDocs, DOCS_TEXTS, PICTURES_DIR, STYLESHEET, type DocsText } from './src/site.ts';
+import {
+  buildDocs,
+  DOCS_TEXTS,
+  PICTURES_DIR,
+  PICTURE_EXT,
+  STYLESHEET,
+  type DocsText,
+} from './src/site.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const STYLESHEET_FILE = resolve(import.meta.dirname, STYLESHEET);
-const sourceDir = (text: DocsText) => resolve(ROOT, text.sourceDir);
-const picturesDir = (text: DocsText) => resolve(sourceDir(text), PICTURES_DIR);
+export const sourceDir = (text: DocsText) => resolve(ROOT, text.sourceDir);
+export const picturesDir = (text: DocsText) => resolve(sourceDir(text), PICTURES_DIR);
 
 const list = (dir: string, ext: string) =>
   existsSync(dir) ? readdirSync(dir).filter((f) => extname(f) === ext) : [];
@@ -21,14 +28,16 @@ export function readExamples(text: DocsText): Example[] {
 function build(text: DocsText, live: boolean) {
   const dir = sourceDir(text);
   const sources = new Map(list(dir, '.md').map((f) => [f, readFileSync(resolve(dir, f), 'utf8')]));
-  const pictures = new Set(list(picturesDir(text), '.webp').map((f) => f.slice(0, -5)));
+  const pictures = new Set(
+    list(picturesDir(text), PICTURE_EXT).map((f) => f.slice(0, -PICTURE_EXT.length)),
+  );
   return buildDocs(text, sources, readExamples(text), pictures, live);
 }
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html',
   '.css': 'text/css',
-  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
 };
 
 /**
@@ -50,7 +59,7 @@ export function docsPlugin(live: boolean): Plugin {
           fileName: folder + STYLESHEET,
           source: readFileSync(STYLESHEET_FILE),
         });
-        for (const picture of list(picturesDir(text), '.webp'))
+        for (const picture of list(picturesDir(text), PICTURE_EXT))
           this.emitFile({
             type: 'asset',
             fileName: `${folder}${PICTURES_DIR}/${picture}`,

@@ -19,6 +19,7 @@
     "test:layout": "node scripts/suite-lock.ts playwright test -c test/layout",
     "test:layout:shots": "SCREENSHOTS=1 node scripts/suite-lock.ts playwright test -c test/layout",
     "shots": "node scripts/shots.ts",
+    "docs:pictures": "DOCS_PICTURES=${DOCS_PICTURES:-all} node scripts/suite-lock.ts playwright test -c test/layout docsPictures --project=desktop",
     "test:loading": "node scripts/suite-lock.ts playwright test -c test/loading",
     "test:browser": "node scripts/test-browser.ts",
     "video": "node video/render.ts",

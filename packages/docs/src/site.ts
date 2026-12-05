@@ -37,6 +37,7 @@ export interface BuiltDoc {
 
 export const STYLESHEET = 'docs.css';
 export const PICTURES_DIR = 'pictures';
+export const PICTURE_EXT = '.jpg';
 
 // Links within the docs are relative, so the Talmud's work both at /talmud/docs/ and, on its own
 // host, at /docs/.
@@ -76,7 +77,7 @@ export function buildDocs(
 ): BuiltDoc[] {
   const context = {
     examples: new Map(examples.map((e) => [e.id, e])),
-    pictureUrl: (id: string) => (pictures.has(id) ? `${PICTURES_DIR}/${id}.webp` : null),
+    pictureUrl: (id: string) => (pictures.has(id) ? `${PICTURES_DIR}/${id}${PICTURE_EXT}` : null),
     mapUrl: (link: string) => `${text.mapPath}?${link}`,
   };
   const pages = [...sources]
