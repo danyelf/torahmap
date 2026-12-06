@@ -89,8 +89,9 @@ The Tanakh pages, in `docs/site/tanakh/`:
   than it does in the other two modes.
 - One page per view on the menu: References, Trop, Haftarah, Verse Length, Echoes. Echoes explains
   the method in `scripts/overlays/echoes/echoes.ts`: two verses echo each other when they share a
-  run of at least `MIN_WORDS` words, compared without points or accents. The longest run they share,
-  up to `MAX_WORDS`, sets the color. Both constants are in `apps/tanakh/src/overlays/echoes/data.ts`.
+  run of at least `MIN_WORDS` words, compared as dictionary words (spellings without points or
+  accents where the parse names none). A verse takes the color of its farthest echo: same chapter,
+  same book, same section of the Tanakh, or another section. Both constants are in `apps/tanakh/src/overlays/echoes/data.ts`.
   Formulas ("and the LORD spoke to Moses, saying") count like any other run; the page says so.
   `FORMULA_VERSES` is only a threshold for the reports beside the generator, so the page does not
   quote it.
