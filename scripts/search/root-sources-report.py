@@ -26,7 +26,6 @@ import os
 import random
 import re
 import sys
-import xml.etree.ElementTree as ET
 
 from tf.fabric import Fabric
 
@@ -38,9 +37,6 @@ spec.loader.exec_module(generator)
 
 LEXICON = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser(
     "~/data/torahmap/tanakh/HebrewLexicon")
-NS = {"x": "http://openscriptures.github.com/morphhb/namespace"}
-FINALS = str.maketrans("ךםןףץ", "כמנפצ")
-
 api = Fabric(locations=generator.BHSA_LOCATION, silent="deep").load(
     "otype lex voc_lex_utf8 lex_utf8 gloss sp language root freq_lex", silent="deep")
 F = api.F
@@ -49,92 +45,16 @@ LANG = {n: "arc" if F.language.v(n) == "Aramaic" else "heb" for n in LEXEMES}
 FREQ = {n: F.freq_lex.v(n) or 0 for n in LEXEMES}
 
 
-def consonants(s):
-    return re.sub(r"[^א-ת]", "", s or "").translate(FINALS)
+# --- BDB families, matched as the generator matches them -----------------------
 
-
-def pointed(s):
-    """Letters, vowels and the shin/sin dot; no cantillation, meteg or dagesh."""
-    s = (s or "").replace("ׇ", "ָ")
-    return re.sub(r"[^א-תְ-ֻׁׂ]", "", s).translate(FINALS)
-
-
-def words(s):
-    return set(re.findall(r"[a-z]+", (s or "").lower())) - {"a", "an", "the", "of", "to", "be"}
-
-
-def pos_group_bhsa(sp):
-    return {"verb": "V", "subs": "N", "adjv": "N", "nmpr": "Np"}.get(sp, "other")
-
-
-def pos_group_bdb(pos):
-    if pos == "V":
-        return "V"
-    if pos in ("Np",):
-        return "Np"
-    if pos and pos[0] in "NA":
-        return "N"
-    return "other"
-
-
-# --- BDB families -------------------------------------------------------------
-
-entries = {}  # id -> dict(w, pos, defn, lang, parent)
-root = ET.parse(os.path.join(LEXICON, "LexicalIndex.xml")).getroot()
-for part in root.findall("x:part", NS):
-    lang = part.get("{http://www.w3.org/XML/1998/namespace}lang")
-    for e in part.findall("x:entry", NS):
-        w = e.find("x:w", NS)
-        pos = e.find("x:pos", NS)
-        d = e.find("x:def", NS)
-        etym = e.find("x:etym", NS)
-        parent = None
-        if etym is not None and etym.get("type") == "sub" and etym.text:
-            parent = etym.text.strip().split(",")[0].strip()
-        entries[e.get("id")] = dict(
-            w=w.text if w is not None else "", pos=pos.text if pos is not None else None,
-            defn=d.text if d is not None else "", lang=lang, parent=parent)
-
-
-def head(eid):
-    seen = set()
-    while entries.get(eid, {}).get("parent") and eid not in seen:
-        seen.add(eid)
-        eid = entries[eid]["parent"]
-    return eid
-
-
-by_cons = collections.defaultdict(list)
-for eid, e in entries.items():
-    if e["pos"]:
-        by_cons[(e["lang"], consonants(e["w"]))].append(eid)
-
-match = {}  # lexeme -> BDB family head
-how = collections.Counter()
+with open(os.path.join(LEXICON, "LexicalIndex.xml"), encoding="utf-8") as handle:
+    bdb_match = generator.bdb_matcher(generator.parse_bdb_index(handle.read()))
+match = {}  # lexeme -> BDB family root
 for n in LEXEMES:
-    group = pos_group_bhsa(F.sp.v(n))
-    cands = [eid for eid in by_cons.get((LANG[n], consonants(F.lex_utf8.v(n))), [])
-             if pos_group_bdb(entries[eid]["pos"]) == group]
-    if not cands:
-        how["no entry"] += 1
-        continue
-    heads = {head(c) for c in cands}
-    if len(heads) == 1:
-        how["one family"] += 1
-        match[n] = heads.pop()
-        continue
-    exact = [c for c in cands if pointed(entries[c]["w"]) == pointed(F.voc_lex_utf8.v(n))]
-    if len({head(c) for c in exact}) == 1:
-        how["by pointing"] += 1
-        match[n] = head(exact[0])
-        continue
-    g = words(F.gloss.v(n))
-    scored = sorted(((len(g & words(entries[c]["defn"])), c) for c in cands), reverse=True)
-    if scored[0][0] > 0 and (len(scored) == 1 or scored[1][0] < scored[0][0]):
-        how["by gloss"] += 1
-        match[n] = head(scored[0][1])
-        continue
-    how["ambiguous"] += 1
+    found = bdb_match(generator.Word(LANG[n], F.lex_utf8.v(n), F.voc_lex_utf8.v(n),
+                                     F.sp.v(n), F.gloss.v(n)))
+    if found:
+        match[n] = found
 
 
 # --- the three sources ---------------------------------------------------------
@@ -196,7 +116,7 @@ def pairs(member):
 total_occ = sum(FREQ.values())
 matched_occ = sum(FREQ[n] for n in match)
 print(f"BDB matched {len(match)} of {len(LEXEMES)} dictionary words "
-      f"({100 * matched_occ / total_occ:.1f}% of occurrences): {dict(how)}")
+      f"({100 * matched_occ / total_occ:.1f}% of occurrences)")
 for sp in ("verb", "subs", "adjv", "nmpr"):
     ns = [n for n in LEXEMES if F.sp.v(n) == sp]
     print(f"  {sp}: {sum(n in match for n in ns)} of {len(ns)}")

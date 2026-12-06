@@ -2,7 +2,7 @@
 
 **Issue:** #718
 **Date:** 2026-12-04
-**Status:** Proposed; waiting on Danyel. Measured, nothing built.
+**Status:** Approved 2026-12-06 (approach 2, BDB wins, names kept); built on this branch.
 
 ## The question
 
@@ -89,7 +89,7 @@ than its spelling, which settles the homograph cases. It costs a second download
 step that has to cope with the two texts dividing words differently. Worth it only if the 5% shows
 in use; it changes no other part of 2.
 
-## The design (approach 2, unless Danyel picks otherwise)
+## The design (approach 2)
 
 - **Data.** The generator reads the BDB index beside BHSA, matches each dictionary word as above,
   and writes as its root the BDB family's root where it has one, otherwise BHSA's root as today.
@@ -109,9 +109,8 @@ in use; it changes no other part of 2.
   family; two homographs with different BDB roots stay apart; a word with no BDB entry keeps BHSA's
   root. The report stays beside the generator as a measurement, not a test.
 
-## Left to the builder
+## Settled while building
 
-- Joining the two sources for words BDB cannot match: where such a word's BHSA family holds a
-  matched word, it joins that word's BDB family.
-- Whether to hand-list the few homograph mismatches found while building, in the generator, as a
-  short table of corrections.
+- A word BDB cannot match joins the BDB family of the commonest matched word that shares its BHSA
+  root; with none, it keeps BHSA's root. That makes the longest list 14 words, not 13.
+- No hand-listed corrections for homograph mismatches: none was seen to matter yet.

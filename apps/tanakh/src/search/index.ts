@@ -93,6 +93,14 @@ export const tanakhSearch = createTermSearch<TanakhLayout, SearchData, MeaningsD
       collected: collectedMonth(collected['bhsa']),
       note: 'Cite 10.17026/dans-z6y-skyh. Available on GitHub at github.com/ETCBC/bhsa.',
     },
+    {
+      source: 'Open Scriptures Hebrew Lexicon (Brown–Driver–Briggs)',
+      url: 'https://github.com/openscriptures/HebrewLexicon',
+      license: 'CC BY 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      collected: collectedMonth(collected['bdb']),
+      note: 'Which words share a root.',
+    },
   ],
   urlParams: SEARCH_URL_PARAMS,
   // The parse marks a word better than its spelling: the list is quoted again in place.

@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 def load_fabric():
     """Imported inside a function so the test can import normalize() on a
@@ -43,7 +44,7 @@ BHSA_LOCATION = os.path.expanduser(
 FEATURES = (
     "otype oslots book chapter verse "
     "g_cons_utf8 g_word_utf8 trailer_utf8 qere_utf8 qere_trailer_utf8 "
-    "lex lex_utf8 voc_lex_utf8 gloss sp language root "
+    "lex lex_utf8 voc_lex_utf8 gloss sp language root freq_lex "
     "vs vt ps nu gn st prs"
 )
 
@@ -226,6 +227,117 @@ def root_of(F, node):
     return None
 
 
+# ---- BDB's roots ----------------------------------------------------------
+# BHSA records a root for few of its words, so families come from BDB, as the
+# Open Scriptures lexical index gives it: each entry names the entry it derives
+# from, and a family is everything that leads back to one root. Measured
+# against BHSA and a spelling rule in root-sources-report.py.
+
+BDB_INDEX = os.path.expanduser("~/data/torahmap/tanakh/HebrewLexicon/LexicalIndex.xml")
+BDB_NS = "{http://openscriptures.github.com/morphhb/namespace}"
+XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
+
+BdbEntry = collections.namedtuple("BdbEntry", "word pos definition language parent")
+# What the matching needs of a BHSA dictionary word.
+Word = collections.namedtuple("Word", "language spelling pointed sp gloss")
+
+
+def parse_bdb_index(xml_text):
+    """The lexical index's entries by id."""
+    entries = {}
+    for part in ET.fromstring(xml_text).iter(f"{BDB_NS}part"):
+        for e in part.iter(f"{BDB_NS}entry"):
+            etym = e.find(f"{BDB_NS}etym")
+            parent = None
+            if etym is not None and etym.get("type") == "sub" and etym.text:
+                parent = etym.text.strip().split(",")[0].strip()
+            entries[e.get("id")] = BdbEntry(
+                e.findtext(f"{BDB_NS}w") or "",
+                e.findtext(f"{BDB_NS}pos"),
+                e.findtext(f"{BDB_NS}def") or "",
+                part.get(XML_LANG),
+                parent,
+            )
+    return entries
+
+
+def bdb_root(entries, eid):
+    """The entry an entry's chain of derivations leads back to."""
+    seen = set()
+    while entries.get(eid) and entries[eid].parent and eid not in seen:
+        seen.add(eid)
+        eid = entries[eid].parent
+    return eid
+
+
+def pointed(text):
+    """Letters, vowels and the shin/sin dot; no cantillation, meteg or dagesh."""
+    kept = re.sub(r"[^א-תְ-ֻׁׂ]", "", (text or "").replace("ׇ", "ָ"))
+    return "".join(FINAL_TO_MEDIAL.get(ch, ch) for ch in kept)
+
+
+def gloss_words(text):
+    return set(re.findall(r"[a-z]+", (text or "").lower())) - {"a", "an", "the", "of", "to", "be"}
+
+
+def pos_group(sp):
+    """BHSA's part of speech, in the groups BDB's can be compared in."""
+    return {"verb": "V", "subs": "N", "adjv": "N", "nmpr": "Np"}.get(sp, "other")
+
+
+def bdb_pos_group(pos):
+    if pos in ("V", "Np"):
+        return pos
+    if pos and pos[0] in "NA":
+        return "N"
+    return "other"
+
+
+def bdb_matcher(entries):
+    """A function from a BHSA word to its BDB family's root entry, or None.
+
+    The two dictionaries number words their own way, so a word is matched by
+    its letters and part of speech; where that leaves entries in different
+    families, by its vowels; then by the entry whose definition shares the
+    most words with its gloss. A word still in doubt is left unmatched."""
+    by_letters = collections.defaultdict(list)
+    for eid, e in entries.items():
+        if e.pos:
+            by_letters[(e.language, consonants(e.word))].append(eid)
+
+    def match(word):
+        candidates = [eid for eid in by_letters.get((word.language, consonants(word.spelling)), [])
+                      if bdb_pos_group(entries[eid].pos) == pos_group(word.sp)]
+        roots = {bdb_root(entries, c) for c in candidates}
+        if len(roots) <= 1:
+            return roots.pop() if roots else None
+        same_vowels = {bdb_root(entries, c) for c in candidates
+                       if pointed(entries[c].word) == pointed(word.pointed)}
+        if len(same_vowels) == 1:
+            return same_vowels.pop()
+        gloss = gloss_words(word.gloss)
+        scored = sorted(((len(gloss & gloss_words(entries[c].definition)), c) for c in candidates),
+                        reverse=True)
+        if scored[0][0] > scored[1][0]:
+            return bdb_root(entries, scored[0][1])
+        return None
+
+    return match
+
+
+def family_roots(languages, bhsa_roots, bdb_roots, frequencies):
+    """Each word's root key: its BDB family's where BDB matched it. A word BDB
+    did not match joins the BDB family of the commonest matched word sharing
+    its BHSA root, or else keeps that root. BDB's ids are lower case and BHSA's
+    roots upper case, so the two cannot collide."""
+    commonest_bdb = {}
+    for i in sorted(range(len(languages)), key=lambda i: -frequencies[i]):
+        if bdb_roots[i] and bhsa_roots[i]:
+            commonest_bdb.setdefault((bhsa_roots[i], languages[i]), bdb_roots[i])
+    return [bdb or commonest_bdb.get((bhsa, language), bhsa)
+            for language, bhsa, bdb in zip(languages, bhsa_roots, bdb_roots)]
+
+
 def is_word(form):
     """A single letter is never a word. isSearchableWord() in packages/hebrew/src/letters.ts
     draws the same line."""
@@ -375,6 +487,11 @@ def main():
         sys.exit(
             f"BHSA data not found at {BHSA_LOCATION}\n"
             "Download it with: text-fabric ETCBC/bhsa"
+        )
+    if not os.path.isfile(BDB_INDEX):
+        sys.exit(
+            f"BDB's lexical index not found at {BDB_INDEX}\n"
+            "Clone github.com/openscriptures/HebrewLexicon into its folder."
         )
 
     print(f"Loading BHSA {BHSA_VERSION} from {BHSA_LOCATION}")
@@ -545,7 +662,14 @@ def main():
         row.append(commonest.get(i, ""))
 
     # Each word's root, written only where another word of its language shares it.
-    roots = [root_of(F, node) for node in lex_nodes]
+    with open(BDB_INDEX, encoding="utf-8") as handle:
+        match = bdb_matcher(parse_bdb_index(handle.read()))
+    bdb_roots = [match(Word(row[4], F.lex_utf8.v(node), F.voc_lex_utf8.v(node),
+                            row[3], row[2]))
+                 for node, row in zip(lex_nodes, lexemes)]
+    print(f"  {sum(1 for r in bdb_roots if r)} of {len(lexemes)} lexemes matched to BDB")
+    roots = family_roots([row[4] for row in lexemes], [root_of(F, node) for node in lex_nodes],
+                         bdb_roots, [F.freq_lex.v(node) or 0 for node in lex_nodes])
     shared = collections.Counter((root, row[4]) for root, row in zip(roots, lexemes) if root)
     for root, row in zip(roots, lexemes):
         row.append(root if root and shared[(root, row[4])] > 1 else "")

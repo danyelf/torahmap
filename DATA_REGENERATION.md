@@ -78,7 +78,9 @@ update here.
 ## Hebrew Lexeme Index
 
 Root-mode search needs to know which dictionary word each written form can be.
-That comes from the ETCBC BHSA database, read through Text-Fabric.
+That comes from the ETCBC BHSA database, read through Text-Fabric. Which words
+share a root comes from BDB's lexical index, a clone of
+github.com/openscriptures/HebrewLexicon in `~/data/torahmap/tanakh/HebrewLexicon`.
 
 The four files live in `public/data/search/`, and
 **[public/data/search/README.md](public/data/search/README.md)** is the full
@@ -89,7 +91,8 @@ Text-Fabric the first time. Once that setup is done:
 .venv/bin/python scripts/search/generate-lexeme-index.py
 ```
 
-If Text-Fabric downloaded BHSA afresh, run `node scripts/stamp-collected.ts tanakh bhsa`.
+If Text-Fabric downloaded BHSA afresh, run `node scripts/stamp-collected.ts tanakh bhsa`;
+if you pulled a newer lexical index, `node scripts/stamp-collected.ts tanakh bdb`.
 
 Afterwards, check what the new index can name:
 
