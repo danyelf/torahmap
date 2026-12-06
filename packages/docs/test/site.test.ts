@@ -53,3 +53,11 @@ describe('buildDocs', () => {
     expect(files(false)).toContain('docs/index.html');
   });
 });
+
+describe('a live build and draft pages', () => {
+  it('does not render a draft page, so a mistake in one cannot fail the live build', () => {
+    const broken = new Map(sources).set('trop.md', md('Trop', 1, true, '{{value nope}}'));
+    expect(() => buildDocs(tanakh, broken, [], new Set(), new Map(), true)).not.toThrow();
+    expect(() => buildDocs(tanakh, broken, [], new Set(), new Map(), false)).toThrow(/nope/);
+  });
+});

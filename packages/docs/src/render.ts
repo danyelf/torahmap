@@ -73,8 +73,17 @@ const valueInline: TokenizerExtension = {
   },
 };
 
-export function renderPage(markdown: string, context: RenderContext): RenderedPage {
+export function readHeader(markdown: string): PageHeader {
   const header = parseFrontmatter(markdown);
+  const order = Number(header.order);
+  return {
+    title: header.title ?? '',
+    order: Number.isFinite(order) ? order : 0,
+    draft: header.draft === 'true',
+  };
+}
+
+export function renderPage(markdown: string, context: RenderContext): RenderedPage {
   let hasDraftText = false;
   const draftClass = (token: Block) => (token.aiDraft ? ' class="ai-draft"' : '');
 
@@ -133,12 +142,5 @@ export function renderPage(markdown: string, context: RenderContext): RenderedPa
   // An example or a draft mark that does not start its block is read as plain text.
   const left = /\{\{(example|ai_draft)\b[^}]*\}\}/.exec(body);
   if (left) throw new Error(`${left[0]} must start a block of its own, after a blank line`);
-  const order = Number(header.order);
-  return {
-    title: header.title ?? '',
-    order: Number.isFinite(order) ? order : 0,
-    draft: header.draft === 'true',
-    body,
-    hasDraftText,
-  };
+  return { ...readHeader(markdown), body, hasDraftText };
 }
