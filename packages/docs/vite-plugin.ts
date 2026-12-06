@@ -4,6 +4,7 @@ import type { Plugin } from 'vite';
 import type { Example } from './src/render.ts';
 import {
   buildDocs,
+  buildFolder,
   DOCS_TEXTS,
   PICTURES_DIR,
   PICTURE_EXT,
@@ -43,7 +44,7 @@ function build(text: DocsText, values: ReadonlyMap<string, string>, live: boolea
 const TYPES: Record<string, string> = {
   '.html': 'text/html',
   '.css': 'text/css',
-  '.jpg': 'image/jpeg',
+  [PICTURE_EXT]: 'image/jpeg',
 };
 
 /**
@@ -57,7 +58,7 @@ export function docsPlugin(live: boolean, values: ReadonlyMap<string, string>): 
       for (const text of DOCS_TEXTS) {
         const docs = build(text, values, live);
         if (docs.length === 0) continue;
-        const folder = text.buildPath.slice(1);
+        const folder = buildFolder(text);
         for (const { file, html } of docs)
           this.emitFile({ type: 'asset', fileName: file, source: html });
         this.emitFile({
@@ -81,7 +82,12 @@ export function docsPlugin(live: boolean, values: ReadonlyMap<string, string>): 
           server.ws.send({ type: 'full-reload' });
       });
       server.middlewares.use(async (req, res, next) => {
-        const path = decodeURIComponent((req.url ?? '').split('?')[0]);
+        let path: string;
+        try {
+          path = decodeURIComponent((req.url ?? '').split('?')[0]);
+        } catch {
+          return next();
+        }
         const text = DOCS_TEXTS.find(
           (t) => path.startsWith(t.buildPath) || `${path}/` === t.buildPath,
         );
@@ -104,7 +110,7 @@ export function docsPlugin(live: boolean, values: ReadonlyMap<string, string>): 
             type = TYPES[extname(file ?? '')] ?? 'application/octet-stream';
           } else {
             const name = (rest || 'index').replace(/\.html$/, '');
-            const folder = text.buildPath.slice(1);
+            const folder = buildFolder(text);
             // Drafts and draft text show in dev, as in a preview. Vite adds its client, which reloads
             // the page when the Markdown changes.
             const html = build(text, values, false).find(
