@@ -58,7 +58,7 @@ draft: true
 
 {{ai_draft}} {{example search-two-words}}
 
-{{ai_draft}} A verse that holds more than one term is split corner to corner between their colors. Zoomed in on the Exodus, many verses name both.
+{{ai_draft}} A verse that holds more than one term is split corner to corner between their colors. Zoomed in on Exodus, many verses name both.
 
 {{ai_draft}} {{example search-two-words-close}}
 
