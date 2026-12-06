@@ -585,8 +585,8 @@ export const STATES: State[] = [
   },
   {
     name: 'story-squares-pinned-echoes',
-    link: 'story=echoes&stop=ark',
-    shown: [`${stop('ark')} .story-swatch[style*="background"]`],
+    link: 'story=echoes&stop=days',
+    shown: [`${stop('days')} .story-swatch[style*="background"]`],
   },
   {
     name: 'about-panel',
