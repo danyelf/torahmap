@@ -34,7 +34,11 @@ export function menuHtml(
 ): string {
   return [
     `<h2 class="menu-title">${escapeHtml(site.page.name)}</h2>`,
-    item(CONTINUE_STORY, `Continue ${escapeHtml(place.title)}`, `${place.number}/${place.total}`),
+    item(
+      CONTINUE_STORY,
+      `Continue story: ${escapeHtml(place.title)}`,
+      `${place.number}/${place.total}`,
+    ),
     item(SHARE, 'Share'),
     '<div class="menu-divider" role="separator"></div>',
     ...panels.map((panel) => {

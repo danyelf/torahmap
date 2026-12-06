@@ -9,7 +9,29 @@ Each colored verse shares a phrase of five words or more with another verse. The
 
 <!-- stop: days | camera: Genesis.1.5 | zoom: 2 | pin: Genesis.1.5 | overlay: echoes -->
 
-{■ Same chapter} Same chapter: *And there was evening and there was morning*, once for each day.
+Matches within the same chapter are shown with {■ Same chapter}. *And there was evening and there was morning*, once for each day.
+
+Click the legend to see the matching verses.
+
+<!-- stop: days_2 | camera: Genesis.1.5 | zoom: 2 | pin: Genesis.1.8 | overlay: echoes -->
+
+The second day,
+
+<!-- stop: days_3 | camera: Genesis.1.5 | zoom: 2 | pin: Genesis.1.13 | overlay: echoes -->
+
+the third,
+
+<!-- stop: days_4 | camera: Genesis.1.5 | zoom: 2 | pin: Genesis.1.19 | overlay: echoes -->
+
+the fourth,
+
+<!-- stop: days_5 | camera: Genesis.1.5 | zoom: 2 | pin: Genesis.1.23 | overlay: echoes -->
+
+the fifth,
+
+<!-- stop: days_6 | camera: Genesis.1.5 | zoom: 2 | pin: Genesis.1.31 | overlay: echoes -->
+
+and the sixth.
 
 <!-- stop: chiefs | camera: Numbers.7.19 | zoom: 2 | pin: Numbers.7.19 | overlay: echoes -->
 
