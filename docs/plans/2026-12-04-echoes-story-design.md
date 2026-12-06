@@ -2,7 +2,7 @@
 
 **Issue:** #720
 **Date:** 2026-12-04
-**Status:** Design, questions answered, waiting for approval.
+**Status:** Approved 2026-12-05 and built. Built differently: the map drew no pointers during a story, so it now draws them once the story rests on a stop; a camera names whole books or verses, not chapters.
 
 ## Why
 

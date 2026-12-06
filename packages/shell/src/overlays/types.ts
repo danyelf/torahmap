@@ -284,6 +284,8 @@ export interface OverlaySummary {
   detail?: string;
   /** Colors shown as squares. */
   colors?: string[];
+  /** A name for each of `colors`, for a story's squares; the panel shows none of them. */
+  colorNames?: string[];
   /** Colors shown as squares in groups, a small gap between the groups and none within. */
   groups?: string[][];
   /** Colors shown as squares, each labeled. */

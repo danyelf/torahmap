@@ -781,9 +781,12 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
   let pointersFrom: unknown[] = [];
   let grownFor: unknown[] = [];
 
-  /** Brings the pointers in step with the settled overlay and the focus, while exploring. */
+  /** Brings the pointers in step with the settled overlay and the focus; none while a story moves between stops. */
   function syncPointers(): void {
-    const on = frame.mode === 'story' ? null : toolsNow().overlay;
+    const storyMoving =
+      frame.mode === 'story' &&
+      (driver.by === 'rejoining' || (driver.by === 'story' && driver.blend !== null));
+    const on = storyMoving ? null : toolsNow().overlay;
     const from = [on?.tool, on?.settings, on?.data];
     if (from.some((part, i) => part !== pointersFrom[i])) {
       pointersFrom = from;

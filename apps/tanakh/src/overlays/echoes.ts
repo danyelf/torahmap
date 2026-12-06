@@ -367,7 +367,10 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
   },
 
   summary() {
-    return { colors: DISTANCE_STEPS.map(({ color }) => colorToCss(color)) };
+    return {
+      colors: DISTANCE_STEPS.map(({ color }) => colorToCss(color)),
+      colorNames: DISTANCE_STEPS.map(({ name }) => name),
+    };
   },
 
   getHoverInfo(verse, settings, data) {
