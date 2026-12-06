@@ -8,14 +8,26 @@
   {
     "id": "search-yafe-word",
     "link": "search=יפה&mode=w",
-    "caption": "Whole-word search for יפה",
-    "size": "desktop"
+    "caption": "The first hits for יפה as a whole word, among them היפה, with the prefix ה",
+    "size": "desktop",
+    "clip": {
+      "x": 0,
+      "y": 60,
+      "width": 380,
+      "height": 520
+    }
   },
   {
     "id": "search-yafe-substring",
     "link": "search=יפה&mode=s",
-    "caption": "The same term as a substring, which also lights words that merely contain it",
-    "size": "desktop"
+    "caption": "The first hits for יפה as a substring, which also lights words that merely contain it",
+    "size": "desktop",
+    "clip": {
+      "x": 0,
+      "y": 60,
+      "width": 380,
+      "height": 520
+    }
   },
   {
     "id": "search-rabbi-prefix",
@@ -68,7 +80,7 @@
   {
     "id": "rabbis-elazar",
     "link": "overlay=rabbis&rabbis=rabbi-elazar-b-pedat",
-    "caption": "Rabbi Elazar b. Pedat, whose name is shared with other rabbis, so many passages are faded",
+    "caption": "Rabbi Elazar b. Pedat (b. is ben, son of), whose name is shared with other rabbis, so many passages are faded",
     "size": "desktop"
   },
   {

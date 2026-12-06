@@ -10,18 +10,18 @@ draft: true
 
 {{ai_draft}} {{example links-berakhot-4b}}
 
-## {{ai_draft}} References
+## {{ai_draft}} Citations
 
-{{ai_draft}} Where the text names a verse without quoting it, as in <span lang="he">(בראשית טו, ב)</span>, the reference is a small label in the text at the point where it is made, and it is a link too.
+{{ai_draft}} Where the text names a verse without quoting it, as in <span lang="he">(בראשית טו, ב)</span> (Genesis 15:2), the reference is a small label in the text at the point where it is made, and it is a link too.
 
 {{ai_draft}} {{example links-berakhot-7b}}
 
 ## {{ai_draft}} Where a link goes
 
-{{ai_draft}} A link opens the Tanakh map with that verse selected and the References overlay counting the Talmud. There each verse is shaded by how many references to it the Talmud makes. On the Talmud's own site the link leaves for torahmap.org, since that is where the Tanakh map is.
+{{ai_draft}} A link opens the verse on the Torah Map, the companion map of the Hebrew Bible, at torahmap.org. The verse is selected and the [References](https://torahmap.org/docs/references) overlay is on, shading each verse by how often the Talmud refers to it.
 
 {{ai_draft}} The English translation has links too, on the stretches that cite a verse.
 
 ## {{ai_draft}} What it leaves out
 
-{{ai_draft}} The verses come from the references in the Hebrew Wikisource text of the Talmud, so a quotation that text does not mark has no link.
+{{ai_draft}} Some quotations have no link: the links come from the references marked in the Hebrew Wikisource text of the Talmud (see [Credits](credits)), and it does not mark them all.

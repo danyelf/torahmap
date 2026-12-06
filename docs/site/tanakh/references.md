@@ -9,7 +9,7 @@ draft: true
 
 ## {{ai_draft}} What the colors mean
 
-{{ai_draft}} The legend is a strip that runs from dark blue through green and orange to red, on a logarithmic scale: its ticks are 1, 10, 100 and so on, and the highest count in the chosen category. A verse with no references is not on the strip. It has a swatch of its own, labeled 0, a shade above the background.
+{{ai_draft}} The legend is a strip that runs from dark blue through green and orange to red, and each tick is ten times the one before: 1, 10, 100 and so on, up to the highest count. A verse with no references is not on the strip. It has a swatch of its own in the legend, labeled 0: a gray just lighter than the background.
 
 {{ai_draft}} {{example references-whole}}
 
@@ -19,16 +19,16 @@ draft: true
 
 {{ai_draft}} Hovering over a verse gives its count, such as "42 references in the Talmud".
 
+{{ai_draft}} {{example references-genesis-1-1}}
+
 ## {{ai_draft}} Categories
 
 {{ai_draft}} The Category menu chooses what is counted:
 
 - {{ai_draft}} **All linked texts** counts references from every kind of text.
-- {{ai_draft}} **Commentary** counts commentaries written on the verse, and **Quoting Commentary** counts commentaries that quote it while explaining another passage, as Abarbanel on Amos 1:11 quotes Genesis 49:28.
-- {{ai_draft}} **Talmud**, **Midrash**, **Mishnah** and **Tosefta** count the classic rabbinic texts of the first centuries CE: the Mishnah and Tosefta are collections of law, the Talmud discusses the Mishnah, and Midrash interprets the Tanakh verse by verse.
+- {{ai_draft}} **Commentary** counts commentaries written on the verse, and **Quoting Commentary** counts commentaries that quote it while explaining another passage, as the commentator Abarbanel, writing on Amos 1:11, quotes Genesis 49:28.
+- {{ai_draft}} **Talmud**, **Midrash**, **Mishnah** and **Tosefta** count the classic rabbinic texts of the first centuries CE. The Mishnah and the Tosefta are collections of law, the Talmud is the discussion of the Mishnah, and Midrash interprets the Tanakh verse by verse.
 - {{ai_draft}} The rest count one kind of text each: **Halakhah** (Jewish law), **Responsa** (rabbis' written answers to questions of law), **Jewish Thought** (philosophy), **Kabbalah** (mysticism), **Chasidut** (Hasidic teaching), **Musar** (ethics), **Liturgy** (prayer) and **Second Temple** (writings from before the Temple fell in 70 CE).
-
-{{ai_draft}} Choosing a category colors every verse by that category alone.
 
 {{ai_draft}} {{example references-talmud}}
 
@@ -40,14 +40,8 @@ draft: true
 
 {{ai_draft}} {{example references-rashi}}
 
-## {{ai_draft}} A single verse
-
-{{ai_draft}} Genesis 1:1 has the most references of any verse in All linked texts.
-
-{{ai_draft}} {{example references-genesis-1-1}}
-
 ## {{ai_draft}} What is counted
 
-{{ai_draft}} A reference to a passage counts toward each verse in it, up to ten verses. A reference to a longer stretch names a whole portion rather than a passage, and counts nowhere.
+{{ai_draft}} A reference to a passage counts toward each verse in it. A reference to more than ten verses is not counted.
 
-{{ai_draft}} Dictionary and lexicon entries, and Targum links, are left out. A dictionary entry records which words a verse holds, not anything written about it, and nearly every verse has a Targum.
+{{ai_draft}} Dictionary and lexicon entries, and links to the Targum (the ancient Aramaic translation), are left out. A dictionary entry records which words a verse holds, not anything written about it, and nearly every verse has a Targum.

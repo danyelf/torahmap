@@ -8,11 +8,11 @@ draft: true
 
 ## {{ai_draft}} Stops
 
-{{ai_draft}} A story is a column of text divided into stops. Each stop sets what the map shows: where the camera looks and how far in, and optionally a pinned verse, a search, or an overlay with its settings. Scrolling the text moves the map from one stop's picture to the next, and while a stop is in the middle of the screen the map holds still.
+{{ai_draft}} A story is a column of text divided into stops. Each stop moves the map to a place, and may also pin a verse, run a search or turn on an overlay. Scrolling the text moves the map from one stop's picture to the next, and while a stop is in the middle of the screen the map holds still.
 
 {{ai_draft}} {{example story-tour-verse}}
 
-{{ai_draft}} A stop can color words in its text with the colors of a search term or an overlay's legend, so the text and the map use the same key.
+{{ai_draft}} A stop can color words in its text with the colors of a search term or an overlay's legend, so a colored word in the text matches the same color on the map.
 
 ## {{ai_draft}} Choosing a story
 

@@ -13,7 +13,7 @@ draft: true
 
 ## {{ai_draft}} Search
 
-- {{ai_draft}} The dictionary words that search in forms finds are from the Eep Talstra Centre for Bible and Computer, [Biblia Hebraica Stuttgartensia Amstelodamensis (2021)](https://doi.org/10.17026/dans-z6y-skyh), under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). It is also on GitHub at [github.com/ETCBC/bhsa](https://github.com/ETCBC/bhsa).
+- {{ai_draft}} The dictionary words behind the forms button in Search come from the Eep Talstra Centre for Bible and Computer, [Biblia Hebraica Stuttgartensia Amstelodamensis (2021)](https://doi.org/10.17026/dans-z6y-skyh), under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). It is also on GitHub at [github.com/ETCBC/bhsa](https://github.com/ETCBC/bhsa).
 
 ## {{ai_draft}} Overlays
 
