@@ -1,8 +1,44 @@
 [
   {
-    "id": "echoes-whole",
-    "link": "overlay=echoes",
-    "caption": "Echoes across the whole Tanakh",
+    "id": "map-whole",
+    "link": "zoom=1",
+    "caption": "The whole Tanakh with no view on",
+    "size": "desktop"
+  },
+  {
+    "id": "map-psalms",
+    "link": "verse=Psalms.119.1&zoom=2",
+    "caption": "Psalm 119, whose 176 verses wrap onto four rows",
+    "size": "desktop"
+  },
+  {
+    "id": "search-substring",
+    "link": "search=%D7%90%D7%99%D7%A9&mode=s",
+    "caption": "איש as a substring",
+    "size": "desktop"
+  },
+  {
+    "id": "search-whole-word",
+    "link": "search=%D7%90%D7%99%D7%A9&mode=w",
+    "caption": "איש as a whole word",
+    "size": "desktop"
+  },
+  {
+    "id": "search-forms",
+    "link": "search=%D7%90%D7%99%D7%A9&mode=m",
+    "caption": "איש in forms",
+    "size": "desktop"
+  },
+  {
+    "id": "search-two-words",
+    "link": "search=%D7%9E%D7%A9%D7%94%2C%D7%93%D7%95%D7%93",
+    "caption": "משה and דוד, each in its own color",
+    "size": "desktop"
+  },
+  {
+    "id": "references-whole",
+    "link": "overlay=references",
+    "caption": "References, all linked texts",
     "size": "desktop"
   },
   {
@@ -10,5 +46,137 @@
     "link": "overlay=references",
     "caption": "References on a phone",
     "size": "phone"
+  },
+  {
+    "id": "references-genesis-1-1",
+    "link": "overlay=references&verse=Genesis.1.1&zoom=4",
+    "caption": "References on Genesis 1:1, the verse with the most",
+    "size": "desktop"
+  },
+  {
+    "id": "references-talmud",
+    "link": "overlay=references&category=Talmud",
+    "caption": "References from the Talmud",
+    "size": "desktop"
+  },
+  {
+    "id": "references-midrash",
+    "link": "overlay=references&category=Midrash",
+    "caption": "References from midrash",
+    "size": "desktop"
+  },
+  {
+    "id": "references-rashi",
+    "link": "overlay=references&category=Rashi",
+    "caption": "Where Rashi comments, and where Rashi cites a verse",
+    "size": "desktop"
+  },
+  {
+    "id": "trop-zaqef-qatan",
+    "link": "overlay=trop&trop=zaqef-qatan",
+    "caption": "Zaqef qatan, counted per verse",
+    "size": "desktop"
+  },
+  {
+    "id": "trop-shalshelet",
+    "link": "overlay=trop&trop=shalshelet",
+    "caption": "Shalshelet, a rare mark",
+    "size": "desktop"
+  },
+  {
+    "id": "trop-shalshelet-lot",
+    "link": "overlay=trop&trop=shalshelet&verse=Genesis.19.16&zoom=4",
+    "caption": "Shalshelet in Genesis 19:16, marked in the verse",
+    "size": "desktop"
+  },
+  {
+    "id": "trop-dehi-poetic",
+    "link": "overlay=trop&trop=dehi&tab=poetic",
+    "caption": "Dehi, a mark of the poetic books",
+    "size": "desktop"
+  },
+  {
+    "id": "haftarah-ashkenazi",
+    "link": "overlay=haftarah",
+    "caption": "Haftarah, Ashkenazi custom",
+    "size": "desktop"
+  },
+  {
+    "id": "haftarah-lech-lecha",
+    "link": "overlay=haftarah&reading=Lech+Lecha",
+    "caption": "Lech Lecha and its haftarah",
+    "size": "desktop"
+  },
+  {
+    "id": "haftarah-bereshit-ashkenazi",
+    "link": "overlay=haftarah&custom=ashkenazi&reading=Bereshit",
+    "caption": "Bereshit, Ashkenazi haftarah",
+    "size": "desktop"
+  },
+  {
+    "id": "haftarah-bereshit-sephardi",
+    "link": "overlay=haftarah&custom=sephardi&reading=Bereshit",
+    "caption": "Bereshit, Sephardi haftarah",
+    "size": "desktop"
+  },
+  {
+    "id": "verse-length-whole",
+    "link": "overlay=verse-length",
+    "caption": "Verse Length across the whole Tanakh",
+    "size": "desktop"
+  },
+  {
+    "id": "verse-length-job",
+    "link": "overlay=verse-length&verse=Job.20.1&zoom=1",
+    "caption": "Verse Length in Job",
+    "size": "desktop"
+  },
+  {
+    "id": "verse-length-esther",
+    "link": "overlay=verse-length&verse=Esther.8.9&zoom=4",
+    "caption": "Esther 8:9, the longest verse",
+    "size": "desktop"
+  },
+  {
+    "id": "echoes-whole",
+    "link": "overlay=echoes",
+    "caption": "Echoes across the whole Tanakh",
+    "size": "desktop"
+  },
+  {
+    "id": "echoes-isaiah-kings",
+    "link": "overlay=echoes&verse=Isaiah.37.1&zoom=3",
+    "caption": "Isaiah 37:1 and its echo in II Kings 19:1",
+    "size": "desktop"
+  },
+  {
+    "id": "echoes-commandments",
+    "link": "overlay=echoes&verse=Exodus.20.2&zoom=3",
+    "caption": "Exodus 20:2 and its echoes in Deuteronomy",
+    "size": "desktop"
+  },
+  {
+    "id": "echoes-formula",
+    "link": "overlay=echoes&verse=Leviticus.8.1&zoom=1.5",
+    "caption": "Leviticus 8:1, one of the verses that say \"GOD spoke to Moses, saying\"",
+    "size": "desktop"
+  },
+  {
+    "id": "echoes-ten-words",
+    "link": "overlay=echoes&words=10",
+    "caption": "Echoes that share at least ten words",
+    "size": "desktop"
+  },
+  {
+    "id": "story-tour-verse",
+    "link": "story=tour&stop=verses",
+    "caption": "The guided tour, at the stop on Genesis 1:1",
+    "size": "desktop"
+  },
+  {
+    "id": "story-job-poem",
+    "link": "story=job&stop=poem_short",
+    "caption": "A story stop on the poem in Job",
+    "size": "desktop"
   }
 ]
