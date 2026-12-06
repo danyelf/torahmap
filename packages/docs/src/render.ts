@@ -111,7 +111,7 @@ export function renderPage(markdown: string, context: RenderContext): RenderedPa
           const picture = context.pictureUrl(id);
           const caption = escapeHtml(example.caption);
           return `<figure class="example${aiDraft ? ' ai-draft' : ''}">
-  ${picture ? `<a href="${escapeHtml(picture)}"><img src="${escapeHtml(picture)}" alt="${caption}" loading="lazy"></a>` : `<p class="missing-picture">No picture yet: ${escapeHtml(id)}</p>`}
+  ${picture ? `<a href="${escapeHtml(picture)}"><img src="${escapeHtml(picture)}" alt="${caption}" loading="lazy"${example.clip ? ` style="max-width: ${example.clip.width}px"` : ''}></a>` : `<p class="missing-picture">No picture yet: ${escapeHtml(id)}</p>`}
   <figcaption>${caption} <a href="${escapeHtml(context.mapUrl(example.link))}">Open in the map</a></figcaption>
 </figure>\n`;
         },

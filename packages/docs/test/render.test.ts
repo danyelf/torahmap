@@ -56,6 +56,16 @@ describe('renderPage', () => {
     expect(body).toMatch(/<a href="pictures\/gen1\.webp"[^>]*>\s*<img/);
   });
 
+  it('draws a close-up no wider than the part of the screen it shows', () => {
+    const closeUp = { ...gen1, clip: { x: 0, y: 60, width: 380, height: 520 } };
+    const { body } = renderPage(page('{{example gen1}}'), {
+      ...context(),
+      examples: new Map([[gen1.id, closeUp]]),
+    });
+    expect(body).toMatch(/<img[^>]*style="max-width: 380px"/);
+    expect(renderPage(page('{{example gen1}}'), context()).body).not.toContain('max-width');
+  });
+
   it('says when an example has no picture', () => {
     const { body } = renderPage(page('{{example gen1}}'), context(false));
     expect(body).not.toContain('<img');
