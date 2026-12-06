@@ -1,6 +1,7 @@
 ---
 title: Rabbis
-order: 3
+order: 4
+group: Overlays
 draft: true
 ---
 
@@ -28,7 +29,7 @@ draft: true
 
 {{ai_draft}} A rabbi is named for certain in a passage where a name there can mean only him. Where a name could mean him or someone else, the passage is faded. If a passage has both kinds of name for him, it counts as certain. The count shown for each rabbi gives the passages of each kind.
 
-{{ai_draft}} Hovering over a lit passage shows the picked rabbis it names, with a question mark after one that is only possible. Pinning it lists every name in the passage, with each rabbi's generation and years. A name there opens that rabbi in this view. In the Hebrew text, each picked rabbi's name is marked in his color.
+{{ai_draft}} Hovering over a lit passage shows the picked rabbis it names, with a question mark after one that is only possible. Pinning it lists every name in the passage, with each rabbi's generation and years. A name there opens that rabbi in this overlay. In the Hebrew text, each picked rabbi's name is marked in his color.
 
 {{ai_draft}} {{example rabbis-abaye-rava}}
 

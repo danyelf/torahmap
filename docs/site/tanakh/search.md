@@ -4,64 +4,66 @@ order: 1
 draft: true
 ---
 
-{{ai_draft}} Search takes Hebrew or English. Each word typed is a term with its own color, and every verse that holds it is colored on the map. A verse that holds several terms shows their colors split corner to corner.
-
-## {{ai_draft}} What counts as a word
-
-{{ai_draft}} A word has at least two letters or digits. A single letter is never searched, never returned and never clickable in a verse's text. The paragraph marks <span lang="he">{פ}</span> and <span lang="he">{ס}</span> that stand in the text are not words either.
-
-{{ai_draft}} Terms are separated by a comma, so "<span lang="he">משה, דוד</span>" is two terms. There are {{value search.maxTerms}} colors, so {{value search.maxTerms}} terms at most. A term of several words, such as <span lang="he">בית אל</span>, is a phrase: its words must follow one another in that order, with nothing but spaces and marks between them in the text, such as a maqaf (the Hebrew hyphen) or a paseq (a light pause drawn between two words).
-
-{{ai_draft}} Hebrew is compared without points or accents, in the term and in the text. Final letters count as their plain forms, so <span lang="he">ך</span> and <span lang="he">כ</span> are the same letter, and a maqaf counts as a space. English is compared without regard to capital letters, accents or curly against straight quotation marks.
-
-## {{ai_draft}} Three ways to match Hebrew
-
-{{ai_draft}} Each Hebrew term is matched in one of three ways, chosen in the term's own row. An English term has the first two.
-
-{{ai_draft}} The three ways, in the order the row lists them:
-
-| Way | What it finds |
-| --- | --- |
-| Substring | The term anywhere in the text, inside longer words too. |
-| Whole word | The term with no letter directly before or after it. |
-| Forms | Every word the dictionary reads as one of the term's words, in any spelling. |
-
-{{ai_draft}} The examples below all search the same word, <span lang="he">איש</span> ("man"), and the three maps differ.
-
-### {{ai_draft}} Substring
-
-{{ai_draft}} The term is found wherever its letters stand in a row, including inside a longer word. <span lang="he">איש</span> is found in <span lang="he">מאיש</span> and <span lang="he">האיש</span>, and also in <span lang="he">הִבְאִישׁ</span> (Exodus 16:24, "it did not turn foul"), a different word that happens to contain the same three letters.
+{{ai_draft}} Search finds a word in the Hebrew or in the English and colors every verse that holds it. Type a word into the Search panel (in the menu, or Ctrl-F, ⌘-F on a Mac). Each word you add is a term with a color of its own. The panel counts the verses each term finds and lists them in order, each with the found word marked in its text.
 
 {{ai_draft}} {{example search-substring}}
 
-### {{ai_draft}} Whole word
+{{ai_draft}} With an overlay on, the verses search finds keep the overlay's colors and are ringed instead.
 
-{{ai_draft}} The term is found only where no Hebrew letter stands directly before or after it: a space, a maqaf, a paseq, or the start or end of the verse. In the Tanakh's Hebrew a word does not take the letters that attach in front of it, so <span lang="he">איש</span> does not find <span lang="he">מאיש</span> or <span lang="he">האיש</span>. It finds <span lang="he">איש</span> alone, as in Genesis 2:24.
+## {{ai_draft}} What counts as a word
 
-{{ai_draft}} {{example search-whole-word}}
+{{ai_draft}} A word has at least two letters or digits. A single letter is never searched, never found and never clickable in a verse's text. The paragraph marks <span lang="he">{פ}</span> and <span lang="he">{ס}</span> in the Hebrew are not words either.
+
+{{ai_draft}} Several words typed together, such as <span lang="he">בית אל</span>, are one term, a phrase: its words must follow one another in that order. Between them the text may have nothing but spaces and the marks that join or separate words, such as a maqaf, the Hebrew hyphen. There are {{value search.maxTerms}} colors, so {{value search.maxTerms}} terms at most.
+
+{{ai_draft}} Hebrew is compared without its vowel points and cantillation marks, in the term and in the text. A final letter counts as its ordinary form, so <span lang="he">ך</span> and <span lang="he">כ</span> are the same letter. English is compared without regard to capital letters, accents, or curly against straight quotation marks.
+
+## {{ai_draft}} Three ways to find a Hebrew word
+
+{{ai_draft}} Hebrew attaches small words to the front of a word, such as <span lang="he">ה</span> (the), <span lang="he">ו</span> (and) and <span lang="he">ל</span> (to), and endings to its back, such as <span lang="he">ך</span> (your). So one word is written many ways: <span lang="he">איש</span> (man), <span lang="he">האיש</span> (the man), <span lang="he">אישך</span> (your husband), <span lang="he">אנשים</span> (men). Each term has three buttons that say how much of this to find:
+
+| Button | What it finds |
+| --- | --- |
+| substring | The letters in a row anywhere, also inside a longer word. |
+| word | The letters standing as a word of their own, with nothing attached. |
+| forms | The dictionary word, however it is written. |
+
+{{ai_draft}} The pictures below all search <span lang="he">איש</span>, and show the first verses each way finds.
+
+### {{ai_draft}} Substring
+
+{{ai_draft}} The term is found wherever its letters stand in a row. In the first verses found, <span lang="he">איש</span> sits inside <span lang="he">מאיש</span> (from man), <span lang="he">לאישה</span> (to her husband) and <span lang="he">אישך</span> (your husband). Further on it is also found inside <span lang="he">הבאיש</span> (it turned foul, Exodus 16:24), a different word that happens to hold the same three letters.
+
+{{ai_draft}} {{example search-substring-hits}}
+
+### {{ai_draft}} Word
+
+{{ai_draft}} The term is found only where no Hebrew letter stands directly before or after it. <span lang="he">איש</span> is found standing alone, as in Genesis 2:24, but not in <span lang="he">מאיש</span> or <span lang="he">האיש</span>.
+
+{{ai_draft}} {{example search-word-hits}}
 
 ### {{ai_draft}} Forms
 
-{{ai_draft}} The term is looked up in a dictionary of the Hebrew and Aramaic words of the Tanakh, the ETCBC's BHSA, which also parses every word of the text. A spelling can be several dictionary words: <span lang="he">עלה</span> can be "ascend", "burnt-offering", "leafage", "upon" or "pretext". The term's row lists each reading with its English gloss and checkboxes to choose among them. Unchecking the last one that is checked does nothing.
+{{ai_draft}} Forms finds the word itself, written any way. Every word of the Hebrew text has been identified by scholars as one dictionary word (the ETCBC's database of the Tanakh, BHSA). A search in forms finds each place where that dictionary word stands, with any prefix or ending and in any spelling. <span lang="he">איש</span> finds <span lang="he">מאיש</span> in Genesis 2:23 and <span lang="he">אנשים</span> in Genesis 18:2, but not <span lang="he">הבאיש</span>, which is another word. It finds more verses than substring does, since the plural <span lang="he">אנשים</span> does not hold the letters <span lang="he">איש</span>.
 
-{{ai_draft}} A verse is found when it holds a word that the parse names as one of the checked readings, whatever its spelling, prefix or ending. <span lang="he">איש</span> finds <span lang="he">אנשים</span> in Genesis 18:2 and <span lang="he">מאיש</span> in Genesis 2:23. It does not find <span lang="he">הִבְאִישׁ</span>, which is another word. In a verse, only the word the parse names at that place is marked, so two words spelled alike are told apart. Where the parse has no word for a place, the spelling decides.
+{{ai_draft}} {{example search-forms-hits}}
 
-{{ai_draft}} A phrase is matched in forms when every word in it is a dictionary word: each word must be one of its own readings, and the words must follow one another. A phrase with a word the dictionary does not have is matched as whole words instead. A single word the dictionary does not have finds nothing in forms.
+{{ai_draft}} One spelling can be several dictionary words. <span lang="he">עלה</span> can be "ascend", "burnt-offering", "leafage", "upon" or "pretext". The term's row lists each of them with its English meaning and a checkbox, and unchecking one leaves it out of the search.
 
-{{ai_draft}} Forms is the default for a Hebrew term. Clicking a word in a verse's text adds it as a term, matched in forms and narrowed to the reading that word has there.
+{{ai_draft}} Forms is where a Hebrew term starts. Clicking a word in a verse's text searches for it in forms, narrowed to the meaning it has in that verse.
 
-{{ai_draft}} {{example search-forms}}
+{{ai_draft}} A phrase in forms finds its words in order, each as its dictionary word. A phrase with a word the dictionary does not have is found as whole words instead, and a single word the dictionary does not have finds nothing in forms.
 
-## {{ai_draft}} Two terms
+## {{ai_draft}} Several terms
 
-{{ai_draft}} Each term keeps its color, so two words can be compared on one map.
+{{ai_draft}} Each term keeps its own color, so two words can be compared on one map. Here <span lang="he">משה</span> is narrowed to Moses, leaving out <span lang="he">מַשֶּׁה</span> (loan).
 
 {{ai_draft}} {{example search-two-words}}
 
+{{ai_draft}} A verse that holds more than one term is split corner to corner between their colors. Zoomed in on the Exodus, many verses name both.
+
+{{ai_draft}} {{example search-two-words-close}}
+
 ## {{ai_draft}} English
 
-{{ai_draft}} A term with no Hebrew letter is searched in the English text. Substring is the default, and whole word finds the term bounded by anything that is not a letter, digit or underscore: "light" as a whole word does not find "lighten" or "delight". Forms is not offered.
-
-## {{ai_draft}} Linking to a search
-
-{{ai_draft}} A link carries the terms in <code>search</code>, separated by commas, and each term's way of matching in <code>mode</code>: <code>s</code> for substring, <code>w</code> for whole word and <code>m</code> for forms, one letter per term in the same order. The readings chosen in forms are carried in <code>m</code>.
+{{ai_draft}} A term with no Hebrew letter is searched in the English translation. It starts as a substring. As a word, it is found only where no letter or digit stands next to it, so "light" does not find "lighten" or "delight". English has no forms button.

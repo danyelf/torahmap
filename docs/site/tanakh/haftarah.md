@@ -1,10 +1,11 @@
 ---
 title: Haftarah
-order: 4
+order: 5
+group: Overlays
 draft: true
 ---
 
-{{ai_draft}} Each week's Torah portion and the haftarah read after it, a passage from the Prophets, share a color. The special occasions of the year have a haftarah too, and each has a color of its own.
+{{ai_draft}} The synagogue reads the whole Torah through in a year, one portion each week, and after each portion it reads a haftarah, a passage from the Prophets chosen to go with it. On the map each Torah portion and its haftarah share a color. The special occasions of the year have a haftarah too, and each has a color of its own.
 
 ## {{ai_draft}} What the colors mean
 

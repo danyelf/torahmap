@@ -5,6 +5,8 @@ export interface PageHeader {
   title: string;
   order: number;
   draft: boolean;
+  /** The heading the contents list the page under; none for a page that stands alone. */
+  group: string;
 }
 
 /** A state of the map, shown as a picture with a link that opens it. */
@@ -14,6 +16,8 @@ export interface Example {
   link: string;
   caption: string;
   size: 'desktop' | 'phone';
+  /** The part of the screen to keep, in CSS pixels, for a close-up. It is drawn at twice the density. */
+  clip?: { x: number; y: number; width: number; height: number };
 }
 
 export interface RenderContext {
@@ -80,6 +84,7 @@ export function readHeader(markdown: string): PageHeader {
     title: header.title ?? '',
     order: Number.isFinite(order) ? order : 0,
     draft: header.draft === 'true',
+    group: header.group ?? '',
   };
 }
 
@@ -106,7 +111,7 @@ export function renderPage(markdown: string, context: RenderContext): RenderedPa
           const picture = context.pictureUrl(id);
           const caption = escapeHtml(example.caption);
           return `<figure class="example${aiDraft ? ' ai-draft' : ''}">
-  ${picture ? `<img src="${escapeHtml(picture)}" alt="${caption}" loading="lazy">` : `<p class="missing-picture">No picture yet: ${escapeHtml(id)}</p>`}
+  ${picture ? `<a href="${escapeHtml(picture)}"><img src="${escapeHtml(picture)}" alt="${caption}" loading="lazy"></a>` : `<p class="missing-picture">No picture yet: ${escapeHtml(id)}</p>`}
   <figcaption>${caption} <a href="${escapeHtml(context.mapUrl(example.link))}">Open in the map</a></figcaption>
 </figure>\n`;
         },

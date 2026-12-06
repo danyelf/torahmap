@@ -20,13 +20,25 @@ const SIZES = {
 for (const text of DOCS_TEXTS) {
   for (const example of readExamples(text).filter((e) => wanted(e.id))) {
     test.describe(`docs picture ${text.name}/${example.id}`, () => {
-      test.use({ realMap: true, ...SIZES[example.size] });
+      test.use({
+        realMap: true,
+        ...SIZES[example.size],
+        ...(example.clip ? { deviceScaleFactor: 2 } : {}),
+      });
       test('draws', async ({ page }) => {
         desktopOnly('each picture is drawn once, at its own size');
         await openMap(page, example.link, text.mapPath);
         mkdirSync(picturesDir(text), { recursive: true });
         const out = resolve(picturesDir(text), example.id + PICTURE_EXT);
-        writeFileSync(out, await page.screenshot({ type: 'jpeg', quality: 80, scale: 'css' }));
+        writeFileSync(
+          out,
+          await page.screenshot({
+            type: 'jpeg',
+            quality: 80,
+            clip: example.clip,
+            scale: example.clip ? 'device' : 'css',
+          }),
+        );
       });
     });
   }
