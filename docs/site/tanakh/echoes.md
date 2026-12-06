@@ -5,7 +5,7 @@ group: Overlays
 draft: true
 ---
 
-{{ai_draft}} Echoes marks the verses that share a phrase with another verse anywhere in the Tanakh. A verse with echoes is colored by how far away the farthest of them is. A verse with none stays gray.
+{{ai_draft}} Echoes marks the verses that share a phrase with another verse anywhere in the Tanakh. A verse is colored by the farthest place it shares a phrase with, from the same chapter out to another section of the Tanakh. A verse with no echoes stays gray.
 
 ## {{ai_draft}} What the colors mean
 
@@ -16,7 +16,7 @@ draft: true
 - {{ai_draft}} Same section of the Tanakh, orange: the Torah, the Prophets or the Writings.
 - {{ai_draft}} Another section, a pale yellow.
 
-{{ai_draft}} A book here means the traditional count of twenty-four, so I and II Samuel are one book, as are I and II Kings, I and II Chronicles, Ezra and Nehemiah, and the Twelve Prophets.
+{{ai_draft}} The map draws I and II Samuel as two books, but here they count as one, following the traditional count of twenty-four books. So do I and II Kings, I and II Chronicles, Ezra with Nehemiah, and the Twelve Prophets.
 
 {{ai_draft}} {{example echoes-whole}}
 
@@ -44,18 +44,14 @@ draft: true
 
 ## {{ai_draft}} One verse and its echoes
 
-{{ai_draft}} Each verse with echoes has a thin wedge pointing toward each of them, in that echo's color. A wedge is longer toward another section, and shorter on a verse with many echoes.
+{{ai_draft}} Each verse with echoes has a thin wedge on its square pointing toward each echo, in that echo's color. A wedge is longer toward another section, and shorter on a verse with many echoes.
 
-{{ai_draft}} Hovering over a verse, or pinning it, turns it pale gray, lights its echoes and fades every other verse. Its wedges grow halfway toward the echoes, where they meet the echoes' own; a wedge to an echo in the same chapter does not grow. The panel lists the parallel verses in reading order with the shared words marked in the Hebrew.
+{{ai_draft}} Hovering over a verse, or pinning it, turns it pale gray, lights its echoes and fades every other verse. Its wedges grow into lines that reach halfway toward each echo and meet the lines growing from it; a wedge to an echo in the same chapter stays short. The Echoes panel lists the verse's echoes in reading order with the shared words marked in the Hebrew.
 
-{{ai_draft}} Clicking a verse in the list while the first is pinned sets the two side by side with their shared phrase marked in both. A second click goes to that verse.
+{{ai_draft}} Clicking an echo in that list while the first verse is pinned sets the two side by side with their shared phrase marked in both. A second click goes to that verse.
 
 {{ai_draft}} {{example echoes-isaiah-kings}}
 
-{{ai_draft}} Isaiah 37:1 and II Kings 19:1 share ten words in a row.
-
 {{ai_draft}} When a passage keeps echoing across several verses in a row, the lines for the whole passage are drawn, those of the pinned verse at full strength and the rest fainter. Gaps of a few verses do not break the run.
-
-{{ai_draft}} Exodus 20:2 is echoed by Deuteronomy 5:6 and by three other Deuteronomy verses at the opening setting of 5 words.
 
 {{ai_draft}} {{example echoes-commandments}}

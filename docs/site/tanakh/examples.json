@@ -32,7 +32,7 @@
   {
     "id": "references-genesis-1-1",
     "link": "overlay=references&verse=Genesis.1.1&zoom=4",
-    "caption": "References on Genesis 1:1, the verse with the most",
+    "caption": "Genesis 1:1, the verse with the most references in All linked texts",
     "size": "desktop"
   },
   {
@@ -128,13 +128,13 @@
   {
     "id": "echoes-isaiah-kings",
     "link": "overlay=echoes&verse=Isaiah.37.1&zoom=3",
-    "caption": "Isaiah 37:1 and its echo in II Kings 19:1",
+    "caption": "Isaiah 37:1 and II Kings 19:1, which share ten words in a row",
     "size": "desktop"
   },
   {
     "id": "echoes-commandments",
     "link": "overlay=echoes&verse=Exodus.20.2&zoom=3",
-    "caption": "Exodus 20:2 and its echoes in Deuteronomy",
+    "caption": "Exodus 20:2, the first of the Ten Commandments, echoed by Deuteronomy 5:6 and three other verses of Deuteronomy at 5 words",
     "size": "desktop"
   },
   {

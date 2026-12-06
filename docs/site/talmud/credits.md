@@ -14,6 +14,6 @@ draft: true
 
 ## {{ai_draft}} Overlays
 
-- {{ai_draft}} Dating and Rabbis take which rabbis a segment names, every name recorded for each, and each rabbi's generation from [Sefaria's topics](https://www.sefaria.org/topics), where Sefaria tags the people named in the Talmud.
+- {{ai_draft}} Dating and Rabbis use Sefaria's tagging of the people named in the Talmud, in its [topics](https://www.sefaria.org/topics): which rabbis each segment names, each rabbi's names, and his generation.
 
 {{ai_draft}} The About & settings panel, in the map's menu, lists the same sources with the month each was collected.
