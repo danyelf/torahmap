@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'fs';
-import { extname, resolve } from 'path';
+import { extname, resolve, sep } from 'path';
 import type { Plugin } from 'vite';
 import type { Example } from './src/render.ts';
 import {
@@ -15,6 +15,12 @@ const ROOT = resolve(import.meta.dirname, '../..');
 const STYLESHEET_FILE = resolve(import.meta.dirname, STYLESHEET);
 export const sourceDir = (text: DocsText) => resolve(ROOT, text.sourceDir);
 export const picturesDir = (text: DocsText) => resolve(sourceDir(text), PICTURES_DIR);
+
+/** `dir`'s file at `path`, or null if `path` leads out of `dir`. */
+export function fileWithin(dir: string, path: string): string | null {
+  const file = resolve(dir, path);
+  return file.startsWith(dir + sep) ? file : null;
+}
 
 const list = (dir: string, ext: string) =>
   existsSync(dir) ? readdirSync(dir).filter((f) => extname(f) === ext) : [];
@@ -74,7 +80,7 @@ export function docsPlugin(live: boolean, values: ReadonlyMap<string, string>): 
         if (file === STYLESHEET_FILE || watched.some((dir) => file.startsWith(dir)))
           server.ws.send({ type: 'full-reload' });
       });
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use(async (req, res, next) => {
         const path = decodeURIComponent((req.url ?? '').split('?')[0]);
         const text = DOCS_TEXTS.find(
           (t) => path.startsWith(t.buildPath) || `${path}/` === t.buildPath,
@@ -93,14 +99,18 @@ export function docsPlugin(live: boolean, values: ReadonlyMap<string, string>): 
             body = readFileSync(STYLESHEET_FILE);
             type = TYPES['.css'];
           } else if (rest.startsWith(`${PICTURES_DIR}/`)) {
-            const file = resolve(picturesDir(text), rest.slice(PICTURES_DIR.length + 1));
-            if (existsSync(file)) body = readFileSync(file);
-            type = TYPES[extname(file)] ?? 'application/octet-stream';
+            const file = fileWithin(picturesDir(text), rest.slice(PICTURES_DIR.length + 1));
+            if (file && existsSync(file)) body = readFileSync(file);
+            type = TYPES[extname(file ?? '')] ?? 'application/octet-stream';
           } else {
             const name = (rest || 'index').replace(/\.html$/, '');
             const folder = text.buildPath.slice(1);
-            // Drafts and draft text show in dev, as in a preview.
-            body = build(text, values, false).find((d) => d.file === `${folder}${name}.html`)?.html;
+            // Drafts and draft text show in dev, as in a preview. Vite adds its client, which reloads
+            // the page when the Markdown changes.
+            const html = build(text, values, false).find(
+              (d) => d.file === `${folder}${name}.html`,
+            )?.html;
+            if (html) body = await server.transformIndexHtml(req.originalUrl ?? path, html);
           }
         } catch (error) {
           next(error);

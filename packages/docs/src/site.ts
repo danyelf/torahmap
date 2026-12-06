@@ -1,5 +1,5 @@
 import { escapeHtml } from '@torahmap/utils';
-import { renderPage, type Example, type RenderedPage } from './render.ts';
+import { readHeader, renderPage, type Example, type RenderedPage } from './render.ts';
 
 export interface DocsText {
   name: 'tanakh' | 'talmud';
@@ -82,12 +82,13 @@ export function buildDocs(
     pictureUrl: (id: string) => (pictures.has(id) ? `${PICTURES_DIR}/${id}${PICTURE_EXT}` : null),
     mapUrl: (link: string) => `${text.mapPath}?${link}`,
   };
+  // A live build never renders a draft, so a slip in one cannot stop the site deploying.
   const pages = [...sources]
+    .filter(([, markdown]) => !(live && readHeader(markdown).draft))
     .map(([file, markdown]) => ({
       name: file.replace(/\.md$/, ''),
       ...renderPage(markdown, context),
-    }))
-    .filter((page) => !(live && page.draft));
+    }));
   if (!pages.some((page) => page.name === 'index')) return [];
   for (const page of pages)
     if (live && page.hasDraftText)
