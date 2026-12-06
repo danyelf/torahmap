@@ -43,7 +43,7 @@ And built in Exodus 37 in the same words:
 
 <!-- stop: psalm_twice | camera: Psalms.14.2, Psalms.53.3 | zoom: 1.5 | pin: Psalms.14.2 | overlay: echoes -->
 
-Psalms 14 and 53 are very similar psalms, twice.
+Psalms 14 and 53 are very similar psalms.
 
 <!-- stop: commandments | camera: Exodus, Deuteronomy | pin: Exodus.20.13 | overlay: echoes -->
 
@@ -53,7 +53,7 @@ The parallel lines show that there is a sequence of very similar phrases.
 
 <!-- stop: formula | camera: Exodus, Leviticus, Numbers | pin: Exodus.6.10 | overlay: echoes -->
 
-Some echoes are formulas: *GOD spoke to Moses, saying* occurs 69 times within the Torah.
+Some echoes are formulas: *GOD spoke to Moses, saying* occurs 70 times within the Torah.
 
 <!-- stop: prophets | camera: Jeremiah, Ezekiel | pin: Ezekiel.6.1 | overlay: echoes -->
 
@@ -61,7 +61,7 @@ Or a similar prophetic formula is shared between Jeremiah and Ezekiel: *The word
 
 <!-- stop: chronicles | camera: Neviim, Ketuvim | overlay: echoes -->
 
-Last, matches between sections -- from Prophets to Writings, for example -- are shown as {■ Another section}. The bright colors across Chronicles shows that much of it is retelling from past sources, in Samuel and Kings.
+Last, matches between sections -- from Prophets to Writings, for example -- are shown as {■ Another section}. The bright colors across Chronicles show that much of it is retelling from past sources, in Samuel and Kings.
 
 <!-- stop: chronicles_2 | camera: I.Kings, II.Chronicles | pin: II.Chronicles.4.19 | overlay: echoes -->
 
@@ -73,4 +73,4 @@ and of Solomon's reign,
 
 <!-- stop: chronicles_4 | camera: I.Kings, II.Chronicles | pin: II.Chronicles.18.4 | overlay: echoes -->
 
-and the story of Ahab and Jehosephat.
+and the story of Ahab and Jehoshaphat.
