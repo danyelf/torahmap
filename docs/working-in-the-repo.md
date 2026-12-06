@@ -131,6 +131,8 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   - `site` — the address and view titles every text's site shares; at `@torahmap/site/tanakh`,
     what the Tanakh's site calls things: the site's name and tagline, and how a link is described.
     Each text's own copy is its `site` slot, `packages/shell/src/app/text.ts`.
+  - `docs` — each text's docs pages, rendered from the Markdown in `docs/site/`, and the Vite
+    plugin that serves them in dev and writes them into the build.
 
   A package's Tanakh-only code sits behind its `/tanakh` entry, so the app shell can import the
   rest.

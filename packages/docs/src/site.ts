@@ -12,6 +12,9 @@ export interface DocsText {
   siteName: string;
 }
 
+/** The pages' folder in the build, as docs/. */
+export const buildFolder = (text: DocsText) => text.buildPath.slice(1);
+
 export const DOCS_TEXTS: readonly DocsText[] = [
   {
     name: 'tanakh',
@@ -122,8 +125,14 @@ export function buildDocs(
   for (const page of pages)
     if (live && page.hasDraftText)
       throw new Error(`${text.sourceDir}/${page.name}.md is published but has {{ai_draft}} text`);
+  // A link between pages is a bare page name; a live build may have left its page out.
+  const names = new Set(pages.map((page) => page.name));
+  for (const page of pages)
+    for (const [, name] of page.body.matchAll(/href="([\w-]+)"/g))
+      if (!names.has(name))
+        throw new Error(`${text.sourceDir}/${page.name}.md links to ${name}, which is not built`);
 
-  const folder = text.buildPath.slice(1);
+  const folder = buildFolder(text);
   return pages.map((page) => ({
     file: `${folder}${page.name}.html`,
     html: shell(text, page, contents(pages, page)),

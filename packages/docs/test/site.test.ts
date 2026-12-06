@@ -26,6 +26,12 @@ describe('buildDocs', () => {
     expect(files(false)).toEqual(['docs/echoes.html', 'docs/index.html', 'docs/trop.html']);
   });
 
+  it('refuses to publish a link to a page it leaves out', () => {
+    const linking = new Map(sources).set('echoes.md', md('Echoes', 2, false, 'See [Trop](trop).'));
+    expect(() => buildDocs(tanakh, linking, [], new Set(), new Map(), true)).toThrow(/trop/);
+    expect(() => buildDocs(tanakh, linking, [], new Set(), new Map(), false)).not.toThrow();
+  });
+
   it('refuses to publish draft text', () => {
     const marked = new Map(sources).set('echoes.md', md('Echoes', 2, false, '{{ai_draft}} New.'));
     expect(() => buildDocs(tanakh, marked, [], new Set(), new Map(), true)).toThrow(/echoes/);
