@@ -1,10 +1,11 @@
 ---
 title: References
-order: 2
+order: 3
+group: Overlays
 draft: true
 ---
 
-{{ai_draft}} References shades each verse by how many later texts cite it. The counts are Sefaria's links between a verse and the texts that refer to it, either all of them or one kind at a time. Dark blue is few and red is many.
+{{ai_draft}} Over two thousand years, commentaries, the Talmud, law codes, sermons and prayers have quoted and explained the verses of the Tanakh. References shades each verse by how many of these later texts refer to it, counted from the links Sefaria keeps between a verse and the texts that cite it. Dark blue is few and red is many.
 
 ## {{ai_draft}} What the colors mean
 
@@ -12,7 +13,7 @@ draft: true
 
 {{ai_draft}} {{example references-whole}}
 
-{{ai_draft}} The same view on a phone:
+{{ai_draft}} The same overlay on a phone:
 
 {{ai_draft}} {{example references-phone}}
 
@@ -24,8 +25,8 @@ draft: true
 
 - {{ai_draft}} **All linked texts** counts references from every kind of text.
 - {{ai_draft}} **Commentary** counts commentaries written on the verse, and **Quoting Commentary** counts commentaries that quote it while explaining another passage, as Abarbanel on Amos 1:11 quotes Genesis 49:28.
-- {{ai_draft}} **Talmud**, **Midrash**, **Mishnah** and **Tosefta** count the rabbinic texts.
-- {{ai_draft}} **Halakhah**, **Responsa**, **Jewish Thought**, **Kabbalah**, **Chasidut**, **Musar**, **Liturgy** and **Second Temple** count the other kinds of text.
+- {{ai_draft}} **Talmud**, **Midrash**, **Mishnah** and **Tosefta** count the classic rabbinic texts of the first centuries CE: the Mishnah and Tosefta are collections of law, the Talmud discusses the Mishnah, and Midrash interprets the Tanakh verse by verse.
+- {{ai_draft}} The rest count one kind of text each: **Halakhah** (Jewish law), **Responsa** (rabbis' written answers to questions of law), **Jewish Thought** (philosophy), **Kabbalah** (mysticism), **Chasidut** (Hasidic teaching), **Musar** (ethics), **Liturgy** (prayer) and **Second Temple** (writings from before the Temple fell in 70 CE).
 
 {{ai_draft}} Choosing a category colors every verse by that category alone.
 

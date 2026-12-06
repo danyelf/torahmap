@@ -39,9 +39,35 @@ export const STYLESHEET = 'docs.css';
 export const PICTURES_DIR = 'pictures';
 export const PICTURE_EXT = '.jpg';
 
+type Page = RenderedPage & { name: string };
+
+const href = (page: Page) => (page.name === 'index' ? './' : page.name);
+
+/** Every page, the landing page first, then by order; a group's pages sit under its heading. */
+function contents(pages: readonly Page[], current: Page): string {
+  const link = (page: Page) =>
+    `<li><a href="${href(page)}"${page === current ? ' aria-current="page"' : ''}>${escapeHtml(page.title)}</a></li>`;
+  const sorted = [...pages].sort(
+    (a, b) => Number(b.name === 'index') - Number(a.name === 'index') || a.order - b.order,
+  );
+  const items: string[] = [];
+  const done = new Set<string>();
+  for (const page of sorted) {
+    if (!page.group) items.push(link(page));
+    else if (!done.has(page.group)) {
+      done.add(page.group);
+      const members = sorted.filter((p) => p.group === page.group).map(link);
+      items.push(
+        `<li class="docs-group">${escapeHtml(page.group)}<ul>\n${members.join('\n')}\n</ul></li>`,
+      );
+    }
+  }
+  return `<nav class="docs-contents"><ul>\n${items.join('\n')}\n</ul></nav>`;
+}
+
 // Links within the docs are relative, so the Talmud's work both at /talmud/docs/ and, on its own
 // host, at /docs/.
-function shell(text: DocsText, page: RenderedPage, nav: string): string {
+function shell(text: DocsText, page: Page, nav: string): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -55,10 +81,13 @@ function shell(text: DocsText, page: RenderedPage, nav: string): string {
 </head>
 <body>
 <header class="docs-header"><a href="./">${escapeHtml(text.siteName)} docs</a><a href="${text.mapPath}">Open the map</a></header>
+<div class="docs-body">
+${nav}
 <main>
 <h1>${escapeHtml(page.title)}</h1>
-${page.body}${nav}
+${page.body}
 </main>
+</div>
 </body>
 </html>
 `;
@@ -83,7 +112,7 @@ export function buildDocs(
     mapUrl: (link: string) => `${text.mapPath}?${link}`,
   };
   // A live build never renders a draft, so a slip in one cannot stop the site deploying.
-  const pages = [...sources]
+  const pages: Page[] = [...sources]
     .filter(([, markdown]) => !(live && readHeader(markdown).draft))
     .map(([file, markdown]) => ({
       name: file.replace(/\.md$/, ''),
@@ -94,13 +123,9 @@ export function buildDocs(
     if (live && page.hasDraftText)
       throw new Error(`${text.sourceDir}/${page.name}.md is published but has {{ai_draft}} text`);
 
-  const others = pages.filter((p) => p.name !== 'index').sort((a, b) => a.order - b.order);
-  const list = `<ul class="docs-pages">\n${others
-    .map((p) => `<li><a href="${p.name}">${escapeHtml(p.title)}</a></li>`)
-    .join('\n')}\n</ul>\n`;
   const folder = text.buildPath.slice(1);
   return pages.map((page) => ({
     file: `${folder}${page.name}.html`,
-    html: shell(text, page, page.name === 'index' ? list : ''),
+    html: shell(text, page, contents(pages, page)),
   }));
 }

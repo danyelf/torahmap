@@ -1,6 +1,6 @@
 ---
 title: Links to the Tanakh
-order: 4
+order: 2
 draft: true
 ---
 
@@ -18,7 +18,7 @@ draft: true
 
 ## {{ai_draft}} Where a link goes
 
-{{ai_draft}} A link opens the Tanakh map with that verse selected and the References view showing the Talmud. In that view each verse is shaded by how many references to it the Talmud makes. On the Talmud's own site the link leaves for torahmap.org, since that is where the Tanakh map is.
+{{ai_draft}} A link opens the Tanakh map with that verse selected and the References overlay counting the Talmud. There each verse is shaded by how many references to it the Talmud makes. On the Talmud's own site the link leaves for torahmap.org, since that is where the Tanakh map is.
 
 {{ai_draft}} The English translation has links too, on the stretches that cite a verse.
 

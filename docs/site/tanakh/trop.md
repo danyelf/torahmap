@@ -1,10 +1,11 @@
 ---
 title: Trop
-order: 3
+order: 4
+group: Overlays
 draft: true
 ---
 
-{{ai_draft}} Trop, or cantillation, is the set of marks printed with the Hebrew that say how each word is chanted. The view picks one mark and shows which verses carry it.
+{{ai_draft}} Trop, or cantillation, is the set of small marks printed above and below the Hebrew letters that say how each word is chanted when the text is read aloud in the synagogue. The marks also show where a verse divides and pauses. You pick one mark, and the overlay shows which verses carry it.
 
 ## {{ai_draft}} The chart of marks
 
@@ -42,6 +43,3 @@ draft: true
 
 {{ai_draft}} {{example trop-dehi-poetic}}
 
-## {{ai_draft}} What the counts leave out
-
-{{ai_draft}} In the poetic books, a revia that sits beside a geresh muqdam on one word counts once, as a revia mugrash, and a merkha beside an ole counts once, as an ole ve-yored. The meteg counts only as the silluq of a verse's last word, which makes it sof pasuq.

@@ -18,24 +18,6 @@
     "size": "desktop"
   },
   {
-    "id": "search-whole-word",
-    "link": "search=%D7%90%D7%99%D7%A9&mode=w",
-    "caption": "איש as a whole word",
-    "size": "desktop"
-  },
-  {
-    "id": "search-forms",
-    "link": "search=%D7%90%D7%99%D7%A9&mode=m",
-    "caption": "איש in forms",
-    "size": "desktop"
-  },
-  {
-    "id": "search-two-words",
-    "link": "search=%D7%9E%D7%A9%D7%94%2C%D7%93%D7%95%D7%93",
-    "caption": "משה and דוד, each in its own color",
-    "size": "desktop"
-  },
-  {
     "id": "references-whole",
     "link": "overlay=references",
     "caption": "References, all linked texts",
@@ -177,6 +159,60 @@
     "id": "story-job-poem",
     "link": "story=job&stop=poem_short",
     "caption": "A story stop on the poem in Job",
+    "size": "desktop"
+  },
+  {
+    "id": "map-verse",
+    "link": "verse=Genesis.1.1&zoom=3",
+    "caption": "Genesis 1:1 pinned: its card gives the Hebrew and the English",
+    "size": "desktop"
+  },
+  {
+    "id": "search-substring-hits",
+    "link": "search=%D7%90%D7%99%D7%A9&mode=s",
+    "caption": "The first hits for איש as a substring: inside מאיש, לאישה and אישך",
+    "size": "desktop",
+    "clip": {
+      "x": 0,
+      "y": 60,
+      "width": 380,
+      "height": 520
+    }
+  },
+  {
+    "id": "search-word-hits",
+    "link": "search=%D7%90%D7%99%D7%A9&mode=w",
+    "caption": "The first hits for איש as a whole word: only איש standing alone",
+    "size": "desktop",
+    "clip": {
+      "x": 0,
+      "y": 60,
+      "width": 380,
+      "height": 520
+    }
+  },
+  {
+    "id": "search-forms-hits",
+    "link": "search=%D7%90%D7%99%D7%A9&mode=m",
+    "caption": "איש in forms: two dictionary words are spelled this way, \"man\" and \"existence\", each with a checkbox. The whole word is marked, prefix and ending included",
+    "size": "desktop",
+    "clip": {
+      "x": 0,
+      "y": 60,
+      "width": 380,
+      "height": 520
+    }
+  },
+  {
+    "id": "search-two-words",
+    "link": "search=%D7%9E%D7%A9%D7%94%2C%D7%90%D7%94%D7%A8%D7%9F&m=MCH%3D%2F%40heb%2C",
+    "caption": "משה (Moses) and אהרן (Aaron), each in its own color",
+    "size": "desktop"
+  },
+  {
+    "id": "search-two-words-close",
+    "link": "search=%D7%9E%D7%A9%D7%94%2C%D7%90%D7%94%D7%A8%D7%9F&m=MCH%3D%2F%40heb%2C&verse=Exodus.7.6&zoom=4",
+    "caption": "Zoomed in on the start of Exodus, with 7:6 pinned. A verse naming both is split between the two colors",
     "size": "desktop"
   }
 ]

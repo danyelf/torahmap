@@ -61,3 +61,33 @@ describe('a live build and draft pages', () => {
     expect(() => buildDocs(tanakh, broken, [], new Set(), new Map(), false)).toThrow(/nope/);
   });
 });
+
+describe('the contents', () => {
+  const grouped = new Map(sources)
+    .set('trop.md', md('Trop', 1, false).replace('draft', 'group: Overlays\ndraft'))
+    .set('echoes.md', md('Echoes', 2, false).replace('draft', 'group: Overlays\ndraft'))
+    .set('credits.md', md('Credits', 3, false));
+  const page = (file: string) =>
+    buildDocs(tanakh, grouped, [], new Set(), new Map(), true).find((d) => d.file === file)!.html;
+
+  it('lists every page on every page, the landing page first', () => {
+    const html = page('docs/echoes.html');
+    for (const href of ['href="./"', 'href="trop"', 'href="echoes"', 'href="credits"'])
+      expect(html).toContain(href);
+    expect(html.indexOf('href="./"')).toBeLessThan(html.indexOf('href="trop"'));
+  });
+
+  it('puts a group of pages under its heading, in order, before the pages after it', () => {
+    const html = page('docs/index.html');
+    const at = (s: string) => html.indexOf(s);
+    expect(at('Overlays')).toBeGreaterThan(-1);
+    expect(at('Overlays')).toBeLessThan(at('href="trop"'));
+    expect(at('href="trop"')).toBeLessThan(at('href="echoes"'));
+    expect(at('href="echoes"')).toBeLessThan(at('href="credits"'));
+  });
+
+  it('marks the page being read', () => {
+    expect(page('docs/trop.html')).toMatch(/<a href="trop" aria-current="page">/);
+    expect(page('docs/index.html')).toMatch(/<a href="\.\/" aria-current="page">/);
+  });
+});

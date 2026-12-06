@@ -51,6 +51,11 @@ describe('renderPage', () => {
     expect(body).toContain('href="/?o=echoes"');
   });
 
+  it('opens the picture at full size when it is clicked', () => {
+    const { body } = renderPage(page('{{example gen1}}'), context());
+    expect(body).toMatch(/<a href="pictures\/gen1\.webp"[^>]*>\s*<img/);
+  });
+
   it('says when an example has no picture', () => {
     const { body } = renderPage(page('{{example gen1}}'), context(false));
     expect(body).not.toContain('<img');
