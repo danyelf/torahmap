@@ -730,11 +730,21 @@ describe('References overlay', () => {
     });
 
     it('splits a verse they both comment on and cite between the two colors', () => {
-      testData.Genesis['1']['1'].citedBy = {
-        Rashi: { text: 'Rashi on Isaiah', from: [ISAIAH_1_1] },
-      };
+      testData.Genesis['1']['1'].citedBy = structuredClone(testData.Exodus['1']['2'].citedBy);
       referencesOverlay.setData({ counts: testData });
       expect(rashiOn(testVerses[0])).toEqual([rashiOn(testVerses[1]), rashiOn(testVerses[5])]);
+    });
+
+    it('draws a verse cited in more comments brighter', () => {
+      testData.Exodus['1']['1'] = {
+        total: 1,
+        categories: {},
+        citedBy: { Rashi: { text: 'Rashi on Isaiah', from: [ISAIAH_1_1] } },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const brightness = (verse: TanakhLayout) =>
+        (rashiOn(verse) as number[]).reduce((sum, c) => sum + c, 0);
+      expect(brightness(testVerses[5])).toBeGreaterThan(brightness(testVerses[4]));
     });
 
     it('draws every verse they comment on alike, however many links it has', () => {
@@ -869,14 +879,18 @@ describe('References overlay', () => {
     });
 
     it('grows one whole line from the focused verse, on the same curve from either end', () => {
-      const [cited] = grownFor(genesis1);
+      const cited = grownFor(genesis1).find((p) => p.to.x === squareCenter(isaiah1).x)!;
       const [comment] = grownFor(isaiah1);
-      expect(grownFor(genesis1)).toHaveLength(1);
+      expect(grownFor(isaiah1)).toHaveLength(1);
       expect(cited.from).toEqual(comment.to);
       expect(cited.to).toEqual(comment.from);
       expect(cited.reach).toBe(1);
       expect(cited.bow).toBe(-(comment.bow ?? 0));
-      expect(grownFor(genesis2)).toEqual([]);
+    });
+
+    it('draws a line to a comment in the same chapter', () => {
+      const [line] = grownFor(genesis2);
+      expect(line.to).toEqual(squareCenter(genesis1));
     });
 
     it("fades a busy comment's lines toward it, but not the lines to comments citing it", () => {

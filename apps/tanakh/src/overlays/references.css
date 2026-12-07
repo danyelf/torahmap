@@ -46,3 +46,7 @@ button.citation-place {
 .citation-row a {
   color: #aaa;
 }
+
+#overlay-legend .legend-row.cited-scale {
+  display: block;
+}

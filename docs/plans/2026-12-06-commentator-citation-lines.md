@@ -1,6 +1,6 @@
 # Lines between a verse a commentator cites and the verse he comments on (#692)
 
-Status: approved 2026-12-07 and built. With the approval Danyel changed two things: every line is in the color of a cited verse, and only the lines a busy comment pulls in fade.
+Status: approved 2026-12-07 and built; changed on Danyel's second look (below). With the approval Danyel changed two things: every line is in the color of a cited verse, and only the lines a busy comment pulls in fade.
 
 ## What Danyel asked for
 
@@ -115,4 +115,19 @@ backward"), only the nearest 10 reaching, and one line at a time for the panel r
 - The data: `process_sefaria_links.py` keeps each citing comment's reference in `counts.json`
   (`citedBy[name].from`), 467 KB to 660 KB compressed.
 - The five commentators only; Quoting Commentary as a whole stays as it is.
-- Pairs in the same chapter get no line, as in Echoes.
+- Pairs in the same chapter get no line, as in Echoes. Changed on the second look, below.
+
+## Second look (2026-12-07)
+
+On the built version Danyel asked for three things:
+
+1. **The hover line.** "Ibn Ezra comments on this verse", and when his comment there cites others,
+   "and cites 43 other verses in support". "Cites this on …" stays as it was.
+2. **How much he uses a verse he cites.** The cited color runs from dim, for a verse cited in one
+   comment, to full, for his most cited verse (22 comments for Ibn Ezra), on a log scale. Most cited
+   verses are cited once (3,783 of 6,191 for Ibn Ezra), so most sit at the dim end. Size was the
+   other idea, but every square keeps its size so the map keeps its shape.
+3. **Numbers 7:87 and 7:88 looked alike but are not.** Both are lime; 7:87 drew lines (to Exodus
+   12:5 and Leviticus 23:12) and 7:88 drew none, since its one citing comment, on 7:53, is in the
+   same chapter. Now that lines bow, a line within a chapter leaves its row, so those pairs get a
+   line too.

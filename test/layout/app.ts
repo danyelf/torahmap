@@ -234,6 +234,13 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    // Ibn Ezra cites this verse only in his comment on Numbers 7:53, in the same chapter.
+    name: 'explore-commentator-same-chapter-pinned',
+    link: 'overlay=references&category=Ibn%20Ezra&zoom=1&verse=Numbers.7.88',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     name: 'explore-haftarah',
     link: 'overlay=haftarah',
     then: (page) => viaMenu(page, 'overlay'),
