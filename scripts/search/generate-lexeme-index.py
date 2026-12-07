@@ -242,6 +242,15 @@ BdbEntry = collections.namedtuple("BdbEntry", "word pos definition language pare
 Word = collections.namedtuple("Word", "language spelling pointed sp gloss")
 
 
+def language_of(F, node):
+    return "arc" if F.language.v(node) == "Aramaic" else "heb"
+
+
+def bdb_word(F, node):
+    return Word(language_of(F, node), F.lex_utf8.v(node), F.voc_lex_utf8.v(node),
+                F.sp.v(node) or "", F.gloss.v(node) or "")
+
+
 def parse_bdb_index(xml_text):
     """The lexical index's entries by id."""
     entries = {}
@@ -271,7 +280,8 @@ def bdb_root(entries, eid):
 
 
 def pointed(text):
-    """Letters, vowels and the shin/sin dot; no cantillation, meteg or dagesh."""
+    """Letters, vowels and the shin/sin dot; no cantillation, meteg or dagesh.
+    Qamats qatan becomes qamats: BDB writes it, BHSA does not."""
     kept = re.sub(r"[^א-תְ-ֻׁׂ]", "", (text or "").replace("ׇ", "ָ"))
     return "".join(FINAL_TO_MEDIAL.get(ch, ch) for ch in kept)
 
@@ -298,8 +308,9 @@ def bdb_matcher(entries):
 
     The two dictionaries number words their own way, so a word is matched by
     its letters and part of speech; where that leaves entries in different
-    families, by its vowels; then by the entry whose definition shares the
-    most words with its gloss. A word still in doubt is left unmatched."""
+    families, by its vowels; then by the family with an entry whose definition
+    shares the most words with its gloss. A word still in doubt is left
+    unmatched."""
     by_letters = collections.defaultdict(list)
     for eid, e in entries.items():
         if e.pos:
@@ -316,11 +327,12 @@ def bdb_matcher(entries):
         if len(same_vowels) == 1:
             return same_vowels.pop()
         gloss = gloss_words(word.gloss)
-        scored = sorted(((len(gloss & gloss_words(entries[c].definition)), c) for c in candidates),
-                        reverse=True)
-        if scored[0][0] > scored[1][0]:
-            return bdb_root(entries, scored[0][1])
-        return None
+        best = collections.defaultdict(int)
+        for c in candidates:
+            root = bdb_root(entries, c)
+            best[root] = max(best[root], len(gloss & gloss_words(entries[c].definition)))
+        (top, root), (second, _) = sorted(((s, r) for r, s in best.items()), reverse=True)[:2]
+        return root if top > second else None
 
     return match
 
@@ -512,7 +524,7 @@ def main():
                 display,
                 F.gloss.v(node) or "",
                 F.sp.v(node) or "",
-                "arc" if F.language.v(node) == "Aramaic" else "heb",
+                language_of(F, node),
             ]
         )
     print(f"  {len(lexemes)} lexemes "
@@ -664,9 +676,7 @@ def main():
     # Each word's root, written only where another word of its language shares it.
     with open(BDB_INDEX, encoding="utf-8") as handle:
         match = bdb_matcher(parse_bdb_index(handle.read()))
-    bdb_roots = [match(Word(row[4], F.lex_utf8.v(node), F.voc_lex_utf8.v(node),
-                            row[3], row[2]))
-                 for node, row in zip(lex_nodes, lexemes)]
+    bdb_roots = [match(bdb_word(F, node)) for node in lex_nodes]
     print(f"  {sum(1 for r in bdb_roots if r)} of {len(lexemes)} lexemes matched to BDB")
     roots = family_roots([row[4] for row in lexemes], [root_of(F, node) for node in lex_nodes],
                          bdb_roots, [F.freq_lex.v(node) or 0 for node in lex_nodes])

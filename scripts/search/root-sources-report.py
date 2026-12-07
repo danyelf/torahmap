@@ -3,21 +3,18 @@
 How long the "Same root" lists would be with roots from three sources, and how
 often the sources disagree:
 
-  bhsa      BHSA's root where it records one, else the dictionary spelling
-            (what ships today).
+  bhsa      BHSA's root where it records one, else the dictionary spelling.
   spelling  bhsa, plus: a noun or adjective with no BHSA root whose letters,
             once a leading M or T and an ending H, T or WT are dropped, spell a
             verb, joins that verb's family.
   bdb       BDB's families, from the Open Scriptures lexical index: each entry
             names the entry it derives from; a family is everything that leads
             back to one root. Its entries are matched to BHSA's dictionary words
-            by consonants and part of speech, then pointing, then gloss.
+            by consonants and part of speech, then pointing, then gloss. What
+            ships is bdb, with the words BDB does not match taking bhsa's.
 
 Usage:
-  .venv/bin/python scripts/search/root-sources-report.py [HebrewLexicon dir]
-
-The directory is a checkout of github.com/openscriptures/HebrewLexicon
-(default ~/data/torahmap/tanakh/HebrewLexicon).
+  .venv/bin/python scripts/search/root-sources-report.py
 """
 
 import collections
@@ -25,7 +22,6 @@ import importlib.util
 import os
 import random
 import re
-import sys
 
 from tf.fabric import Fabric
 
@@ -35,24 +31,21 @@ spec = importlib.util.spec_from_file_location(
 generator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(generator)
 
-LEXICON = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser(
-    "~/data/torahmap/tanakh/HebrewLexicon")
 api = Fabric(locations=generator.BHSA_LOCATION, silent="deep").load(
     "otype lex voc_lex_utf8 lex_utf8 gloss sp language root freq_lex", silent="deep")
 F = api.F
 LEXEMES = list(F.otype.s("lex"))
-LANG = {n: "arc" if F.language.v(n) == "Aramaic" else "heb" for n in LEXEMES}
+LANG = {n: generator.language_of(F, n) for n in LEXEMES}
 FREQ = {n: F.freq_lex.v(n) or 0 for n in LEXEMES}
 
 
 # --- BDB families, matched as the generator matches them -----------------------
 
-with open(os.path.join(LEXICON, "LexicalIndex.xml"), encoding="utf-8") as handle:
+with open(generator.BDB_INDEX, encoding="utf-8") as handle:
     bdb_match = generator.bdb_matcher(generator.parse_bdb_index(handle.read()))
 match = {}  # lexeme -> BDB family root
 for n in LEXEMES:
-    found = bdb_match(generator.Word(LANG[n], F.lex_utf8.v(n), F.voc_lex_utf8.v(n),
-                                     F.sp.v(n), F.gloss.v(n)))
+    found = bdb_match(generator.bdb_word(F, n))
     if found:
         match[n] = found
 

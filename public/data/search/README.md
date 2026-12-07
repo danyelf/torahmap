@@ -92,11 +92,9 @@ everything that leads back to one root. BHSA records a root for only 1,357 of
 its 9,230 dictionary words.
 
 The two dictionaries number words their own way, so the generator matches them
-by letters and part of speech, then vowels, then gloss; 8,031 words match. The
-root column holds the BDB family's entry id for those, and for the rest BHSA's
-root (or the dictionary spelling), unless a matched word shares it, in which
-case the word joins that word's family. About one link in twenty joins the
-wrong one of two same-letter roots. The measurements behind this are in
+up. The root column holds the BDB family's entry id for the words it matches,
+and BHSA's root for the rest. About one link in twenty joins the wrong one of
+two same-letter roots. The measurements behind this are in
 `scripts/search/root-sources-report.py`.
 
 ### What counts as a word

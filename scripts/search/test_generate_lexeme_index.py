@@ -105,7 +105,7 @@ def test_a_stray_letter_does_not_carry_a_word_into_its_neighbor():
     assert generator.line_up(shown, printed, morphemes) == (True, None)
 
 
-BDB_INDEX = """<index xmlns="http://openscriptures.github.com/morphhb/namespace">
+SAMPLE_INDEX = """<index xmlns="http://openscriptures.github.com/morphhb/namespace">
 <part xml:lang="heb">
   <entry id="aaa"><w>שׁפט</w> <pos>V</pos> <def>judge</def></entry>
   <entry id="aab"><w>מִשְׁפָּט</w> <pos>N</pos> <def>judgement</def><etym type="sub">aaa</etym></entry>
@@ -113,12 +113,13 @@ BDB_INDEX = """<index xmlns="http://openscriptures.github.com/morphhb/namespace"
   <entry id="aad"><w>רָעַשׁ</w> <pos>V</pos> <def>quake</def><etym type="sub">aac</etym></entry>
   <entry id="aae"><w>רעשׁ</w></entry>
   <entry id="aaf"><w>רָעַשׁ</w> <pos>V</pos> <def>be abundant</def><etym type="sub">aae</etym></entry>
+  <entry id="aag"><w>רָעַשׁ</w> <pos>V</pos> <def>quake, shake</def><etym type="sub">aac</etym></entry>
 </part>
 </index>"""
 
 
 def _match():
-    return generator.bdb_matcher(generator.parse_bdb_index(BDB_INDEX))
+    return generator.bdb_matcher(generator.parse_bdb_index(SAMPLE_INDEX))
 
 
 def test_a_derived_noun_joins_its_verbs_family():
@@ -136,7 +137,7 @@ def test_two_same_letter_verbs_stay_apart_by_gloss():
 
 
 def test_a_word_bdb_cannot_tell_apart_is_unmatched():
-    assert _match()(generator.Word("heb", "רעשׁ", "רעשׁ", "verb", "shake")) is None
+    assert _match()(generator.Word("heb", "רעשׁ", "רעשׁ", "verb", "tremble")) is None
 
 
 def test_a_word_with_no_bdb_entry_is_unmatched():
