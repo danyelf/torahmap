@@ -165,29 +165,46 @@ function focusedCitations(data: ReferencesData, name: Commentator, focus: Focus<
 const chapterOf = (id: string) => id.slice(0, id.lastIndexOf('.'));
 const pairKey = (from: string, to: string) => `${from} ${to}`;
 
+// A verse with more lines than this is busy: the lines to the verses its comment cites fade out
+// toward it, where they pile up.
+const BUSY_LINES = 10;
+
 /**
  * A pointer each way between a cited verse and every verse it is cited on, shown only while grown,
- * and where each sits in the list. A pair in one chapter would lie along its row, so has none.
+ * and where each sits in the list. Every one reaches the far verse in the color of a cited verse,
+ * and bows left going from the comment to the verse it cites, so a pair draws one curve from either
+ * end. A pair in one chapter would lie along its row, so has none.
  */
 const citationPointers = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: ReferencesData, name: Commentator) => {
     const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
     const color = COMMENTATOR_COLORS[name].cites;
-    const pointers: Pointer[] = [];
-    const at = new Map<string, number>();
+    const pairs: [cited: string, comment: string][] = [];
     for (const [cited, citations] of citationsOf(data, name).byCited) {
       for (const verse of new Set(citations.map(({ comment }) => comment.verse))) {
-        if (!verse || chapterOf(verse) === chapterOf(cited)) continue;
-        const ends = [centers.get(cited), centers.get(verse)];
-        if (!ends[0] || !ends[1]) continue;
-        for (const [a, b, from, to] of [
-          [cited, verse, ends[0], ends[1]],
-          [verse, cited, ends[1], ends[0]],
-        ] as const) {
-          at.set(pairKey(a, b), pointers.length);
-          pointers.push({ from, to, length: 0, color });
-        }
+        if (verse && chapterOf(verse) !== chapterOf(cited)) pairs.push([cited, verse]);
       }
+    }
+    const lines = new Map<string, number>();
+    for (const ends of pairs) for (const id of ends) lines.set(id, (lines.get(id) ?? 0) + 1);
+    const pointers: Pointer[] = [];
+    const at = new Map<string, number>();
+    for (const [cited, comment] of pairs) {
+      const ends = [centers.get(cited), centers.get(comment)];
+      if (!ends[0] || !ends[1]) continue;
+      at.set(pairKey(cited, comment), pointers.length);
+      pointers.push({ from: ends[0], to: ends[1], length: 0, color, reach: 1, bow: -1 });
+      at.set(pairKey(comment, cited), pointers.length);
+      const busy = lines.get(comment)! > BUSY_LINES;
+      pointers.push({
+        from: ends[1],
+        to: ends[0],
+        length: 0,
+        color,
+        reach: 1,
+        bow: 1,
+        fadesAtStart: busy,
+      });
     }
     return { pointers, at };
   }),
@@ -203,13 +220,10 @@ function grownCitationPointers(
   if (!found) return [];
   const { at } = citationPointers(items)(data, name);
   const focused = found.verse.id;
-  return [...found.sources, ...found.cited].flatMap(({ verse }) =>
-    verse
-      ? [at.get(pairKey(focused, verse)), at.get(pairKey(verse, focused))]
-          .filter((index) => index !== undefined)
-          .map((index) => ({ index, opacity: 1 }))
-      : [],
-  );
+  return [...found.sources, ...found.cited].flatMap(({ verse }) => {
+    const index = verse ? at.get(pairKey(focused, verse)) : undefined;
+    return index === undefined ? [] : [{ index, opacity: 1 }];
+  });
 }
 
 // What each container's lists were last drawn for, so a call that changes none of it keeps them.

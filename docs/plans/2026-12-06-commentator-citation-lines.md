@@ -1,6 +1,6 @@
 # Lines between a verse a commentator cites and the verse he comments on (#692)
 
-Status: proposed, revised 2026-12-07 with Danyel's answers (B: one line per pair in the color of where it lands, bowed; Echoes bowed too; on a busy verse the lines fade toward it). Replaces the comment reader proposed on 2026-12-04.
+Status: approved 2026-12-07 and built. With the approval Danyel changed two things: every line is in the color of a cited verse, and only the lines a busy comment pulls in fade.
 
 ## What Danyel asked for
 
@@ -46,7 +46,7 @@ How often each happens, measured on #703's data:
 
 **A. #703 as built.** Rebase `issue-692-lines` and ship it. Leaves points 1 and 2 as they were.
 
-**B. #703 with the two directions told apart (chosen, 2026-12-07).** The same lines and lists,
+**B. #703 with the two directions told apart (chosen, 2026-12-07; its coloring changed on approval, see below).** The same lines and lists,
 with each line in the color of the verse it lands on. Each commentator's layer already paints the
 verses he comments on in one color and the verses he cites in another (Ibn Ezra: blue and lime,
 `COMMENTATOR_COLORS` in `apps/tanakh/src/overlays/references.ts`). A line from the hovered verse
@@ -80,12 +80,23 @@ Exodus 2:2 and 18:3, so both lines are blue, the color of a verse he comments on
 ![Echoes on II Kings 22:1, zoomed out: the lines to its 21 parallels bow](2026-12-06-commentator-citation-lines/echoes-bowed.png)
 *Echoes, bowed.*
 
+**As approved: every line in the cited color.** Looking at I Samuel 1:20, Danyel turned the
+coloring around (2026-12-07): a line takes the color of the citation, not of the comment it comes
+from, since the commentator pulls the cited verse into his comment rather than going out to it. So
+every line is lime on Ibn Ezra's layer, whichever end is hovered, and the lists have no swatches.
+The two directions are told apart by the bow and, on a busy verse, by which lines fade.
+
 ## A busy verse
 
 On a verse with more than 10 lines (about the busiest tenth of commented verses), each line still
 runs whole, but fades out as it nears the hovered verse: solid at the far verse, gone at the busy
 one (Danyel, 2026-12-07). The busy square is where the lines pile up, so that is where they
 thin out. On a quiet verse the lines don't fade.
+
+**As approved: only the lines it pulls in.** A busy verse's lines to the verses its comment cites
+fade; its lines to the comments citing it (Genesis 9:20 and Deuteronomy 1:37 for Exodus 2:2) stay
+solid, since there it is the verse being pulled in (Danyel, 2026-12-07). Hovering a verse cited by a
+busy comment (I Samuel 1:20, cited on Exodus 2:2) draws its line solid too.
 
 ![Exodus 2:2 on Ibn Ezra's layer, pinned: 43 bowed lines, solid at the verses they reach and fading out toward Exodus 2:2](2026-12-06-commentator-citation-lines/exodus-2-2.png)
 *Exodus 2:2, pinned. Lime lines to the verses he cites there, blue ones to Genesis 9:20 and
@@ -105,8 +116,3 @@ backward"), only the nearest 10 reaching, and one line at a time for the panel r
   (`citedBy[name].from`), 467 KB to 660 KB compressed.
 - The five commentators only; Quoting Commentary as a whole stays as it is.
 - Pairs in the same chapter get no line, as in Echoes.
-
-## Questions for Danyel
-
-1. Fade only when the hovered verse is busy, or also when the far verse is busy (hovering I Samuel
-   1:20, its line would fade toward Exodus 2:2)? Default: only the hovered verse.

@@ -162,6 +162,11 @@ const NOT_COMPARED_OPACITY = 0.25;
 // The key of the pointer from one reading-order position toward another.
 const pairKey = (from: number, to: number) => `${from} ${to}`;
 
+// An echo has no direction, so each pair bows to the left going from its end nearer the left of
+// the map, and its two pointers draw one curve.
+const leftOf = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  a.x < b.x || (a.x === b.x && a.y < b.y);
+
 /** Every echo's pointer, and where each one that can grow sits in the list, by the positions it joins. */
 const echoPointerList = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: EchoesData, words: number) => {
@@ -183,9 +188,11 @@ const echoPointerList = memoByValue((items: TanakhLayout[]) =>
       for (const { other, to, step } of drawn) {
         // Grown, a pointer within the chapter would lie along its row of verses, so it never grows.
         if (step !== SAME_CHAPTER) at.set(pairKey(position, other), pointers.length);
+        const from = centers.get(id)!;
         pointers.push({
-          from: centers.get(id)!,
+          from,
           to,
+          bow: leftOf(from, to) ? 1 : -1,
           length: (step === far ? POINTER_LENGTH_FAR : POINTER_LENGTH) * shorter,
           color: DISTANCE_STEPS[step].color,
         });

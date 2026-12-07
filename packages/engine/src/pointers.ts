@@ -1,21 +1,30 @@
 // Pointers: thin wedges from a square toward another square, drawn over the squares. A pointer
-// can grow from its resting length to halfway, flaring in to a hairline as it goes, so that two
-// pointing at each other meet as an hourglass, solid at both ends. Let go, it is back at rest at
-// once, while a copy of it as grown fades out over it. While any is grown, those at rest are dimmed.
+// can grow from its resting length to halfway, or all the way, flaring in to a hairline as it goes,
+// so that two pointing at each other meet as an hourglass, solid at both ends. Let go, it is back at
+// rest at once, while a copy of it as grown fades out over it. While any is grown, those at rest are
+// dimmed.
 
 import type { Color } from '@torahmap/utils';
 import { easingFunctions } from './interpolation.ts';
 import { compileProgram } from './webgl.ts';
 
-/** A tapered line from one map point toward another, `length` map units long at rest; 0 hides it at rest. */
+/**
+ * A tapered line from one map point toward another, `length` map units long at rest; 0 hides it at
+ * rest. Grown, it reaches `reach` of the way, halfway if unsaid. Going from its start to its
+ * end, it bows to the left when `bow` is 1, to the right when -1, and runs straight when unsaid.
+ * With `fadesAtStart`, a grown one fades out toward its start.
+ */
 export interface Pointer {
   from: { x: number; y: number };
   to: { x: number; y: number };
   length: number;
   color: Color;
+  reach?: number;
+  bow?: -1 | 0 | 1;
+  fadesAtStart?: boolean;
 }
 
-/** A pointer grown to halfway, by its place in the list of pointers, drawn at `opacity`. */
+/** A pointer grown, by its place in the list of pointers, drawn at `opacity`. */
 export interface GrownPointer {
   index: number;
   opacity: number;
@@ -26,6 +35,12 @@ export interface GrownPointer {
 const HALF_WIDTH = 0.9;
 const HALF_WIDTH_GROWN = 1.4;
 const HALF_WIDTH_HAIRLINE = 0.3;
+// How far a bowed pointer strays from the straight line at its middle, as a share of the distance
+// between its ends, and how many straight pieces draw the curve.
+const BOW = 0.1;
+const PIECES = 16;
+// A pointer that fades at its start is clear from this share of the distance on.
+const FADE_TO = 0.7;
 // How far along a grown pointer reaches the hairline: a quarter of its length, at most so many
 // CSS pixels.
 const FLARE_MAX = 40;
@@ -37,7 +52,7 @@ const FADE_MS = 150;
 const REST_OPACITY = 0.5;
 const REST_OPACITY_MIN = 0.08;
 
-const FLOATS_PER_POINTER = 8; // from, to, length, color
+const FLOATS_PER_POINTER = 11; // from, to, length, color, reach, bow, fadesAtStart
 const FLOATS_PER_STATE = 4; // grown and opacity, then the same for the copy fading out
 
 const VERTEX_SHADER = `#version 300 es
@@ -54,13 +69,17 @@ const VERTEX_SHADER = `#version 300 es
   in vec2 a_to;
   in float a_length;
   in vec3 a_color;
-  // How far it has grown, 0 at rest and 1 at halfway.
+  in float a_reach;
+  in float a_bow;
+  in float a_fadesAtStart;
+  // How far it has grown, 0 at rest and 1 at its reach.
   in float a_grown;
   in float a_opacity;
   in float a_fadeGrown;
   in float a_fadeOpacity;
 
-  // A quad from the square to the tip, as wide as the widest the pointer gets.
+  // A quad for each piece of the curve from the square to the tip, as wide as the widest the
+  // pointer gets.
   const vec2 CORNERS[6] = vec2[6](
     vec2(0, -1), vec2(1, -1), vec2(0, 1),
     vec2(0, 1), vec2(1, -1), vec2(1, 1)
@@ -71,6 +90,8 @@ const VERTEX_SHADER = `#version 300 es
   flat out float v_reach;
   flat out float v_grown;
   flat out vec4 v_color;
+  flat out float v_distance;
+  flat out float v_fadesAtStart;
 
   void main() {
     vec2 from = (a_from + u_pan) * u_zoom;
@@ -85,21 +106,29 @@ const VERTEX_SHADER = `#version 300 es
       return;
     }
     float rest = min(a_length * u_zoom, d);
-    v_reach = mix(rest, max(d * 0.5, rest), grown);
+    v_reach = mix(rest, max(d * a_reach, rest), grown);
     // A pointer of length 0 shows only while it grows.
     if (v_reach == 0.0) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
     }
     vec2 along = (to - from) / d;
-    vec2 across = vec2(-along.y, along.x);
+    vec2 left = vec2(along.y, -along.x);
+    // How far the curve strays to the left at its middle: a parabola over the straight line.
+    float bow = a_bow * ${BOW} * d;
     v_grown = grown;
     v_color = vec4(a_color, opacity);
+    v_distance = d;
+    v_fadesAtStart = a_fadesAtStart;
     // A pixel past each end and each side, to hold the antialiasing.
-    vec2 corner = CORNERS[gl_VertexID];
+    vec2 corner = CORNERS[gl_VertexID % 6];
+    float piece = float(gl_VertexID / 6) + corner.x;
     float halfWidth = max(u_widths.x, u_widths.y) + 1.0;
-    v_place = vec2(mix(-1.0, v_reach + 1.0, corner.x), corner.y * halfWidth);
-    vec2 pos = from + along * v_place.x + across * v_place.y;
+    v_place = vec2(mix(-1.0, v_reach + 1.0, piece / ${PIECES}.0), corner.y * halfWidth);
+    float t = v_place.x / d;
+    vec2 tangent = normalize(along * d + left * bow * 4.0 * (1.0 - 2.0 * t));
+    vec2 across = vec2(-tangent.y, tangent.x);
+    vec2 pos = from + along * v_place.x + left * bow * 4.0 * t * (1.0 - t) + across * v_place.y;
     vec2 clipSpace = (pos / u_resolution) * 2.0 - 1.0;
     gl_Position = vec4(clipSpace * vec2(1, -1), 0, 1);
   }
@@ -112,6 +141,8 @@ const FRAGMENT_SHADER = `#version 300 es
   flat in float v_reach;
   flat in float v_grown;
   flat in vec4 v_color;
+  flat in float v_distance;
+  flat in float v_fadesAtStart;
   out vec4 fragColor;
 
   // How much of the span from a to b a pixel centered on p covers.
@@ -132,6 +163,7 @@ const FRAGMENT_SHADER = `#version 300 es
     float grown = hair + (1.0 - t) * (1.0 - t) * (u_widths.y - hair);
     float halfWidth = mix(wedge, grown, smoothstep(0.0, 0.3, v_grown));
     float alpha = covered(v_place.y, -halfWidth, halfWidth) * covered(s, 0.0, v_reach);
+    if (v_fadesAtStart > 0.0) alpha *= clamp(s / (v_distance * ${FADE_TO}), 0.0, 1.0);
     if (alpha <= 0.0) discard;
     fragColor = vec4(v_color.rgb, v_color.a * alpha);
   }
@@ -142,11 +174,13 @@ const ATTRIBUTES = {
   a_to: { size: 2, offset: 2 },
   a_length: { size: 1, offset: 4 },
   a_color: { size: 3, offset: 5 },
+  a_reach: { size: 1, offset: 8 },
+  a_bow: { size: 1, offset: 9 },
+  a_fadesAtStart: { size: 1, offset: 10 },
 } as const;
 
 /**
- * Draws pointers with `gl`. The pointers are given once, at rest; `grow` says which of them grow to
- * halfway, and `draw` moves each a step toward that and says whether any is still moving.
+ * Draws pointers with `gl`. The pointers are given once, at rest; `grow` says which of them grow, and `draw` moves each a step toward that and says whether any is still moving.
  */
 export function createPointerRenderer(gl: WebGL2RenderingContext) {
   const program = compileProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
@@ -217,8 +251,10 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
     setPointers(pointers: readonly Pointer[]): void {
       count = pointers.length;
       const data = new Float32Array(count * FLOATS_PER_POINTER);
-      pointers.forEach(({ from, to, length, color }, i) => {
-        data.set([from.x, from.y, to.x, to.y, length, ...color], i * FLOATS_PER_POINTER);
+      pointers.forEach(({ from, to, length, color, reach = 0.5, bow = 0, fadesAtStart }, i) => {
+        const fades = fadesAtStart ? 1 : 0;
+        const values = [from.x, from.y, to.x, to.y, length, ...color, reach, bow, fades];
+        data.set(values, i * FLOATS_PER_POINTER);
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, pointerBuffer);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -308,7 +344,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       for (const pass of [0, 1, 2]) {
         gl.uniform1i(uniforms.pass, pass);
-        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6 * PIECES, count);
       }
       gl.disable(gl.BLEND);
       gl.bindVertexArray(null);

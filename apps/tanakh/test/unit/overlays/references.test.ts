@@ -1,4 +1,4 @@
-import { MAP_BACKGROUND } from '@torahmap/engine';
+import { MAP_BACKGROUND, squareCenter } from '@torahmap/engine';
 import { colorToCss, type Color } from '@torahmap/utils';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
@@ -818,7 +818,8 @@ describe('References overlay', () => {
     const genesis2 = createVerse({ book: 'Genesis', chapter: 1, verse: 2, x: 8 });
     const exodus1 = createVerse({ book: 'Exodus', chapter: 1, verse: 1, x: 16 });
     const isaiah1 = createVerse({ book: 'Isaiah', chapter: 1, verse: 1, x: 24 });
-    const items = [genesis1, genesis2, exodus1, isaiah1];
+    const exodus21 = createVerse({ book: 'Exodus', chapter: 2, verse: 1, x: 32 });
+    const items = [genesis1, genesis2, exodus1, isaiah1, exodus21];
 
     beforeEach(() => {
       initBookData({
@@ -830,7 +831,13 @@ describe('References overlay', () => {
             chapters: [3, 1],
             countedAs: 'Genesis',
           },
-          { name: 'Exodus', hebrewName: '', section: 'torah', chapters: [2], countedAs: 'Exodus' },
+          {
+            name: 'Exodus',
+            hebrewName: '',
+            section: 'torah',
+            chapters: [2, 11],
+            countedAs: 'Exodus',
+          },
           { name: 'Isaiah', hebrewName: '', section: 'neviim', chapters: [2], countedAs: 'Isaiah' },
         ],
         layout: { minorProphetStacks: [], ketuvimStacks: [], multiColumnBooks: {} },
@@ -861,11 +868,38 @@ describe('References overlay', () => {
       expect(grownFor(null)).toEqual([]);
     });
 
-    it('grows a line each way between the cited verse and the verse it is cited on, from either end', () => {
-      const between = grownFor(genesis1);
-      expect(between).toHaveLength(2);
-      expect(grownFor(isaiah1)).toEqual([between[1], between[0]]);
+    it('grows one whole line from the focused verse, on the same curve from either end', () => {
+      const [cited] = grownFor(genesis1);
+      const [comment] = grownFor(isaiah1);
+      expect(grownFor(genesis1)).toHaveLength(1);
+      expect(cited.from).toEqual(comment.to);
+      expect(cited.to).toEqual(comment.from);
+      expect(cited.reach).toBe(1);
+      expect(cited.bow).toBe(-(comment.bow ?? 0));
       expect(grownFor(genesis2)).toEqual([]);
+    });
+
+    it("fades a busy comment's lines toward it, but not the lines to comments citing it", () => {
+      // Rashi's comment on Exodus 1:1 cites eleven verses of Exodus 2; Exodus 1:1 itself is cited
+      // in his comment on Isaiah 1:1.
+      testData.Exodus['2'] = {};
+      for (let verse = 1; verse <= 11; verse++) {
+        testData.Exodus['2'][String(verse)] = {
+          total: 1,
+          categories: {},
+          citedBy: { Rashi: { text: 'Rashi on Exodus', from: ['Rashi on Exodus 1:1:1'] } },
+        };
+      }
+      testData.Exodus['1']['1'].citedBy = {
+        Rashi: { text: 'Rashi on Isaiah', from: ['Rashi on Isaiah 1:1:1'] },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const fades = (from: TanakhLayout, to: TanakhLayout) =>
+        grownFor(from).find((p) => p.to.x === squareCenter(to).x)?.fadesAtStart;
+      expect(fades(exodus1, exodus21)).toBe(true);
+      expect(fades(exodus1, isaiah1)).toBeFalsy();
+      expect(fades(exodus21, exodus1)).toBeFalsy();
+      expect(fades(isaiah1, exodus1)).toBeFalsy();
     });
 
     it('grows the lines for the pinned verse while the hovered one has none', () => {
