@@ -1,6 +1,6 @@
 # Lines between a verse a commentator cites and the verse he comments on (#692)
 
-Status: proposed, 2026-12-06. Replaces the comment reader proposed on 2026-12-04.
+Status: proposed, revised 2026-12-07 with Danyel's answer (B, lines colored by where they land, with an arc). Replaces the comment reader proposed on 2026-12-04.
 
 ## What Danyel asked for
 
@@ -44,37 +44,53 @@ How often each happens, measured on #703's data:
 
 ## Approaches
 
-**A. #703 as built.** Rebase `issue-692-lines` and ship it. Cheapest. Leaves points 1 and 2 as
-they were.
+**A. #703 as built.** Rebase `issue-692-lines` and ship it. Leaves points 1 and 2 as they were.
 
-**B. #703 with the two directions told apart (recommended).** The same lines and lists, with
-"cites here" and "cited from" in two colors: each line in its direction's color, and each panel
-list headed by a swatch of the same color. Pairs are symmetric in Echoes, so it has one color;
-here the direction is the point of the line. The two colors come from the engine's existing
-palette and must stay readable over the commentator layer's greens (builder's call, checked by
-eye). This answers point 2 and changes nothing in the data.
+**B. #703 with the two directions told apart (chosen, 2026-12-07).** The same lines and lists,
+with each line in the color of the verse it lands on. Each commentator's layer already paints the
+verses he comments on in one color and the verses he cites in another (Ibn Ezra: blue and lime,
+`COMMENTATOR_COLORS` in `apps/tanakh/src/overlays/references.ts`). A line from the hovered verse
+to a verse he cites is drawn in the cited color; a line to a verse he comments on, in the
+commented color. So a line matches the square at its far end, and the colors need no new legend.
+Each panel list is headed by a swatch of the same color. #703 drew every line in the cited color.
 
-**C. B, with fewer lines on a crowded verse.** On top of B, a verse whose comment cites more than
-some number of verses (10, about the 90th percentile) draws no lines at rest and draws one line
-while the pointer is on a row of its list. Answers point 1 for the top few percent; costs a second
-behaviour that readers meet only on the busiest verses.
+A pair is drawn as two half lines, one grown from each end, meeting in the middle. Each half takes
+the color of the verse it grows toward, so a pinned pair reads as two colors meeting.
 
-Recommended: B. Point 2 hits about half the commented verses; point 1 hits a few percent, and
-Echoes also draws every line on its busiest verses.
+**The arc.** Each line bows gently to one side instead of running straight. Two things decide how:
+
+- Both halves of a pair must follow the same curve, or they miss each other in the middle. So
+  the side it bows to is fixed by the pair (say, to the left going from the commented verse to
+  the cited one), not by which end it grows from.
+- Fixing it that way also means the bow shows the direction: going from a commented verse to a
+  cited one, the line always bows left. That is a second cue beside color; readers may not notice
+  it, but it costs nothing more.
+
+The bow is a fixed share of the line's length (about a tenth), so a long line bows more in map
+units but looks the same shape. `pointers.ts` draws each line as one straight quad (a rectangle
+of two triangles) today; an arc needs it drawn as a short strip along the curve. Echoes uses the
+same pointers, so Echoes lines stay straight unless Danyel wants them bowed too: a pair in
+Echoes has no direction, so the arc there would only be looks.
+
+**C. B, with fewer lines on a crowded verse.** "One line at a time" meant: on a verse whose
+comment cites more than about 10 verses (the busiest tenth), hovering or pinning draws no lines.
+The panel list still shows all of them, and a line appears only for the row the mouse is over.
+Exodus 2:2 would show its 43 names in the panel and one line at a time instead of 43 at once.
+Not chosen so far; it costs a second behaviour readers meet only on the busiest verses.
 
 ## Kept from #703
 
 - Hover and pin both draw the lines, through the pointers Echoes uses. No lines at rest: a pointer
-  of length 0 shows only while grown (the one change in `packages/engine/src/pointers.ts`).
+  of length 0 shows only while grown.
 - The verse names in the panel lists travel there and pin it; beside each is a link to the comment
   on Sefaria. That link is all the text there is.
 - The data: `process_sefaria_links.py` keeps each citing comment's reference in `counts.json`
-  (`citedBy[name].from`), 467 KB to 660 KB compressed. The comment reader's separate per-part file
-  is not needed.
+  (`citedBy[name].from`), 467 KB to 660 KB compressed.
 - The five commentators only; Quoting Commentary as a whole stays as it is.
 - Pairs in the same chapter get no line, as in Echoes.
 
 ## Questions for Danyel
 
-1. A (#703 as built), B (two colors for the two directions) or C (B, and fewer lines on crowded
-   verses)?
+1. Is "color each line by the color of the verse it lands on" what you meant?
+2. Echoes lines: stay straight, or bow too?
+3. Exodus 2:2 and the busiest tenth: every line, or one line at a time (C)?
