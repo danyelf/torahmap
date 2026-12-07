@@ -242,9 +242,6 @@ export function spellingFor(
 
 /**
  * The other words sharing a root with any of these meanings, most verses first.
- *
- * BHSA's roots leave out many derived nouns (מִשְׁפָּט is not with שׁפט), so a
- * list can be short of the words a reader expects.
  */
 export function relatedMeanings(dictionary: Dictionary, keys: readonly string[]): Meaning[] {
   const own = lexemesForKeys(dictionary, keys);

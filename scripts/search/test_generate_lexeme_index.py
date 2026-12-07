@@ -103,3 +103,54 @@ def test_a_stray_letter_does_not_carry_a_word_into_its_neighbor():
     words = [0, 1, 1, 1, 2, 3, 4, 4, 5, 5, 6, 6, 7, 8]
     morphemes = [(text, text, word) for text, word in zip(letters, words)]
     assert generator.line_up(shown, printed, morphemes) == (True, None)
+
+
+SAMPLE_INDEX = """<index xmlns="http://openscriptures.github.com/morphhb/namespace">
+<part xml:lang="heb">
+  <entry id="aaa"><w>שׁפט</w> <pos>V</pos> <def>judge</def></entry>
+  <entry id="aab"><w>מִשְׁפָּט</w> <pos>N</pos> <def>judgement</def><etym type="sub">aaa</etym></entry>
+  <entry id="aac"><w>רעשׁ</w></entry>
+  <entry id="aad"><w>רָעַשׁ</w> <pos>V</pos> <def>quake</def><etym type="sub">aac</etym></entry>
+  <entry id="aae"><w>רעשׁ</w></entry>
+  <entry id="aaf"><w>רָעַשׁ</w> <pos>V</pos> <def>be abundant</def><etym type="sub">aae</etym></entry>
+  <entry id="aag"><w>רָעַשׁ</w> <pos>V</pos> <def>quake, shake</def><etym type="sub">aac</etym></entry>
+</part>
+</index>"""
+
+
+def _match():
+    return generator.bdb_matcher(generator.parse_bdb_index(SAMPLE_INDEX))
+
+
+def test_a_derived_noun_joins_its_verbs_family():
+    match = _match()
+    verb = match(generator.Word("heb", "שׁפט", "שׁפט", "verb", "judge"))
+    noun = match(generator.Word("heb", "משׁפט", "מִשְׁפָּט", "subs", "justice"))
+    assert verb == noun == "aaa"
+
+
+def test_two_same_letter_verbs_stay_apart_by_gloss():
+    match = _match()
+    quake = match(generator.Word("heb", "רעשׁ", "רעשׁ", "verb", "quake"))
+    abound = match(generator.Word("heb", "רעשׁ", "רעשׁ", "verb", "be abundant"))
+    assert quake == "aac" and abound == "aae"
+
+
+def test_a_word_bdb_cannot_tell_apart_is_unmatched():
+    assert _match()(generator.Word("heb", "רעשׁ", "רעשׁ", "verb", "tremble")) is None
+
+
+def test_a_word_with_no_bdb_entry_is_unmatched():
+    assert _match()(generator.Word("heb", "גד", "גַּד", "nmpr", "Gad")) is None
+
+
+def test_bdb_wins_and_an_unmatched_word_follows_its_bhsa_family():
+    # BHSA joins fortune, the name Gad and an unmatched spelling of the name;
+    # BDB files fortune and Gad apart.
+    roots = generator.family_roots(
+        languages=["heb", "heb", "heb", "heb"],
+        bhsa_roots=["GD", "GD", "GD", "XYZ"],
+        bdb_roots=["aaa", "bbb", None, None],
+        frequencies=[5, 10, 1, 1],
+    )
+    assert roots == ["aaa", "bbb", "bbb", "XYZ"]

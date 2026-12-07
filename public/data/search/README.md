@@ -19,7 +19,7 @@ occurrence. Nothing else we looked at has all three.
 
 | File | Contents |
 | --- | --- |
-| `lexicon.json` | The dictionary. One row per lexeme: vocalized display form, English gloss, part of speech, language, the spelling it is most often printed with, and its root where another word of its language shares it (BHSA's root, or else the dictionary spelling). |
+| `lexicon.json` | The dictionary. One row per lexeme: vocalized display form, English gloss, part of speech, language, the spelling it is most often printed with, and its root where another word of its language shares it (see below). |
 | `word-lexemes.json` | Written form → the lexemes it could be, most frequent reading first. Keys have their points stripped and their final letters folded to the medial shape, matching what the search box does to what you type. Includes the spellings Sefaria prints where BHSA spells a word differently, each filed under the word BHSA parsed at that place in the verse. |
 | `verse-lexemes.json` | Verse id (`Genesis.1.1`, as `verseId` in `@torahmap/link` writes it) → the distinct dictionary words the verse uses, one per printed word. This is what search actually queries. |
 | `verse-morphology.json` | Every word of every verse in text order with its lexeme and its grammatical parsing, and where each printed word begins and ends. This is what names the word a reader clicks or a search marks, rather than guessing from its spelling. 4.5 MB, more than the other three together, so it is fetched when the first verse is displayed rather than at startup. See below — its morphemes are not the words you see on the page. |
@@ -83,8 +83,19 @@ To line up against the Hebrew in `all-texts.json`, fold it the way
 `realigned` lines up under exactly those rules, so a change to either copy of
 them fails the test suite with the offending verses named.
 
-BHSA also records a derivational root for each lexeme, which this index does
-not carry.
+### Roots
+
+Which words share a root comes from **BDB** (Brown–Driver–Briggs), as the Open
+Scriptures lexical index gives it (github.com/openscriptures/HebrewLexicon,
+CC BY 4.0): each entry names the entry it derives from, so a family is
+everything that leads back to one root. BHSA records a root for only 1,357 of
+its 9,230 dictionary words.
+
+The two dictionaries number words their own way, so the generator matches them
+up. The root column holds the BDB family's entry id for the words it matches,
+and BHSA's root for the rest. About one link in twenty joins the wrong one of
+two same-letter roots. The measurements behind this are in
+`scripts/search/root-sources-report.py`.
 
 ### What counts as a word
 
@@ -111,6 +122,7 @@ system Python, and the BHSA download is about 270 MB:
 python3 -m venv .venv
 .venv/bin/pip install text-fabric
 .venv/bin/text-fabric ETCBC/bhsa        # downloads into ~/text-fabric-data/
+git clone https://github.com/openscriptures/HebrewLexicon ~/data/torahmap/tanakh/HebrewLexicon
 ```
 
 Then:

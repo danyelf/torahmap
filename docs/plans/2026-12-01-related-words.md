@@ -2,7 +2,7 @@
 
 **Issue:** #596
 **Date:** 2026-12-01
-**Status:** Approved 2026-12-01 (A with data 1, no clicked-word menu yet); built on this branch.
+**Status:** Built 2026-12-01 (A with data 1, no clicked-word menu yet). The families now come from BDB: see `2026-12-04-same-root-from-bdb.md`.
 
 ## The question
 

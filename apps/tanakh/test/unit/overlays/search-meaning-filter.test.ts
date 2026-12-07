@@ -459,7 +459,7 @@ describe('words of the same root', () => {
 
   it('is absent for a word with no family', () => {
     const container = render();
-    type(container, 'ארץ');
+    type(container, 'זהב');
     expect(related(container)).toBeNull();
   });
 });
