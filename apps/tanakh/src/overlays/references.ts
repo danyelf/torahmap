@@ -13,6 +13,7 @@ import {
 import type { Focus, Overlay, UrlParamValues } from '@torahmap/shell/overlays/types.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { type Row, citationsOf, rowsOf } from './references/citations.ts';
+import type { ReferencesData, VerseReferences } from './references/data.ts';
 import './references.css';
 import { axisStrip, legendCaption, renderAxis, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
@@ -61,30 +62,6 @@ const CAPTIONS: Record<string, string> = {
 
 /** Names too wide for the map's one-line legend card. */
 const SHORT_NAMES: Record<string, string> = { 'Quoting Commentary': 'Quoting' };
-
-// Link counts from Sefaria
-interface VerseReferences {
-  total: number;
-  categories: Record<string, number>;
-  /** Which of `COMMENTATORS` comment on the verse; absent when none do. */
-  commentators?: string[];
-  /** Each of `COMMENTATORS` citing the verse while writing on another; absent when none do. */
-  citedBy?: Record<string, Citations>;
-}
-
-interface Citations {
-  /** The title Sefaria's panel gives the text with the most of them. */
-  text: string;
-  /** Each comment citing the verse, by its reference: "Ibn Ezra on Exodus 2:2:3". */
-  from: string[];
-}
-
-/** { [book]: { [chapter]: { [verse]: VerseReferences } } } */
-export type ReferenceCounts = Record<string, Record<string, Record<string, VerseReferences>>>;
-
-export interface ReferencesData {
-  counts: ReferenceCounts;
-}
 
 export interface ReferencesSettings {
   readonly category: string;
@@ -178,7 +155,7 @@ const BUSY_LINES = 10;
 const citationPointers = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: ReferencesData, name: Commentator) => {
     const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
-    const color = COMMENTATOR_COLORS[name].cites;
+    const shown = { length: 0, color: COMMENTATOR_COLORS[name].cites, reach: 1 };
     const pairs: [cited: string, comment: string][] = [];
     for (const [cited, citations] of citationsOf(data, name).byCited) {
       for (const verse of new Set(citations.map(({ comment }) => comment.verse))) {
@@ -193,18 +170,10 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
       const ends = [centers.get(cited), centers.get(comment)];
       if (!ends[0] || !ends[1]) continue;
       at.set(pairKey(cited, comment), pointers.length);
-      pointers.push({ from: ends[0], to: ends[1], length: 0, color, reach: 1, bow: -1 });
+      pointers.push({ ...shown, from: ends[0], to: ends[1], bow: -1 });
       at.set(pairKey(comment, cited), pointers.length);
-      const busy = lines.get(comment)! > BUSY_LINES;
-      pointers.push({
-        from: ends[1],
-        to: ends[0],
-        length: 0,
-        color,
-        reach: 1,
-        bow: 1,
-        fadesAtStart: busy,
-      });
+      const fadesAtStart = lines.get(comment)! > BUSY_LINES;
+      pointers.push({ ...shown, from: ends[1], to: ends[0], bow: 1, fadesAtStart });
     }
     return { pointers, at };
   }),
@@ -262,20 +231,27 @@ function citationList(heading: string, rows: Row[], travelTo: (id: string) => vo
   return list;
 }
 
+/** The highest `count` of any verse. */
+function highest(data: ReferencesData, count: (entry: VerseReferences) => number): number {
+  let max = 0;
+  for (const chapters of Object.values(data.counts)) {
+    for (const verses of Object.values(chapters)) {
+      for (const entry of Object.values(verses)) max = Math.max(max, count(entry));
+    }
+  }
+  return max;
+}
+
 // How dim the cited color starts, for a verse cited in one comment, as a share of the way from the
 // background to the full color.
 const CITED_ONCE = 0.4;
 
 /** The cited color from dim, for a verse cited in one comment, to full, for the most cited verse. */
 const citedScaleFor = memoByValueAndKey((data: ReferencesData, name: Commentator) => {
-  let max = 1;
-  for (const chapters of Object.values(data.counts)) {
-    for (const verses of Object.values(chapters)) {
-      for (const entry of Object.values(verses)) {
-        max = Math.max(max, entry.citedBy?.[name]?.from.length ?? 0);
-      }
-    }
-  }
+  const max = Math.max(
+    1,
+    highest(data, (entry) => entry.citedBy?.[name]?.from.length ?? 0),
+  );
   const full = COMMENTATOR_COLORS[name].cites;
   const once = interpolateGradient(CITED_ONCE, [
     { t: 0, color: MAP_BACKGROUND },
@@ -316,12 +292,7 @@ function entryAt(data: ReferencesData, verse: TanakhIdentity): VerseReferences |
 // Each category's highest count and color scale, worked out once per data value. The scale
 // starts at 1: zero is drawn apart, as `NEVER_LINKED`.
 const scaleFor = memoByValueAndKey((data: ReferencesData, category: string) => {
-  let max = 0;
-  for (const chapters of Object.values(data.counts)) {
-    for (const verses of Object.values(chapters)) {
-      for (const entry of Object.values(verses)) max = Math.max(max, countIn(entry, category));
-    }
-  }
+  const max = highest(data, (entry) => countIn(entry, category));
   return { max, scale: scale(1, max, LOG, HEATMAP_STOPS) };
 });
 

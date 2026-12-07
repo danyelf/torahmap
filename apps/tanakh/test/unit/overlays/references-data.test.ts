@@ -4,7 +4,8 @@ import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { COMMENTATORS } from '@torahmap/overlay-catalog';
-import { referencesOverlay, type ReferenceCounts } from '../../../src/overlays/references';
+import { referencesOverlay } from '../../../src/overlays/references';
+import type { ReferenceCounts } from '../../../src/overlays/references/data.ts';
 
 const counts: ReferenceCounts = JSON.parse(
   fs.readFileSync(

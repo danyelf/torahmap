@@ -3,10 +3,9 @@ import { colorToCss, type Color } from '@torahmap/utils';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   referencesOverlay as overlay,
-  type ReferenceCounts,
-  type ReferencesData,
   type ReferencesSettings,
 } from '../../../src/overlays/references';
+import type { ReferenceCounts, ReferencesData } from '../../../src/overlays/references/data.ts';
 
 import { createVerse } from '../../helpers/fixtures';
 import { assertNamedEnds, assertValidColor, assertColorEquals } from '../../helpers/assertions';

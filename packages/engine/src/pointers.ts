@@ -180,7 +180,8 @@ const ATTRIBUTES = {
 } as const;
 
 /**
- * Draws pointers with `gl`. The pointers are given once, at rest; `grow` says which of them grow, and `draw` moves each a step toward that and says whether any is still moving.
+ * Draws pointers with `gl`. The pointers are given once, at rest; `grow` says which of them grow,
+ * and `draw` moves each a step toward that and says whether any is still moving.
  */
 export function createPointerRenderer(gl: WebGL2RenderingContext) {
   const program = compileProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);

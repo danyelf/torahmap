@@ -4,6 +4,7 @@ import { memoByValueAndKey, sefariaUrl } from '@torahmap/utils';
 import { verseId } from '@torahmap/link/tanakh';
 import { readingOrder } from '../../books.ts';
 import type { TanakhIdentity } from '../../types.ts';
+import type { ReferencesData } from './data.ts';
 
 /** A comment, read from its reference as Sefaria writes it: "Ibn Ezra on Exodus 2:2:3". */
 export interface Comment {
@@ -48,11 +49,6 @@ export interface Citations {
   byComment: Map<string, Citation[]>;
 }
 
-type Counts = Record<
-  string,
-  Record<string, Record<string, { citedBy?: Record<string, { from: string[] }> }>>
->;
-
 const push = <K, V>(map: Map<K, V[]>, key: K, value: V) => {
   const list = map.get(key);
   if (list) list.push(value);
@@ -60,7 +56,7 @@ const push = <K, V>(map: Map<K, V[]>, key: K, value: V) => {
 };
 
 export const citationsOf = memoByValueAndKey(
-  ({ counts }: { counts: Counts }, name: string): Citations => {
+  ({ counts }: ReferencesData, name: string): Citations => {
     const found: Citations = { byCited: new Map(), byComment: new Map() };
     for (const [book, chapters] of Object.entries(counts)) {
       for (const [chapter, verses] of Object.entries(chapters)) {

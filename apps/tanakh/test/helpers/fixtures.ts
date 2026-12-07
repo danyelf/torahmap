@@ -2,7 +2,7 @@
 import { verseId } from '@torahmap/link/tanakh';
 import type { TanakhIdentity, TanakhLayout, TorahData } from '../../src/types.ts';
 import type { Overlay } from '@torahmap/shell/overlays/types.ts';
-import type { ReferenceCounts } from '../../src/overlays/references.ts';
+import type { ReferenceCounts } from '../../src/overlays/references/data.ts';
 import { HAFTARAH_FILES, type HaftarahMappings } from '../../src/overlays/haftarah/readings.ts';
 import { referencesOverlay } from '../../src/overlays/references.ts';
 import { echoesOverlay } from '../../src/overlays/echoes.ts';
