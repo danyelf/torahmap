@@ -97,7 +97,7 @@ import {
   fillDefaultColors,
   takePassageLook,
 } from './itemColoring.ts';
-import { settingsFromLink } from './overlays/settings.ts';
+import { settingsFromLink, settingsToLink } from './overlays/settings.ts';
 import {
   NO_OVERLAY,
   type Focus,
@@ -110,6 +110,7 @@ import {
   emptyTools,
   fromLink,
   pickedTools,
+  sameParams,
   settingsIn,
   shownTools,
   toLink,
@@ -779,14 +780,36 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
   // The overlay, settings and data the pointers were last made from, and the focus they were
   // last grown for.
   let pointersFrom: unknown[] = [];
+  let pointersSettings: Record<string, string> = {};
   let grownFor: unknown[] = [];
 
-  /** Brings the pointers in step with the settled overlay and the focus, while exploring. */
+  /** Whether the story is moving between two stops that show different overlays or settings. */
+  function storySwitchesOverlay(): boolean {
+    if (frame.mode !== 'story' || driver.by === 'reader') return false;
+    if (driver.by === 'rejoining') return true;
+    if (!driver.blend) return false;
+    const { from, to } = driver.blend;
+    return (
+      from.overlay !== to.overlay || !sameParams(from.overlayParams ?? {}, to.overlayParams ?? {})
+    );
+  }
+
+  /**
+   * Brings the pointers in step with the settled overlay and the focus. They stay up while a story
+   * moves between stops of the same overlay, so the pin's pointers hand over from one stop to the
+   * next, and are gone while it moves between different ones.
+   */
   function syncPointers(): void {
-    const on = frame.mode === 'story' ? null : toolsNow().overlay;
-    const from = [on?.tool, on?.settings, on?.data];
-    if (from.some((part, i) => part !== pointersFrom[i])) {
+    const on = storySwitchesOverlay() ? null : toolsNow().overlay;
+    // Each story stop builds its settings afresh, so they compare as a link carries them.
+    const settings = on ? settingsToLink(on.tool, on.settings) : {};
+    const from = [on?.tool, on?.data];
+    if (
+      from.some((part, i) => part !== pointersFrom[i]) ||
+      !sameParams(settings, pointersSettings)
+    ) {
       pointersFrom = from;
+      pointersSettings = settings;
       grownFor = [];
       const made = on?.tool.pointersFor?.({ items, settings: on.settings, data: on.data });
       pointers.setPointers(made ?? []);

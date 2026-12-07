@@ -584,6 +584,11 @@ export const STATES: State[] = [
     shown: [`${stop('verse_length')} .story-swatch[style*="background"]`],
   },
   {
+    name: 'story-squares-pinned-echoes',
+    link: 'story=echoes&stop=days',
+    shown: [`${stop('days')} .story-swatch[style*="background"]`],
+  },
+  {
     name: 'about-panel',
     link: 'overlay=references',
     then: (page) => viaMenu(page, 'about'),

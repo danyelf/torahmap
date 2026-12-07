@@ -19,7 +19,7 @@ describe('menuHtml', () => {
       menuHtml(tanakhSite, { number: 7, total: 21, title: 'The guided tour' }, PANELS, MAC),
     );
     expect(first.dataset.action).toBe('story');
-    expect(first.textContent).toContain('Continue The guided tour');
+    expect(first.textContent).toContain('Continue story: The guided tour');
     expect(first.textContent).toContain('7/21');
   });
 

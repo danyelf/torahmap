@@ -189,7 +189,7 @@ export function toolsChange<T, S>(
   };
 }
 
-function sameParams(a: Record<string, string>, b: Record<string, string>): boolean {
+export function sameParams(a: Record<string, string>, b: Record<string, string>): boolean {
   const keys = Object.keys(a);
   return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
 }

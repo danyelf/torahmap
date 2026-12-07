@@ -26,6 +26,14 @@ describe('swatchColors', () => {
     });
   });
 
+  it('names each named color', () => {
+    const colors = swatchColors({
+      search: null,
+      overlay: tool({ colors: ['red', 'blue'], colorNames: ['near', 'far'] }),
+    });
+    expect(Object.fromEntries(colors)).toEqual({ near: 'red', far: 'blue' });
+  });
+
   it('names nothing while the tools are off or waiting for their files', () => {
     expect(swatchColors({ search: null, overlay: null }).size).toBe(0);
   });

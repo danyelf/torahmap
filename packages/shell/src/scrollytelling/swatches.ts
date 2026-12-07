@@ -7,7 +7,7 @@ import type { Loaded } from '../dataFiles.ts';
 import { shownTools } from '../tools.ts';
 import type { StoryTools } from './overlayBlender.ts';
 
-/** Each name the tools' summaries give a color: search terms, labeled steps, a strip's ends. */
+/** Each name the tools' summaries give a color: search terms, labeled steps, named colors, a strip's ends. */
 export function swatchColors<T>(tools: Tools<T>): Map<string, string> {
   const colors = new Map<string, string>();
   for (const on of [tools.search, tools.overlay]) {
@@ -15,6 +15,7 @@ export function swatchColors<T>(tools: Tools<T>): Map<string, string> {
     if (!summary) continue;
     for (const { text, color } of summary.terms ?? []) colors.set(text, color);
     for (const { label, color } of summary.steps ?? []) colors.set(label, color);
+    summary.colorNames?.forEach((name, i) => colors.set(name, summary.colors![i]));
     const { strip } = summary;
     strip?.ends.forEach((end, i) => colors.set(end, strip.colors[i]));
   }
