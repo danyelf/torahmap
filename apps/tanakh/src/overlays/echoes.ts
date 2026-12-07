@@ -15,7 +15,7 @@ import { readingOrder, type Place } from '../books.ts';
 import { verseRef } from '@torahmap/link/tanakh';
 import { ECHO_WORDS, ECHOES } from '@torahmap/overlay-catalog';
 import { ECHOES_FILE, echoRun, echoesAt, type EchoesFile } from './echoes/data.ts';
-import { DISTANCE_STEPS, SAME_CHAPTER, distanceStep } from './echoes/distance.ts';
+import { DISTANCE_STEPS, distanceStep } from './echoes/distance.ts';
 import { TEXTS_FILE, type VerseTexts } from '../verseTexts.ts';
 import { type Parse, wordsRead } from '../search/dictionary.ts';
 import { SEARCH_FILES } from '../search/data.ts';
@@ -167,7 +167,7 @@ const pairKey = (from: number, to: number) => `${from} ${to}`;
 const leftOf = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   a.x < b.x || (a.x === b.x && a.y < b.y);
 
-/** Every echo's pointer, and where each one that can grow sits in the list, by the positions it joins. */
+/** Every echo's pointer, and where each sits in the list, by the positions it joins. */
 const echoPointerList = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: EchoesData, words: number) => {
     const { places, positions } = readingOrder();
@@ -186,8 +186,7 @@ const echoPointerList = memoByValue((items: TanakhLayout[]) =>
         .flatMap((echo) => (echo.to ? [{ ...echo, to: echo.to }] : []));
       const shorter = Math.min(1, (FULL_LENGTH_POINTERS / drawn.length) ** 0.25);
       for (const { other, to, step } of drawn) {
-        // Grown, a pointer within the chapter would lie along its row of verses, so it never grows.
-        if (step !== SAME_CHAPTER) at.set(pairKey(position, other), pointers.length);
+        at.set(pairKey(position, other), pointers.length);
         const from = centers.get(id)!;
         pointers.push({
           from,
@@ -218,7 +217,6 @@ function grownEchoPointers(
   const focusedAt = positions.get(focused.id)!;
   const { at } = echoPointerList(items)(data, settings.words);
   const compared = focus.compared && positions.get(focus.compared.id);
-  // An echo with no pointer that grows, as one in the same chapter, dims none when compared.
   const comparedAt = compared != null && at.has(pairKey(focusedAt, compared)) ? compared : null;
   return echoRun(data.echoes, focusedAt, settings.words).flatMap(([a, b]) => {
     const own = a === focusedAt || b === focusedAt;

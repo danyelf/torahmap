@@ -15,7 +15,7 @@ export const DISTANCE_STEPS: readonly { name: string; color: Color }[] = [
   { name: 'Another section', color: onScreen(0.96, 0.1, 95) },
 ];
 
-export const SAME_CHAPTER = 0;
+const SAME_CHAPTER = 0;
 
 /** The index in DISTANCE_STEPS of how far verse `b` is from verse `a`. */
 export function distanceStep(a: Place, b: Place): number {
