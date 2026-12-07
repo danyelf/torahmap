@@ -1,6 +1,6 @@
 # Lines between a verse a commentator cites and the verse he comments on (#692)
 
-Status: proposed, revised 2026-12-07 with Danyel's answer (B, lines colored by where they land, with an arc). Replaces the comment reader proposed on 2026-12-04.
+Status: proposed, revised 2026-12-07 with Danyel's answers (B, lines colored by where they land, with an arc, Echoes bowed too). Open: what to do on a busy verse. Replaces the comment reader proposed on 2026-12-04.
 
 ## What Danyel asked for
 
@@ -69,14 +69,48 @@ the color of the verse it grows toward, so a pinned pair reads as two colors mee
 The bow is a fixed share of the line's length (about a tenth), so a long line bows more in map
 units but looks the same shape. `pointers.ts` draws each line as one straight quad (a rectangle
 of two triangles) today; an arc needs it drawn as a short strip along the curve. Echoes uses the
-same pointers, so Echoes lines stay straight unless Danyel wants them bowed too: a pair in
-Echoes has no direction, so the arc there would only be looks.
+same pointers, and Echoes lines bow too (Danyel, 2026-12-07). A pair in Echoes has no direction,
+so its side is set by position: to the left going from the end nearer the left of the map.
 
-**C. B, with fewer lines on a crowded verse.** "One line at a time" meant: on a verse whose
-comment cites more than about 10 verses (the busiest tenth), hovering or pinning draws no lines.
-The panel list still shows all of them, and a line appears only for the row the mouse is over.
-Exodus 2:2 would show its 43 names in the panel and one line at a time instead of 43 at once.
-Not chosen so far; it costs a second behaviour readers meet only on the busiest verses.
+![I Samuel 1:20 on Ibn Ezra's layer: two bowed lines to Exodus 2:2 and 18:3, each blue at the I Samuel end and lime at the Exodus end](2026-12-06-commentator-citation-lines/i-samuel-1-20.png)
+*I Samuel 1:20, the common case, drawn this way (a mockup on #703's code). Each half is in the
+color of the end it grows toward, so the half leaving the lime I Samuel square is blue.*
+
+![Echoes on II Kings 22:1, zoomed out: the lines to its 21 parallels bow](2026-12-06-commentator-citation-lines/echoes-bowed.png)
+*Echoes, bowed.*
+
+## A busy verse
+
+Danyel asked to see mockups before choosing (2026-12-07), and suggested a fourth way: on a busy
+verse, not every line reaches its end. A busy verse here is one whose lines number more than 10
+(about the busiest tenth of commented verses). All four pictures are Exodus 2:2 on Ibn Ezra's layer,
+pinned, mocked up on #703's code; the panel list shows all 43 verses in every case.
+
+**1. Every line.** All 43 reach their verse, each in two colors meeting in the middle.
+
+![Exodus 2:2: 43 bowed lines, all reaching their verses](2026-12-06-commentator-citation-lines/exodus-2-2-all.png)
+
+**2. No line reaches.** Each line grows only from the pinned verse and fades out a third of the
+way to its end: a fan showing which way the verses lie, lime toward the verses he cites, blue toward
+the two comments citing this verse. The far squares are found by their color on the layer, not by a
+line.
+
+![Exodus 2:2: 43 short lines fanning out from the verse and fading](2026-12-06-commentator-citation-lines/exodus-2-2-fade.png)
+
+**3. The nearest 10 reach, the rest fade.** As 2, but the 10 lines to the nearest verses run all
+the way. "Nearest" could instead be "first 10 in the comment", if the order means something.
+
+![Exodus 2:2: 10 full lines to nearby verses and short fading lines toward the rest](2026-12-06-commentator-citation-lines/exodus-2-2-nearest.png)
+
+**4. One line at a time (C).** No lines from the verse itself; a line appears only for the panel
+row under the mouse (here Genesis 15:13; the mockup doesn't highlight the row).
+
+![Exodus 2:2: a single bowed line to Genesis 15:13](2026-12-06-commentator-citation-lines/exodus-2-2-one.png)
+
+What each costs beyond 1: 2 and 3 are a fade along the line and a cutoff count, both small in the
+pointer drawing; 3 also needs an order to pick the 10 by. 4 is a second behavior readers meet only
+on the busiest verses, and needs the panel rows to drive the lines. My pick is 3: the verse still
+reads as busy, the nearby connections are whole, and on a quiet verse it is the same as 1.
 
 ## Kept from #703
 
@@ -91,6 +125,5 @@ Not chosen so far; it costs a second behaviour readers meet only on the busiest 
 
 ## Questions for Danyel
 
-1. Is "color each line by the color of the verse it lands on" what you meant?
-2. Echoes lines: stay straight, or bow too?
-3. Exodus 2:2 and the busiest tenth: every line, or one line at a time (C)?
+1. On a verse with more than 10 lines: every line, no line reaches, nearest 10 reach, or one line
+   at a time?
