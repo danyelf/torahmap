@@ -10,12 +10,13 @@ import { optional } from '@torahmap/shell/dataFiles.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { legendCaption } from './legend.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
+import { needsDrawing } from '@torahmap/shell/overlays/drawnFor.ts';
 import { getDefaultColor } from '../baseColor.ts';
 import { readingOrder, type Place } from '../books.ts';
 import { verseRef } from '@torahmap/link/tanakh';
 import { ECHO_WORDS, ECHOES } from '@torahmap/overlay-catalog';
 import { ECHOES_FILE, echoRun, echoesAt, type EchoesFile } from './echoes/data.ts';
-import { DISTANCE_STEPS, SAME_CHAPTER, distanceStep } from './echoes/distance.ts';
+import { DISTANCE_STEPS, distanceStep } from './echoes/distance.ts';
 import { TEXTS_FILE, type VerseTexts } from '../verseTexts.ts';
 import { type Parse, wordsRead } from '../search/dictionary.ts';
 import { SEARCH_FILES } from '../search/data.ts';
@@ -162,7 +163,12 @@ const NOT_COMPARED_OPACITY = 0.25;
 // The key of the pointer from one reading-order position toward another.
 const pairKey = (from: number, to: number) => `${from} ${to}`;
 
-/** Every echo's pointer, and where each one that can grow sits in the list, by the positions it joins. */
+// An echo has no direction, so each pair bows to the left going from its end nearer the left of
+// the map, and its two pointers draw one curve.
+const leftOf = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  a.x < b.x || (a.x === b.x && a.y < b.y);
+
+/** Every echo's pointer, and where each sits in the list, by the positions it joins. */
 const echoPointerList = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: EchoesData, words: number) => {
     const { places, positions } = readingOrder();
@@ -181,11 +187,12 @@ const echoPointerList = memoByValue((items: TanakhLayout[]) =>
         .flatMap((echo) => (echo.to ? [{ ...echo, to: echo.to }] : []));
       const shorter = Math.min(1, (FULL_LENGTH_POINTERS / drawn.length) ** 0.25);
       for (const { other, to, step } of drawn) {
-        // Grown, a pointer within the chapter would lie along its row of verses, so it never grows.
-        if (step !== SAME_CHAPTER) at.set(pairKey(position, other), pointers.length);
+        at.set(pairKey(position, other), pointers.length);
+        const from = centers.get(id)!;
         pointers.push({
-          from: centers.get(id)!,
+          from,
           to,
+          bow: leftOf(from, to) ? 1 : -1,
           length: (step === far ? POINTER_LENGTH_FAR : POINTER_LENGTH) * shorter,
           color: DISTANCE_STEPS[step].color,
         });
@@ -211,7 +218,6 @@ function grownEchoPointers(
   const focusedAt = positions.get(focused.id)!;
   const { at } = echoPointerList(items)(data, settings.words);
   const compared = focus.compared && positions.get(focus.compared.id);
-  // An echo with no pointer that grows, as one in the same chapter, dims none when compared.
   const comparedAt = compared != null && at.has(pairKey(focusedAt, compared)) ? compared : null;
   return echoRun(data.echoes, focusedAt, settings.words).flatMap(([a, b]) => {
     const own = a === focusedAt || b === focusedAt;
@@ -298,7 +304,6 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     const focus = focusedVerse(data, settings, hovered, pinned);
     if (!focus) {
       container.replaceChildren();
-      listDrawnFor.delete(container);
       return;
     }
     // A click on a parallel of the pinned verse holds the two for comparison before it travels.
@@ -311,10 +316,7 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
       compares && compare.hover,
       compares && compare.hold,
     ];
-    const before = listDrawnFor.get(container);
-    // The app empties the container itself when another overlay takes the panel.
-    if (!container.firstChild || !before?.every((part, i) => part === drawnFor[i])) {
-      listDrawnFor.set(container, drawnFor);
+    if (needsDrawing(container, drawnFor)) {
       const focused = document.activeElement as HTMLElement | null;
       const focusedVerse = container.contains(focused) ? focused?.dataset.verse : undefined;
       container.replaceChildren(
@@ -444,9 +446,6 @@ const sharedWithEchoes = (
 
 const COMPARED_ROW = 'parallel-compared';
 const HELD_ROW = 'parallel-held';
-
-// What each container's list was last drawn for, so a call that changes none of it keeps the list.
-const listDrawnFor = new WeakMap<HTMLElement, unknown[]>();
 
 const parallelRows = (container: HTMLElement) =>
   container.querySelectorAll<HTMLButtonElement>('.parallel-list button');

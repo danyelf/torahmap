@@ -16,7 +16,8 @@ import {
 import { initBookData } from '@torahmap/tanakh/books.ts';
 import { dataFor } from '../packages/shell/src/dataFiles.ts';
 import { configure as configureSearch, searchTool } from '@torahmap/tanakh/search/index.ts';
-import { referencesOverlay, type ReferenceCounts } from '@torahmap/tanakh/overlays/references.ts';
+import { referencesOverlay } from '@torahmap/tanakh/overlays/references.ts';
+import type { ReferenceCounts } from '@torahmap/tanakh/overlays/references/data.ts';
 import { restoreAllMocks } from '../apps/tanakh/test/helpers/mocks.ts';
 import {
   activeOverlay,

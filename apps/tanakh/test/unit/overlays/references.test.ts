@@ -1,18 +1,20 @@
-import { MAP_BACKGROUND } from '@torahmap/engine';
+import { MAP_BACKGROUND, squareCenter } from '@torahmap/engine';
 import { colorToCss, type Color } from '@torahmap/utils';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   referencesOverlay as overlay,
-  type ReferenceCounts,
-  type ReferencesData,
   type ReferencesSettings,
 } from '../../../src/overlays/references';
+import type { ReferenceCounts, ReferencesData } from '../../../src/overlays/references/data.ts';
 
 import { createVerse } from '../../helpers/fixtures';
 import { assertNamedEnds, assertValidColor, assertColorEquals } from '../../helpers/assertions';
 import type { TanakhLayout } from '../../../src/types';
 import { hostOverlay, type OverlayHost } from '../../helpers/overlayHost';
 import { COMMENTATORS } from '@torahmap/overlay-catalog';
+import { initBookData } from '../../../src/books';
+
+const ISAIAH_1_1 = 'Rashi on Isaiah 1:1:1';
 
 describe('References overlay', () => {
   let testData: ReferenceCounts;
@@ -687,10 +689,29 @@ describe('References overlay', () => {
     };
 
     beforeEach(() => {
+      initBookData({
+        books: [
+          {
+            name: 'Genesis',
+            hebrewName: '',
+            section: 'torah',
+            chapters: [3, 1],
+            countedAs: 'Genesis',
+          },
+          { name: 'Exodus', hebrewName: '', section: 'torah', chapters: [2], countedAs: 'Exodus' },
+          { name: 'Isaiah', hebrewName: '', section: 'neviim', chapters: [2], countedAs: 'Isaiah' },
+        ],
+        layout: { minorProphetStacks: [], ketuvimStacks: [], multiColumnBooks: {} },
+      });
       testData.Genesis['1']['1'].commentators = ['Rashi', 'Ramban'];
       testData.Genesis['1']['2'].commentators = ['Rashi'];
       testData.Exodus['1']['1'].commentators = ['Ramban'];
-      testData.Exodus['1']['2'].citedBy = { Rashi: { count: 3, text: 'Rashi on Psalms' } };
+      testData.Exodus['1']['2'].citedBy = {
+        Rashi: {
+          text: 'Rashi on Isaiah',
+          from: [ISAIAH_1_1, 'Rashi on Isaiah 1:2:1', 'Rashi on Genesis 2:1:3'],
+        },
+      };
       referencesOverlay.setData({ counts: testData });
     });
 
@@ -708,9 +729,21 @@ describe('References overlay', () => {
     });
 
     it('splits a verse they both comment on and cite between the two colors', () => {
-      testData.Genesis['1']['1'].citedBy = { Rashi: { count: 1, text: 'Rashi on Psalms' } };
+      testData.Genesis['1']['1'].citedBy = structuredClone(testData.Exodus['1']['2'].citedBy);
       referencesOverlay.setData({ counts: testData });
       expect(rashiOn(testVerses[0])).toEqual([rashiOn(testVerses[1]), rashiOn(testVerses[5])]);
+    });
+
+    it('draws a verse cited in more comments brighter', () => {
+      testData.Exodus['1']['1'] = {
+        total: 1,
+        categories: {},
+        citedBy: { Rashi: { text: 'Rashi on Isaiah', from: [ISAIAH_1_1] } },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const brightness = (verse: TanakhLayout) =>
+        (rashiOn(verse) as number[]).reduce((sum, c) => sum + c, 0);
+      expect(brightness(testVerses[5])).toBeGreaterThan(brightness(testVerses[4]));
     });
 
     it('draws every verse they comment on alike, however many links it has', () => {
@@ -764,11 +797,13 @@ describe('References overlay', () => {
 
     it('opens Sefaria on the text that cites a verse they only cite', () => {
       referencesOverlay.restore({ category: 'Rashi' });
-      expect(sefariaParam(testVerses[5])).toBe('Rashi on Psalms|Quoting');
+      expect(sefariaParam(testVerses[5])).toBe('Rashi on Isaiah|Quoting');
     });
 
     it('opens Sefaria on their comments where they both comment and cite', () => {
-      testData.Genesis['1']['1'].citedBy = { Rashi: { count: 1, text: 'Rashi on Psalms' } };
+      testData.Genesis['1']['1'].citedBy = {
+        Rashi: { text: 'Rashi on Isaiah', from: [ISAIAH_1_1] },
+      };
       referencesOverlay.setData({ counts: testData });
       referencesOverlay.restore({ category: 'Rashi' });
       expect(sefariaParam(testVerses[0])).toBe('Rashi');
@@ -777,9 +812,151 @@ describe('References overlay', () => {
     it('says on hover how many places cite the verse', () => {
       referencesOverlay.restore({ category: 'Rashi' });
       const once = referencesOverlay.getHoverInfo(testVerses[5]);
-      testData.Exodus['1']['2'].citedBy = { Rashi: { count: 1, text: 'Rashi on Psalms' } };
+      testData.Exodus['1']['2'].citedBy = {
+        Rashi: { text: 'Rashi on Isaiah', from: [ISAIAH_1_1] },
+      };
       referencesOverlay.setData({ counts: testData });
       expect(referencesOverlay.getHoverInfo(testVerses[5])).not.toEqual(once);
+    });
+  });
+
+  describe('Where a commentator cites a verse from', () => {
+    // Genesis 1:1 is cited in Rashi's comments on Isaiah 1:1, both his comments there, and on
+    // Genesis 1:2, in the same chapter.
+    const genesis1 = createVerse({ book: 'Genesis', chapter: 1, verse: 1, x: 0 });
+    const genesis2 = createVerse({ book: 'Genesis', chapter: 1, verse: 2, x: 8 });
+    const exodus1 = createVerse({ book: 'Exodus', chapter: 1, verse: 1, x: 16 });
+    const isaiah1 = createVerse({ book: 'Isaiah', chapter: 1, verse: 1, x: 24 });
+    const exodus21 = createVerse({ book: 'Exodus', chapter: 2, verse: 1, x: 32 });
+    const items = [genesis1, genesis2, exodus1, isaiah1, exodus21];
+
+    beforeEach(() => {
+      initBookData({
+        books: [
+          {
+            name: 'Genesis',
+            hebrewName: '',
+            section: 'torah',
+            chapters: [3, 1],
+            countedAs: 'Genesis',
+          },
+          {
+            name: 'Exodus',
+            hebrewName: '',
+            section: 'torah',
+            chapters: [2, 11],
+            countedAs: 'Exodus',
+          },
+          { name: 'Isaiah', hebrewName: '', section: 'neviim', chapters: [2], countedAs: 'Isaiah' },
+        ],
+        layout: { minorProphetStacks: [], ketuvimStacks: [], multiColumnBooks: {} },
+      });
+      testData.Genesis['1']['1'].citedBy = {
+        Rashi: {
+          text: 'Rashi on Isaiah',
+          from: ['Rashi on Isaiah 1:1:1', 'Rashi on Isaiah 1:1:2', 'Rashi on Genesis 1:2:1'],
+        },
+      };
+      referencesOverlay.setData({ counts: testData });
+      referencesOverlay.restore({ category: 'Rashi' });
+    });
+
+    const grownFor = (hovered: TanakhLayout | null, pinned: TanakhLayout | null = null) => {
+      const { settings, data } = referencesOverlay;
+      const pointers = overlay.pointersFor!({ items, settings, data });
+      return overlay.grownPointersFor!({ items, settings, data, focus: { hovered, pinned } }).map(
+        ({ index }) => pointers[index],
+      );
+    };
+
+    it('draws no line at rest', () => {
+      const { settings, data } = referencesOverlay;
+      expect(overlay.pointersFor!({ items, settings, data }).every((p) => !p.length)).toBe(true);
+      expect(grownFor(null)).toEqual([]);
+    });
+
+    it('grows one whole line from the focused verse, on the same curve from either end', () => {
+      const cited = grownFor(genesis1).find((p) => p.to.x === squareCenter(isaiah1).x)!;
+      const [comment] = grownFor(isaiah1);
+      expect(grownFor(isaiah1)).toHaveLength(1);
+      expect(cited.from).toEqual(comment.to);
+      expect(cited.to).toEqual(comment.from);
+      expect(cited.reach).toBe(1);
+      expect(cited.bow).toBe(-(comment.bow ?? 0));
+    });
+
+    it('draws a line to a comment in the same chapter', () => {
+      const [line] = grownFor(genesis2);
+      expect(line.to).toEqual(squareCenter(genesis1));
+    });
+
+    it("fades a busy comment's lines toward it, but not the lines to comments citing it", () => {
+      // Rashi's comment on Exodus 1:1 cites eleven verses of Exodus 2; Exodus 1:1 itself is cited
+      // in his comment on Isaiah 1:1.
+      testData.Exodus['2'] = {};
+      for (let verse = 1; verse <= 11; verse++) {
+        testData.Exodus['2'][String(verse)] = {
+          total: 1,
+          categories: {},
+          citedBy: { Rashi: { text: 'Rashi on Exodus', from: ['Rashi on Exodus 1:1:1'] } },
+        };
+      }
+      testData.Exodus['1']['1'].citedBy = {
+        Rashi: { text: 'Rashi on Isaiah', from: ['Rashi on Isaiah 1:1:1'] },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const fades = (from: TanakhLayout, to: TanakhLayout) =>
+        grownFor(from).find((p) => p.to.x === squareCenter(to).x)?.fadesAtStart;
+      expect(fades(exodus1, exodus21)).toBe(true);
+      expect(fades(exodus1, isaiah1)).toBeFalsy();
+      expect(fades(exodus21, exodus1)).toBeFalsy();
+      expect(fades(isaiah1, exodus1)).toBeFalsy();
+    });
+
+    it('grows the lines for the pinned verse while the hovered one has none', () => {
+      expect(grownFor(exodus1, genesis1)).toEqual(grownFor(genesis1));
+    });
+
+    it('draws none for another commentator or category', () => {
+      referencesOverlay.restore({ category: 'Ramban' });
+      expect(grownFor(genesis1)).toEqual([]);
+      referencesOverlay.restore({ category: 'Midrash' });
+      const { settings, data } = referencesOverlay;
+      expect(overlay.pointersFor!({ items, settings, data })).toEqual([]);
+    });
+
+    const panelFor = (hovered: TanakhLayout, travelTo: (id: string) => void = () => {}) => {
+      const panel = document.createElement('div');
+      const { settings, data } = referencesOverlay;
+      overlay.renderFocus!(panel, hovered, null, settings, data, travelTo);
+      return panel;
+    };
+
+    it('lists each verse it is cited on once, and links to each comment there on Sefaria', () => {
+      const panel = panelFor(genesis1);
+      expect(panel.querySelectorAll('.citation-row')).toHaveLength(2);
+      const links = [...panel.querySelectorAll('a')].map((a) => a.href);
+      expect(links).toEqual([
+        'https://www.sefaria.org/Rashi_on_Genesis.1.2.1',
+        'https://www.sefaria.org/Rashi_on_Isaiah.1.1.1',
+      ]);
+    });
+
+    it('travels to a verse from its row', () => {
+      const traveled: string[] = [];
+      const panel = panelFor(genesis1, (id) => traveled.push(id));
+      panel.querySelectorAll('button').forEach((button) => button.click());
+      expect(traveled).toEqual(['Genesis.1.2', 'Isaiah.1.1']);
+    });
+
+    it('lists, at a verse commented on, the verses cited there', () => {
+      const panel = panelFor(isaiah1);
+      expect(panel.querySelectorAll('.citation-row')).toHaveLength(1);
+      expect(panel.querySelector('button')?.textContent).toBe('Genesis 1:1');
+    });
+
+    it('lists nothing at a verse with no citations', () => {
+      expect(panelFor(exodus1).childElementCount).toBe(0);
     });
   });
 

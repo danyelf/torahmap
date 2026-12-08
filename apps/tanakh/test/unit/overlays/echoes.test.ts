@@ -318,17 +318,6 @@ describe('Echoes overlay', () => {
       expect(opacity(2)).toBeGreaterThan(opacity(3));
     });
 
-    it('dims no pointer while the pinned verse is compared with an echo in its own chapter', () => {
-      const grown = (compared: (typeof places)[number] | null) =>
-        echoesOverlay.grownPointersFor!({
-          items: places,
-          settings: echoSettings,
-          data: { ...data, echoes: { 0: [1, 5, 2, 5, 3, 5] } },
-          focus: { hovered: null, pinned: places[0], compared },
-        });
-      expect(grown(places[1])).toEqual(grown(null));
-    });
-
     const pointers = (items: typeof places, echoes: EchoesData['echoes']) =>
       echoesOverlay.pointersFor!({
         items,
@@ -336,7 +325,7 @@ describe('Echoes overlay', () => {
         data: { ...data, echoes },
       });
 
-    it('grows the pointers toward echoes in other chapters, and not the one within the chapter', () => {
+    it('grows the pointers toward echoes in other chapters and within the chapter', () => {
       const echoes = { 0: [1, 5, 2, 5] };
       const drawn = pointers(places, echoes);
       const grown = echoesOverlay.grownPointersFor!({
@@ -346,8 +335,7 @@ describe('Echoes overlay', () => {
         focus: { hovered: places[0], pinned: null },
       });
       expect(drawn.map((p) => p.color)).toContainEqual(chapter);
-      expect(grown.length).toBeGreaterThan(0);
-      expect(grown.map(({ index }) => drawn[index].color)).not.toContainEqual(chapter);
+      expect(grown.map(({ index }) => drawn[index].color)).toContainEqual(chapter);
     });
 
     it('draws the pointers of a verse with many echoes shorter', () => {
@@ -369,7 +357,7 @@ describe('Echoes overlay', () => {
       );
       const toEveryOther = verses.slice(1).flatMap((_, i) => [i + 1, 5]);
       const [fromTheMany, ...rest] = pointers(verses, { 0: toEveryOther });
-      expect(fromTheMany.length).toBeLessThan(rest.at(-1)!.length);
+      expect(fromTheMany.length).toBeLessThan(rest.at(-1)!.length!);
     });
   });
 

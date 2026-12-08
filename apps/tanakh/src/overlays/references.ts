@@ -1,18 +1,24 @@
-import { MAP_BACKGROUND } from '@torahmap/engine';
+import { type GrownPointer, MAP_BACKGROUND, type Pointer, squareCenter } from '@torahmap/engine';
 import {
   type Color,
   type ColorStop,
   colorToCss,
   hex,
+  interpolateGradient,
   scale,
   LOG,
+  memoByValue,
   memoByValueAndKey,
 } from '@torahmap/utils';
-import type { Overlay, UrlParamValues } from '@torahmap/shell/overlays/types.ts';
-import type { TanakhIdentity } from '../types.ts';
-import { axisStrip, legendCaption, renderAxisWithZero } from './legend.ts';
+import type { Focus, Overlay, UrlParamValues } from '@torahmap/shell/overlays/types.ts';
+import type { TanakhIdentity, TanakhLayout } from '../types.ts';
+import { type Row, citationsOf, rowsOf } from './references/citations.ts';
+import type { ReferencesData, VerseReferences } from './references/data.ts';
+import './references.css';
+import { axisStrip, legendCaption, renderAxis, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
+import { needsDrawing } from '@torahmap/shell/overlays/drawnFor.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
 import { collectedMonth } from '@torahmap/shell/credits.ts';
 import collected from '../collected.json';
@@ -57,30 +63,6 @@ const CAPTIONS: Record<string, string> = {
 
 /** Names too wide for the map's one-line legend card. */
 const SHORT_NAMES: Record<string, string> = { 'Quoting Commentary': 'Quoting' };
-
-// Link counts from Sefaria
-interface VerseReferences {
-  total: number;
-  categories: Record<string, number>;
-  /** Which of `COMMENTATORS` comment on the verse; absent when none do. */
-  commentators?: string[];
-  /** Each of `COMMENTATORS` citing the verse while writing on another; absent when none do. */
-  citedBy?: Record<string, Citations>;
-}
-
-interface Citations {
-  /** Passages citing the verse. */
-  count: number;
-  /** The title Sefaria's panel gives the text with the most of them. */
-  text: string;
-}
-
-/** { [book]: { [chapter]: { [verse]: VerseReferences } } } */
-export type ReferenceCounts = Record<string, Record<string, Record<string, VerseReferences>>>;
-
-export interface ReferencesData {
-  counts: ReferenceCounts;
-}
 
 export interface ReferencesSettings {
   readonly category: string;
@@ -138,15 +120,159 @@ function roleOf(entry: VerseReferences | undefined, name: Commentator) {
   };
 }
 
-const places = (count: number) => `${count} place${count === 1 ? '' : 's'}`;
+/** Where the commentator cites a verse from: "Exodus 2:2 and Exodus 18:3", "Exodus 2:2 and 4 other verses". */
+function citedOn(rows: Row[]): string {
+  if (rows.length <= 2) return rows.map(({ place }) => place).join(' and ');
+  const kind = rows.slice(1).every(({ verse }) => verse) ? 'verses' : 'places';
+  return `${rows[0].place} and ${rows.length - 1} other ${kind}`;
+}
+
+/** The comments citing a verse, and the verses a comment on it cites, of the hovered else the pinned one. */
+function focusedCitations(data: ReferencesData, name: Commentator, focus: Focus<TanakhIdentity>) {
+  const { byCited, byComment } = citationsOf(data, name);
+  const verse = [focus.hovered, focus.pinned].find(
+    (v) => v && (byCited.has(v.id) || byComment.has(v.id)),
+  );
+  if (!verse) return null;
+  return {
+    verse,
+    sources: rowsOf(byCited.get(verse.id) ?? [], 'comment'),
+    cited: rowsOf(byComment.get(verse.id) ?? [], 'cited'),
+  };
+}
+
+const pairKey = (from: string, to: string) => `${from} ${to}`;
+
+// A verse with more lines than this is busy: the lines to the verses its comment cites fade out
+// toward it, where they pile up.
+const BUSY_LINES = 10;
+
+/**
+ * A pointer each way between a cited verse and every verse it is cited on, shown only while grown,
+ * and where each sits in the list. Every one reaches the far verse in the color of a cited verse,
+ * and bows left going from the comment to the verse it cites, so a pair draws one curve from either
+ * end.
+ */
+const citationPointers = memoByValue((items: TanakhLayout[]) =>
+  memoByValueAndKey((data: ReferencesData, name: Commentator) => {
+    const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
+    const shown = { color: COMMENTATOR_COLORS[name].cites, reach: 1 };
+    const pairs: [cited: string, comment: string][] = [];
+    for (const [cited, citations] of citationsOf(data, name).byCited) {
+      for (const verse of new Set(citations.map(({ comment }) => comment.verse))) {
+        if (verse && verse !== cited) pairs.push([cited, verse]);
+      }
+    }
+    const lines = new Map<string, number>();
+    for (const ends of pairs) for (const id of ends) lines.set(id, (lines.get(id) ?? 0) + 1);
+    const pointers: Pointer[] = [];
+    const at = new Map<string, number>();
+    for (const [cited, comment] of pairs) {
+      const ends = [centers.get(cited), centers.get(comment)];
+      if (!ends[0] || !ends[1]) continue;
+      at.set(pairKey(cited, comment), pointers.length);
+      pointers.push({ ...shown, from: ends[0], to: ends[1], bow: -1 });
+      at.set(pairKey(comment, cited), pointers.length);
+      const fadesAtStart = lines.get(comment)! > BUSY_LINES;
+      pointers.push({ ...shown, from: ends[1], to: ends[0], bow: 1, fadesAtStart });
+    }
+    return { pointers, at };
+  }),
+);
+
+function grownCitationPointers(
+  items: TanakhLayout[],
+  data: ReferencesData,
+  name: Commentator,
+  focus: Focus<TanakhIdentity>,
+): GrownPointer[] {
+  const found = focusedCitations(data, name, focus);
+  if (!found) return [];
+  const { at } = citationPointers(items)(data, name);
+  const focused = found.verse.id;
+  return [...found.sources, ...found.cited].flatMap(({ verse }) => {
+    const index = verse ? at.get(pairKey(focused, verse)) : undefined;
+    return index === undefined ? [] : [{ index, opacity: 1 }];
+  });
+}
+
+/** A heading and a row per verse, which travels there, with a link to each work's comment on Sefaria. */
+function citationList(heading: string, rows: Row[], travelTo: (id: string) => void): HTMLElement {
+  const list = document.createElement('div');
+  list.className = 'citation-list';
+  const title = document.createElement('p');
+  title.textContent = heading;
+  const scroller = document.createElement('div');
+  scroller.className = 'citation-rows';
+  list.append(title, scroller);
+  for (const { place, verse, works } of rows) {
+    const row = document.createElement('div');
+    row.className = 'citation-row';
+    const at = document.createElement(verse ? 'button' : 'span');
+    at.className = 'citation-place';
+    at.textContent = place;
+    if (verse) {
+      (at as HTMLButtonElement).type = 'button';
+      at.addEventListener('click', () => travelTo(verse));
+    }
+    const links = works.map(({ work, url }) => {
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = work;
+      return link;
+    });
+    row.append(at, ...links);
+    scroller.append(row);
+  }
+  return list;
+}
+
+/** The highest `count` of any verse. */
+function highest(data: ReferencesData, count: (entry: VerseReferences) => number): number {
+  let max = 0;
+  for (const chapters of Object.values(data.counts)) {
+    for (const verses of Object.values(chapters)) {
+      for (const entry of Object.values(verses)) max = Math.max(max, count(entry));
+    }
+  }
+  return max;
+}
+
+// How dim the cited color starts, for a verse cited in one comment, as a share of the way from the
+// background to the full color.
+const CITED_ONCE = 0.4;
+
+/** The cited color from dim, for a verse cited in one comment, to full, for the most cited verse. */
+const citedScaleFor = memoByValueAndKey((data: ReferencesData, name: Commentator) => {
+  const max = Math.max(
+    1,
+    highest(data, (entry) => entry.citedBy?.[name]?.from.length ?? 0),
+  );
+  const full = COMMENTATOR_COLORS[name].cites;
+  const once = interpolateGradient(CITED_ONCE, [
+    { t: 0, color: MAP_BACKGROUND },
+    { t: 1, color: full },
+  ]);
+  return {
+    max,
+    scale: scale(1, max, LOG, [
+      { t: 0, color: once },
+      { t: 1, color: full },
+    ]),
+  };
+});
 
 function commentatorColorAt(
+  data: ReferencesData,
   entry: VerseReferences | undefined,
   commentator: Commentator,
 ): Color | Color[] {
   const colors = COMMENTATOR_COLORS[commentator];
   const { comments, cites } = roleOf(entry, commentator);
-  const shown = [...(comments ? [colors.comments] : []), ...(cites ? [colors.cites] : [])];
+  const cited = cites && citedScaleFor(data, commentator).scale.colorOf(cites.from.length);
+  const shown = [...(comments ? [colors.comments] : []), ...(cited ? [cited] : [])];
   if (shown.length === 0) return NEVER_LINKED;
   return shown.length === 1 ? shown[0] : shown;
 }
@@ -164,12 +290,7 @@ function entryAt(data: ReferencesData, verse: TanakhIdentity): VerseReferences |
 // Each category's highest count and color scale, worked out once per data value. The scale
 // starts at 1: zero is drawn apart, as `NEVER_LINKED`.
 const scaleFor = memoByValueAndKey((data: ReferencesData, category: string) => {
-  let max = 0;
-  for (const chapters of Object.values(data.counts)) {
-    for (const verses of Object.values(chapters)) {
-      for (const entry of Object.values(verses)) max = Math.max(max, countIn(entry, category));
-    }
-  }
+  const max = highest(data, (entry) => countIn(entry, category));
   return { max, scale: scale(1, max, LOG, HEATMAP_STOPS) };
 });
 
@@ -179,7 +300,7 @@ function referencesColorAt(
   category: string,
 ): Color | Color[] | null {
   const entry = entryAt(data, verse);
-  if (isCommentator(category)) return commentatorColorAt(entry, category);
+  if (isCommentator(category)) return commentatorColorAt(data, entry, category);
   const count = countIn(entry, category);
   if (count === 0) return NEVER_LINKED;
   return scaleFor(data, category).scale.colorOf(count);
@@ -198,6 +319,34 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
 
   colorsFor({ items, settings, data }) {
     return items.map((item) => referencesColorAt(data, item, settings.category));
+  },
+
+  pointersFor({ items, settings, data }) {
+    if (!isCommentator(settings.category)) return [];
+    return citationPointers(items)(data, settings.category).pointers;
+  },
+
+  grownPointersFor({ items, settings, data, focus }) {
+    if (!isCommentator(settings.category)) return [];
+    return grownCitationPointers(items, data, settings.category, focus);
+  },
+
+  renderFocus(container, hovered, pinned, settings, data, travelTo) {
+    const name = settings.category;
+    const found = isCommentator(name) && focusedCitations(data, name, { hovered, pinned });
+    if (!found) {
+      container.replaceChildren();
+      return;
+    }
+    if (!needsDrawing(container, [found.verse.id, name, data, travelTo])) return;
+    container.replaceChildren(
+      ...(found.sources.length
+        ? [citationList(`Where ${name} cites it`, found.sources, travelTo)]
+        : []),
+      ...(found.cited.length
+        ? [citationList(`What ${name} cites here`, found.cited, travelTo)]
+        : []),
+    );
   },
 
   settingsFromUrl(params: UrlParamValues<typeof REFERENCES.urlParams>): ReferencesSettings {
@@ -260,13 +409,16 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     }
     if (isCommentator(settings.category)) {
       const colors = COMMENTATOR_COLORS[settings.category];
-      container.replaceChildren(
-        ...swatchList([
-          { color: colors.comments, name: `${settings.category} comments` },
-          { color: colors.cites, name: 'Cites it' },
-          { color: NEVER_LINKED, name: 'Neither' },
-        ]),
-      );
+      const cited = citedScaleFor(data, settings.category);
+      const [comments, neither] = swatchList([
+        { color: colors.comments, name: `${settings.category} comments` },
+        { color: NEVER_LINKED, name: 'Neither' },
+      ]);
+      const citesIt = document.createElement('div');
+      citesIt.className = 'legend-row apart cited-scale';
+      citesIt.innerHTML =
+        '<span>Cites it, in how many comments</span>' + renderAxis(cited.scale, [1, cited.max]);
+      container.replaceChildren(comments, citesIt, neither);
       container.insertAdjacentHTML('beforeend', legendCaption(COMMENTATOR_BIOS[settings.category]));
       return;
     }
@@ -308,10 +460,16 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     if (isCommentator(settings.category)) {
       const name = settings.category;
       const { comments, cites } = roleOf(entry, name);
-      if (comments && cites) return `${name}: comments; cites in ${places(cites.count)}`;
-      if (comments) return `${name}: comments`;
-      if (cites) return `${name}: cites in ${places(cites.count)}`;
-      return `${name}: none`;
+      const { byCited, byComment } = citationsOf(data, name);
+      const on = cites && `cites this on ${citedOn(rowsOf(byCited.get(verse.id)!, 'comment'))}`;
+      if (!comments) return `${name}: ${on || 'none'}`;
+      const others = rowsOf(byComment.get(verse.id) ?? [], 'cited').filter(
+        (row) => row.verse !== verse.id,
+      ).length;
+      const support = others
+        ? ` and cites ${others} other verse${others === 1 ? '' : 's'} in support`
+        : '';
+      return `${name} comments on this verse${support}${on ? `; ${on}` : ''}`;
     }
     const count = countIn(entry, settings.category);
     const counted =
