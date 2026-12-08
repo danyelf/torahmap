@@ -10,6 +10,7 @@ import { optional } from '@torahmap/shell/dataFiles.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { legendCaption } from './legend.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
+import { needsDrawing } from '@torahmap/shell/overlays/drawnFor.ts';
 import { getDefaultColor } from '../baseColor.ts';
 import { readingOrder, type Place } from '../books.ts';
 import { verseRef } from '@torahmap/link/tanakh';
@@ -303,7 +304,6 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     const focus = focusedVerse(data, settings, hovered, pinned);
     if (!focus) {
       container.replaceChildren();
-      listDrawnFor.delete(container);
       return;
     }
     // A click on a parallel of the pinned verse holds the two for comparison before it travels.
@@ -316,10 +316,7 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
       compares && compare.hover,
       compares && compare.hold,
     ];
-    const before = listDrawnFor.get(container);
-    // The app empties the container itself when another overlay takes the panel.
-    if (!container.firstChild || !before?.every((part, i) => part === drawnFor[i])) {
-      listDrawnFor.set(container, drawnFor);
+    if (needsDrawing(container, drawnFor)) {
       const focused = document.activeElement as HTMLElement | null;
       const focusedVerse = container.contains(focused) ? focused?.dataset.verse : undefined;
       container.replaceChildren(
@@ -449,9 +446,6 @@ const sharedWithEchoes = (
 
 const COMPARED_ROW = 'parallel-compared';
 const HELD_ROW = 'parallel-held';
-
-// What each container's list was last drawn for, so a call that changes none of it keeps the list.
-const listDrawnFor = new WeakMap<HTMLElement, unknown[]>();
 
 const parallelRows = (container: HTMLElement) =>
   container.querySelectorAll<HTMLButtonElement>('.parallel-list button');

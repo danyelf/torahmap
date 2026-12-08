@@ -357,7 +357,7 @@ describe('Echoes overlay', () => {
       );
       const toEveryOther = verses.slice(1).flatMap((_, i) => [i + 1, 5]);
       const [fromTheMany, ...rest] = pointers(verses, { 0: toEveryOther });
-      expect(fromTheMany.length).toBeLessThan(rest.at(-1)!.length);
+      expect(fromTheMany.length).toBeLessThan(rest.at(-1)!.length!);
     });
   });
 

@@ -9,15 +9,15 @@ import { easingFunctions } from './interpolation.ts';
 import { compileProgram } from './webgl.ts';
 
 /**
- * A tapered line from one map point toward another, `length` map units long at rest; 0 hides it at
- * rest. Grown, it reaches `reach` of the way, halfway if unsaid. Going from its start to its
+ * A tapered line from one map point toward another, `length` map units long at rest; with no
+ * `length`, it shows only while grown. Grown, it reaches `reach` of the way, halfway if unsaid. Going from its start to its
  * end, it bows to the left when `bow` is 1, to the right when -1, and runs straight when unsaid.
  * With `fadesAtStart`, a grown one fades out toward its start.
  */
 export interface Pointer {
   from: { x: number; y: number };
   to: { x: number; y: number };
-  length: number;
+  length?: number;
   color: Color;
   reach?: number;
   bow?: -1 | 0 | 1;
@@ -107,11 +107,6 @@ const VERTEX_SHADER = `#version 300 es
     }
     float rest = min(a_length * u_zoom, d);
     v_reach = mix(rest, max(d * a_reach, rest), grown);
-    // A pointer of length 0 shows only while it grows.
-    if (v_reach == 0.0) {
-      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-      return;
-    }
     vec2 along = (to - from) / d;
     vec2 left = vec2(along.y, -along.x);
     // How far the curve strays to the left at its middle: a parabola over the straight line.
@@ -218,6 +213,10 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
   gl.bindVertexArray(null);
 
   let count = 0;
+  // The pointers shown at rest come first in the buffers, so the pass at rest draws only those:
+  // each pointer's place there, and how many are shown at rest.
+  let slot = new Uint32Array(0);
+  let shownAtRest = 0;
   // Each pointer's progress toward grown before easing, whether it is growing, and its opacity
   // grown: fully opaque at rest, it reaches that opacity as it reaches halfway.
   let progress = new Float32Array(0);
@@ -235,7 +234,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
   const upload = () => {
     const out = new Float32Array(count * FLOATS_PER_STATE);
     for (let i = 0; i < count; i++) {
-      const at = i * FLOATS_PER_STATE;
+      const at = slot[i] * FLOATS_PER_STATE;
       out[at] = ease(progress[i]);
       out[at + 1] = opacityAt(i);
       out[at + 2] = fadeGrown[i];
@@ -252,10 +251,14 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
     setPointers(pointers: readonly Pointer[]): void {
       count = pointers.length;
       const data = new Float32Array(count * FLOATS_PER_POINTER);
-      pointers.forEach(({ from, to, length, color, reach = 0.5, bow = 0, fadesAtStart }, i) => {
+      slot = new Uint32Array(count);
+      shownAtRest = pointers.filter(({ length }) => length).length;
+      const next = [0, shownAtRest];
+      pointers.forEach(({ from, to, length = 0, color, reach = 0.5, bow = 0, fadesAtStart }, i) => {
+        slot[i] = next[length ? 0 : 1]++;
         const fades = fadesAtStart ? 1 : 0;
         const values = [from.x, from.y, to.x, to.y, length, ...color, reach, bow, fades];
-        data.set(values, i * FLOATS_PER_POINTER);
+        data.set(values, slot[i] * FLOATS_PER_POINTER);
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, pointerBuffer);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -345,7 +348,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       for (const pass of [0, 1, 2]) {
         gl.uniform1i(uniforms.pass, pass);
-        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6 * PIECES, count);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6 * PIECES, pass === 0 ? shownAtRest : count);
       }
       gl.disable(gl.BLEND);
       gl.bindVertexArray(null);

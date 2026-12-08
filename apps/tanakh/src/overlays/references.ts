@@ -18,6 +18,7 @@ import './references.css';
 import { axisStrip, legendCaption, renderAxis, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
+import { needsDrawing } from '@torahmap/shell/overlays/drawnFor.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
 import { collectedMonth } from '@torahmap/shell/credits.ts';
 import collected from '../collected.json';
@@ -155,7 +156,7 @@ const BUSY_LINES = 10;
 const citationPointers = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: ReferencesData, name: Commentator) => {
     const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
-    const shown = { length: 0, color: COMMENTATOR_COLORS[name].cites, reach: 1 };
+    const shown = { color: COMMENTATOR_COLORS[name].cites, reach: 1 };
     const pairs: [cited: string, comment: string][] = [];
     for (const [cited, citations] of citationsOf(data, name).byCited) {
       for (const verse of new Set(citations.map(({ comment }) => comment.verse))) {
@@ -194,9 +195,6 @@ function grownCitationPointers(
     return index === undefined ? [] : [{ index, opacity: 1 }];
   });
 }
-
-// What each container's lists were last drawn for, so a call that changes none of it keeps them.
-const listsDrawnFor = new WeakMap<HTMLElement, unknown[]>();
 
 /** A heading and a row per verse, which travels there, with a link to each work's comment on Sefaria. */
 function citationList(heading: string, rows: Row[], travelTo: (id: string) => void): HTMLElement {
@@ -338,13 +336,9 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     const found = isCommentator(name) && focusedCitations(data, name, { hovered, pinned });
     if (!found) {
       container.replaceChildren();
-      listsDrawnFor.delete(container);
       return;
     }
-    const drawnFor = [found.verse.id, name, data, travelTo];
-    const before = listsDrawnFor.get(container);
-    if (container.firstChild && before?.every((part, i) => part === drawnFor[i])) return;
-    listsDrawnFor.set(container, drawnFor);
+    if (!needsDrawing(container, [found.verse.id, name, data, travelTo])) return;
     container.replaceChildren(
       ...(found.sources.length
         ? [citationList(`Where ${name} cites it`, found.sources, travelTo)]

@@ -871,9 +871,7 @@ describe('References overlay', () => {
 
     it('draws no line at rest', () => {
       const { settings, data } = referencesOverlay;
-      expect(overlay.pointersFor!({ items, settings, data }).every((p) => p.length === 0)).toBe(
-        true,
-      );
+      expect(overlay.pointersFor!({ items, settings, data }).every((p) => !p.length)).toBe(true);
       expect(grownFor(null)).toEqual([]);
     });
 
