@@ -75,9 +75,13 @@ setInterval(updateStatus, 100);
 
 // --- Wire up event logging on the search input ---
 
+let instrumented: HTMLInputElement | null = null;
+
+/** Logs the search input's events; a row that folds and opens again has a new input. */
 function instrumentInput(): void {
   const input = document.getElementById('search-input') as HTMLInputElement | null;
-  if (!input) return;
+  if (!input || input === instrumented) return;
+  instrumented = input;
 
   const esc = (s: string) => s.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -165,6 +169,7 @@ async function main(): Promise<void> {
 
   // Instrument the input for event logging
   instrumentInput();
+  controlsContainer.addEventListener('focusin', instrumentInput);
 
   logEvent('init', 'Ready — type to search');
 }

@@ -11,7 +11,7 @@ import { searchTool } from '../../../src/search/index';
 import { configure } from '../../../src/search/index.ts';
 import { createVerse } from '../../helpers/fixtures';
 import { hostOverlay } from '../../helpers/overlayHost';
-import { renderSearchControls, typeIntoInput } from '../../helpers/searchOverlay';
+import { openTermRow, renderSearchControls, typeIntoInput } from '../../helpers/searchOverlay';
 import type { VerseTexts } from '../../../src/verseTexts';
 import { searchDataFor } from '../../helpers/searchData';
 import { placeOfMark } from '../../helpers/termMarks';
@@ -43,9 +43,7 @@ function render(): HTMLElement {
  * is what a reader does too.
  */
 function rowInput(container: HTMLElement, index: number): HTMLInputElement {
-  const row = container.querySelectorAll<HTMLElement>('.term-row')[index];
-  if (row.dataset.open !== 'true') row.querySelector<HTMLElement>('.term-summary')!.click();
-  return row.querySelector<HTMLInputElement>('.term-input')!;
+  return openTermRow(container, index).querySelector<HTMLInputElement>('.term-input')!;
 }
 
 function css(index: number): string {

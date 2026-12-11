@@ -10,6 +10,7 @@ import {
   DRAWN_FLOOR,
   drawnPixels,
   allLoaded,
+  openFirstTerm,
   openMap,
   viaMenu,
 } from '../browser/page.ts';
@@ -315,9 +316,27 @@ test("Tab in a popup word's menu closes it, back to the word", async ({ page }) 
   await expect(word).toBeFocused();
 });
 
+test('dragging the map folds the open word, and Find opens it again', async ({ page }) => {
+  desktopOnly("a press on a phone's map closes the whole sheet");
+  await openMap(page, `search=${encodeURIComponent('אברהם,אלהיך')}`);
+  const open = page.locator('.term-row[data-open="true"]');
+  await openFirstTerm(page);
+  await expect(open).toHaveCount(1);
+  const canvas = (await page.locator('#canvas').boundingBox())!;
+  const [x, y] = [canvas.x + canvas.width / 2, canvas.y + canvas.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 40, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(open).toHaveCount(0);
+  await page.keyboard.press('ControlOrMeta+f');
+  await expect(open.locator('.term-input')).toBeFocused();
+});
+
 test('↓ in the search box walks the hits, pinning each', async ({ page }) => {
   desktopOnly('a keyboard');
   await openMap(page, `search=${ABRAHAM}`);
+  await openFirstTerm(page);
   await page.locator('#search-input').press('ArrowDown');
   const first = page.locator('.search-result').first();
   await expect(first).toBeFocused();

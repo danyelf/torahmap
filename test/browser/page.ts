@@ -217,3 +217,8 @@ export async function viaMenu(page: Page, action: string): Promise<void> {
   await page.locator('#menu-toggle').click();
   await page.locator(`.menu-item[data-action="${action}"]:visible`).click();
 }
+
+/** Opens the first word of the search on screen, which a link leaves folded. */
+export async function openFirstTerm(page: Page): Promise<void> {
+  await page.locator('.term-summary').first().click();
+}

@@ -9,6 +9,7 @@ import { configure } from '../../src/search/index.ts';
 import type { TanakhLayout } from '../../src/types';
 import type { VerseTexts } from '../../src/verseTexts';
 import { hostOverlay } from '../helpers/overlayHost';
+import { openTermRow } from '../helpers/searchOverlay';
 import { realSearchData, searchDataFor } from '../helpers/searchData';
 import { createVerse } from '../helpers/fixtures';
 
@@ -134,6 +135,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
 
     it('word mode correctly matches proper nouns', () => {
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
 
       const input = container.querySelector('#search-input') as HTMLInputElement;
       input.value = 'אברהם';
@@ -159,6 +161,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
 
     it('word mode does not match partial matches', () => {
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
 
       const input = container.querySelector('#search-input') as HTMLInputElement;
       input.value = 'אברם'; // Search for Abram
@@ -248,6 +251,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
 
       const urlParams = new URLSearchParams('search=אברהם&mode=w');
       searchOverlay.restore(urlParams);
+      openTermRow(container);
 
       // Check that input has query
       const input = container.querySelector('#search-input') as HTMLInputElement;
@@ -270,6 +274,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
 
       searchOverlay.restore(new URLSearchParams('search=אברהם&mode=w'));
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
 
       expect(markedMode()).toBe('word');
     });
@@ -277,6 +282,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
     it('restoring a link falls back to meanings when no mode is given', () => {
       searchOverlay.restore(new URLSearchParams('search=אברהם'));
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
 
       // An absent entry means whatever the default currently is, which for
       // Hebrew is meanings.
@@ -286,6 +292,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
     it('restoring a link leaves a term on its default for an unknown entry', () => {
       searchOverlay.restore(new URLSearchParams('search=אברהם&mode=zzz'));
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
 
       // The entry is dropped rather than the search, so nothing was chosen and
       // nothing is written back.
@@ -316,6 +323,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
       searchOverlay.renderControls?.(container);
 
       searchOverlay.restore(urlParams);
+      openTermRow(container);
 
       // Verify restored state
       const restoredInput = container.querySelector('#search-input') as HTMLInputElement;
@@ -347,6 +355,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
       expect(newParams!.mode).toBe('w');
 
       // Query should also be preserved
+      openTermRow(newContainer);
       const newInput = newContainer.querySelector('#search-input') as HTMLInputElement;
       expect(newInput.value).toBe('אברהם');
     });
@@ -396,6 +405,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
   describe('A word the dictionary does not know', () => {
     it('finds nothing in meanings mode, and is found as a substring', () => {
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
 
       // Part of אברהם, and no word of its own. Most fragments are one: אברה is.
       const input = container.querySelector('#search-input') as HTMLInputElement;
@@ -418,6 +428,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
   describe('Edge Cases', () => {
     it('handles empty query with all modes', () => {
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
 
       const input = container.querySelector('#search-input') as HTMLInputElement;
       input.value = '';
@@ -469,11 +480,13 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
     it('offers three modes to a Hebrew row and two to an English one', () => {
       searchOverlay.restore(new URLSearchParams('search=עלה'));
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
       const hebrew = [...openRow().querySelectorAll<HTMLElement>('.term-mode-option')];
       expect(hebrew.map((b) => b.dataset.mode)).toEqual(['substring', 'word', 'meanings']);
 
       searchOverlay.restore(new URLSearchParams('search=light'));
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
       const english = [...openRow().querySelectorAll<HTMLElement>('.term-mode-option')];
       expect(english.map((b) => b.dataset.mode)).toEqual(['substring', 'word']);
     });
@@ -481,6 +494,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
     it('marks the mode the term is actually in', () => {
       searchOverlay.restore(new URLSearchParams('search=עלה&mode=w'));
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
       expect(openRow().querySelector<HTMLElement>('.term-mode-option.on')!.dataset.mode).toBe(
         'word',
       );
@@ -489,6 +503,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
     it('changes only its own term when clicked', () => {
       searchOverlay.restore(new URLSearchParams('search=עלה,אור'));
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
 
       openRow().querySelector<HTMLElement>('.term-mode-option[data-mode="word"]')!.click();
 
@@ -503,12 +518,11 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
       expect(container.querySelector('#whole-word-checkbox')).toBeNull();
     });
 
-    it('opens the first row and collapses the rest', () => {
+    it('starts with every row folded', () => {
       searchOverlay.restore(new URLSearchParams('search=עלה,אור,light'));
       searchOverlay.renderControls?.(container);
 
-      expect(container.querySelectorAll('.term-row[data-open="true"]')).toHaveLength(1);
-      expect(rowFor(0).dataset.open).toBe('true');
+      expect(container.querySelectorAll('.term-row[data-open="true"]')).toHaveLength(0);
     });
 
     it('opens the row you click and collapses the one that was open', () => {
@@ -529,14 +543,14 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
       expect(rowFor(1).querySelector('.term-state')!.textContent).toBe('word');
     });
 
-    it('removes a collapsed word without opening its row first', () => {
+    it('removes a collapsed word without opening a row', () => {
       searchOverlay.restore(new URLSearchParams('search=עלה,אור'));
       searchOverlay.renderControls?.(container);
 
       rowFor(1).querySelector<HTMLElement>('.term-remove')!.click();
 
       expect(container.querySelectorAll('.term-row')).toHaveLength(1);
-      expect(rowFor(0).dataset.open).toBe('true');
+      expect(rowFor(0).dataset.open).toBe('false');
     });
   });
 
@@ -555,6 +569,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
       // Genesis 17:5. Together they cover three verses.
       searchOverlay.restore(new URLSearchParams('search=אברהם,אברם&mode=w,w'));
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
 
       expect(refs()).toEqual(['Genesis 17:5', 'Exodus 3:6']);
 
@@ -571,6 +586,7 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
     it('keeps every dot on a verse two words both landed on', () => {
       searchOverlay.restore(new URLSearchParams('search=אברהם,אברם&mode=w,w'));
       searchOverlay.renderControls?.(container);
+      openTermRow(container);
 
       // Genesis 17:5 holds both names, so it carries both colors even though
       // the list is narrowed to one of them.
@@ -603,16 +619,18 @@ describe('Search Overlay - Hebrew Mode Integration', () => {
     it('agrees with its own caption when a link arrives at an open panel', () => {
       searchOverlay.renderControls?.(container);
 
-      // אברהם is in 2 verses, אברם in 2, אלהים in 1, four between them.
+      // No row is open, so the list is every word's: four verses between them.
       searchOverlay.restore(new URLSearchParams('search=אברהם,אברם,אלהים&mode=w,w,w'));
 
       expect(caption()!.match(/\d+/g)).toEqual(['4']);
-      expect(refs()).toHaveLength(2);
+      expect(refs()).toHaveLength(4);
     });
 
     it('agrees with its own caption after the open row is removed', () => {
       searchOverlay.renderControls?.(container);
       searchOverlay.restore(new URLSearchParams('search=אברהם,אברם,אלהים&mode=w,w,w'));
+
+      openTermRow(container);
 
       // Remove the open row. The first surviving row inherits, and the list
       // has to follow it rather than the row that has just gone.

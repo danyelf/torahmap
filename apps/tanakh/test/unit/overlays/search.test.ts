@@ -7,7 +7,7 @@ import { createVerse } from '../../helpers/fixtures';
 import { assertValidColor } from '../../helpers/assertions';
 import { channelsOf, colorsHeld } from '../../helpers/termMarks';
 import { heldColors } from '@torahmap/search';
-import { renderSearchControls, typeInSearch } from '../../helpers/searchOverlay';
+import { openTermRow, renderSearchControls, typeInSearch } from '../../helpers/searchOverlay';
 import { SEARCH_RECORD_DELAY_MS } from '@torahmap/search';
 import type { TanakhLayout } from '../../../src/types';
 import type { VerseTexts } from '../../../src/verseTexts';
@@ -107,10 +107,6 @@ describe('Search Overlay', () => {
   });
 
   afterEach(() => {
-    searchOverlay.destroy?.();
-
-    // Clear any search state by simulating an empty search
-    type(render(), '');
     searchOverlay.destroy?.();
   });
 
@@ -366,6 +362,7 @@ describe('Search Overlay', () => {
 
       // Second render should restore query
       const container2 = render();
+      openTermRow(container2);
 
       const input2 = container2.querySelector('#search-input') as HTMLInputElement;
       expect(input2.value).toBe('God');
@@ -776,6 +773,7 @@ describe('Search Overlay', () => {
 
       const urlParams = new URLSearchParams('search=heavens');
       searchOverlay.restore(urlParams);
+      openTermRow(container);
 
       const input = container.querySelector('#search-input') as HTMLInputElement;
       expect(input.value).toBe('heavens');
@@ -786,6 +784,7 @@ describe('Search Overlay', () => {
 
       const urlParams = new URLSearchParams('search=test');
       searchOverlay.restore(urlParams);
+      openTermRow(container);
 
       const clearBtn = container.querySelector('#search-clear') as HTMLElement;
       expect(clearBtn.style.display).toBe('block');
@@ -895,6 +894,80 @@ describe('Search Overlay', () => {
       expect(firstResult).toBeTruthy();
       firstResult.click();
       expect(onVerseClick).toHaveBeenCalled();
+    });
+  });
+
+  describe('Folding the rows', () => {
+    /** The panel in the page beside something else to press, with two words and the first open. */
+    function openBesideMap() {
+      searchOverlay.restore({ search: 'God, earth' });
+      const panel = render();
+      const map = document.createElement('button');
+      document.body.replaceChildren(panel, map);
+      openTermRow(panel);
+      return { panel, map };
+    }
+    const press = (el: Element) =>
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    const openRows = (panel: HTMLElement) =>
+      panel.querySelectorAll('.term-row[data-open="true"]').length;
+    const listed = (panel: HTMLElement) => panel.querySelectorAll('.search-result').length;
+
+    it('folds every row on a press outside the panel, and lists what every word finds', () => {
+      const { panel, map } = openBesideMap();
+      const narrowed = listed(panel);
+      press(map);
+      expect(openRows(panel)).toBe(0);
+      expect(listed(panel)).toBeGreaterThan(narrowed);
+    });
+
+    it('folds every row when focus moves out of the panel', () => {
+      const { panel, map } = openBesideMap();
+      map.focus();
+      expect(openRows(panel)).toBe(0);
+    });
+
+    it('folds every row on Escape', () => {
+      const { panel } = openBesideMap();
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      expect(openRows(panel)).toBe(0);
+    });
+
+    it('keeps the row open on a press on its mode control or on a result', () => {
+      const { panel } = openBesideMap();
+      press(panel.querySelector('.term-mode-option')!);
+      press(panel.querySelector('.search-result')!);
+      expect(openRows(panel)).toBe(1);
+    });
+
+    it('keeps the list as it is when the only word folds', () => {
+      const { panel, map } = openBesideMap();
+      panel.querySelectorAll<HTMLElement>('.term-remove')[1].click();
+      const first = panel.querySelector('.search-result');
+      press(map);
+      expect(openRows(panel)).toBe(0);
+      expect(panel.querySelector('.search-result')).toBe(first);
+    });
+
+    it('leaves an empty row open to type in, and typing there keeps it open', () => {
+      searchOverlay.restore({ search: '' });
+      const panel = render();
+      document.body.replaceChildren(panel);
+      press(document.body);
+      expect(openRows(panel)).toBe(1);
+      type(panel, 'God');
+      expect(openRows(panel)).toBe(1);
+    });
+
+    it('opens the row again, its word selected, when the app asks for the box', () => {
+      const { map } = openBesideMap();
+      press(map);
+      searchTool.focusBox();
+      const box = document.activeElement as HTMLInputElement;
+      expect(box.value).toBe('God');
+      expect([box.selectionStart, box.selectionEnd]).toEqual([0, 3]);
     });
   });
 
@@ -1152,6 +1225,7 @@ describe('Search Overlay', () => {
 
       // Simulate switching back to search overlay (renders controls again)
       const container2 = render();
+      openTermRow(container2);
 
       const input2 = container2.querySelector('#search-input') as HTMLInputElement;
       expect(input2.value).toBe('God');
@@ -1174,6 +1248,7 @@ describe('Search Overlay', () => {
       searchOverlay.destroy?.();
 
       const container2 = render();
+      openTermRow(container2);
 
       const marked = container2.querySelector<HTMLElement>(
         '.term-row[data-open="true"] .term-mode-option.on',

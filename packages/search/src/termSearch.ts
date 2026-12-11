@@ -219,6 +219,8 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   let onSelect: ((item: I) => void) | null = null;
   /** The row the reader last opened. Read through `openTerm`. */
   let openTermId: string | null = null;
+  /** Whether the reader is working in the search panel. While not, the rows fold. */
+  let working = false;
 
   // Per text index and extra data, then per settings: the same settings with
   // other data are another search. Every function in terms.ts returns a new
@@ -265,7 +267,8 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
 
   /**
    * The row the reader is working in: the one they opened while it still exists,
-   * otherwise the first.
+   * otherwise the first. None while they are working elsewhere, except that an
+   * empty row stays open as the box to type in.
    *
    * Derived on every read rather than repaired in one place, so the list, the
    * caption and the rows cannot disagree about which row is open depending on
@@ -273,12 +276,14 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
    * first row without anything resetting the choice.
    */
   function openTerm(settings: TermSettings): SearchTerm | undefined {
-    return settings.terms.find((t) => t.id === openTermId) ?? settings.terms[0];
+    const term = settings.terms.find((t) => t.id === openTermId) ?? settings.terms[0];
+    return working || !term?.text.trim() ? term : undefined;
   }
 
   /**
    * Where the open row's term sits among the terms being searched, or -1 when
-   * that row has nothing to search on — an empty box, or a single letter.
+   * no row is open or that row has nothing to search on — an empty box, or a
+   * single letter.
    *
    * Results name a term by its position in the searched list, which is not its
    * position among the rows on screen.
@@ -291,8 +296,8 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   /**
    * The items the list shows: the ones the open row's word accounts for.
    *
-   * A row with nothing to search on narrows nothing, or clicking "add a word"
-   * would empty the list.
+   * With every row folded the list is every word's. A row with nothing to search
+   * on narrows nothing either, or clicking "add a word" would empty the list.
    */
   function resultsForOpenRow(data: D, settings: TermSettings): SearchResult[] {
     const { results } = searchFor(data, settings);
@@ -327,6 +332,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   let shown: TermSettings | null = null;
   let shownData: D | null = null;
   let rows: TermRows | null = null;
+  let watchingLeave: AbortController | null = null;
   const resultsList = createResultsList<SearchResult>();
   /** What the list is drawn from, kept to quote it again. */
   let listed: ResultsView | null = null;
@@ -393,16 +399,52 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   }
 
   /**
-   * Make this row the one the reader is working in.
+   * Apply a change to which row is open, and redraw what follows it.
    *
-   * The list follows the open row, so it is redrawn — without
-   * rerunning the search, which has not changed.
+   * The list is redrawn only when it would list something else, since that
+   * scrolls it to the top: one word's list is the same open or folded.
    */
-  function openRow(id: string): void {
-    openTermId = id;
-    if (!shown) return;
+  function changeOpenRow(change: () => void): void {
+    const before = shown && openTerm(shown);
+    change();
+    if (!shown || openTerm(shown) === before) return;
     rows?.render();
-    renderResults(shown, shownData);
+    if (activeTerms(shown).length > 1) renderResults(shown, shownData);
+  }
+
+  function openRow(id: string): void {
+    changeOpenRow(() => {
+      openTermId = id;
+      working = true;
+    });
+  }
+
+  function foldRows(): void {
+    changeOpenRow(() => (working = false));
+  }
+
+  /** Fold the rows when the reader presses, or moves focus to, anything outside `panel`. */
+  function foldOnLeaving(panel: HTMLElement): void {
+    watchingLeave?.abort();
+    watchingLeave = new AbortController();
+    const { signal } = watchingLeave;
+    const outside = (target: EventTarget | null) =>
+      target instanceof Node && !panel.contains(target);
+    // A press as well as focus: pressing the map moves focus to nothing.
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (outside(e.target)) foldRows();
+      },
+      { capture: true, signal },
+    );
+    panel.addEventListener(
+      'focusout',
+      (e) => {
+        if (outside(e.relatedTarget)) foldRows();
+      },
+      { signal },
+    );
   }
 
   /** Hand a clicked result back to the app as the item it names. */
@@ -518,6 +560,10 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
         searchClear = container.querySelector('#search-clear-all');
         searchClear?.addEventListener('click', () => requestChange?.(() => ({ terms: noTerms() })));
 
+        // New controls hold no focus, and nothing of the reader's: they start folded.
+        working = false;
+        foldOnLeaving(container);
+
         rows?.unmount();
         // Nothing is built while no word is typed.
         const rowsExtra = () =>
@@ -537,10 +583,12 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
               requestChange?.((current) => ({ terms: change(current.terms) }));
             },
             openRow,
+            foldRows,
             addRow() {
               requestChange?.((current) => {
                 const terms = addTerm(current.terms, '');
                 openTermId = terms[terms.length - 1].id;
+                working = true;
                 return { terms };
               });
             },
@@ -589,7 +637,14 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       return `Matches: ${named.join(', ')}`;
     },
 
+    focusBox() {
+      changeOpenRow(() => (working = true));
+      rows?.selectOpen();
+    },
+
     destroy(): void {
+      watchingLeave?.abort();
+      watchingLeave = null;
       resultsList.detach(searchResults);
       rows?.unmount();
       rows = null;
@@ -627,6 +682,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       if (!added) return null;
       // The word just added is the one the reader is looking at.
       openTermId = added.id;
+      working = true;
       return { terms: added.terms };
     },
   };

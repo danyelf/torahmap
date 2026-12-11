@@ -10,14 +10,25 @@ export interface Known {
  */
 export const SMALL_CONTROLS = ['a.sefaria-link', 'button.close-btn'];
 
+/** Typing in a finder or opening a search word focuses a box, and the phone sheet makes room. */
+const FULL_SHEET: Known = {
+  reason: 'A focused text box opens the phone sheet to full height, over the map.',
+  violations: ['#canvas overlaps #panel by 390×232px'],
+};
+
 /**
  * Layout failures accepted for now, keyed "<state>/<screen>/<rule>". A known
  * failure whose violations change — fixed, or joined by another — fails the
  * run, so update or remove its entry when it does.
  */
 export const KNOWN: Record<string, Known> = {
-  'talmud-rabbis-typing/phone/map-clear-of-panel': {
-    reason: 'Typing in a finder opens the phone sheet to full height, over the map.',
-    violations: ['#canvas overlaps #panel by 390×232px'],
+  'talmud-rabbis-typing/phone/map-clear-of-panel': FULL_SHEET,
+  'explore-search/phone/map-clear-of-panel': FULL_SHEET,
+  'explore-search-phrase/phone/map-clear-of-panel': FULL_SHEET,
+  'explore-search-related/phone/map-clear-of-panel': FULL_SHEET,
+  'explore-search-related-added/phone/map-clear-of-panel': FULL_SHEET,
+  'explore-search-related-added/phone/expected-shown': {
+    reason: FULL_SHEET.reason,
+    violations: ['#map-legend is hidden'],
   },
 };

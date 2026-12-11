@@ -7,6 +7,7 @@ import {
   allLoaded,
   desktopOnly,
   hold,
+  openFirstTerm,
   param,
   recordEvents,
   sentSearches,
@@ -81,6 +82,7 @@ test('a narrowed search link keeps its meaning while the dictionary is on its wa
   release();
   await allLoaded(page);
   await viaMenu(page, 'search');
+  await openFirstTerm(page);
   await expect(page.locator('.term-row[data-open="true"] .meaning-row input:checked')).toHaveCount(
     1,
   );
@@ -235,7 +237,7 @@ test.describe('the drawn map', () => {
       SEARCH_REQUIRED,
     );
     await expectPlainMap(page);
-    await expect(page.locator('#search-input')).toHaveValue(WORD);
+    await expect(page.locator('.term-word')).toHaveText(WORD);
     await expect(
       page.locator('#search-hit-caption .load-notice[data-state="loading"]'),
     ).toBeAttached();
