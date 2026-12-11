@@ -935,11 +935,35 @@ describe('Search Overlay', () => {
       expect(openRows(panel)).toBe(0);
     });
 
-    it('keeps the row open on a press on its mode control or on a result', () => {
+    it('keeps the row open on a press on its mode control', () => {
       const { panel } = openBesideMap();
       press(panel.querySelector('.term-mode-option')!);
-      press(panel.querySelector('.search-result')!);
       expect(openRows(panel)).toBe(1);
+    });
+
+    it('folds every row on a click on a result, once the click has landed', () => {
+      const { panel, map } = openBesideMap();
+      const first = panel.querySelector<HTMLElement>('.search-result')!;
+      press(first);
+      expect(openRows(panel)).toBe(1);
+      first.click();
+      expect(openRows(panel)).toBe(0);
+      // The list is the one the reader was in, and stays so when they go on to the map.
+      press(map);
+      expect(panel.querySelector('.search-result')).toBe(first);
+    });
+
+    it('folds every row when the reader scrolls the list, which stays as it is', () => {
+      const { panel } = openBesideMap();
+      const list = panel.querySelector<HTMLElement>('#search-results')!;
+      const first = panel.querySelector('.search-result');
+      // Drawing the list again scrolls it to 0.
+      list.dispatchEvent(new Event('scroll'));
+      expect(openRows(panel)).toBe(1);
+      list.scrollTop = 40;
+      list.dispatchEvent(new Event('scroll'));
+      expect(openRows(panel)).toBe(0);
+      expect(panel.querySelector('.search-result')).toBe(first);
     });
 
     it('keeps the list as it is when the only word folds', () => {
@@ -1074,11 +1098,11 @@ describe('Search Overlay', () => {
     it('comes back up to the box on ↑ from the first hit', () => {
       const container = inPage();
       type(container, 'God');
-      const box = container.querySelector<HTMLInputElement>('.term-input')!;
-      box.focus();
+      container.querySelector<HTMLInputElement>('.term-input')!.focus();
       press('ArrowDown');
       press('ArrowUp');
-      expect(document.activeElement).toBe(box);
+      expect(document.activeElement?.classList.contains('term-input')).toBe(true);
+      expect(focusedText()).toBe('God');
     });
 
     it('names every ×', () => {

@@ -316,6 +316,33 @@ test("Tab in a popup word's menu closes it, back to the word", async ({ page }) 
   await expect(word).toBeFocused();
 });
 
+test('scrolling the results folds the open word and keeps the place in the list', async ({
+  page,
+}) => {
+  desktopOnly('a wheel');
+  await openMap(page, `search=${encodeURIComponent('אברהם,אלהיך')}`);
+  await openFirstTerm(page);
+  const list = page.locator('#search-results');
+  await list.hover();
+  await page.mouse.wheel(0, 300);
+  await expect(page.locator('.term-row[data-open="true"]')).toHaveCount(0);
+  expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+
+  // Typing after scrolling draws the list again from its top, which must not fold the word.
+  await openFirstTerm(page);
+  await page.locator('#search-input').pressSequentially(' ');
+  await page.locator('#search-input').press('Backspace');
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(0);
+  await expect(page.locator('#search-input')).toBeFocused();
+
+  // A click reaches the result it was on, though folding moves the list.
+  const result = page.locator('.search-result').nth(2);
+  const ref = (await result.locator('.ref').textContent())!.trim();
+  await result.click();
+  await expect(page.locator('.term-row[data-open="true"]')).toHaveCount(0);
+  await expect(page.locator('#popup.visible .ref-text')).toHaveText(ref);
+});
+
 test('dragging the map folds the open word, and Find opens it again', async ({ page }) => {
   desktopOnly("a press on a phone's map closes the whole sheet");
   await openMap(page, `search=${encodeURIComponent('אברהם,אלהיך')}`);

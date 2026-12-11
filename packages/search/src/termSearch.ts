@@ -219,8 +219,10 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   let onSelect: ((item: I) => void) | null = null;
   /** The row the reader last opened. Read through `openTerm`. */
   let openTermId: string | null = null;
-  /** Whether the reader is working in the search panel. While not, the rows fold. */
+  /** Whether the reader is working in the rows. While not, they fold. */
   let working = false;
+  /** The folded row the list still answers for, because the reader went from it to the list. */
+  let keptTermId: string | null = null;
 
   // Per text index and extra data, then per settings: the same settings with
   // other data are another search. Every function in terms.ts returns a new
@@ -281,27 +283,26 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   }
 
   /**
-   * Where the open row's term sits among the terms being searched, or -1 when
-   * no row is open or that row has nothing to search on — an empty box, or a
-   * single letter.
+   * Where the term the list answers for sits among the terms being searched: the
+   * open row's, or the one the reader went to the list from. -1 when there is
+   * none or it has nothing to search on — an empty box, or a single letter.
    *
    * Results name a term by its position in the searched list, which is not its
    * position among the rows on screen.
    */
-  function openTermIndex(settings: TermSettings): number {
-    const open = openTerm(settings);
-    return open ? activeTerms(settings).indexOf(open) : -1;
+  function listedTermIndex(settings: TermSettings): number {
+    const listed = openTerm(settings) ?? settings.terms.find((t) => t.id === keptTermId);
+    return listed ? activeTerms(settings).indexOf(listed) : -1;
   }
 
   /**
-   * The items the list shows: the ones the open row's word accounts for.
-   *
-   * With every row folded the list is every word's. A row with nothing to search
-   * on narrows nothing either, or clicking "add a word" would empty the list.
+   * The items the list shows: the ones the listed word accounts for, else every
+   * word's. A row with nothing to search on narrows nothing, or clicking "add a
+   * word" would empty the list.
    */
-  function resultsForOpenRow(data: D, settings: TermSettings): SearchResult[] {
+  function resultsForList(data: D, settings: TermSettings): SearchResult[] {
     const { results } = searchFor(data, settings);
-    const index = openTermIndex(settings);
+    const index = listedTermIndex(settings);
     if (index === -1) return results;
 
     return results.filter((result) => result.matchingTerms.some((m) => m.termIndex === index));
@@ -384,9 +385,9 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     }
 
     listed = {
-      results: onePerWhole(resultsForOpenRow(data, settings)),
+      results: onePerWhole(resultsForList(data, settings)),
       terms: searchFor(data, settings).active,
-      focus: openTermIndex(settings),
+      focus: listedTermIndex(settings),
       onSelect: showItem,
       snippet: snippetFor(data),
       rtl,
@@ -402,14 +403,18 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
    * Apply a change to which row is open, and redraw what follows it.
    *
    * The list is redrawn only when it would list something else, since that
-   * scrolls it to the top: one word's list is the same open or folded.
+   * scrolls it to the top: the only word's list is the same open or folded.
    */
   function changeOpenRow(change: () => void): void {
-    const before = shown && openTerm(shown);
+    if (!shown) return change();
+    const open = openTerm(shown);
+    const listed = listedTermIndex(shown);
     change();
-    if (!shown || openTerm(shown) === before) return;
+    if (openTerm(shown) === open) return;
     rows?.render();
-    if (activeTerms(shown).length > 1) renderResults(shown, shownData);
+    if (activeTerms(shown).length > 1 && listedTermIndex(shown) !== listed) {
+      renderResults(shown, shownData);
+    }
   }
 
   function openRow(id: string): void {
@@ -420,11 +425,21 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   }
 
   function foldRows(): void {
-    changeOpenRow(() => (working = false));
+    if (working) changeOpenRow(() => ((working = false), (keptTermId = null)));
   }
 
-  /** Fold the rows when the reader presses, or moves focus to, anything outside `panel`. */
-  function foldOnLeaving(panel: HTMLElement): void {
+  /** Fold the rows for a reader who has turned to the list, which stays as it is. */
+  function foldForList(): void {
+    if (!working) return;
+    const open = shown && openTerm(shown);
+    changeOpenRow(() => ((working = false), (keptTermId = open?.id ?? null)));
+  }
+
+  /**
+   * Fold the rows when the reader presses, or moves focus to, anything outside
+   * `panel`, and when they scroll or click its list.
+   */
+  function foldOnLeaving(panel: HTMLElement, list: HTMLElement): void {
     watchingLeave?.abort();
     watchingLeave = new AbortController();
     const { signal } = watchingLeave;
@@ -442,6 +457,16 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       'focusout',
       (e) => {
         if (outside(e.relatedTarget)) foldRows();
+      },
+      { signal },
+    );
+    // Not the press: folding moves the list, and the click would land on another result.
+    list.addEventListener('click', foldForList, { capture: true, signal });
+    // Drawing the list again scrolls it back to 0, which is not the reader scrolling.
+    list.addEventListener(
+      'scroll',
+      () => {
+        if (list.scrollTop > 0) foldForList();
       },
       { signal },
     );
@@ -562,7 +587,8 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
 
         // New controls hold no focus, and nothing of the reader's: they start folded.
         working = false;
-        foldOnLeaving(container);
+        keptTermId = null;
+        foldOnLeaving(container, searchResults!);
 
         rows?.unmount();
         // Nothing is built while no word is typed.
