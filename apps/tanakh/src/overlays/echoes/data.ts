@@ -45,8 +45,9 @@ export function echoesAt(
 
 // The verses a run of parallel verses may skip on either side between one pair and the next. At 2 the
 // run from Isaiah 36:1 stops at once, since II Kings 18:14-16 are not in Isaiah; at 5 Jeremiah 52
-// reaches the end of II Kings 25; 8 adds little more.
-const RUN_GAP = 5;
+// reaches the end of II Kings 25; at 6 II Samuel 22 follows Psalm 18 from end to end; 8 adds little
+// more.
+const RUN_GAP = 6;
 
 // A run that adds only one pair to an echo, on either side, keeps it only if the pair shares this
 // many words: a stock line such as "וידבר יהוה אל משה לאמר" follows many verses, as Leviticus 7:38
