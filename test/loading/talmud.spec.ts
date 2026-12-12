@@ -7,6 +7,7 @@ import {
   DRAWN_FLOOR,
   firstFrame,
   hold,
+  openFirstTerm,
   openMap,
   pixelCounts,
   viaMenu,
@@ -78,6 +79,7 @@ test("an English term fetches the Talmud's English search at once, once, and fin
   await page.goto(`${TALMUD_PATH}?search=${encodeURIComponent('רבי')}`);
   await firstFrame(page, 90_000);
   await viaMenu(page, 'search');
+  await openFirstTerm(page);
   await page.locator('#search-input').fill('rabbi');
   await expect.poll(() => english.length).toBe(1);
   release();
@@ -107,6 +109,7 @@ test('a failed English search file says so for an English term, and Hebrew searc
   await allLoaded(page);
   await viaMenu(page, 'search');
   await expect(page.locator('#search-hit-caption .load-notice[data-state="failed"]')).toBeVisible();
+  await openFirstTerm(page);
   await page.locator('#search-input').fill('רבי');
   await expect.poll(() => page.locator('.search-result').count()).toBeGreaterThan(0);
   await expect(page.locator('#search-hit-caption .load-notice')).toHaveCount(0);
@@ -134,7 +137,7 @@ test("a link's search reaches the Talmud's own search, not the Tanakh's", async 
     if (request.url().includes('/data/search/')) searchFiles.push(request.url());
   });
   await openMap(page, 'search=משנה', TALMUD_PATH);
-  await expect(page.locator('#search-input')).toHaveValue('משנה');
+  await expect(page.locator('.term-word')).toHaveText('משנה');
   expect(searchFiles).toEqual([]);
 });
 

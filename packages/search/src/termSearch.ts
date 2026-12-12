@@ -219,6 +219,18 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   let onSelect: ((item: I) => void) | null = null;
   /** The row the reader last opened. Read through `openTerm`. */
   let openTermId: string | null = null;
+  /** Whether the reader is working in the rows. While not, they fold. */
+  let working = false;
+  /** The folded row the list still answers for, because the reader went from it to the list. */
+  let keptTermId: string | null = null;
+  /** Whether the reader has touched the list since a row opened: a scroll before that is the browser's. */
+  let listTouched = false;
+
+  function open(id: string | null): void {
+    openTermId = id;
+    working = true;
+    listTouched = false;
+  }
 
   // Per text index and extra data, then per settings: the same settings with
   // other data are another search. Every function in terms.ts returns a new
@@ -263,40 +275,60 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     return searches(spec.index(data))((x ?? NO_EXTRA) as object)(settings);
   }
 
-  /**
-   * The row the reader is working in: the one they opened while it still exists,
-   * otherwise the first.
-   *
-   * Derived on every read rather than repaired in one place, so the list, the
-   * caption and the rows cannot disagree about which row is open depending on
-   * the order they are drawn in. A restored list has new ids, so it opens on its
-   * first row without anything resetting the choice.
-   */
-  function openTerm(settings: TermSettings): SearchTerm | undefined {
+  /** The row the reader last opened while it still exists, otherwise the first. */
+  function lastOpened(settings: TermSettings): SearchTerm | undefined {
     return settings.terms.find((t) => t.id === openTermId) ?? settings.terms[0];
   }
 
   /**
-   * Where the open row's term sits among the terms being searched, or -1 when
-   * that row has nothing to search on — an empty box, or a single letter.
+   * The row the reader is working in: the one they opened while it still exists,
+   * otherwise the first. None while they are working elsewhere, except that an
+   * empty row stays open as the box to type in.
+   *
+   * Derived on every read rather than repaired in one place, so the list, the
+   * caption and the rows cannot disagree about which row is open depending on
+   * the order they are drawn in. A restored list has new ids, so it opens on its
+   * first row without anything resetting the choice, unless it holds the same
+   * word in the same place (see `followTerm`).
+   */
+  function openTerm(settings: TermSettings): SearchTerm | undefined {
+    const term = lastOpened(settings);
+    return working || !term?.text.trim() ? term : undefined;
+  }
+
+  /** Point at the same word when Back or a link builds the search again with new ids. */
+  function followTerm(before: TermSettings, after: TermSettings): void {
+    const follow = (id: string | null): string | null => {
+      if (after.terms.some((t) => t.id === id)) return id;
+      const index = activeTerms(before).findIndex((t) => t.id === id);
+      const same = activeTerms(after)[index];
+      return same?.text === activeTerms(before)[index]?.text ? (same?.id ?? id) : id;
+    };
+    openTermId = follow(openTermId);
+    keptTermId = follow(keptTermId);
+  }
+
+  /**
+   * Where the term the list answers for sits among the terms being searched: the
+   * open row's, or the one the reader went to the list from. -1 when there is
+   * none or it has nothing to search on — an empty box, or a single letter.
    *
    * Results name a term by its position in the searched list, which is not its
    * position among the rows on screen.
    */
-  function openTermIndex(settings: TermSettings): number {
-    const open = openTerm(settings);
-    return open ? activeTerms(settings).indexOf(open) : -1;
+  function listedTermIndex(settings: TermSettings): number {
+    const listed = openTerm(settings) ?? settings.terms.find((t) => t.id === keptTermId);
+    return listed ? activeTerms(settings).indexOf(listed) : -1;
   }
 
   /**
-   * The items the list shows: the ones the open row's word accounts for.
-   *
-   * A row with nothing to search on narrows nothing, or clicking "add a word"
-   * would empty the list.
+   * The items the list shows: the ones the listed word accounts for, else every
+   * word's. A row with nothing to search on narrows nothing, or clicking "add a
+   * word" would empty the list.
    */
-  function resultsForOpenRow(data: D, settings: TermSettings): SearchResult[] {
+  function resultsForList(data: D, settings: TermSettings): SearchResult[] {
     const { results } = searchFor(data, settings);
-    const index = openTermIndex(settings);
+    const index = listedTermIndex(settings);
     if (index === -1) return results;
 
     return results.filter((result) => result.matchingTerms.some((m) => m.termIndex === index));
@@ -327,6 +359,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   let shown: TermSettings | null = null;
   let shownData: D | null = null;
   let rows: TermRows | null = null;
+  let watchingLeave: AbortController | null = null;
   const resultsList = createResultsList<SearchResult>();
   /** What the list is drawn from, kept to quote it again. */
   let listed: ResultsView | null = null;
@@ -378,9 +411,9 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     }
 
     listed = {
-      results: onePerWhole(resultsForOpenRow(data, settings)),
+      results: onePerWhole(resultsForList(data, settings)),
       terms: searchFor(data, settings).active,
-      focus: openTermIndex(settings),
+      focus: listedTermIndex(settings),
       onSelect: showItem,
       snippet: snippetFor(data),
       rtl,
@@ -393,16 +426,78 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   }
 
   /**
-   * Make this row the one the reader is working in.
+   * Apply a change to which row is open, and redraw what follows it.
    *
-   * The list follows the open row, so it is redrawn — without
-   * rerunning the search, which has not changed.
+   * The list is redrawn only when it would list something else, since that
+   * scrolls it to the top: the only word's list is the same open or folded.
    */
-  function openRow(id: string): void {
-    openTermId = id;
-    if (!shown) return;
+  function changeOpenRow(change: () => void): void {
+    if (!shown) return change();
+    const before = openTerm(shown);
+    const listed = listedTermIndex(shown);
+    change();
+    if (openTerm(shown) === before) return;
     rows?.render();
-    renderResults(shown, shownData);
+    if (activeTerms(shown).length > 1 && listedTermIndex(shown) !== listed) {
+      renderResults(shown, shownData);
+    }
+  }
+
+  function openRow(id: string): void {
+    changeOpenRow(() => open(id));
+  }
+
+  function foldRows(): void {
+    if (working) changeOpenRow(() => ((working = false), (keptTermId = null)));
+  }
+
+  /** Fold the rows for a reader who has turned to the list, which stays as it is. */
+  function foldForList(): void {
+    if (!working) return;
+    const left = shown && openTerm(shown);
+    changeOpenRow(() => ((working = false), (keptTermId = left?.id ?? null)));
+  }
+
+  /**
+   * Fold the rows when the reader presses, or moves focus to, anything outside
+   * the panel `controls` are in, and when they scroll or click the list.
+   */
+  function foldOnLeaving(controls: HTMLElement, list: HTMLElement): void {
+    // The shell's panel, whose scrollbar and heading are around the controls.
+    const panel = controls.closest('#panel') ?? controls;
+    watchingLeave?.abort();
+    watchingLeave = new AbortController();
+    const { signal } = watchingLeave;
+    const outside = (target: EventTarget | null) =>
+      target instanceof Node && !panel.contains(target);
+    // A press as well as focus: pressing the map moves focus to nothing.
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (outside(e.target)) foldRows();
+      },
+      { capture: true, signal },
+    );
+    controls.addEventListener(
+      'focusout',
+      (e) => {
+        if (outside(e.relatedTarget)) foldRows();
+      },
+      { signal },
+    );
+    // Not the press: folding moves the list, and the click would land on another result.
+    list.addEventListener('click', foldForList, { capture: true, signal });
+    for (const gesture of ['wheel', 'pointerdown', 'keydown']) {
+      list.addEventListener(gesture, () => (listTouched = true), { passive: true, signal });
+    }
+    // Drawing the list again scrolls it back to 0, which is not the reader scrolling.
+    list.addEventListener(
+      'scroll',
+      () => {
+        if (listTouched && list.scrollTop > 0) foldForList();
+      },
+      { signal },
+    );
   }
 
   /** Hand a clicked result back to the app as the item it names. */
@@ -518,6 +613,11 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
         searchClear = container.querySelector('#search-clear-all');
         searchClear?.addEventListener('click', () => requestChange?.(() => ({ terms: noTerms() })));
 
+        // New controls hold no focus, and nothing of the reader's: they start folded.
+        working = false;
+        keptTermId = null;
+        foldOnLeaving(container, searchResults!);
+
         rows?.unmount();
         // Nothing is built while no word is typed.
         const rowsExtra = () =>
@@ -537,14 +637,20 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
               requestChange?.((current) => ({ terms: change(current.terms) }));
             },
             openRow,
+            foldRows,
             addRow() {
               requestChange?.((current) => {
                 const terms = addTerm(current.terms, '');
-                openTermId = terms[terms.length - 1].id;
+                open(terms[terms.length - 1].id);
                 return { terms };
               });
             },
-            enterList: (back) => !!searchResults && resultsList.enter(searchResults, back),
+            enterList: (back) =>
+              !!searchResults &&
+              resultsList.enter(searchResults, () => {
+                const term = shown && lastOpened(shown);
+                if (term) back(term.id);
+              }),
           },
           { languages, extra, placeholder: spec.placeholder },
         );
@@ -566,6 +672,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
         return;
       }
 
+      if (previous) followTerm(previous, settings);
       rows?.render();
       updateHitCaption(settings, data);
       renderResults(settings, data);
@@ -589,7 +696,14 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       return `Matches: ${named.join(', ')}`;
     },
 
+    focusBox() {
+      changeOpenRow(() => open(openTermId));
+      rows?.selectOpen();
+    },
+
     destroy(): void {
+      watchingLeave?.abort();
+      watchingLeave = null;
       resultsList.detach(searchResults);
       rows?.unmount();
       rows = null;
@@ -626,7 +740,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       const added = withTermAdded(settings, text, mode, chosen);
       if (!added) return null;
       // The word just added is the one the reader is looking at.
-      openTermId = added.id;
+      open(added.id);
       return { terms: added.terms };
     },
   };

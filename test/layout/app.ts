@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import type { Chrome } from './check.ts';
-import { viaMenu } from '../browser/page.ts';
+import { openFirstTerm, viaMenu } from '../browser/page.ts';
 import { hoverIn, mapPart } from './page.ts';
 import { CITING, SEARCHED } from './visTexts.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
@@ -450,7 +450,10 @@ export const STATES: State[] = [
   {
     name: 'explore-search',
     link: `search=${encodeURIComponent('אברהם')}`,
-    then: (page) => viaMenu(page, 'search'),
+    then: async (page) => {
+      await viaMenu(page, 'search');
+      await openFirstTerm(page);
+    },
     shown: ['#search-input', '#search-clear-all'],
   },
   {
@@ -460,10 +463,20 @@ export const STATES: State[] = [
     shown: ['#map-legend'],
   },
   {
+    // Every word folded to one line, as a link opens them.
+    name: 'explore-search-folded',
+    link: `search=${encodeURIComponent('אברהם,אלהיך')}`,
+    then: (page) => viaMenu(page, 'search'),
+    shown: ['.term-summary', '#search-clear-all'],
+  },
+  {
     // A phrase matched by meanings, word by word: every spelling of תולדות.
     name: 'explore-search-phrase',
     link: `search=${encodeURIComponent('אלה תולדות')}`,
-    then: (page) => viaMenu(page, 'search'),
+    then: async (page) => {
+      await viaMenu(page, 'search');
+      await openFirstTerm(page);
+    },
     shown: ['#search-input', '#search-clear-all'],
   },
   {
@@ -472,6 +485,7 @@ export const STATES: State[] = [
     link: `search=${encodeURIComponent('ממלכה')}`,
     then: async (page) => {
       await viaMenu(page, 'search');
+      await openFirstTerm(page);
       await page.locator('.related-toggle').click();
     },
     shown: ['.related-list'],
@@ -482,6 +496,7 @@ export const STATES: State[] = [
     link: `search=${encodeURIComponent('ממלכה')}`,
     then: async (page) => {
       await viaMenu(page, 'search');
+      await openFirstTerm(page);
       await page.locator('.related-toggle').click();
       await page.locator('.related-row', { hasText: 'king' }).first().locator('button').click();
     },
@@ -569,6 +584,7 @@ export const STATES: State[] = [
     link: `search=${ABRAHAM}`,
     then: async (page) => {
       await viaMenu(page, 'search');
+      await openFirstTerm(page);
       await page.locator('#search-input').press('ArrowDown');
       await page.keyboard.press('ArrowDown');
       await page.keyboard.press('ArrowDown');
@@ -671,7 +687,7 @@ export const ACT_STATES: State[] = [
     name: 'act-search-panel',
     link: `search=${encodeURIComponent('deployer,biometric,risk')}&mode=w,w,s&zoom=0.6`,
     then: (page) => viaMenu(page, 'search'),
-    shown: ['#search-input', '#search-clear-all'],
+    shown: ['.term-summary', '#search-clear-all'],
   },
   {
     name: 'act-goto-panel',

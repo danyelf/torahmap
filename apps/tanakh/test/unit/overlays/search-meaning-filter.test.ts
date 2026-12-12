@@ -9,7 +9,7 @@ import { searchTool } from '../../../src/search/index';
 import { configure } from '../../../src/search/index.ts';
 import { createVerse } from '../../helpers/fixtures';
 import { hostOverlay } from '../../helpers/overlayHost';
-import { renderSearchControls, typeInSearch } from '../../helpers/searchOverlay';
+import { openTermRow, renderSearchControls, typeInSearch } from '../../helpers/searchOverlay';
 import type { VerseTexts } from '../../../src/verseTexts';
 import { meaningsFor } from '../../../src/search/dictionary';
 import { realSearchData } from '../../helpers/searchData';
@@ -165,6 +165,7 @@ describe('the URL', () => {
   it('restores it', () => {
     searchOverlay.restore({ search: 'עלה', mode: 'r', m: '<LH/@heb' });
     const container = render();
+    openTermRow(container);
 
     const checked = [...container.querySelectorAll<HTMLInputElement>('.meaning-row input')].filter(
       (b) => b.checked,

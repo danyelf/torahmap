@@ -35,7 +35,6 @@ import {
 } from '@torahmap/engine';
 import { debounce } from '@torahmap/utils';
 import type { MapText, Reference, Site } from './app/text.ts';
-import { SEARCH_BOX_ID } from './app/search.ts';
 import {
   DRAG_PX,
   STORY,
@@ -1098,9 +1097,7 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
       },
       find() {
         openPanel('search');
-        const box = document.getElementById(SEARCH_BOX_ID) as HTMLInputElement | null;
-        box?.focus();
-        box?.select();
+        searchTool.focusBox();
       },
       stepHit(by) {
         const data = dataFor(searchTool, loader.loaded());
@@ -1587,7 +1584,7 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
     if (choice.kind === 'story') return readStory(choice.id, false);
     if (choice.kind === 'search') {
       openPanel('search');
-      document.getElementById(SEARCH_BOX_ID)?.focus();
+      searchTool.focusBox();
       return;
     }
     setOverlay(choice.id);

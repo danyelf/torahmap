@@ -8,7 +8,6 @@
 import { colorToCss } from '@torahmap/utils';
 import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
-import { SEARCH_BOX_ID } from '@torahmap/shell/app/search.ts';
 import { actAsButton } from '@torahmap/shell/keys.ts';
 import type { ExtraMode } from './extraMode.ts';
 import type { SearchLanguage } from './language.ts';
@@ -27,7 +26,7 @@ import {
 export interface TermRowsHost<X> {
   /** The rows to draw, always at least one so there is somewhere to type. For drawing only. */
   terms(): SearchTerm[];
-  /** The row the reader is working in. */
+  /** The row the reader is working in, or null when every row is folded. */
   openId(): string | null;
   /** Items this term accounts for on its own, or null when it is not being searched. */
   hitCount(term: SearchTerm): number | null;
@@ -41,10 +40,15 @@ export interface TermRowsHost<X> {
   edit(change: (terms: SearchTerm[]) => SearchTerm[]): void;
   /** Work in this row from now on. */
   openRow(id: string): void;
+  /** Fold every row that holds a word. */
+  foldRows(): void;
   /** Add an empty row and work in that. */
   addRow(): void;
-  /** Moves focus into the list of items, onto the first; false with none listed. ↑ from it calls `back`. */
-  enterList(back: () => void): boolean;
+  /**
+   * Moves focus into the list of items, onto the first; false with none listed. ↑ from it calls
+   * `back` with the row last opened, which a click may have changed since.
+   */
+  enterList(back: (id: string) => void): boolean;
 }
 
 export interface TermRowsOptions<X> {
@@ -56,6 +60,8 @@ export interface TermRowsOptions<X> {
 
 export interface TermRows {
   render(): void;
+  /** Put the caret in the open row, its word selected. */
+  selectOpen(): void;
   unmount(): void;
 }
 
@@ -123,7 +129,11 @@ export function mountTermRows<X>(
 
   /** The caret belongs in the row the reader just opened. */
   function focusOpenInput(): void {
-    container?.querySelector<HTMLInputElement>('.term-row[data-open="true"] .term-input')?.focus();
+    openInput()?.focus();
+  }
+
+  function openInput(): HTMLInputElement | null | undefined {
+    return container?.querySelector<HTMLInputElement>('.term-row[data-open="true"] .term-input');
   }
 
   /**
@@ -259,7 +269,7 @@ export function mountTermRows<X>(
     input.className = 'term-input';
     // The first row carries the well-known ids: it is the search box, and its
     // button is what clears the search.
-    if (index === 0) input.id = SEARCH_BOX_ID;
+    if (index === 0) input.id = 'search-input';
     input.value = term.text;
     input.addEventListener('input', () => onTermInput(term.id, input));
     input.addEventListener('paste', (e) => onTermPaste(e, input));
@@ -371,14 +381,18 @@ export function mountTermRows<X>(
     } else if (e.key === 'Escape') {
       // The map's Escape would close the panel; here it only leaves the word.
       e.stopPropagation();
-      if (justAdded !== id) return input.blur();
+      if (justAdded !== id) {
+        input.blur();
+        host.foldRows();
+        return;
+      }
       justAdded = null;
       const list = host.terms();
       const before = list[list.findIndex((term) => term.id === id) - 1];
       host.edit((terms) => removeTerm(terms, id));
       if (before) openRow(before.id);
     } else if (e.key === 'ArrowDown') {
-      if (host.enterList(() => input.focus())) e.preventDefault();
+      if (host.enterList(openRow)) e.preventDefault();
     }
   }
 
@@ -396,6 +410,8 @@ export function mountTermRows<X>(
       input.setSelectionRange(caret, caret);
     }
     const text = input.value;
+    // An empty box is open without being worked in; once it holds a word it would fold.
+    host.openRow(id);
     host.edit((terms) => setTermText(terms, id, text));
   }
 
@@ -463,6 +479,10 @@ export function mountTermRows<X>(
 
   return {
     render,
+    selectOpen() {
+      focusOpenInput();
+      openInput()?.select();
+    },
     unmount() {
       addTermButton?.removeEventListener('click', onAddClick);
     },
