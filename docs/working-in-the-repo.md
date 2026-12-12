@@ -149,11 +149,13 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
 ## Tech stack
 
 TypeScript, Vite, WebGL 2, and a Cloudflare Worker that serves the site and receives its
-telemetry. No runtime dependencies.
+telemetry.
 
 ## Deployment and telemetry
 
 The Worker is configured in `wrangler.jsonc`; a deploy takes about a minute after a push to main.
+Cloudflare's comment on a pull request has two preview links. Give out the branch one
+(`<branch>-torahmap…`): the commit one stays on its commit after later pushes.
 `scripts/prpreview.sh <pr>` serves a pull request's build locally instead of through its preview
 link.
 
@@ -173,6 +175,11 @@ Hebrew lexeme index behind meanings-mode search comes from the
 [ETCBC BHSA](https://github.com/ETCBC/bhsa) database, read through Text-Fabric. The haftarah
 readings come from [hebcal's leyning tables](https://github.com/hebcal/hebcal-leyning). See
 [DATA_REGENERATION.md](../DATA_REGENERATION.md) for updating data files.
+
+After refactoring a generator, regenerate its output: an empty `git diff` shows that nothing
+changed, across every row, where the tests sample a few. When one field should change, compare the
+rest with `jq -S 'del(.field)'`. The lexeme index takes under a minute; its setup is in
+[public/data/search/README.md](../public/data/search/README.md).
 
 ### IEEE VIS data
 

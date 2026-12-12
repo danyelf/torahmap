@@ -16,7 +16,7 @@ https://github.com/danyelf/torahmap/issues. Cloudflare deploys every push to mai
   works, and say what each addition beyond it buys. `docs/plans/` holds one dated design doc per
   feature, headed with its status; delete one once it is superseded.
 - **Branch names start with a word** (`search-total-612`): Cloudflare gives a digit-first branch
-  no preview link.
+  no preview link. Its worktree goes in `.claude/worktrees/<branch>`.
 - **Issues** get at least one type (`bug`, `enhancement`, `task`, `chore`, `documentation`), one
   priority (`P0`–`P4`, default `P2`) and one text (`tanakh`, `talmud`, `ieeevis`, `euaiact`,
   `general`). When you take one, label it `in-progress` and comment the branch it lives in; remove
@@ -36,6 +36,8 @@ https://github.com/danyelf/torahmap/issues. Cloudflare deploys every push to mai
 Pure functions over classes and mutation, one responsibility per module, state kept at the level
 it belongs to, no circular dependencies.
 
+- The page never works out where it is running by matching its hostname. Dev server, preview or
+  live comes from the build: a `define` in `vite.config.ts`, or `import.meta.env`.
 - Every animated change to what the map shows goes through the renderer's picture cross-fade
   (`ColorLayer`, the `fade` uniform in `rendering.ts`). The one exception is the pointers that
   grow from a hovered verse (`pointers.ts`), since a cross-fade cannot grow a line.
@@ -55,7 +57,7 @@ it belongs to, no circular dependencies.
 ## Text readers see
 
 - A legend says what the colors mean. How to hover, click or compare is said once, in the About
-  panel's Controls table.
+  panel's Controls table. Long-form docs may explain a control where a page needs it.
 - Say what is on the map, not what it reveals or lets you explore. Leave out how the data was
   processed unless the map reads wrong without it.
 - Say it once, and shorter: no doubled phrases, no lists of three for rhythm. A legend line can be
