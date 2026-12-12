@@ -56,7 +56,7 @@ export function loadStructure(): TorahData {
   return JSON.parse(readFileSync(`public/data/${STRUCTURE_FILE}`, 'utf8'));
 }
 
-function titles(verses: TanakhLayout[], books: Book[]) {
+export function titles(verses: TanakhLayout[], books: Book[]) {
   const bookBox = new Map<string, BookTitle>();
   const sectionBox = new Map<Book['section'], SectionTitle>();
   const sectionOf = new Map(books.map((b) => [b.name, b.section]));
@@ -79,11 +79,15 @@ function titles(verses: TanakhLayout[], books: Book[]) {
     const section = sectionOf.get(v.book)!;
     const s = sectionBox.get(section) ?? {
       ...SECTION_NAMES[section],
+      minX: Infinity,
       maxX: -Infinity,
       minY: Infinity,
+      maxY: -Infinity,
     };
+    s.minX = Math.min(s.minX, v.x);
     s.maxX = Math.max(s.maxX, v.x + v.size);
     s.minY = Math.min(s.minY, v.y);
+    s.maxY = Math.max(s.maxY, v.y + v.size);
     sectionBox.set(section, s);
   }
   const torah = verses.filter((v) => sectionOf.get(v.book) === 'torah');
