@@ -20,7 +20,8 @@ export const HIGHLIGHT_CONSTANTS = {
   // Outline color for hovered squares when another square is pinned
   HOVER_WHILE_PINNED_OUTLINE_COLOR: [1.0, 0.8, 0.2] as Color,
 
-  // Outline thickness (extends outside square bounds)
+  // Outline thickness, outside the square's bounds. In world units, so an outline thins on screen
+  // as the map zooms out, as the squares shrink.
   OUTLINE_THICKNESS: 2,
 
   // Thinner than hover: the outline is drawn outside the square, so thickness 2
