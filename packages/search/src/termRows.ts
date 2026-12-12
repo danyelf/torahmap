@@ -44,8 +44,11 @@ export interface TermRowsHost<X> {
   foldRows(): void;
   /** Add an empty row and work in that. */
   addRow(): void;
-  /** Moves focus into the list of items, onto the first; false with none listed. ↑ from it calls `back`. */
-  enterList(back: () => void): boolean;
+  /**
+   * Moves focus into the list of items, onto the first; false with none listed. ↑ from it calls
+   * `back` with the row last opened, which a click may have changed since.
+   */
+  enterList(back: (id: string) => void): boolean;
 }
 
 export interface TermRowsOptions<X> {
@@ -389,7 +392,7 @@ export function mountTermRows<X>(
       host.edit((terms) => removeTerm(terms, id));
       if (before) openRow(before.id);
     } else if (e.key === 'ArrowDown') {
-      if (host.enterList(() => openRow(id))) e.preventDefault();
+      if (host.enterList(openRow)) e.preventDefault();
     }
   }
 

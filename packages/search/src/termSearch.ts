@@ -223,6 +223,14 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   let working = false;
   /** The folded row the list still answers for, because the reader went from it to the list. */
   let keptTermId: string | null = null;
+  /** Whether the reader has touched the list since a row opened: a scroll before that is the browser's. */
+  let listTouched = false;
+
+  function open(id: string | null): void {
+    openTermId = id;
+    working = true;
+    listTouched = false;
+  }
 
   // Per text index and extra data, then per settings: the same settings with
   // other data are another search. Every function in terms.ts returns a new
@@ -267,6 +275,11 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     return searches(spec.index(data))((x ?? NO_EXTRA) as object)(settings);
   }
 
+  /** The row the reader last opened while it still exists, otherwise the first. */
+  function lastOpened(settings: TermSettings): SearchTerm | undefined {
+    return settings.terms.find((t) => t.id === openTermId) ?? settings.terms[0];
+  }
+
   /**
    * The row the reader is working in: the one they opened while it still exists,
    * otherwise the first. None while they are working elsewhere, except that an
@@ -275,11 +288,24 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
    * Derived on every read rather than repaired in one place, so the list, the
    * caption and the rows cannot disagree about which row is open depending on
    * the order they are drawn in. A restored list has new ids, so it opens on its
-   * first row without anything resetting the choice.
+   * first row without anything resetting the choice, unless it holds the same
+   * word in the same place (see `followTerm`).
    */
   function openTerm(settings: TermSettings): SearchTerm | undefined {
-    const term = settings.terms.find((t) => t.id === openTermId) ?? settings.terms[0];
+    const term = lastOpened(settings);
     return working || !term?.text.trim() ? term : undefined;
+  }
+
+  /** Point at the same word when Back or a link builds the search again with new ids. */
+  function followTerm(before: TermSettings, after: TermSettings): void {
+    const follow = (id: string | null): string | null => {
+      if (after.terms.some((t) => t.id === id)) return id;
+      const index = activeTerms(before).findIndex((t) => t.id === id);
+      const same = activeTerms(after)[index];
+      return same?.text === activeTerms(before)[index]?.text ? (same?.id ?? id) : id;
+    };
+    openTermId = follow(openTermId);
+    keptTermId = follow(keptTermId);
   }
 
   /**
@@ -407,10 +433,10 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
    */
   function changeOpenRow(change: () => void): void {
     if (!shown) return change();
-    const open = openTerm(shown);
+    const before = openTerm(shown);
     const listed = listedTermIndex(shown);
     change();
-    if (openTerm(shown) === open) return;
+    if (openTerm(shown) === before) return;
     rows?.render();
     if (activeTerms(shown).length > 1 && listedTermIndex(shown) !== listed) {
       renderResults(shown, shownData);
@@ -418,10 +444,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   }
 
   function openRow(id: string): void {
-    changeOpenRow(() => {
-      openTermId = id;
-      working = true;
-    });
+    changeOpenRow(() => open(id));
   }
 
   function foldRows(): void {
@@ -431,15 +454,17 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   /** Fold the rows for a reader who has turned to the list, which stays as it is. */
   function foldForList(): void {
     if (!working) return;
-    const open = shown && openTerm(shown);
-    changeOpenRow(() => ((working = false), (keptTermId = open?.id ?? null)));
+    const left = shown && openTerm(shown);
+    changeOpenRow(() => ((working = false), (keptTermId = left?.id ?? null)));
   }
 
   /**
    * Fold the rows when the reader presses, or moves focus to, anything outside
-   * `panel`, and when they scroll or click its list.
+   * the panel `controls` are in, and when they scroll or click the list.
    */
-  function foldOnLeaving(panel: HTMLElement, list: HTMLElement): void {
+  function foldOnLeaving(controls: HTMLElement, list: HTMLElement): void {
+    // The shell's panel, whose scrollbar and heading are around the controls.
+    const panel = controls.closest('#panel') ?? controls;
     watchingLeave?.abort();
     watchingLeave = new AbortController();
     const { signal } = watchingLeave;
@@ -453,7 +478,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       },
       { capture: true, signal },
     );
-    panel.addEventListener(
+    controls.addEventListener(
       'focusout',
       (e) => {
         if (outside(e.relatedTarget)) foldRows();
@@ -462,11 +487,14 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     );
     // Not the press: folding moves the list, and the click would land on another result.
     list.addEventListener('click', foldForList, { capture: true, signal });
+    for (const gesture of ['wheel', 'pointerdown', 'keydown']) {
+      list.addEventListener(gesture, () => (listTouched = true), { passive: true, signal });
+    }
     // Drawing the list again scrolls it back to 0, which is not the reader scrolling.
     list.addEventListener(
       'scroll',
       () => {
-        if (list.scrollTop > 0) foldForList();
+        if (listTouched && list.scrollTop > 0) foldForList();
       },
       { signal },
     );
@@ -613,12 +641,16 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
             addRow() {
               requestChange?.((current) => {
                 const terms = addTerm(current.terms, '');
-                openTermId = terms[terms.length - 1].id;
-                working = true;
+                open(terms[terms.length - 1].id);
                 return { terms };
               });
             },
-            enterList: (back) => !!searchResults && resultsList.enter(searchResults, back),
+            enterList: (back) =>
+              !!searchResults &&
+              resultsList.enter(searchResults, () => {
+                const term = shown && lastOpened(shown);
+                if (term) back(term.id);
+              }),
           },
           { languages, extra, placeholder: spec.placeholder },
         );
@@ -640,6 +672,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
         return;
       }
 
+      if (previous) followTerm(previous, settings);
       rows?.render();
       updateHitCaption(settings, data);
       renderResults(settings, data);
@@ -664,7 +697,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     },
 
     focusBox() {
-      changeOpenRow(() => (working = true));
+      changeOpenRow(() => open(openTermId));
       rows?.selectOpen();
     },
 
@@ -707,8 +740,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       const added = withTermAdded(settings, text, mode, chosen);
       if (!added) return null;
       // The word just added is the one the reader is looking at.
-      openTermId = added.id;
-      working = true;
+      open(added.id);
       return { terms: added.terms };
     },
   };

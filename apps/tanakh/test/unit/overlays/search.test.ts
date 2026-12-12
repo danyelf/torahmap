@@ -958,12 +958,69 @@ describe('Search Overlay', () => {
       const list = panel.querySelector<HTMLElement>('#search-results')!;
       const first = panel.querySelector('.search-result');
       // Drawing the list again scrolls it to 0.
+      list.dispatchEvent(new Event('wheel'));
       list.dispatchEvent(new Event('scroll'));
       expect(openRows(panel)).toBe(1);
       list.scrollTop = 40;
       list.dispatchEvent(new Event('scroll'));
       expect(openRows(panel)).toBe(0);
       expect(panel.querySelector('.search-result')).toBe(first);
+    });
+
+    it('keeps a row open through a scroll the reader did not make since opening it', () => {
+      const { panel } = openBesideMap();
+      const list = panel.querySelector<HTMLElement>('#search-results')!;
+      list.scrollTop = 40;
+      list.dispatchEvent(new Event('wheel'));
+      list.dispatchEvent(new Event('scroll'));
+      openTermRow(panel);
+      // A list that grows as the sheet rises is moved by the browser, and a flick coasts on.
+      list.dispatchEvent(new Event('scroll'));
+      expect(openRows(panel)).toBe(1);
+    });
+
+    it("keeps the row open on a press on the shell's panel around the controls", () => {
+      const { panel } = openBesideMap();
+      const shell = document.createElement('aside');
+      shell.id = 'panel';
+      document.body.append(shell);
+      shell.append(panel);
+      // Drawn from scratch in there, as the app draws it.
+      panel.replaceChildren();
+      searchOverlay.renderControls(panel);
+      openTermRow(panel);
+      press(shell);
+      expect(openRows(panel)).toBe(1);
+      press(document.body);
+      expect(openRows(panel)).toBe(0);
+    });
+
+    it('keeps listing the same word when Back names the same search', () => {
+      const { panel } = openBesideMap();
+      openTermRow(panel, 1);
+      const refs = () =>
+        [...panel.querySelectorAll('.search-result .ref')].map((r) => r.textContent);
+      const narrowed = refs();
+      panel.querySelector<HTMLElement>('.search-result')!.click();
+      // The app keeps the controls for a link naming the words already there.
+      searchOverlay.change(() => searchOverlay.fromUrl({ search: 'God, earth' }));
+      expect(openRows(panel)).toBe(0);
+      expect(refs()).toEqual(narrowed);
+    });
+
+    it('comes back on ↑ to the word the list is for, not the one ↓ was last pressed in', () => {
+      const { panel } = openBesideMap();
+      const key = (name: string) =>
+        document.activeElement!.dispatchEvent(
+          new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }),
+        );
+      key('ArrowDown');
+      openTermRow(panel, 1);
+      const first = panel.querySelector<HTMLElement>('.search-result')!;
+      first.focus();
+      first.click();
+      key('ArrowUp');
+      expect((document.activeElement as HTMLInputElement).value).toBe('earth');
     });
 
     it('keeps the list as it is when the only word folds', () => {
