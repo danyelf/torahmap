@@ -4,6 +4,8 @@ import { readFile } from 'fs/promises';
 import { resolve } from 'path';
 import { pathToFileURL } from 'url';
 import { storiesPlugin } from '@torahmap/stories/vite-plugin';
+import { docsPlugin } from '@torahmap/docs/vite-plugin';
+import { DOCS_VALUES } from './docsValues.ts';
 import { fillPage } from '@torahmap/shell/app/page.ts';
 import { TALMUD_PATH } from '@torahmap/talmud/page.ts';
 import { EUAIACT_PATH } from '@torahmap/euaiact/page.ts';
@@ -116,6 +118,7 @@ export default defineConfig(({ command, mode }) => {
   const live = mode === 'production' && isLiveBuild(command, branch);
   return {
     plugins: [
+      docsPlugin(live, DOCS_VALUES),
       storiesPlugin(),
       pagePlugin(),
       pageAddressPlugin('talmud'),
