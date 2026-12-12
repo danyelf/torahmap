@@ -16,7 +16,7 @@ https://github.com/danyelf/torahmap/issues. Cloudflare deploys every push to mai
   works, and say what each addition beyond it buys. `docs/plans/` holds one dated design doc per
   feature, headed with its status; delete one once it is superseded.
 - **Branch names start with a word** (`search-total-612`): Cloudflare gives a digit-first branch
-  no preview link. Its worktree goes in `.claude/worktrees/<branch>`.
+  no preview link.
 - **Issues** get at least one type (`bug`, `enhancement`, `task`, `chore`, `documentation`), one
   priority (`P0`–`P4`, default `P2`) and one text (`tanakh`, `talmud`, `ieeevis`, `euaiact`,
   `general`). When you take one, label it `in-progress` and comment the branch it lives in; remove
