@@ -1,5 +1,6 @@
 // Talmud-specific layout and color constants.
 
+import { RINGS, SQUARE_GAP } from '@torahmap/engine';
 import type { BookTab, SectionLabelSize, SectionName } from '@torahmap/shell/mapLabels.ts';
 import type { Color } from '@torahmap/utils';
 
@@ -97,8 +98,11 @@ export const MISHNAH_BASE_COLOR: readonly [number, number, number] = [0.64, 0.5,
 export const GEMARA_BASE_COLOR: readonly [number, number, number] = [0.66, 0.57, 0.42];
 
 // A hadran line, which closes each perek, is a hollow square: a ring in this ivory round a hole of
-// the map's background. A square too small for the hole is solid ivory.
+// the map's background.
 export const HADRAN_RING_COLOR: Color = [0.95, 0.93, 0.86];
+// The zoom from which a square has room for the hole. Without one it would be a solid ivory block,
+// the brightest thing on the map.
+export const HADRAN_RING_ZOOM = RINGS.RING_MIN_SQUARE_PX / (SEGMENT_SIZE - SQUARE_GAP);
 
 // What a segment a search does not find keeps of its base color, so Mishnah
 // still shows from Gemara.
