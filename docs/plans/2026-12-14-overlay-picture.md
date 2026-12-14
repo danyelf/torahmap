@@ -48,6 +48,19 @@ what goes away is a separate hook, its call, and its forwarding in any overlay t
 
 ## Part 1: the picture
 
+A **picture** says how every square on the map is drawn right now: a list with an entry per square,
+not an image. With a common trop mark picked, Trop decides this for each verse:
+
+| Verse | Color | Stands out: drawn over the rest, never too small to see | Halo |
+|---|---|---|---|
+| Without the mark | dark gray | no | no |
+| With it twice | pink | no | no |
+| With unusually many | pale peach | yes | yes |
+
+That table is the picture. Today the shell asks for it a column at a time (`colorsFor`,
+`standoutsFor`, `halosFor`) and puts the columns back together. Here it asks once and gets the
+table, so a new way to draw a square is a new column rather than another hook.
+
 ```ts
 /** What an overlay draws: a null color is the square's base color. */
 export type OverlayPicture = Pick<Picture<ItemColor | null>, 'colors' | 'standout' | 'halo'>;
@@ -132,6 +145,10 @@ stop at four, and the longest list is Text Dating's six eras. So the limit cuts 
   replace both, but Haftarah answers differently for the hover and the pin, so it is not a simple
   swap.
 - **The comparison hooks** (C above).
+- **Groups of verses.** An overlay could name its groups (the verses with a mark twice, the verses
+  of an era) and have both the map and the legend drawn from them. Verse Length is a continuous
+  scale and Echoes depends on the verse pointed at, so neither fits, and nothing needs groups yet.
+  A passage to select and read (#618) is a different thing: a run of consecutive verses.
 - **Moving these types out of the shell**, which is #747 and comes after.
 
 ## Order and checking
