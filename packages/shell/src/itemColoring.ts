@@ -2,7 +2,7 @@
 
 import { type SpatialItem, type ItemColor, type Picture, sameItem } from '@torahmap/engine';
 import { type Color, brighten } from '@torahmap/utils';
-import type { ColorArgs, Focus, Overlay, ToolOnMap, Tools } from './overlays/types';
+import type { ColorArgs, Focus, Overlay, OverlayPicture, ToolOnMap, Tools } from './overlays/types';
 import type { ColorSource } from './scrollytelling/driver';
 import { SEARCH_NON_MATCH_DIM, DIMMED_GRAY } from './constants';
 
@@ -22,19 +22,20 @@ function brightenBands(color: ItemColor, factor: number): ItemColor {
  * With both on, a square neither colors dims from its `base` color. With
  * search alone, a square it does not find keeps `keepsBase` of its base
  * color, or goes gray without it. Every match stands out, so it shows at any
- * zoom, and so does every square `overlayStandout` marks; `overlayHalo` keeps a
- * faint glow on some of those at every zoom.
+ * zoom, and so does every square the overlay's `standout` marks; its `halo`
+ * keeps a faint glow on some of those at every zoom.
  */
 export function combineLayers(
   count: number,
   search: readonly (ItemColor | null)[] | null,
-  overlay: readonly (ItemColor | null)[] | null,
+  overlayPicture: OverlayPicture | null,
   base: (index: number) => ItemColor,
   nonMatchDim: number = SEARCH_NON_MATCH_DIM,
   keepsBase?: number,
-  overlayStandout?: readonly boolean[] | null,
-  overlayHalo?: readonly boolean[] | null,
 ): Picture<ItemColor | null> {
+  const overlay = overlayPicture?.colors ?? null;
+  const overlayStandout = overlayPicture?.standout;
+  const overlayHalo = overlayPicture?.halo;
   const colors: (ItemColor | null)[] = new Array(count);
   const rings: (ItemColor | null)[] = new Array(count).fill(null);
   const standout: boolean[] | undefined = search || overlayStandout ? new Array(count) : undefined;
@@ -128,15 +129,19 @@ export function toolsPicture<T>(
   const argsOf = ({ settings, data }: ToolOnMap<T>) => ({ items, settings, data, focus });
   const colorsOf = (on: ToolOnMap<T> | null) => on && overlayColorsFor(on.tool, argsOf(on));
   const { overlay } = tools;
+  const standout = overlay && overlay.tool.standoutsFor?.(argsOf(overlay));
+  const halo = overlay && overlay.tool.halosFor?.(argsOf(overlay));
   return combineLayers(
     items.length,
     colorsOf(tools.search),
-    colorsOf(overlay),
+    overlay && {
+      colors: colorsOf(overlay)!,
+      ...(standout && { standout }),
+      ...(halo && { halo }),
+    },
     base,
     nonMatchDim,
     keepsBase,
-    overlay && overlay.tool.standoutsFor?.(argsOf(overlay)),
-    overlay && overlay.tool.halosFor?.(argsOf(overlay)),
   );
 }
 

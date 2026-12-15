@@ -1,4 +1,4 @@
-import type { GrownPointer, Pointer, SpatialItem } from '@torahmap/engine';
+import type { GrownPointer, ItemColor, Picture, Pointer, SpatialItem } from '@torahmap/engine';
 import type { Color } from '@torahmap/utils';
 import type { TextLanguage } from '../language.ts';
 import type { UrlParamSpec, UrlParamValues } from '@torahmap/link';
@@ -28,6 +28,9 @@ export interface PanelComparison<T> {
   hover(id: string | null): void;
   hold(id: string): void;
 }
+
+/** What an overlay draws: a null color is the square's base color. */
+export type OverlayPicture = Pick<Picture<ItemColor | null>, 'colors' | 'standout' | 'halo'>;
 
 /** What each of an overlay's color hooks is given. */
 export interface ColorArgs<T, S = unknown, D = unknown> {
