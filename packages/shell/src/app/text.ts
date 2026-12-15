@@ -17,7 +17,7 @@ import type { Loaded } from '../dataFiles.ts';
 import type { Overlay, SettingsUpdate, ToolOnMap } from '../overlays/types.ts';
 import type { SearchTool } from './search.ts';
 import type { ResolvedStoryStop } from '../scrollytelling/types.ts';
-import type { PopupText } from '../sidebar.ts';
+import type { PopupText, WordClick } from '../popupText.ts';
 import type { TextLanguage } from '../language.ts';
 
 /** What a text's site calls itself and its links. */
@@ -141,4 +141,6 @@ export interface Shell<I extends MapItem, S = unknown> {
   openOverlay<O>(overlay: Overlay<I, O>, update: SettingsUpdate<O>): void;
   /** The text's stories changed, as they do when one is edited on the dev server. */
   storiesChanged(list: readonly Story[]): void;
+  /** Hear each click on a word in the popup's Hebrew; null stops listening. */
+  onWordClick(handler: ((click: WordClick<I>) => void) | null): void;
 }

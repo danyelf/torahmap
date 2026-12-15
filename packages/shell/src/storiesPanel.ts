@@ -1,5 +1,6 @@
 import { escapeHtml } from '@torahmap/utils';
-import { CONTROL, panelHtml } from './panel.ts';
+import { CONTROL } from './controls.ts';
+import { panelHtml } from './panel.ts';
 import type { StoryPlace } from './menu.ts';
 
 export interface StoryCard {

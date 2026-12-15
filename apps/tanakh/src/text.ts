@@ -10,7 +10,7 @@ import { getDefaultColor } from './baseColor.ts';
 import { popupText } from './popup.ts';
 import { EXAMPLES, verseReader } from './references.ts';
 import { createCamera } from './camera.ts';
-import { reportError } from '@torahmap/shell/analytics.ts';
+import { reportError } from '@torahmap/shell/report.ts';
 import { STORIES } from '@torahmap/stories/tanakh';
 import { resolveStops } from './stories.ts';
 import { registerAllOverlays, getAllOverlays } from './overlays/index.ts';

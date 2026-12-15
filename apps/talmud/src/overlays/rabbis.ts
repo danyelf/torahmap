@@ -3,7 +3,7 @@
 import './rabbis.css';
 import type { Overlay, SettingsUpdate, UrlParamSpec } from '@torahmap/shell/overlays/types.ts';
 import { HEBREW } from '@torahmap/shell/language.ts';
-import { CONTROL } from '@torahmap/shell/panel.ts';
+import { CONTROL } from '@torahmap/shell/controls.ts';
 import { colorToCss, isSearchableWord, type Color } from '@torahmap/utils';
 import { createResultsList } from '@torahmap/search';
 import {

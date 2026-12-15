@@ -7,19 +7,18 @@ import { dataFor } from '@torahmap/shell/dataFiles.ts';
 import { stripNikkud } from '@torahmap/hebrew';
 import { meaningsInVerse, wordsOfVerse } from './dictionary.ts';
 import { dictionaryOf } from './data.ts';
-import { setWordClickHandler } from '@torahmap/shell/sidebar.ts';
 import { openWordMenu } from './wordMenu.ts';
-import { trackWordMenuOpen, trackWordSearch } from '@torahmap/shell/analytics.ts';
+import { trackWordMenuOpen, trackWordSearch } from '@torahmap/shell/report.ts';
 import { searchTool, searchForMeaning, canAddTerm, type SearchSettings } from './index.ts';
 
 /** What the word menu reads and changes. */
 export type WordClickHost = Pick<
   Shell<TanakhLayout, SearchSettings>,
-  'loaded' | 'searchSettings' | 'changeSearch' | 'holdPopup'
+  'loaded' | 'searchSettings' | 'changeSearch' | 'holdPopup' | 'onWordClick'
 >;
 
 export function listenForWordClicks(host: WordClickHost): void {
-  setWordClickHandler<TanakhLayout>((click) => {
+  host.onWordClick((click) => {
     const data = dataFor(searchTool, host.loaded());
     // Without search's files there is no search to add the word to.
     if (!data) return;

@@ -1,7 +1,7 @@
 // Downloading data files and reading them as each overlay and the search name them.
 // Paths are under public/data/.
 import { unpack } from '@torahmap/utils';
-import { reportError } from './analytics.ts';
+import { reportError } from './report.ts';
 import type { Overlay, OptionalFile } from './overlays/types.ts';
 
 /** What has arrived, by path. A file that failed is absent. */

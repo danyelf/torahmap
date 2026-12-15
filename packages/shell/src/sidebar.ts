@@ -7,26 +7,10 @@ import type { PopupActions, ToolOnMap } from './overlays/types.ts';
 import { textWords, wrapWordsInFragment } from './textWords.ts';
 import { actAsButton } from './keys.ts';
 import { combineMarks } from './textMarks.ts';
-import { insertReferences, linkStretches, type TextLink, type TextReference } from './textLinks.ts';
+import { insertReferences, linkStretches } from './textLinks.ts';
 import type { TextRange } from '@torahmap/utils';
-import { styleStretches, type TextStyle } from './textStyles.ts';
-
-export type { TextStyle };
-
-/** A click on a word in the popup's Hebrew text. */
-export interface WordClick<I extends MapItem = MapItem> {
-  /** The word exactly as displayed, points and all. */
-  text: string;
-  /** Its position among the square's words. */
-  index: number;
-  /** The square's Hebrew, the text `index` counts in. */
-  hebrew: string;
-  item: I;
-  /** The span that was clicked, for anchoring a popover. */
-  element: HTMLElement;
-  /** Focuses the word as the popup is drawn now; drawing it again replaces `element`. */
-  refocus(): void;
-}
+import { styleStretches } from './textStyles.ts';
+import type { PopupText, WordClick } from './popupText.ts';
 
 /** A fragment holding just a text node, for text no overlay has marked up. */
 function textFragment(text: string): DocumentFragment {
@@ -173,26 +157,6 @@ export function popupAtTop(at: ScreenPoint, map: Viewport, up: boolean): boolean
 export function placePopup(elements: SidebarElements, at: ScreenPoint, map: Viewport): void {
   const popup = elements.sidebar;
   popup?.classList.toggle('top', popupAtTop(at, map, popup.classList.contains('top')));
-}
-
-/** What a square's popup says, from its text. The Hebrew and English are empty while its file is not in, or does not hold it. */
-export interface PopupText {
-  ref: string;
-  /** Drawn under the heading. */
-  refDetail?: Node;
-  hebrew: string;
-  english: string;
-  link: string;
-  /** Stretches of the Hebrew that link elsewhere, opened in a new window. */
-  hebrewLinks?: readonly TextLink[];
-  /** Links shown as labels at points in the Hebrew, outside its words. */
-  hebrewReferences?: readonly TextReference[];
-  /** Stretches of the English that link elsewhere, opened in a new window. */
-  englishLinks?: readonly TextLink[];
-  /** Stretches of the English in bold, italic or small caps. */
-  englishStyles?: readonly TextStyle[];
-  /** The stretches of the English that search reads, and so marks; all of it when absent. */
-  englishSearched?: readonly TextRange[];
 }
 
 /** What the popup shows beside the square's text, and whether the square is pinned. */

@@ -2,7 +2,8 @@
 
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { MapItem } from '@torahmap/engine';
-import { getSidebarElements, updateSidebar, type PopupText } from '../src/sidebar.ts';
+import { getSidebarElements, updateSidebar } from '../src/sidebar.ts';
+import type { PopupText } from '../src/popupText.ts';
 
 const item: MapItem = { id: 'a', x: 0, y: 0, size: 1 };
 

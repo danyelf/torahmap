@@ -7,7 +7,7 @@
 // direction of the dependency visible.
 import { colorToCss } from '@torahmap/utils';
 import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
-import { CONTROL } from '@torahmap/shell/panel.ts';
+import { CONTROL } from '@torahmap/shell/controls.ts';
 import { actAsButton } from '@torahmap/shell/keys.ts';
 import type { ExtraMode } from './extraMode.ts';
 import type { SearchLanguage } from './language.ts';

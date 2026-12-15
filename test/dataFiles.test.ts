@@ -10,11 +10,11 @@ import {
   overlayFiles,
   requiredFiles,
 } from '../packages/shell/src/dataFiles.ts';
-import { reportError } from '../packages/shell/src/analytics.ts';
+import { reportError } from '../packages/shell/src/report.ts';
 import { mockFetch, mockFetchStatus } from '../apps/tanakh/test/helpers/mocks.ts';
 import { testOverlay } from '../apps/tanakh/test/helpers/fixtures.ts';
 
-vi.mock('../packages/shell/src/analytics.ts', () => ({ reportError: vi.fn() }));
+vi.mock('../packages/shell/src/report.ts', () => ({ reportError: vi.fn() }));
 
 const realFetch = globalThis.fetch;
 beforeEach(() => vi.mocked(reportError).mockClear());
