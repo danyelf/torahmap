@@ -2,7 +2,7 @@
 // left to right), and each section's name set sideways beside it. On the
 // Talmud's map a book is a tractate and a section a seder.
 
-import { HEBREW_LABEL_FONT, HEBREW_LABEL_SCALE } from './labelTypography.ts';
+import { HEBREW_LABEL_FONT, HEBREW_LABEL_SCALE } from './typography.ts';
 
 interface Pan {
   x: number;

@@ -12,11 +12,11 @@ import {
   type WorldBox,
 } from '@torahmap/engine';
 import type { StoryStop, CameraRef } from '@torahmap/stories';
-import type { ResolvedStoryStop } from '@torahmap/shell/scrollytelling/types.ts';
+import type { ResolvedStoryStop } from '@torahmap/kit/contracts/story.ts';
 import type { Book, TanakhLayout } from './types.ts';
 import { bookFromUrl } from '@torahmap/link';
 import { getBookSection } from './books.ts';
-import { sectionLabelReach } from '@torahmap/shell/mapLabels.ts';
+import { sectionLabelReach } from '@torahmap/kit/labels/mapLabels.ts';
 import { SECTION_SIZE } from './labels.ts';
 
 function isPlaces(cam: CameraRef): cam is { kind: 'places'; names: string[] } {

@@ -19,7 +19,7 @@ import {
   HAFTARAH_FILES,
   type HaftarahData,
 } from '@torahmap/tanakh/overlays/haftarah/readings.ts';
-import { loadFiles, loadNamedFiles, overlayFiles } from '../packages/shell/src/dataFiles.ts';
+import { loadFiles, loadNamedFiles, overlayFiles } from '../packages/kit/src/data/files.ts';
 import {
   createStoryTools,
   stopTools,

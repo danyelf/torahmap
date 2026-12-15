@@ -1,7 +1,7 @@
 import { escapeHtml } from '@torahmap/utils';
 import { PANEL_TITLES, type Panel } from './frame.ts';
 import { PANEL_SHORTCUTS, shortcutLabel } from './shortcuts.ts';
-import type { Site } from './app/text.ts';
+import type { Site } from '@torahmap/kit/contracts/text.ts';
 
 /** Where the story is: its stop, counted from one, and how many it has. */
 export interface StoryPlace {

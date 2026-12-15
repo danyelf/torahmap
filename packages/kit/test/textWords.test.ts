@@ -4,7 +4,7 @@
 // or a click looks up a word the reader did not click.
 
 import { describe, it, expect } from 'vitest';
-import { textWords } from '../src/textWords.ts';
+import { textWords } from '../src/text/words.ts';
 import { stripNikkud } from '@torahmap/hebrew';
 
 const words = (text: string) => textWords(text).map((w) => w.word);

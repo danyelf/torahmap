@@ -4,7 +4,7 @@ import {
   renderCreditBlock,
   renderCreditsHtml,
   type Credit,
-} from '../packages/shell/src/credits.ts';
+} from '../packages/kit/src/text/credits.ts';
 import { registerAllOverlays, getAllOverlays } from '@torahmap/tanakh/overlays/index.ts';
 import { searchTool } from '@torahmap/tanakh/search/index.ts';
 import { tanakhSite } from '@torahmap/tanakh/site.ts';

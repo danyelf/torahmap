@@ -1,14 +1,14 @@
 // Reads a reference to the Act, such as "Article 5(1)(h)", "Recital 12" or "Annex 3".
 
-import type { GoTo, Reference } from '@torahmap/shell/app/text.ts';
+import type { GoTo, Reference } from '@torahmap/kit/contracts/text.ts';
 import {
   placeCompleter,
   referenceReader,
   type Named,
   type Token,
-} from '@torahmap/shell/references.ts';
+} from '@torahmap/kit/text/references.ts';
 import { fromRoman, toRoman } from '@torahmap/utils';
-import { ENGLISH } from '@torahmap/shell/language.ts';
+import { ENGLISH } from '@torahmap/kit/controls/language.ts';
 import { actRef, annexId, layerOf, ownerOf, recitalId, type Layer } from './ids.ts';
 
 export const EXAMPLES = ['Article 7', 'Annex III'];

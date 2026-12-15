@@ -1,10 +1,10 @@
 // What the Talmud's site calls itself.
 
 import { MAKER_EMAIL, viewTitle } from '@torahmap/site';
-import type { Site } from '@torahmap/shell/app/text.ts';
+import type { Site } from '@torahmap/kit/contracts/text.ts';
 import { parseTalmudId, talmudRef } from './layout.ts';
 import { KOREN_TALMUD, SEFARIA_TALMUD, TALMUD_PAGE } from './page.ts';
-import { collectedMonth } from '@torahmap/shell/credits.ts';
+import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from './collected.json';
 
 /** How the Koren Noé edition's texts are licensed and where they come from. */

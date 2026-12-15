@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ENGLISH, HEBREW } from '@torahmap/shell/language.ts';
+import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
 import { verseReader } from '../../src/references.ts';
 
 const chapters = (count: number, verses: number) => Array.from({ length: count }, () => verses);

@@ -2,7 +2,7 @@
 // Paths are under public/data/.
 import { unpack } from '@torahmap/utils';
 import { reportError } from './report.ts';
-import type { Overlay, OptionalFile } from './overlays/types.ts';
+import type { Overlay, OptionalFile } from '../contracts/overlay.ts';
 
 /** What has arrived, by path. A file that failed is absent. */
 export type Loaded = ReadonlyMap<string, unknown>;

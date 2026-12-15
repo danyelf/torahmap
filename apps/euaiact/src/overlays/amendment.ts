@@ -1,7 +1,7 @@
 // Colors each article square by whether the 2026 amendment inserted or replaced its text.
 
-import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
-import type { Overlay } from '@torahmap/shell/overlays/types.ts';
+import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { hex, type Color } from '@torahmap/utils';
 import { ANNEX, RECITAL } from '../baseColor.ts';
 import type { Origin } from '../data.ts';

@@ -3,7 +3,7 @@
 
 import type { Color } from '@torahmap/utils';
 import { freeColor, PICK_PALETTE } from './palette.ts';
-import type { SettingsUpdate } from './types.ts';
+import type { SettingsUpdate } from '../contracts/overlay.ts';
 
 export interface PickSettings {
   /**

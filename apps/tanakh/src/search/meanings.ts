@@ -26,7 +26,7 @@ import {
 } from './dictionary.ts';
 import type { Dictionary } from './search.ts';
 import { TANAKH_LANGUAGES } from './languages.ts';
-import { HEBREW } from '@torahmap/shell/language.ts';
+import { HEBREW } from '@torahmap/kit/controls/language.ts';
 
 /**
  * How a term is matched. Meanings resolves a written form to the dictionary words

@@ -7,7 +7,7 @@ import type { StoryPlace } from '../menu.ts';
 import { isPhone } from '../phone.ts';
 import { computeInterpolatedState } from './controller';
 import { colorSwatches, renderStoryPanel } from './storyPanel';
-import type { InterpolatedState, ResolvedStoryStop } from './types';
+import type { InterpolatedState, ResolvedStoryStop } from '@torahmap/kit/contracts/story.ts';
 
 export interface StoryColumn {
   /** What the story shows where the reader has scrolled: `fromStop` and `toStop` are the same stop at rest. */

@@ -7,8 +7,8 @@ import {
   type SearchTerm,
   type TermSettings,
 } from '@torahmap/search';
-import type { SearchTelemetry } from '@torahmap/shell/app/search.ts';
-import { ENGLISH, HEBREW, type TextLanguage } from '@torahmap/shell/language.ts';
+import type { SearchTelemetry } from '@torahmap/kit/contracts/search.ts';
+import { ENGLISH, HEBREW, type TextLanguage } from '@torahmap/kit/controls/language.ts';
 import { meaningsMode, termIsHebrew, type SearchMode } from './meanings.ts';
 import type { SearchData } from './data.ts';
 

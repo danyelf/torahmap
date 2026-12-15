@@ -1,4 +1,4 @@
-import './styles/controls.css';
+import './controls.css';
 
 /** The control classes every panel shares (styles/controls.css). */
 export const CONTROL = {

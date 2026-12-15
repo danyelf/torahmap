@@ -1,5 +1,5 @@
-import type { BookTab, SectionLabelSize, SectionName } from '@torahmap/shell/mapLabels.ts';
-import type { RowNumberStyle } from '@torahmap/shell/rowNumbers.ts';
+import type { BookTab, SectionLabelSize, SectionName } from '@torahmap/kit/labels/mapLabels.ts';
+import type { RowNumberStyle } from '@torahmap/kit/labels/rowNumbers.ts';
 import { SQUARE_GAP } from '@torahmap/engine';
 
 export const SQUARE_SIZE = 6; // map units a square is tall, and a column's pitch

@@ -5,7 +5,7 @@ import { LINK_KEYS } from '@torahmap/overlay-catalog';
 import { popupText } from '@torahmap/tanakh/popup.ts';
 import { talmudText } from '@torahmap/talmud/text.ts';
 import { STRUCTURE_FILE, englishFile, textsFile } from '@torahmap/talmud/data.ts';
-import { ENGLISH, HEBREW } from '@torahmap/shell/language.ts';
+import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
 import { TEXTS_FILE } from '@torahmap/tanakh/verseTexts.ts';
 import { createVerse, testOverlay } from '../apps/tanakh/test/helpers/index';
 import { talmudFixture } from '../apps/talmud/test/helpers/talmudFixture';

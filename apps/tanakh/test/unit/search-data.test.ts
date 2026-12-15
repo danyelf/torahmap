@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { buildDictionary, buildTextIndex, type LexiconFile } from '../../src/search/search';
 import { searchTool } from '../../src/search/index';
 import { settingsFromLink } from '@torahmap/shell/overlays/settings.ts';
-import { dataFor } from '@torahmap/shell/dataFiles.ts';
+import { dataFor } from '@torahmap/kit/data/files.ts';
 import { createVerse, SAMPLE_LOADED } from '../helpers/fixtures';
 import { inTextsOrder, searchDataFor } from '../helpers/searchData';
 import { STRUCTURE_FILE, type VerseTexts } from '../../src/verseTexts';

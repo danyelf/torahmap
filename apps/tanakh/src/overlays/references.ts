@@ -10,17 +10,17 @@ import {
   memoByValue,
   memoByValueAndKey,
 } from '@torahmap/utils';
-import type { Focus, Overlay, UrlParamValues } from '@torahmap/shell/overlays/types.ts';
+import type { Focus, Overlay, UrlParamValues } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { type Row, citationsOf, rowsOf } from './references/citations.ts';
 import type { ReferencesData, VerseReferences } from './references/data.ts';
 import './references.css';
 import { axisStrip, legendCaption, renderAxis, renderAxisWithZero } from './legend.ts';
-import { CONTROL } from '@torahmap/shell/controls.ts';
-import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
-import { needsDrawing } from '@torahmap/shell/overlays/drawnFor.ts';
+import { CONTROL } from '@torahmap/kit/controls/controls.ts';
+import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
+import { needsDrawing } from './drawnFor.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
-import { collectedMonth } from '@torahmap/shell/credits.ts';
+import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
 
 const HEATMAP_STOPS: ColorStop[] = [

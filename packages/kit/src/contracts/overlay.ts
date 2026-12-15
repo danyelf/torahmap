@@ -1,11 +1,14 @@
 import type { GrownPointer, ItemColor, Picture, Pointer, SpatialItem } from '@torahmap/engine';
-import type { TextLanguage } from '../language.ts';
+import type { TextLanguage } from '../controls/language.ts';
 import type { UrlParamSpec, UrlParamValues } from '@torahmap/link';
-import type { Credit } from '../credits.ts';
-import type { TextRange } from '@torahmap/utils';
+import type { Credit } from '../text/credits.ts';
+import type { Color, TextRange } from '@torahmap/utils';
+
+/** The gray of a square left out. */
+export const DIMMED_GRAY: Color = [0.18, 0.18, 0.18];
 
 export type { UrlParamSpec, UrlParamValues } from '@torahmap/link';
-export type { Credit } from '../credits.ts';
+export type { Credit } from '../text/credits.ts';
 
 /** The overlay id that stands for none: the picker's first option, and what telemetry records. */
 export const NO_OVERLAY = 'none';

@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { MapItem } from '@torahmap/engine';
 import { getSidebarElements, updateSidebar, type PopupComparison } from '../src/sidebar.ts';
-import type { Overlay, ToolOnMap } from '../src/overlays/types.ts';
+import type { Overlay, ToolOnMap } from '@torahmap/kit/contracts/overlay.ts';
 
 const pinned: MapItem = { id: 'a', x: 0, y: 0, size: 1 };
 const other: MapItem = { id: 'b', x: 1, y: 0, size: 1 };

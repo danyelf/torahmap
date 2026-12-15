@@ -1,9 +1,9 @@
 // Lights every passage that names the rabbis a reader picks, each rabbi in a color of his own.
 
 import './rabbis.css';
-import type { Overlay, SettingsUpdate, UrlParamSpec } from '@torahmap/shell/overlays/types.ts';
-import { HEBREW } from '@torahmap/shell/language.ts';
-import { CONTROL } from '@torahmap/shell/controls.ts';
+import type { Overlay, SettingsUpdate, UrlParamSpec } from '@torahmap/kit/contracts/overlay.ts';
+import { HEBREW } from '@torahmap/kit/controls/language.ts';
+import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { colorToCss, isSearchableWord, type Color } from '@torahmap/utils';
 import { createResultsList } from '@torahmap/search';
 import {
@@ -13,7 +13,7 @@ import {
   picksToUrl,
   removePick,
   type PickSettings,
-} from '@torahmap/shell/overlays/picks.ts';
+} from '@torahmap/kit/picks/picks.ts';
 import {
   pickChip,
   pickChips,
@@ -28,12 +28,12 @@ import {
   pickSwatch,
   span,
   type PickFinder,
-} from '@torahmap/shell/overlays/pickFinder.ts';
+} from '@torahmap/kit/picks/finder.ts';
 import { DATING_FILE, type Rabbi, type TalmudDating } from '../dating.ts';
 import { parseTalmudId, talmudRef, type TalmudLayoutItem } from '../layout.ts';
 import { RABBIS_UNLIT_KEEPS } from '../constants.ts';
 import { fadeTo, markNames, nameFor, type RabbiLink } from './dating.ts';
-import { legendRow, swatchRow } from '@torahmap/shell/overlays/swatchList.ts';
+import { legendRow, swatchRow } from '@torahmap/kit/legend/swatchList.ts';
 import {
   eraLine,
   namedIn,
@@ -49,7 +49,7 @@ import {
   type Entry,
   type RabbiData,
 } from './rabbiPicks.ts';
-import { collectedMonth } from '@torahmap/shell/credits.ts';
+import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
 
 export const RABBIS_ID = 'rabbis';

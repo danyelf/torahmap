@@ -5,7 +5,7 @@ import {
   languageChoiceHtml,
   shownLanguages,
 } from '../src/languageChoice.ts';
-import { ENGLISH, HEBREW } from '../src/language.ts';
+import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
 
 const hidden = () => ({
   hebrew: document.body.classList.contains('english-only'),

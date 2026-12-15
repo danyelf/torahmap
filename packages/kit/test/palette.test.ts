@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { rgbToOklch } from '@torahmap/utils';
-import { freeColor, PICK_PALETTE, TERM_PALETTE } from '../src/overlays/palette.ts';
-import { MAX_PICKS } from '../src/overlays/picks.ts';
+import { freeColor, PICK_PALETTE, TERM_PALETTE } from '../src/picks/palette.ts';
+import { MAX_PICKS } from '../src/picks/picks.ts';
 
 describe('the palette', () => {
   const PALETTE = [...TERM_PALETTE, ...PICK_PALETTE];

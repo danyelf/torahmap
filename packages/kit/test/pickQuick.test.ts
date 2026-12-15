@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pickQuick } from '../src/overlays/pickFinder.ts';
+import { pickQuick } from '../src/picks/finder.ts';
 
 const chips = () => document.createElement('span');
 const shown = (box: Node) =>

@@ -1,7 +1,7 @@
 // What every text's reference reader shares: breaking what was typed into
 // tokens, and finding what the tokens begin by naming.
 
-import type { GoTo, Reference } from './app/text.ts';
+import type { GoTo, Reference } from '../contracts/text.ts';
 
 /** A run of letters or of digits, and the full stop or colon right after it, if any. */
 export interface Token {

@@ -4,7 +4,7 @@
 
 import type { Picture, CameraPosition } from '@torahmap/engine';
 import type { DriverKind } from '@torahmap/telemetry';
-import type { ResolvedStoryStop } from './types';
+import type { ResolvedStoryStop } from '@torahmap/kit/contracts/story.ts';
 
 /**
  * How far the reader must scroll the story, while driving, before the story

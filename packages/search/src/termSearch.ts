@@ -5,16 +5,16 @@
 // here is handed the list and none keeps one. Which row the reader is working
 // in is presentation, not a setting, so each search holds its own.
 import { colorToCss, isSearchableWord, memoByValue, type Color } from '@torahmap/utils';
-import type { SearchTelemetry, SearchTool } from '@torahmap/shell/app/search.ts';
-import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
+import type { SearchTelemetry, SearchTool } from '@torahmap/kit/contracts/search.ts';
+import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
 import type {
   Credit,
   FileNames,
   SettingsUpdate,
   UrlParamSpec,
   UrlParamValues,
-} from '@torahmap/shell/overlays/types.ts';
-import type { TextLanguage } from '@torahmap/shell/language.ts';
+} from '@torahmap/kit/contracts/overlay.ts';
+import type { TextLanguage } from '@torahmap/kit/controls/language.ts';
 import type { ExtraMode } from './extraMode.ts';
 import './search.css';
 import { highlightTerms, termMatches, type TermMatcher } from './highlight.ts';

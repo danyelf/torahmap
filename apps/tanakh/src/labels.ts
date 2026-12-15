@@ -1,6 +1,6 @@
 // What the Tanakh's map labels call its books and sections, and where they go.
 
-import type { BookBox, SectionLabelSize, SectionName } from '@torahmap/shell/mapLabels.ts';
+import type { BookBox, SectionLabelSize, SectionName } from '@torahmap/kit/labels/mapLabels.ts';
 import type { Book, TanakhLayout } from './types.ts';
 
 export const SECTION_NAMES: Record<string, SectionName> = {

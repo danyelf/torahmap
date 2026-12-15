@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createRowNumbers, type RowNumber } from '../src/rowNumbers.ts';
+import { createRowNumbers, type RowNumber } from '../src/labels/rowNumbers.ts';
 
 const ROWS: RowNumber[] = [
   { text: '1', x: 100, y: 0, zoom: 1 },

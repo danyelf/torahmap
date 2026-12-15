@@ -34,7 +34,7 @@ import {
   easingFunctions,
 } from '@torahmap/engine';
 import { debounce } from '@torahmap/utils';
-import type { MapText, Reference, Site } from './app/text.ts';
+import type { MapText, Reference, Site } from '@torahmap/kit/contracts/text.ts';
 import {
   DRAG_PX,
   STORY,
@@ -59,7 +59,7 @@ import { startingPointsHtml, startChosen, type StartChoice } from './startingPoi
 import { hasVisited, rememberVisit } from './visits.ts';
 import { overlayPanelHtml, searchPanelHtml } from './toolPanels.ts';
 import { applyLanguageChoice, bindLanguageChoice, shownLanguages } from './languageChoice.ts';
-import { ENGLISH, type TextLanguage } from './language.ts';
+import { ENGLISH, type TextLanguage } from '@torahmap/kit/controls/language.ts';
 import {
   arrivedWith,
   configureAnalytics,
@@ -80,7 +80,7 @@ import {
   type ExitHow,
   type ReturnHow,
 } from './analytics.ts';
-import { reportError } from './report.ts';
+import { reportError } from '@torahmap/kit/data/report.ts';
 import { linkKind, linkNamesAView, type LinkKeys, type UrlState } from '@torahmap/link';
 import { parseUrlState, updateUrl, subscribeToHistory, applyingExternalState } from './urlState.ts';
 import { resolveViewState, cameraForView, opensFolded, applyViewState } from './viewState.ts';
@@ -103,7 +103,7 @@ import {
   type Overlay,
   type SettingsUpdate,
   type Tools,
-} from './overlays/types.ts';
+} from '@torahmap/kit/contracts/overlay.ts';
 import {
   activeOverlay,
   emptyTools,
@@ -122,7 +122,7 @@ import {
   type TextTools,
   type ToolState,
 } from './tools.ts';
-import { dataFor, loadFiles, type Loaded } from './dataFiles.ts';
+import { dataFor, loadFiles, type Loaded } from '@torahmap/kit/data/files.ts';
 import { filesFirst, staleAfterLanding, type LandingView, type OpeningView } from './downloads.ts';
 import { createLoader } from './loader.ts';
 import { createViewFiles } from './viewFiles.ts';
@@ -156,7 +156,7 @@ import {
   type ReaderDriving,
   type StoryHasMap,
 } from './scrollytelling/driver';
-import type { ResolvedStoryStop } from './scrollytelling/types';
+import type { ResolvedStoryStop } from '@torahmap/kit/contracts/story.ts';
 import { showLegend, type LegendRow } from './mapLegend.ts';
 import './styles/zoom-buttons.css';
 import './styles/frame.css';

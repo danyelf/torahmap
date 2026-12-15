@@ -7,7 +7,8 @@ import {
   toolsPicture,
 } from '../packages/shell/src/itemColoring.ts';
 import { getDefaultColor } from '../apps/tanakh/src/baseColor.ts';
-import { DIMMED_GRAY, SEARCH_NON_MATCH_DIM } from '../packages/shell/src/constants.ts';
+import { DIMMED_GRAY } from '../packages/kit/src/contracts/overlay.ts';
+import { SEARCH_NON_MATCH_DIM } from '../packages/shell/src/constants.ts';
 import { createVerse, testOverlay } from '../apps/tanakh/test/helpers/fixtures.ts';
 
 const CYAN: Color = [0.1, 0.7, 0.8];

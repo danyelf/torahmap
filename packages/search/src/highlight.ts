@@ -3,7 +3,7 @@
 //
 // Everything here takes the terms as an argument, so nothing in this file knows
 // what the search currently holds.
-import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
+import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
 import { colorToCssAlpha, type TextRange } from '@torahmap/utils';
 import type { SearchLanguage } from './language.ts';
 import { matchRanges, type MatchMode } from './matching.ts';

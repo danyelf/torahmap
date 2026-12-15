@@ -13,10 +13,10 @@ import type {
   Overlay,
   SettingsUpdate,
   UrlParamValues,
-} from '@torahmap/shell/overlays/types.ts';
+} from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { passageRef, verseId } from '@torahmap/link/tanakh';
-import { DIMMED_GRAY } from '@torahmap/shell/constants.ts';
+import { DIMMED_GRAY } from '@torahmap/kit/contracts/overlay.ts';
 import {
   deriveHaftarah,
   forEachVerseInRange,
@@ -30,10 +30,10 @@ import {
   type OccasionCategory,
   type VerseRange,
 } from './haftarah/readings.ts';
-import { CONTROL } from '@torahmap/shell/controls.ts';
+import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { buildLegendGradient, legendCaption } from './legend.ts';
 import { HAFTARAH, HAFTARAH_CUSTOMS } from '@torahmap/overlay-catalog';
-import { collectedMonth } from '@torahmap/shell/credits.ts';
+import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
 import './haftarah.css';
 

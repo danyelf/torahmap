@@ -2,8 +2,8 @@
 // draws, so the square and the legend cannot disagree.
 
 import type { StoryStop } from '@torahmap/stories';
-import type { Tools } from '../overlays/types.ts';
-import type { Loaded } from '../dataFiles.ts';
+import type { Tools } from '@torahmap/kit/contracts/overlay.ts';
+import type { Loaded } from '@torahmap/kit/data/files.ts';
 import { shownTools } from '../tools.ts';
 import type { StoryTools } from './overlayBlender.ts';
 

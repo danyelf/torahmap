@@ -1,4 +1,4 @@
-import { wrapRuns } from './textRuns.ts';
+import { wrapRuns } from './runs.ts';
 import type { TextRange } from '@torahmap/utils';
 
 /** A stretch of a text, as a link to `href`. */

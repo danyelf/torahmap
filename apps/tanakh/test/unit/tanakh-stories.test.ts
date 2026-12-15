@@ -2,7 +2,7 @@ import { cameraToFit, centerForFocus, indexItems } from '@torahmap/engine';
 import { describe, it, expect } from 'vitest';
 import { resolveStops } from '../../src/stories';
 import { initBookData } from '../../src/books';
-import { sectionLabelReach } from '@torahmap/shell/mapLabels.ts';
+import { sectionLabelReach } from '@torahmap/kit/labels/mapLabels.ts';
 import { SECTION_SIZE } from '../../src/labels.ts';
 import type { TanakhLayout } from '../../src/types';
 import { createStoryStop as stop, createVerse } from '../helpers/fixtures';

@@ -1,9 +1,9 @@
 // The parts of a box for finding things to pick: a field to type in, suggestions, and the picks
 // so far, each in its color with a button to unpick it. The overlay decides what a row says.
 
-import './pickFinder.css';
+import './finder.css';
 import { colorToCss, type Color } from '@torahmap/utils';
-import { CONTROL } from '../controls.ts';
+import { CONTROL } from '../controls/controls.ts';
 
 export interface PickFinder {
   root: HTMLElement;

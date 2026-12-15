@@ -1,6 +1,6 @@
 // Custom assertions and matchers for Torah Map tests
 import { expect } from 'vitest';
-import type { OverlaySummary } from '@torahmap/shell/overlays/types.ts';
+import type { OverlaySummary } from '@torahmap/kit/contracts/overlay.ts';
 
 // All channels must be in [0, 1]. Accepts Color | Color[] (an overlay
 // picture's colors).

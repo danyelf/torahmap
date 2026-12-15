@@ -1,5 +1,5 @@
 import { addTerm, heldColors, type SearchTerm } from '@torahmap/search';
-import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
+import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
 
 /** The channels of a TERM_PALETTE color as CSS writes them in a color: `r, g, b`. */
 export const channelsOf = (place: number): string =>

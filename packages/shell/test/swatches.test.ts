@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { swatchColors } from '../src/scrollytelling/swatches.ts';
 import { colorSwatches, renderStoryPanel } from '../src/scrollytelling/storyPanel.ts';
-import type { Overlay, OverlaySummary, ToolOnMap } from '../src/overlays/types.ts';
+import type { Overlay, OverlaySummary, ToolOnMap } from '@torahmap/kit/contracts/overlay.ts';
 
 const tool = (summary: OverlaySummary): ToolOnMap<unknown> => ({
   tool: {

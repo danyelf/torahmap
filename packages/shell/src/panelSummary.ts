@@ -1,7 +1,7 @@
 // A legend row: the overlay's name and what its own `summary` says it is
 // showing.
 import { escapeHtml } from '@torahmap/utils';
-import type { OverlaySummary } from './overlays/types.ts';
+import type { OverlaySummary } from '@torahmap/kit/contracts/overlay.ts';
 
 const MAX_SWATCHES = 6;
 

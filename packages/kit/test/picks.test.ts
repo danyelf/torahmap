@@ -8,8 +8,8 @@ import {
   pickSlots,
   plainName,
   removePick,
-} from '../src/overlays/picks.ts';
-import { PICK_PALETTE } from '../src/overlays/palette.ts';
+} from '../src/picks/picks.ts';
+import { PICK_PALETTE } from '../src/picks/palette.ts';
 
 describe('colors for the picks', () => {
   it('are the pick palette colors at those places', () => {

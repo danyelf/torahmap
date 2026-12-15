@@ -3,7 +3,7 @@
 
 import { hebrewNumber } from '@torahmap/hebrew';
 import { parseVerseId, verseId } from '@torahmap/link/tanakh';
-import { textWords } from '@torahmap/shell/textWords.ts';
+import { textWords } from '@torahmap/kit/text/words.ts';
 import type { Book } from '@torahmap/tanakh/types.ts';
 import type { Citation, TalmudTractateText } from '@torahmap/talmud/data.ts';
 

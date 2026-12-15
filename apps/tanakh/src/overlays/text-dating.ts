@@ -1,10 +1,10 @@
 import { type Color, colorToCss } from '@torahmap/utils';
 import './text-dating.css';
-import type { Overlay } from '@torahmap/shell/overlays/types.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity } from '../types.ts';
 import { legendCaption } from './legend.ts';
-import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
-import { collectedMonth } from '@torahmap/shell/credits.ts';
+import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
+import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
 
 interface TextDatingFile {

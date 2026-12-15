@@ -12,9 +12,13 @@ import { searchTool } from '@torahmap/tanakh/search/index.ts';
 import { getOverlay, registerOverlay } from '@torahmap/tanakh/overlays/registry.ts';
 import { referencesOverlay } from '@torahmap/tanakh/overlays/references.ts';
 import { settingsFromLink } from '../packages/shell/src/overlays/settings.ts';
-import type { ResolvedStoryStop } from '../packages/shell/src/scrollytelling/types.ts';
+import type { ResolvedStoryStop } from '../packages/kit/src/contracts/story.ts';
 import type { TanakhLayout } from '@torahmap/tanakh/types.ts';
-import type { PictureArgs, Overlay, UrlParamValues } from '../packages/shell/src/overlays/types.ts';
+import type {
+  PictureArgs,
+  Overlay,
+  UrlParamValues,
+} from '../packages/kit/src/contracts/overlay.ts';
 import type { TanakhOverlay } from '@torahmap/tanakh/overlays/index.ts';
 import {
   SAMPLE_COMMENTARY_COUNTS,
@@ -22,7 +26,8 @@ import {
   testOverlay,
 } from '../apps/tanakh/test/helpers/fixtures.ts';
 import { getDefaultColor } from '../apps/tanakh/src/baseColor.ts';
-import { DIMMED_GRAY, SEARCH_NON_MATCH_DIM } from '../packages/shell/src/constants.ts';
+import { DIMMED_GRAY } from '../packages/kit/src/contracts/overlay.ts';
+import { SEARCH_NON_MATCH_DIM } from '../packages/shell/src/constants.ts';
 
 // The tools a stop can name, as a text hands them over: the overlays these
 // tests register, and search. Fresh for each test, which registers its own.

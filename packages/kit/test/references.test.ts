@@ -7,7 +7,7 @@ import {
   referenceReader,
   referenceTokens,
   type Token,
-} from '../src/references.ts';
+} from '../src/text/references.ts';
 
 const texts = (tokens: Token[]) => tokens.map((t) => t.text);
 

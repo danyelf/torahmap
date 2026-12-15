@@ -1,7 +1,7 @@
 // The legend on the map: a row for each tool that is on, each opening its
 // panel, with a × that turns it off.
 import { summaryHtml } from './panelSummary.ts';
-import type { OverlaySummary } from './overlays/types.ts';
+import type { OverlaySummary } from '@torahmap/kit/contracts/overlay.ts';
 import type { FrontTool } from './frame.ts';
 
 export interface LegendRow {

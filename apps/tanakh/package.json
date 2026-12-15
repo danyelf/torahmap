@@ -8,6 +8,7 @@
   "dependencies": {
     "@torahmap/engine": "*",
     "@torahmap/hebrew": "*",
+    "@torahmap/kit": "*",
     "@torahmap/link": "*",
     "@torahmap/overlay-catalog": "*",
     "@torahmap/search": "*",

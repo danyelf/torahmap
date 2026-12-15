@@ -1,7 +1,7 @@
 // Checked by `npm run typecheck`, never run: an overlay names its files exactly
 // when it takes data.
-import { optional } from '../src/dataFiles.ts';
-import type { Overlay } from '../src/overlays/types.ts';
+import { optional } from '../src/data/files.ts';
+import type { Overlay } from '../src/contracts/overlay.ts';
 
 const color = { pictureFor: () => ({ colors: [] }) };
 

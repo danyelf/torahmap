@@ -25,7 +25,7 @@ import { EUAIACT_PATH as ACT } from '@torahmap/euaiact/page.ts';
 import { computeActLayout } from '@torahmap/euaiact/layout.ts';
 import { SQUARE_GAP } from '@torahmap/engine';
 import { addTerm } from '../../packages/search/src/terms.ts';
-import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
+import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
 
 const laid = computeActLayout(
   JSON.parse(

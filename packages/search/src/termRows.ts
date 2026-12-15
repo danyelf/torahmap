@@ -6,9 +6,9 @@
 // host below, which is what keeps the term list in one place and makes the
 // direction of the dependency visible.
 import { colorToCss } from '@torahmap/utils';
-import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
-import { CONTROL } from '@torahmap/shell/controls.ts';
-import { actAsButton } from '@torahmap/shell/keys.ts';
+import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
+import { CONTROL } from '@torahmap/kit/controls/controls.ts';
+import { actAsButton } from '@torahmap/kit/controls/keys.ts';
 import type { ExtraMode } from './extraMode.ts';
 import type { SearchLanguage } from './language.ts';
 import {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CONTROL } from '../packages/shell/src/controls.ts';
+import { CONTROL } from '../packages/kit/src/controls/controls.ts';
 import { panelHtml } from '../packages/shell/src/panel.ts';
 import { PANEL_TITLES, type Panel } from '../packages/shell/src/frame.ts';
 import { storiesHtml } from '../packages/shell/src/storiesPanel.ts';

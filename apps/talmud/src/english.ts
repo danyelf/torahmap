@@ -2,7 +2,7 @@
 // bold or italic stretch.
 
 import type { TextRange } from '@torahmap/utils';
-import type { TextStyle } from '@torahmap/shell/textStyles.ts';
+import type { TextStyle } from '@torahmap/kit/text/styles.ts';
 
 export const BOLD = '*';
 export const ITALIC = '_';

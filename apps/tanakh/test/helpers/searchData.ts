@@ -1,7 +1,7 @@
 // Search's files for tests: the shipped ones, read from disk, or made-up texts
 // with a dictionary that knows no word.
 import { itemsForTerm, type MatchMode, type TextIndex } from '@torahmap/search';
-import type { TextLanguage } from '@torahmap/shell/language.ts';
+import type { TextLanguage } from '@torahmap/kit/controls/language.ts';
 import { TANAKH_LANGUAGES } from '../../src/search/languages.ts';
 import { memoByValue } from '@torahmap/utils';
 import { readFileSync } from 'node:fs';

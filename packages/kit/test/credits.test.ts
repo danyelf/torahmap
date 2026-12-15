@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectedMonth } from '../src/credits.ts';
+import { collectedMonth } from '../src/text/credits.ts';
 
 describe('collectedMonth', () => {
   it('keeps a date in its own month whatever the time zone', () => {

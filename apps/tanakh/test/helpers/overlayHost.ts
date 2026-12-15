@@ -1,9 +1,9 @@
 // Playing the app's part for one overlay: holding its settings, handing them
 // and its data to every member, and drawing the controls again after each
 // change, into the container they were last drawn in.
-import type { Overlay, OverlaySummary, SettingsUpdate } from '@torahmap/shell/overlays/types.ts';
+import type { Overlay, OverlaySummary, SettingsUpdate } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity, TanakhLayout } from '../../src/types';
-import type { TextLanguage } from '@torahmap/shell/language.ts';
+import type { TextLanguage } from '@torahmap/kit/controls/language.ts';
 import {
   settingsToLink,
   settingsFromLink,

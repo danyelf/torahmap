@@ -11,14 +11,14 @@ import type {
 } from '@torahmap/engine';
 import type { LinkKeys, UrlState } from '@torahmap/link';
 import type { Story, StoryStop } from '@torahmap/stories';
-import type { Credit } from '../credits.ts';
+import type { Credit } from '../text/credits.ts';
 import type { PageCopy } from './page.ts';
-import type { Loaded } from '../dataFiles.ts';
-import type { Overlay, SettingsUpdate, ToolOnMap } from '../overlays/types.ts';
+import type { Loaded } from '../data/files.ts';
+import type { Overlay, SettingsUpdate, ToolOnMap } from './overlay.ts';
 import type { SearchTool } from './search.ts';
-import type { ResolvedStoryStop } from '../scrollytelling/types.ts';
-import type { PopupText, WordClick } from '../popupText.ts';
-import type { TextLanguage } from '../language.ts';
+import type { ResolvedStoryStop } from './story.ts';
+import type { PopupText, WordClick } from './popupText.ts';
+import type { TextLanguage } from '../controls/language.ts';
 
 /** What a text's site calls itself and its links. */
 export interface Site {

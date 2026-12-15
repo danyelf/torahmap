@@ -2,8 +2,8 @@
 
 import type { MapItem } from '@torahmap/engine';
 import type { TextRange } from '@torahmap/utils';
-import type { TextLink, TextReference } from './textLinks.ts';
-import type { TextStyle } from './textStyles.ts';
+import type { TextLink, TextReference } from '../text/links.ts';
+import type { TextStyle } from '../text/styles.ts';
 
 /** A click on a word in the popup's Hebrew text. */
 export interface WordClick<I extends MapItem = MapItem> {

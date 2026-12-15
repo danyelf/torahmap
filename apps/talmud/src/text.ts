@@ -2,7 +2,7 @@
 
 import { FIT_MARGIN, MAP_BACKGROUND, cameraToFit } from '@torahmap/engine';
 import { sefariaUrl } from '@torahmap/utils';
-import type { MapText } from '@torahmap/shell/app/text.ts';
+import type { MapText } from '@torahmap/kit/contracts/text.ts';
 import { EXAMPLES, segmentReader } from './references.ts';
 import type { Story } from '@torahmap/stories';
 import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
@@ -19,10 +19,10 @@ import {
 } from './layout.ts';
 import { talmudSite } from './site.ts';
 import { talmudFiles } from './files.ts';
-import { ENGLISH, HEBREW } from '@torahmap/shell/language.ts';
+import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
 import { createTalmudLabels } from './talmudLabels.ts';
 import { createMishnahLetters } from './mishnahMarks.ts';
-import { createMapLabels, sectionLabelReach } from '@torahmap/shell/mapLabels.ts';
+import { createMapLabels, sectionLabelReach } from '@torahmap/kit/labels/mapLabels.ts';
 import {
   HADRAN_RING_COLOR,
   PEREK_LABEL_ZOOM,
@@ -33,7 +33,7 @@ import {
 } from './constants.ts';
 import { mishnahOrGemaraColor } from './baseColor.ts';
 import { datingOverlay, type RabbiLink } from './overlays/dating.ts';
-import { addPick } from '@torahmap/shell/overlays/picks.ts';
+import { addPick } from '@torahmap/kit/picks/picks.ts';
 import { RABBIS_ID, RABBIS_URL_PARAMS, rabbisOverlay } from './overlays/rabbis.ts';
 import { englishText, searchedStretches } from './english.ts';
 import { configureSearch, talmudSearch } from './search.ts';

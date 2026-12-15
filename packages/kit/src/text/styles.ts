@@ -1,5 +1,5 @@
 import type { TextRange } from '@torahmap/utils';
-import { wrapRuns } from './textRuns.ts';
+import { wrapRuns } from './runs.ts';
 
 /** A stretch of a text in bold, italic or small caps. Stretches of different styles may overlap. */
 export interface TextStyle extends TextRange {

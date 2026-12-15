@@ -6,8 +6,8 @@
 
 import { isSearchableWord } from '@torahmap/utils';
 import { splitIntoWords, type TextWord } from '@torahmap/hebrew';
-import { TEXT_LINK } from './textLinks.ts';
-import { wrapRuns } from './textRuns.ts';
+import { TEXT_LINK } from './links.ts';
+import { wrapRuns } from './runs.ts';
 
 /** {פ} and {ס}: paragraph markers Sefaria leaves in the text. Not words. */
 const SECTION_MARKER = /^\{[פס]\}$/;

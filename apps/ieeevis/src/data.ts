@@ -1,7 +1,7 @@
 // The program's data files in public/data/ieeevis/, which the ieeevis-scrape project's build.py
 // writes, and their shapes.
 
-import type { Loaded } from '@torahmap/shell/dataFiles.ts';
+import type { Loaded } from '@torahmap/kit/data/files.ts';
 
 /** The program's folder in public/data/. */
 export const IEEEVIS_DATA_DIR = 'ieeevis';

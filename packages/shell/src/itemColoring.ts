@@ -2,9 +2,10 @@
 
 import { type SpatialItem, type ItemColor, type Picture, sameItem } from '@torahmap/engine';
 import { type Color, brighten } from '@torahmap/utils';
-import type { Focus, OverlayPicture, ToolOnMap, Tools } from './overlays/types';
+import type { Focus, OverlayPicture, ToolOnMap, Tools } from '@torahmap/kit/contracts/overlay.ts';
 import type { ColorSource } from './scrollytelling/driver';
-import { SEARCH_NON_MATCH_DIM, DIMMED_GRAY } from './constants';
+import { DIMMED_GRAY } from '@torahmap/kit/contracts/overlay.ts';
+import { SEARCH_NON_MATCH_DIM } from './constants';
 
 function brightenBands(color: ItemColor, factor: number): ItemColor {
   const one = (c: Color): Color => brighten(c, factor);

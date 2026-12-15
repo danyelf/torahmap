@@ -2,14 +2,14 @@
 // from its early voices to its late ones.
 
 import { MAP_BACKGROUND } from '@torahmap/engine';
-import type { Overlay } from '@torahmap/shell/overlays/types.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { colorToCss, colorToCssAlpha, hslToRgb, type Color } from '@torahmap/utils';
 import { DATING_FILE, isSure, UNDATED, type Generation, type TalmudDating } from '../dating.ts';
 import type { TalmudLayoutItem } from '../layout.ts';
-import { HEBREW } from '@torahmap/shell/language.ts';
-import { legendHeading, swatchRow } from '@torahmap/shell/overlays/swatchList.ts';
-import { wrapRuns } from '@torahmap/shell/textRuns.ts';
-import { collectedMonth } from '@torahmap/shell/credits.ts';
+import { HEBREW } from '@torahmap/kit/controls/language.ts';
+import { legendHeading, swatchRow } from '@torahmap/kit/legend/swatchList.ts';
+import { wrapRuns } from '@torahmap/kit/text/runs.ts';
+import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
 
 export interface DatingData {

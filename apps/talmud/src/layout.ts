@@ -9,7 +9,7 @@
 //   compatibility with the existing camera/render pipeline).
 
 import type { SpatialItem } from '@torahmap/engine';
-import type { BookBox } from '@torahmap/shell/mapLabels.ts';
+import type { BookBox } from '@torahmap/kit/labels/mapLabels.ts';
 import { positionJitter } from '@torahmap/utils';
 import type { TalmudIdentity } from './types.ts';
 import type { TalmudStructure, TalmudTractate } from './data.ts';

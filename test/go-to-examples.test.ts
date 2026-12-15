@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import type { GoTo } from '@torahmap/shell/app/text.ts';
+import type { GoTo } from '@torahmap/kit/contracts/text.ts';
 import { STRUCTURE_FILE } from '@torahmap/tanakh/verseTexts.ts';
 import { computeLayout } from '@torahmap/tanakh/layout.ts';
 import {

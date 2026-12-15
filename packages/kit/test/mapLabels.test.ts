@@ -4,8 +4,8 @@ import {
   createMapLabels,
   type BookBox,
   type MapLabelSettings,
-} from '../src/mapLabels.ts';
-import { HEBREW_LABEL_SCALE } from '../src/labelTypography.ts';
+} from '../src/labels/mapLabels.ts';
+import { HEBREW_LABEL_SCALE } from '../src/labels/typography.ts';
 
 const book = (
   name: string,

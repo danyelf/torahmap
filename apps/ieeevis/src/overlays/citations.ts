@@ -2,8 +2,8 @@
 // toggle chooses the list; each list keeps its own picks.
 
 import type { UrlParamSpec } from '@torahmap/link';
-import { CONTROL } from '@torahmap/shell/controls.ts';
-import type { Overlay } from '@torahmap/shell/overlays/types.ts';
+import { CONTROL } from '@torahmap/kit/controls/controls.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import type { CitedData } from '../citations.ts';
 import { CITED_DATA } from '../data.ts';
 import type { PieceItem } from '../layout.ts';

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import type { GoTo, Reference } from '../src/app/text.ts';
-import { nameTable } from '../src/references.ts';
-import { ENGLISH } from '../src/language.ts';
+import type { GoTo, Reference } from '@torahmap/kit/contracts/text.ts';
+import { nameTable } from '@torahmap/kit/text/references.ts';
+import { ENGLISH } from '@torahmap/kit/controls/language.ts';
 import { bindGoTo, goToPanelHtml } from '../src/goTo.ts';
 import { GO_TO_BOX_ID } from '../src/goToBox.ts';
 

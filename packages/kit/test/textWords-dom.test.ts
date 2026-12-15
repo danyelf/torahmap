@@ -5,7 +5,7 @@
 // overlays produce.
 
 import { describe, it, expect, vi } from 'vitest';
-import { wrapWordsInFragment } from '../src/textWords.ts';
+import { wrapWordsInFragment } from '../src/text/words.ts';
 
 function fragmentOf(...nodes: Node[]): DocumentFragment {
   const fragment = document.createDocumentFragment();

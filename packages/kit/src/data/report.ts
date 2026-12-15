@@ -1,6 +1,6 @@
 // What apps, search and the data files report: sent through whatever the running app installs,
 // and dropped until it does.
-import type { TextLanguage } from './language.ts';
+import type { TextLanguage } from '../controls/language.ts';
 import {
   errorMessage,
   MAX_BLOB_CHARS,

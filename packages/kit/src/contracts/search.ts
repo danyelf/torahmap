@@ -1,7 +1,7 @@
 // A text's search: the tool beside the overlay, with its own panel, legend row
 // and link keys. What its settings and data are is the search's own business;
 // the shell holds them and hands them back.
-import type { Overlay } from '../overlays/types.ts';
+import type { Overlay } from './overlay.ts';
 
 // Members are methods so that, as with Overlay, a SearchTool<T, SomeSettings>
 // is a SearchTool<T>.

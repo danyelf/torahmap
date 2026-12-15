@@ -32,7 +32,7 @@ import {
   stripNikkud,
   type TextWord,
 } from '@torahmap/hebrew';
-import { isSectionMarker, textWords } from '@torahmap/shell/textWords.ts';
+import { isSectionMarker, textWords } from '@torahmap/kit/text/words.ts';
 
 // Sefaria prints a corrected word twice: the ketiv, as written, in round
 // brackets, and the qere, as read, in square ones. KETIV in

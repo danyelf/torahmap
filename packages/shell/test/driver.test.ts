@@ -14,7 +14,7 @@ import {
   settle,
   type StoryHasMap,
 } from '../src/scrollytelling/driver.ts';
-import type { ResolvedStoryStop } from '../src/scrollytelling/types.ts';
+import type { ResolvedStoryStop } from '@torahmap/kit/contracts/story.ts';
 
 const camera = { x: 1, y: 2, zoom: 3 };
 const easeBack = (now: number, duration = REJOIN_EASE_MS): StoryHasMap =>

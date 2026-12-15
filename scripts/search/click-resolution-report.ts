@@ -47,12 +47,12 @@ globalThis.fetch = (async (input: RequestInfo | URL): Promise<Response> => {
   return new Response(readFileSync(resolved, 'utf8'), { status: 200 });
 }) as typeof fetch;
 
-const { loadNamedFiles } = await import('@torahmap/shell/dataFiles.ts');
+const { loadNamedFiles } = await import('@torahmap/kit/data/files.ts');
 const { SEARCH_FILES, dictionaryOf } = await import('@torahmap/tanakh/search/data.ts');
 const { findLexemesForWord } = await import('@torahmap/tanakh/search/search.ts');
 const { meaningsInVerse, spellingFor, wordIsNamed, wordsOfVerse } =
   await import('@torahmap/tanakh/search/dictionary.ts');
-const { textWords } = await import('@torahmap/shell/textWords.ts');
+const { textWords } = await import('@torahmap/kit/text/words.ts');
 const { stripNikkud } = await import('@torahmap/hebrew');
 const { verseId } = await import('@torahmap/link/tanakh');
 

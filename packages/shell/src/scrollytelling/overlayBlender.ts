@@ -6,11 +6,11 @@ import {
   type ColorLayer,
 } from '@torahmap/engine';
 import type { StoryStop } from '@torahmap/stories';
-import type { ResolvedStoryStop } from './types';
+import type { ResolvedStoryStop } from '@torahmap/kit/contracts/story.ts';
 import { fillDefaultColors, toolsPicture } from '../itemColoring';
 import { validateOverlayParams, type UrlParamValues } from '@torahmap/link';
-import { NO_OVERLAY, type Overlay } from '../overlays/types.ts';
-import type { Loaded } from '../dataFiles.ts';
+import { NO_OVERLAY, type Overlay } from '@torahmap/kit/contracts/overlay.ts';
+import type { Loaded } from '@torahmap/kit/data/files.ts';
 import {
   activeOverlay,
   emptyTools,

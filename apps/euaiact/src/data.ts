@@ -1,6 +1,6 @@
 // The Act's data files in public/data/euaiact/, which scripts/euaiact/bundle.py writes, and their shapes.
 
-import type { Loaded } from '@torahmap/shell/dataFiles.ts';
+import type { Loaded } from '@torahmap/kit/data/files.ts';
 
 /** The Act's folder in public/data/. */
 export const EUAIACT_DATA_DIR = 'euaiact';

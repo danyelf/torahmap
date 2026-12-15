@@ -1,12 +1,12 @@
 // Test fixtures for Torah Map tests
 import { verseId } from '@torahmap/link/tanakh';
 import type { TanakhIdentity, TanakhLayout, TorahData } from '../../src/types.ts';
-import type { Overlay } from '@torahmap/shell/overlays/types.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import type { ReferenceCounts } from '../../src/overlays/references/data.ts';
 import { HAFTARAH_FILES, type HaftarahMappings } from '../../src/overlays/haftarah/readings.ts';
 import { referencesOverlay } from '../../src/overlays/references.ts';
 import { echoesOverlay } from '../../src/overlays/echoes.ts';
-import type { Loaded } from '@torahmap/shell/dataFiles.ts';
+import type { Loaded } from '@torahmap/kit/data/files.ts';
 import { STRUCTURE_FILE, TEXTS_FILE } from '../../src/verseTexts.ts';
 import { DICTIONARY_FILES, type DictionaryFiles } from '../../src/search/data.ts';
 import type { StoryStop } from '@torahmap/stories';

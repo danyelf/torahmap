@@ -1,11 +1,11 @@
 // A list of rows under a panel, drawn a batch at a time as the reader scrolls: search's matches,
 // or any other items an overlay lists.
 import { colorToCss, type Color } from '@torahmap/utils';
-import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
+import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
 import type { SearchResult, Snippet } from './textIndex.ts';
 import { colorIndexAt, type SearchTerm } from './terms.ts';
 import { markRange } from './highlight.ts';
-import { actAsButton, rowFor } from '@torahmap/shell/keys.ts';
+import { actAsButton, rowFor } from '@torahmap/kit/controls/keys.ts';
 
 /** Everything one pass of the list needs to know. */
 export interface ResultsView {

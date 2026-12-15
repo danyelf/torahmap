@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
-import { HEBREW } from '@torahmap/shell/language.ts';
-import { pickColors } from '@torahmap/shell/overlays/picks.ts';
+import { HEBREW } from '@torahmap/kit/controls/language.ts';
+import { pickColors } from '@torahmap/kit/picks/picks.ts';
 import { DATING_FILE, isSure, UNDATED, type Rabbi, type TalmudDating } from '../src/dating.ts';
 import { fadeTo } from '../src/overlays/dating.ts';
 import { talmudText } from '../src/text.ts';
 import { rabbisOverlay } from '../src/overlays/rabbis.ts';
-import { type PickSettings } from '@torahmap/shell/overlays/picks.ts';
+import { type PickSettings } from '@torahmap/kit/picks/picks.ts';
 import { type RabbiData } from '../src/overlays/rabbiPicks.ts';
 
 const rabbis: Rabbi[] = [

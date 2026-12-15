@@ -3,8 +3,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { MapItem } from '@torahmap/engine';
 import { getSidebarElements, updateSidebar } from '../src/sidebar.ts';
-import type { PopupText } from '../src/popupText.ts';
-import type { Overlay, ToolOnMap } from '../src/overlays/types.ts';
+import type { PopupText } from '@torahmap/kit/contracts/popupText.ts';
+import type { Overlay, ToolOnMap } from '@torahmap/kit/contracts/overlay.ts';
 
 const item: MapItem = { id: 'a', x: 0, y: 0, size: 1 };
 const ENGLISH = 'Rava said: the Shema is read';

@@ -1,14 +1,14 @@
 // A click on a Hebrew word in the verse popup opens its menu, which adds the
 // word, or one of its meanings, to the search.
 
-import type { Shell } from '@torahmap/shell/app/text.ts';
+import type { Shell } from '@torahmap/kit/contracts/text.ts';
 import type { TanakhLayout } from '../types.ts';
-import { dataFor } from '@torahmap/shell/dataFiles.ts';
+import { dataFor } from '@torahmap/kit/data/files.ts';
 import { stripNikkud } from '@torahmap/hebrew';
 import { meaningsInVerse, wordsOfVerse } from './dictionary.ts';
 import { dictionaryOf } from './data.ts';
 import { openWordMenu } from './wordMenu.ts';
-import { trackWordMenuOpen, trackWordSearch } from '@torahmap/shell/report.ts';
+import { trackWordMenuOpen, trackWordSearch } from '@torahmap/kit/data/report.ts';
 import { searchTool, searchForMeaning, canAddTerm, type SearchSettings } from './index.ts';
 
 /** What the word menu reads and changes. */

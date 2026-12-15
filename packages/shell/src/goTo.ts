@@ -2,9 +2,9 @@
 // place it names, quoting its first square, and examples to try.
 
 import { escapeHtml } from '@torahmap/utils';
-import type { GoTo, Reference } from './app/text.ts';
+import type { GoTo, Reference } from '@torahmap/kit/contracts/text.ts';
 import { GO_TO_BOX_ID } from './goToBox.ts';
-import { CONTROL } from './controls.ts';
+import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { panelHtml } from './panel.ts';
 import './styles/go-to.css';
 

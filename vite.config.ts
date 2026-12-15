@@ -4,7 +4,7 @@ import { readFile } from 'fs/promises';
 import { resolve } from 'path';
 import { pathToFileURL } from 'url';
 import { storiesPlugin } from '@torahmap/stories/vite-plugin';
-import { fillPage } from '@torahmap/shell/app/page.ts';
+import { fillPage } from '@torahmap/kit/contracts/page.ts';
 import { TALMUD_PATH } from '@torahmap/talmud/page.ts';
 import { EUAIACT_PATH } from '@torahmap/euaiact/page.ts';
 import { IEEEVIS_PATH } from '@torahmap/ieeevis/page.ts';
