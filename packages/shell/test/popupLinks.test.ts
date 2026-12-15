@@ -2,12 +2,8 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { MapItem } from '@torahmap/engine';
-import {
-  getSidebarElements,
-  setWordClickHandler,
-  updateSidebar,
-  type PopupText,
-} from '../src/sidebar.ts';
+import { getSidebarElements, setWordClickHandler, updateSidebar } from '../src/sidebar.ts';
+import type { PopupText } from '../src/popupText.ts';
 import type { Overlay, ToolOnMap } from '../src/overlays/types.ts';
 
 const item: MapItem = { id: 'a', x: 0, y: 0, size: 1 };

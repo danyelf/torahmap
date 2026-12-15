@@ -17,7 +17,7 @@ import type { Loaded } from '../dataFiles.ts';
 import type { Overlay, SettingsUpdate, ToolOnMap } from '../overlays/types.ts';
 import type { SearchTool } from './search.ts';
 import type { ResolvedStoryStop } from '../scrollytelling/types.ts';
-import type { PopupText } from '../sidebar.ts';
+import type { PopupText } from '../popupText.ts';
 import type { TextLanguage } from '../language.ts';
 
 /** What a text's site calls itself and its links. */
