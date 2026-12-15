@@ -290,11 +290,11 @@ export const tropOverlay: Overlay<TanakhIdentity, TropSettings, TropData> = {
   pictureFor({ items, settings, data }) {
     const derived = derivationFor(data, settings);
     const counts = items.map((item) => (derived ? countAt(item, derived) : 0));
-    const reach = (least = Infinity) => counts.map((count) => count >= least);
+    const reach = (least: number) => counts.map((count) => count >= least);
     return {
       colors: items.map((item) => tropColorAt(item, derived)),
-      standout: reach(derived?.glowFrom),
-      halo: reach(derived?.haloFrom),
+      standout: reach(derived?.glowFrom ?? Infinity),
+      halo: reach(derived?.haloFrom ?? Infinity),
     };
   },
 

@@ -138,7 +138,7 @@ interface OverlayMembers<T, S, D> {
   destroy?(): void;
 
   // What the overlay draws, one entry per item in each list, as the map and the story's blend
-  // ask for it. `colors`: null renders default gray; Color[] splits the square corner to corner,
+  // ask for it. `colors`: a Color[] splits the square corner to corner,
   // one band per color. `standout`: the items that stand out, as a search match does, drawn over
   // the rest and never too small to see; for an overlay that can light only a few squares.
   // `halo`: the standouts that also keep a faint halo when zoomed in, where a standout is

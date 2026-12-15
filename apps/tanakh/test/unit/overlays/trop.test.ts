@@ -388,14 +388,14 @@ describe('Trop Overlay', () => {
       const host = makeHost();
       selectFirstMark(host);
 
-      const fromColorsFor = tropOverlay.pictureFor({
+      const inBatch = tropOverlay.pictureFor({
         items: testVerses,
         settings: host.settings,
         data: host.data,
         focus: { hovered: null, pinned: null },
       }).colors;
       const alone = testVerses.map((v) => host.getItemColor(v));
-      expect(fromColorsFor).toEqual(alone);
+      expect(inBatch).toEqual(alone);
     });
 
     it('pictureFor does not read or write the settings a host holds', () => {

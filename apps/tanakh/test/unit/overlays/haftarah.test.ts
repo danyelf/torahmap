@@ -740,7 +740,7 @@ describe('Haftarah Overlay', () => {
         settings: haftarahOverlay.fromUrl({ custom: 'ashkenazi' }),
         data: DATA,
         focus: { hovered: null, pinned: null },
-      }).colors;
+      });
 
       expect(haftarahOverlay.toUrl()).toEqual({ custom: 'sephardi' });
     });
