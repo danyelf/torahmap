@@ -14,7 +14,7 @@ import { referencesOverlay } from '@torahmap/tanakh/overlays/references.ts';
 import { settingsFromLink } from '../packages/shell/src/overlays/settings.ts';
 import type { ResolvedStoryStop } from '../packages/shell/src/scrollytelling/types.ts';
 import type { TanakhLayout } from '@torahmap/tanakh/types.ts';
-import type { ColorArgs, Overlay, UrlParamValues } from '../packages/shell/src/overlays/types.ts';
+import type { PictureArgs, Overlay, UrlParamValues } from '../packages/shell/src/overlays/types.ts';
 import type { TanakhOverlay } from '@torahmap/tanakh/overlays/index.ts';
 import {
   SAMPLE_COMMENTARY_COUNTS,
@@ -43,8 +43,8 @@ beforeEach(() => {
 const multiColorOverlay: TanakhOverlay = {
   id: 'test-multi-color',
   name: 'Test Multi-color',
-  colorsFor: ({ items }) =>
-    items.map((verse) => {
+  pictureFor: ({ items }) => ({
+    colors: items.map((verse) => {
       if (verse.verse === 1) {
         // Multi-color: red + blue
         return [
@@ -54,6 +54,7 @@ const multiColorOverlay: TanakhOverlay = {
       }
       return [0.5, 0.5, 0.5] as [number, number, number];
     }),
+  }),
 };
 
 describe('computeBlendedColors multi-color preservation', () => {
@@ -178,9 +179,9 @@ describe('story stop settings reach the overlay', () => {
     urlParams: [{ key: 'state', kind: 'token', allowed: ['on', 'off'] }],
     settingsFromUrl: (params) => params,
     settingsToUrl: () => ({}),
-    colorsFor({ items, settings }: ColorArgs<TanakhLayout, UrlParamValues>) {
+    pictureFor({ items, settings }: PictureArgs<TanakhLayout, UrlParamValues>) {
       received = { ...settings };
-      return items.map(() => [0.5, 0.5, 0.5] as [number, number, number]);
+      return { colors: items.map(() => [0.5, 0.5, 0.5] as [number, number, number]) };
     },
   };
 
@@ -227,9 +228,9 @@ describe('story stop settings reach the overlay', () => {
       urlParams: [{ key: 'state', kind: 'token', allowed: ['on', 'off'] }],
       settingsFromUrl: (params) => ({ on: params.state === 'on' }),
       settingsToUrl: () => ({}),
-      colorsFor({ items, settings }) {
+      pictureFor({ items, settings }) {
         handed = settings;
-        return items.map(() => [0.5, 0.5, 0.5] as [number, number, number]);
+        return { colors: items.map(() => [0.5, 0.5, 0.5] as [number, number, number]) };
       },
     };
     registerOverlay(typedOverlay);
@@ -253,14 +254,14 @@ describe('the blender evaluates without disturbing the overlay', () => {
     // it painting the held one differently.
     const held = settingsFromLink(referencesOverlay, { category: 'Midrash' });
     const verse = verses[0];
-    const before = referencesOverlay.colorsFor({
+    const before = referencesOverlay.pictureFor({
       items: [verse],
       settings: held,
       data: {
         counts: SAMPLE_COMMENTARY_COUNTS,
       },
       focus: { hovered: null, pinned: null },
-    })[0];
+    }).colors[0];
 
     const fromStop: ResolvedStoryStop = {
       id: 'a',
@@ -290,30 +291,30 @@ describe('the blender evaluates without disturbing the overlay', () => {
     );
 
     expect(
-      referencesOverlay.colorsFor({
+      referencesOverlay.pictureFor({
         items: [verse],
         settings: held,
         data: {
           counts: SAMPLE_COMMENTARY_COUNTS,
         },
         focus: { hovered: null, pinned: null },
-      })[0],
+      }).colors[0],
     ).toEqual(before);
   });
 });
 
 describe('the blender memoizes colors by settings', () => {
-  it('calls colorsFor once per distinct settings across repeated blends, not once per call', () => {
-    const colorsForSpy = vi.fn(({ items }: { items: TanakhLayout[] }) =>
-      items.map(() => [0.2, 0.2, 0.2] as [number, number, number]),
-    );
+  it('calls pictureFor once per distinct settings across repeated blends, not once per call', () => {
+    const pictureForSpy = vi.fn(({ items }: { items: TanakhLayout[] }) => ({
+      colors: items.map(() => [0.2, 0.2, 0.2] as [number, number, number]),
+    }));
     const memoOverlay: TanakhOverlay = {
       id: 'test-memo',
       name: 'Test Memo',
       urlParams: [{ key: 'state', kind: 'token' }],
       settingsFromUrl: (params) => params,
       settingsToUrl: () => ({}),
-      colorsFor: colorsForSpy,
+      pictureFor: pictureForSpy,
     };
     registerOverlay(memoOverlay);
 
@@ -340,30 +341,30 @@ describe('the blender memoizes colors by settings', () => {
 
     // Two distinct settings (state 'a' and 'b') across two blends: once each,
     // not once per call — the second blend shares both cache entries.
-    expect(colorsForSpy).toHaveBeenCalledTimes(2);
+    expect(pictureForSpy).toHaveBeenCalledTimes(2);
   });
 });
 
 describe('the blender only skips the memo for a hover-responsive overlay', () => {
   it('recomputes a hover-responsive overlay every call, but memoizes one that never reads hover', () => {
-    const hoverColorsFor = vi.fn(({ items }: { items: TanakhLayout[] }) =>
-      items.map(() => [0.3, 0.3, 0.3] as [number, number, number]),
-    );
+    const hoverPictureFor = vi.fn(({ items }: { items: TanakhLayout[] }) => ({
+      colors: items.map(() => [0.3, 0.3, 0.3] as [number, number, number]),
+    }));
     const hoverOverlay: TanakhOverlay = {
       id: 'test-hover',
       name: 'Test Hover',
-      colorsFor: hoverColorsFor,
-      hoverChangesColors: () => false,
+      pictureFor: hoverPictureFor,
+      hoverChangesPicture: () => false,
     };
     registerOverlay(hoverOverlay);
 
-    const noHoverColorsFor = vi.fn(({ items }: { items: TanakhLayout[] }) =>
-      items.map(() => [0.4, 0.4, 0.4] as [number, number, number]),
-    );
+    const noHoverPictureFor = vi.fn(({ items }: { items: TanakhLayout[] }) => ({
+      colors: items.map(() => [0.4, 0.4, 0.4] as [number, number, number]),
+    }));
     const noHoverOverlay: TanakhOverlay = {
       id: 'test-no-hover',
       name: 'Test No Hover',
-      colorsFor: noHoverColorsFor,
+      pictureFor: noHoverPictureFor,
     };
     registerOverlay(noHoverOverlay);
 
@@ -426,12 +427,12 @@ describe('the blender only skips the memo for a hover-responsive overlay', () =>
       textTools,
     );
 
-    // Declares hoverChangesColors: its colors could depend on which verse is
+    // Declares hoverChangesPicture: its colors could depend on which verse is
     // hovered, so every call with a hovered verse is evaluated fresh.
-    expect(hoverColorsFor).toHaveBeenCalledTimes(2);
-    // Doesn't declare hoverChangesColors: hover isn't part of its cache key, so
+    expect(hoverPictureFor).toHaveBeenCalledTimes(2);
+    // Doesn't declare hoverChangesPicture: hover isn't part of its cache key, so
     // the second call (same settings) hits the entry the first call made.
-    expect(noHoverColorsFor).toHaveBeenCalledTimes(1);
+    expect(noHoverPictureFor).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -457,7 +458,7 @@ describe('a stop whose overlay data is missing', () => {
     id: 'test-late-data',
     name: 'Late',
     data: { marks: 'late.json' },
-    colorsFor: ({ items }) => items.map(() => RED),
+    pictureFor: ({ items }) => ({ colors: items.map(() => RED) }),
   });
   const stop: ResolvedStoryStop = {
     id: 'late',

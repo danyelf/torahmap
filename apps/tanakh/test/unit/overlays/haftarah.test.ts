@@ -4,7 +4,9 @@ import { haftarahOverlay as overlay } from '../../../src/overlays/haftarah';
 import { hostOverlay } from '../../helpers/overlayHost';
 import { createVerse, SAMPLE_HAFTARAH_MAPPINGS, SAMPLE_STRUCTURE } from '../../helpers/fixtures';
 import { assertValidColor } from '../../helpers/assertions';
-import { overlayColorsFor } from '@torahmap/shell/itemColoring.ts';
+import { toolsPicture } from '@torahmap/shell/itemColoring.ts';
+import { getDefaultColor } from '../../../src/baseColor';
+import type { TanakhLayout } from '../../../src/types';
 import type { HaftarahData } from '../../../src/overlays/haftarah/readings';
 import { DIMMED_GRAY } from '@torahmap/shell/constants.ts';
 
@@ -369,12 +371,12 @@ describe('Haftarah Overlay', () => {
       );
 
       const color = (v: typeof genesis, hovered: typeof genesis | null, preview: string | null) =>
-        haftarahOverlay.overlay.colorsFor({
+        haftarahOverlay.overlay.pictureFor({
           items: [v],
           settings: { ...haftarahOverlay.settings, preview },
           data: haftarahOverlay.data,
           focus: { hovered, pinned: null },
-        })[0] as Color;
+        }).colors[0] as Color;
       const lit = (
         target: typeof genesis,
         hovered: typeof genesis | null,
@@ -402,7 +404,7 @@ describe('Haftarah Overlay', () => {
 
     it('leaves the map hover out of the colors while a reading is previewed', () => {
       preview(BERESHIT);
-      expect(haftarahOverlay.hoverChangesColors(null, noach)).toBe(false);
+      expect(haftarahOverlay.hoverChangesPicture(null, noach)).toBe(false);
     });
   });
 
@@ -418,12 +420,12 @@ describe('Haftarah Overlay', () => {
     const brightness = (v: typeof genesis) => sum(haftarahOverlay.getItemColor(v) as Color);
     const brightnessUnder = (v: typeof genesis, hovered: typeof genesis | null) =>
       sum(
-        haftarahOverlay.overlay.colorsFor!({
+        haftarahOverlay.overlay.pictureFor({
           items: [v],
           settings: haftarahOverlay.settings,
           data: DATA,
           focus: { hovered, pinned: null },
-        })[0] as Color,
+        }).colors[0] as Color,
       );
 
     it('reads a name with spaces and punctuation, and writes it into a link that restores it', () => {
@@ -481,12 +483,12 @@ describe('Haftarah Overlay', () => {
     it('keeps a chosen reading lit over a pinned verse of another, until the pin is the only choice', () => {
       const under = (v: typeof genesis, pinned: typeof genesis | null) =>
         sum(
-          haftarahOverlay.overlay.colorsFor!({
+          haftarahOverlay.overlay.pictureFor({
             items: [v],
             settings: haftarahOverlay.settings,
             data: DATA,
             focus: { hovered: null, pinned: pinned },
-          })[0] as Color,
+          }).colors[0] as Color,
         );
       haftarahOverlay.restore({ reading: 'Bereshit' });
       expect(under(genesis, noach)).toBeGreaterThan(under(noach, noach));
@@ -496,16 +498,16 @@ describe('Haftarah Overlay', () => {
 
     it('answers a pin move only while no reading is lit', () => {
       expect(
-        haftarahOverlay.overlay.pinChangesColors!(null, noach, haftarahOverlay.settings, DATA),
+        haftarahOverlay.overlay.pinChangesPicture!(null, noach, haftarahOverlay.settings, DATA),
       ).toBe(true);
       haftarahOverlay.restore({ reading: 'Bereshit' });
       expect(
-        haftarahOverlay.overlay.pinChangesColors!(null, noach, haftarahOverlay.settings, DATA),
+        haftarahOverlay.overlay.pinChangesPicture!(null, noach, haftarahOverlay.settings, DATA),
       ).toBe(false);
       // A name no reading has lights nothing, so the pin shows.
       haftarahOverlay.restore({ reading: 'Nonesuch' });
       expect(
-        haftarahOverlay.overlay.pinChangesColors!(null, noach, haftarahOverlay.settings, DATA),
+        haftarahOverlay.overlay.pinChangesPicture!(null, noach, haftarahOverlay.settings, DATA),
       ).toBe(true);
     });
 
@@ -692,27 +694,27 @@ describe('Haftarah Overlay', () => {
     });
   });
 
-  describe('which hover moves change the colors (hoverChangesColors)', () => {
+  describe('which hover moves change the colors (hoverChangesPicture)', () => {
     const torahVerse = createVerse({ book: 'Genesis', chapter: 1, verse: 1 });
     const psalmsVerse = createVerse({ book: 'Psalms', chapter: 1, verse: 1 });
     const ruthVerse = createVerse({ book: 'Ruth', chapter: 1, verse: 1 });
 
     it('is true from no hover onto a verse of a reading, and back', () => {
-      expect(haftarahOverlay.hoverChangesColors(null, torahVerse)).toBe(true);
-      expect(haftarahOverlay.hoverChangesColors(torahVerse, null)).toBe(true);
+      expect(haftarahOverlay.hoverChangesPicture(null, torahVerse)).toBe(true);
+      expect(haftarahOverlay.hoverChangesPicture(torahVerse, null)).toBe(true);
     });
 
     it('is true from a verse of a reading onto one outside every reading', () => {
-      expect(haftarahOverlay.hoverChangesColors(torahVerse, psalmsVerse)).toBe(true);
+      expect(haftarahOverlay.hoverChangesPicture(torahVerse, psalmsVerse)).toBe(true);
     });
 
     it('is false between verses outside every reading, or off the map', () => {
-      expect(haftarahOverlay.hoverChangesColors(psalmsVerse, ruthVerse)).toBe(false);
-      expect(haftarahOverlay.hoverChangesColors(psalmsVerse, null)).toBe(false);
+      expect(haftarahOverlay.hoverChangesPicture(psalmsVerse, ruthVerse)).toBe(false);
+      expect(haftarahOverlay.hoverChangesPicture(psalmsVerse, null)).toBe(false);
     });
 
     it('is false when the hovered verse stays the same', () => {
-      expect(haftarahOverlay.hoverChangesColors(torahVerse, torahVerse)).toBe(false);
+      expect(haftarahOverlay.hoverChangesPicture(torahVerse, torahVerse)).toBe(false);
     });
 
     it('judges relevance against the settings it is handed, not a stale custom', () => {
@@ -721,19 +723,19 @@ describe('Haftarah Overlay', () => {
       const sephardiOnly = createVerse({ book: 'Isaiah', chapter: 43, verse: 5 });
 
       haftarahOverlay.restore({ custom: 'sephardi' });
-      expect(haftarahOverlay.hoverChangesColors(null, sephardiOnly)).toBe(true);
+      expect(haftarahOverlay.hoverChangesPicture(null, sephardiOnly)).toBe(true);
 
       haftarahOverlay.restore({ custom: 'ashkenazi' });
-      expect(haftarahOverlay.hoverChangesColors(null, sephardiOnly)).toBe(false);
+      expect(haftarahOverlay.hoverChangesPicture(null, sephardiOnly)).toBe(false);
     });
   });
 
-  describe('colorsFor', () => {
+  describe('pictureFor', () => {
     it('answers for a custom it is handed without changing its own', () => {
       haftarahOverlay.restore({ custom: 'sephardi' });
 
       const items = [createVerse({ book: 'Genesis', chapter: 1, verse: 1 })];
-      haftarahOverlay.overlay.colorsFor!({
+      haftarahOverlay.overlay.pictureFor({
         items,
         settings: haftarahOverlay.fromUrl({ custom: 'ashkenazi' }),
         data: DATA,
@@ -751,18 +753,18 @@ describe('Haftarah Overlay', () => {
       const items = [torah, itsHaftarah, otherParsha, noReading];
       const settings = haftarahOverlay.fromUrl({ custom: 'ashkenazi' });
 
-      const cold = haftarahOverlay.overlay.colorsFor!({
+      const cold = haftarahOverlay.overlay.pictureFor({
         items,
         settings,
         data: DATA,
         focus: { hovered: null, pinned: null },
-      }) as (Color | null)[];
-      const hot = haftarahOverlay.overlay.colorsFor!({
+      }).colors as (Color | null)[];
+      const hot = haftarahOverlay.overlay.pictureFor({
         items,
         settings,
         data: DATA,
         focus: { hovered: torah, pinned: null },
-      }) as Color[];
+      }).colors as Color[];
 
       for (const i of [0, 1]) {
         hot[i].forEach((channel, c) => expect(channel).toBeGreaterThanOrEqual(cold[i]![c]));
@@ -788,29 +790,24 @@ describe('Haftarah Overlay', () => {
       ];
       const settings = haftarahOverlay.settings;
 
-      const settled = overlayColorsFor(haftarahOverlay.overlay, {
-        items: verses,
-        settings,
-        data: DATA,
-        focus: { hovered: verses[0], pinned: null },
-      });
+      const settledFor = (hovered: TanakhLayout | null) =>
+        toolsPicture(
+          { overlay: { tool: haftarahOverlay.overlay, settings, data: DATA }, search: null },
+          verses,
+          { hovered, pinned: null },
+          getDefaultColor,
+        ).colors;
+      const settled = settledFor(verses[0]);
 
       expect(settled).toEqual(
-        haftarahOverlay.overlay.colorsFor!({
+        haftarahOverlay.overlay.pictureFor({
           items: verses,
           settings,
           data: DATA,
           focus: { hovered: verses[0], pinned: null },
-        }),
+        }).colors,
       );
-      expect(settled).not.toEqual(
-        overlayColorsFor(haftarahOverlay.overlay, {
-          items: verses,
-          settings,
-          data: DATA,
-          focus: { hovered: null, pinned: null },
-        }),
-      );
+      expect(settled).not.toEqual(settledFor(null));
     });
 
     it('treats a hovered verse outside every reading the same as no hover', () => {
@@ -818,18 +815,18 @@ describe('Haftarah Overlay', () => {
       const outsideEveryReading = createVerse({ book: 'Psalms', chapter: 1, verse: 1 });
       const settings = haftarahOverlay.fromUrl({ custom: 'ashkenazi' });
 
-      const noHover = haftarahOverlay.overlay.colorsFor!({
+      const noHover = haftarahOverlay.overlay.pictureFor({
         items,
         settings,
         data: DATA,
         focus: { hovered: null, pinned: null },
-      });
-      const irrelevantHover = haftarahOverlay.overlay.colorsFor!({
+      }).colors;
+      const irrelevantHover = haftarahOverlay.overlay.pictureFor({
         items,
         settings,
         data: DATA,
         focus: { hovered: outsideEveryReading, pinned: null },
-      });
+      }).colors;
 
       expect(irrelevantHover).toEqual(noHover);
     });

@@ -34,10 +34,10 @@ export interface OverlayHost<S, D> {
   /** Called after every change the controls or `change` make. Restoring is not a change. */
   onChange(listener: () => void): void;
   toUrl(): Record<string, string>;
-  /** The color of one verse, as `colorsFor` gives it with nothing hovered. */
-  getItemColor(verse: TanakhLayout): ReturnType<TanakhOverlay['colorsFor']>[number];
-  /** Returns false when the overlay declares no hoverChangesColors of its own. */
-  hoverChangesColors(before: TanakhLayout | null, after: TanakhLayout | null): boolean;
+  /** The color of one verse, as `pictureFor` gives it with nothing hovered. */
+  getItemColor(verse: TanakhLayout): ReturnType<TanakhOverlay['pictureFor']>['colors'][number];
+  /** Returns false when the overlay declares no hoverChangesPicture of its own. */
+  hoverChangesPicture(before: TanakhLayout | null, after: TanakhLayout | null): boolean;
   getHoverInfo(verse: TanakhLayout): string | null;
   highlightItemText(verse: TanakhLayout, text: string, language: TextLanguage): DocumentFragment;
   renderLegend(container: HTMLElement): void;
@@ -103,15 +103,15 @@ export function hostOverlay<S, D>(
       return settingsToLink(overlay, settings);
     },
     getItemColor(verse) {
-      return overlay.colorsFor({
+      return overlay.pictureFor({
         items: [verse],
         settings,
         data: held,
         focus: { hovered: null, pinned: null },
-      })[0];
+      }).colors[0];
     },
-    hoverChangesColors(before, after) {
-      return overlay.hoverChangesColors?.(before, after, settings, held) ?? false;
+    hoverChangesPicture(before, after) {
+      return overlay.hoverChangesPicture?.(before, after, settings, held) ?? false;
     },
     getHoverInfo(verse) {
       return overlay.getHoverInfo?.(verse, settings, held) ?? null;

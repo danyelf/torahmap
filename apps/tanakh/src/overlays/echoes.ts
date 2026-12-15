@@ -88,16 +88,6 @@ function focusedVerse(
   return withEchoes(data, settings, pinned) ?? withEchoes(data, settings, hovered);
 }
 
-function focusEchoes(
-  data: EchoesData,
-  settings: EchoesSettings,
-  hovered: TanakhLayout | null,
-  pinned: TanakhLayout | null,
-): Echoes | null {
-  const verse = focusedVerse(data, settings, hovered, pinned);
-  return verse && echoesOf(data, settings, verse);
-}
-
 // While a verse is focused, the others go this far toward a dark blue-gray.
 const OUT_OF_FOCUS: Color = [0.2, 0.24, 0.34];
 const OUT_OF_FOCUS_SHARE = 0.6;
@@ -116,38 +106,6 @@ const FOCUSED_VERSE: Color = [0.85, 0.85, 0.85];
 const LIT_SHARE = 0.35;
 
 const lit = (color: Color): Color => color.map((c) => c + (1 - c) * LIT_SHARE) as Color;
-
-/**
- * A verse with echoes wears the color of its farthest one; one without keeps the plain gray. With
- * a verse focused, it is pale gray, its echoes are lit and every other verse goes out of focus;
- * while it is compared with one echo, only that one is lit.
- */
-function echoColors(
-  items: TanakhLayout[],
-  data: EchoesData,
-  settings: EchoesSettings,
-  focus: Focus<TanakhIdentity>,
-): Color[] {
-  const { places, positions } = readingOrder();
-  const farthestEcho = (id: string): Color | null => {
-    const position = positions.get(id)!;
-    const echoes = echoesAt(data.echoes, position, settings.words);
-    if (echoes.length === 0) return null;
-    const from = places[position];
-    const farthest = Math.max(...echoes.map(([other]) => distanceStep(from, places[other])));
-    return DISTANCE_STEPS[farthest].color;
-  };
-  const focused = focusedVerse(data, settings, focus.hovered, focus.pinned);
-  const matches = focused && echoesOf(data, settings, focused)!.matches;
-  return items.map(({ id }, i) => {
-    if (id === focused?.id) return FOCUSED_VERSE;
-    const color = farthestEcho(id);
-    if (!color) return brighten(getDefaultColor(i), PLAIN_BRIGHTNESS);
-    if (!matches) return color;
-    if (!matches.has(id)) return outOfFocus(color);
-    return !focus.compared || id === focus.compared.id ? lit(color) : color;
-  });
-}
 
 // How far a pointer reaches toward an echo, in map units (a cell is SQUARE_SIZE): farther toward another
 // section of the Tanakh.
@@ -235,18 +193,6 @@ function grownEchoPointers(
   });
 }
 
-/** Which of `items` are the focused verse or its echoes. */
-function matched(
-  items: TanakhLayout[],
-  data: EchoesData,
-  settings: EchoesSettings,
-  hovered: TanakhLayout | null | undefined,
-  pinned: TanakhLayout | null | undefined,
-): boolean[] {
-  const matches = focusEchoes(data, settings, hovered ?? null, pinned ?? null)?.matches;
-  return items.map((item) => !!matches?.has(item.id));
-}
-
 export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> = {
   ...ECHOES,
   data: {
@@ -279,8 +225,32 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     container.querySelector('input')!.value = String(settings.words);
   },
 
-  colorsFor({ items, settings, data, focus }) {
-    return echoColors(items, data, settings, focus);
+  // A verse with echoes wears the color of its farthest one; one without keeps the plain gray. With
+  // a verse focused, it is pale gray, its echoes are lit and every other verse goes out of focus;
+  // while it is compared with one echo, only that one is lit.
+  // The matches stay visible zoomed out, as search matches do, and ring when zoomed in.
+  pictureFor({ items, settings, data, focus }) {
+    const { places, positions } = readingOrder();
+    const farthestEcho = (id: string): Color | null => {
+      const position = positions.get(id)!;
+      const echoes = echoesAt(data.echoes, position, settings.words);
+      if (echoes.length === 0) return null;
+      const from = places[position];
+      const farthest = Math.max(...echoes.map(([other]) => distanceStep(from, places[other])));
+      return DISTANCE_STEPS[farthest].color;
+    };
+    const focused = focusedVerse(data, settings, focus.hovered, focus.pinned);
+    const matches = focused && echoesOf(data, settings, focused)!.matches;
+    const colors = items.map(({ id }, i) => {
+      if (id === focused?.id) return FOCUSED_VERSE;
+      const color = farthestEcho(id);
+      if (!color) return brighten(getDefaultColor(i), PLAIN_BRIGHTNESS);
+      if (!matches) return color;
+      if (!matches.has(id)) return outOfFocus(color);
+      return !focus.compared || id === focus.compared.id ? lit(color) : color;
+    });
+    const standout = items.map(({ id }) => !!matches?.has(id));
+    return { colors, standout, halo: standout };
   },
 
   pointersFor({ items, settings, data }) {
@@ -289,15 +259,6 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
 
   grownPointersFor({ items, settings, data, focus }) {
     return grownEchoPointers(items, data, settings, focus);
-  },
-
-  // The matches stay visible zoomed out, as search matches do, and ring when zoomed in.
-  standoutsFor({ items, settings, data, focus }) {
-    return matched(items, data, settings, focus.hovered, focus.pinned);
-  },
-
-  halosFor({ items, settings, data, focus }) {
-    return matched(items, data, settings, focus.hovered, focus.pinned);
   },
 
   renderFocus(container, hovered, pinned, settings, data, travelTo, compare) {
@@ -353,8 +314,8 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     }
   },
 
-  hoverChangesColors: echoesDiffer,
-  pinChangesColors: echoesDiffer,
+  hoverChangesPicture: echoesDiffer,
+  pinChangesPicture: echoesDiffer,
 
   renderLegend(container, _settings, data) {
     if (!data) {

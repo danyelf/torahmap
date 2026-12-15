@@ -84,12 +84,12 @@ describe('what each paper cites', () => {
 
 describe('the cited people overlay', () => {
   const colors = (picked: string[], ...squares: PieceItem[]) =>
-    citedPeopleOverlay.colorsFor({
+    citedPeopleOverlay.pictureFor({
       items: squares as never,
       settings: { picked },
       data,
       focus: { hovered: null, pinned: null },
-    });
+    }).colors;
 
   it('lights the squares that hold a person’s works and dims the rest of the paper', () => {
     const [holds, otherPiece, otherPaper] = colors(
@@ -105,12 +105,12 @@ describe('the cited people overlay', () => {
 
   it('stands out only those squares', () => {
     expect(
-      citedPeopleOverlay.standoutsFor!({
+      citedPeopleOverlay.pictureFor({
         items: [square(1, 1), square(1, 2), square(1, 0)] as never,
         settings: { picked: ['Jeffrey Heer'] },
         data,
         focus: { hovered: null, pinned: null },
-      }),
+      }).standout!,
     ).toEqual([true, true, false]);
   });
 
@@ -124,12 +124,12 @@ describe('the cited people overlay', () => {
 
 describe('the cited works overlay', () => {
   it('lights the squares that hold a work, picked by its id', () => {
-    const [holds, other] = citedWorksOverlay.colorsFor({
+    const [holds, other] = citedWorksOverlay.pictureFor({
       items: [square(2, 1), square(3, 1)] as never,
       settings: { picked: [workId(0)] },
       data,
       focus: { hovered: null, pinned: null },
-    });
+    }).colors;
     expect(holds).toEqual(pickColors([0])[0]);
     expect(other).not.toEqual(holds);
   });
@@ -250,14 +250,28 @@ describe('the citations overlay', () => {
   it('colors the papers by the list the toggle shows', () => {
     const settings = link({ people: 'Tamara Munzner', works: workId(0) });
     const color = (view: 'people' | 'works') =>
-      citationsOverlay.colorsFor({
+      citationsOverlay.pictureFor({
         items: [square(2)] as never,
         settings: { ...settings, view },
         data,
         focus: { hovered: null, pinned: null },
-      })[0];
+      }).colors[0];
     expect(color('works')).toEqual(pickColors([0])[0]);
     expect(color('people')).not.toEqual(color('works'));
+  });
+
+  it('draws everything the list it shows draws', () => {
+    const settings = link({ people: 'Jeffrey Heer' });
+    const args = {
+      items: [square(1, 1), square(1, 2), square(1, 0)] as never,
+      data,
+      focus: { hovered: null, pinned: null },
+    };
+    const picture = citationsOverlay.pictureFor({ ...args, settings });
+    expect(picture).toEqual(
+      citedPeopleOverlay.pictureFor({ ...args, settings: settings.lists.people }),
+    );
+    expect(picture.standout).toContain(true);
   });
 
   it('switches list when its toggle is clicked, leaving both lists’ picks', () => {

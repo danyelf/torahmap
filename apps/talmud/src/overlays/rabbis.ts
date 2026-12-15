@@ -88,28 +88,6 @@ export function rabbisOverlay(
 ): Overlay<TalmudLayoutItem, PickSettings, RabbiData> {
   const unlit = (item: TalmudLayoutItem): Color => fadeTo(base(item), RABBIS_UNLIT_KEEPS);
 
-  /** The colors to draw a passage in: one when one picked rabbi is named there, else a split. */
-  function colorsOf(
-    items: readonly TalmudLayoutItem[],
-    settings: PickSettings,
-    data: RabbiData,
-  ): (Color | Color[])[] {
-    const places = pickedPlaces(settings, data);
-    if (!places.length) return items.map(base);
-    const colors = pickedColors(settings, data);
-    return items.map((item) => {
-      const dim = unlit(item);
-      const named = namedIn(data, item.id, places);
-      const drawn = places.flatMap((place, i) => {
-        const how = named.get(place);
-        if (!how) return [];
-        return [how === 'sure' ? colors[i] : faded(colors[i])];
-      });
-      if (!drawn.length) return dim;
-      return drawn.length === 1 ? drawn[0] : drawn;
-    });
-  }
-
   /** A rabbi as every list of rabbis shows him: his names on one line, his generation and years under it. */
   const rabbiLine = (rabbi: Rabbi, dating: TalmudDating): HTMLElement => {
     const line = document.createElement('span');
@@ -310,10 +288,25 @@ export function rabbisOverlay(
     settingsToUrl: ({ picked }) =>
       Object.fromEntries(picked.length ? [['rabbis', picksToUrl(picked)]] : []),
 
-    colorsFor: ({ items, settings, data }) => colorsOf(items, settings, data),
-    standoutsFor({ items, settings, data }) {
+    // A passage takes one color when one picked rabbi is named there, else a split.
+    pictureFor({ items, settings, data }) {
       const places = pickedPlaces(settings, data);
-      return items.map((item) => namedIn(data, item.id, places).size > 0);
+      const namedAt = items.map((item) => namedIn(data, item.id, places));
+      const standout = namedAt.map((named) => named.size > 0);
+      if (!places.length) return { colors: items.map(base), standout };
+      const colors = pickedColors(settings, data);
+      const drawnColors = items.map((item, k) => {
+        const dim = unlit(item);
+        const named = namedAt[k];
+        const drawn = places.flatMap((place, i) => {
+          const how = named.get(place);
+          if (!how) return [];
+          return [how === 'sure' ? colors[i] : faded(colors[i])];
+        });
+        if (!drawn.length) return dim;
+        return drawn.length === 1 ? drawn[0] : drawn;
+      });
+      return { colors: drawnColors, standout };
     },
 
     renderControls(container, settings, onChange, data, travelTo) {

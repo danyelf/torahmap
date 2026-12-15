@@ -325,21 +325,21 @@ export const haftarahOverlay: Overlay<TanakhIdentity, HaftarahSettings, Haftarah
     },
   ],
 
-  hoverChangesColors(before, after, settings, data) {
+  hoverChangesPicture(before, after, settings, data) {
     if (settings.preview !== null) return false;
     return relevantId(before, settings, data) !== relevantId(after, settings, data);
   },
 
-  pinChangesColors(before, after, settings, data) {
+  pinChangesPicture(before, after, settings, data) {
     if (settings.preview !== null || litByName(data, settings.custom, settings.reading))
       return false;
     return relevantId(before, settings, data) !== relevantId(after, settings, data);
   },
 
-  colorsFor({ items, settings, data, focus }) {
+  pictureFor({ items, settings, data, focus }) {
     const derived = deriveHaftarah(data, settings.custom);
     const lit = litFor(data, settings, focus.hovered, focus.pinned);
-    return items.map((item) => colorAt(item, derived, lit));
+    return { colors: items.map((item) => colorAt(item, derived, lit)) };
   },
 
   renderControls(

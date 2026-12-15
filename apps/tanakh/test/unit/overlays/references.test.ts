@@ -960,29 +960,29 @@ describe('References overlay', () => {
     });
   });
 
-  describe('colorsFor', () => {
+  describe('pictureFor', () => {
     it('answers for settings it is handed without changing what it is showing', () => {
       referencesOverlay.restore({ category: 'Midrash' });
 
       const items = [createVerse({ book: 'Genesis', chapter: 1, verse: 1 })];
 
       // Asking about another category must not move the overlay off Midrash.
-      referencesOverlay.overlay.colorsFor!({
+      referencesOverlay.overlay.pictureFor({
         items,
         settings: referencesOverlay.fromUrl({ category: 'total' }),
         data: referencesOverlay.data,
         focus: { hovered: null, pinned: null },
-      });
+      }).colors;
       expect(referencesOverlay.toUrl()).toEqual({ category: 'Midrash' });
 
       // And asking about the category it is on must agree with what it paints.
       expect(
-        referencesOverlay.overlay.colorsFor!({
+        referencesOverlay.overlay.pictureFor({
           items,
           settings: referencesOverlay.fromUrl({ category: 'Midrash' }),
           data: referencesOverlay.data,
           focus: { hovered: null, pinned: null },
-        }),
+        }).colors,
       ).toEqual([referencesOverlay.getItemColor(items[0])]);
     });
   });

@@ -84,8 +84,8 @@ export const verseLengthOverlay: Overlay<TanakhIdentity, void, VerseLengthData> 
     wordCountsOf(data);
   },
 
-  colorsFor({ items, data }) {
-    return items.map((item) => verseColorAt(data, item));
+  pictureFor({ items, data }) {
+    return { colors: items.map((item) => verseColorAt(data, item)) };
   },
 
   renderLegend(container, _settings, data) {

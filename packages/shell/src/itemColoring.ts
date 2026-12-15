@@ -2,7 +2,7 @@
 
 import { type SpatialItem, type ItemColor, type Picture, sameItem } from '@torahmap/engine';
 import { type Color, brighten } from '@torahmap/utils';
-import type { ColorArgs, Focus, Overlay, ToolOnMap, Tools } from './overlays/types';
+import type { Focus, OverlayPicture, ToolOnMap, Tools } from './overlays/types';
 import type { ColorSource } from './scrollytelling/driver';
 import { SEARCH_NON_MATCH_DIM, DIMMED_GRAY } from './constants';
 
@@ -21,20 +21,20 @@ function brightenBands(color: ItemColor, factor: number): ItemColor {
  * search leads, 1 while the overlay leads; it does nothing with search alone.
  * With both on, a square neither colors dims from its `base` color. With
  * search alone, a square it does not find keeps `keepsBase` of its base
- * color, or goes gray without it. Every match stands out, so it shows at any
- * zoom, and so does every square `overlayStandout` marks; `overlayHalo` keeps a
- * faint glow on some of those at every zoom.
+ * color, or goes gray without it. Every match stands out, and so does every
+ * square the overlay's `standout` marks; the overlay's `halo` passes through.
  */
 export function combineLayers(
   count: number,
   search: readonly (ItemColor | null)[] | null,
-  overlay: readonly (ItemColor | null)[] | null,
+  overlayPicture: OverlayPicture | null,
   base: (index: number) => ItemColor,
   nonMatchDim: number = SEARCH_NON_MATCH_DIM,
   keepsBase?: number,
-  overlayStandout?: readonly boolean[] | null,
-  overlayHalo?: readonly boolean[] | null,
 ): Picture<ItemColor | null> {
+  const overlay = overlayPicture?.colors ?? null;
+  const overlayStandout = overlayPicture?.standout;
+  const overlayHalo = overlayPicture?.halo;
   const colors: (ItemColor | null)[] = new Array(count);
   const rings: (ItemColor | null)[] = new Array(count).fill(null);
   const standout: boolean[] | undefined = search || overlayStandout ? new Array(count) : undefined;
@@ -108,14 +108,6 @@ export function takePassageLook(
   return { ...picture, colors, rings, ...(uncolored && { uncolored }) };
 }
 
-/** A settled overlay's colors, one entry per item. */
-export function overlayColorsFor<T, S, D>(
-  overlay: Overlay<T, S, D> | null,
-  args: ColorArgs<T, S, D>,
-): (ItemColor | null)[] {
-  return overlay ? overlay.colorsFor(args) : args.items.map(() => null);
-}
-
 /** The map's colors for the tools a view shows. The color arguments pass through to combineLayers. */
 export function toolsPicture<T>(
   tools: Tools<T>,
@@ -125,18 +117,15 @@ export function toolsPicture<T>(
   nonMatchDim?: number,
   keepsBase?: number,
 ): Picture<ItemColor | null> {
-  const argsOf = ({ settings, data }: ToolOnMap<T>) => ({ items, settings, data, focus });
-  const colorsOf = (on: ToolOnMap<T> | null) => on && overlayColorsFor(on.tool, argsOf(on));
-  const { overlay } = tools;
+  const pictureOf = (on: ToolOnMap<T> | null) =>
+    on && on.tool.pictureFor({ items, settings: on.settings, data: on.data, focus });
   return combineLayers(
     items.length,
-    colorsOf(tools.search),
-    colorsOf(overlay),
+    pictureOf(tools.search)?.colors ?? null,
+    pictureOf(tools.overlay),
     base,
     nonMatchDim,
     keepsBase,
-    overlay && overlay.tool.standoutsFor?.(argsOf(overlay)),
-    overlay && overlay.tool.halosFor?.(argsOf(overlay)),
   );
 }
 
@@ -160,7 +149,7 @@ export function layerToRecompute<T>(
   const { tool, settings, data } = overlay;
   const stale =
     !sameItem(before.compared ?? null, after.compared ?? null) ||
-    (hoverMoved && tool.hoverChangesColors?.(before.hovered, after.hovered, settings, data)) ||
-    (pinMoved && tool.pinChangesColors?.(before.pinned, after.pinned, settings, data));
+    (hoverMoved && tool.hoverChangesPicture?.(before.hovered, after.hovered, settings, data)) ||
+    (pinMoved && tool.pinChangesPicture?.(before.pinned, after.pinned, settings, data));
   return stale ? 'overlay' : null;
 }

@@ -94,12 +94,12 @@ describe('Overlay Switching Integration', () => {
     overlay.renderLegend?.(mockLegendContainer, settingsIn(tools, overlay), data);
 
     // Apply colors
-    lastColors = overlay.colorsFor({
+    lastColors = overlay.pictureFor({
       items: verses,
       settings: settingsIn(tools, overlay),
       data,
       focus: { hovered: null, pinned: null },
-    });
+    }).colors;
 
     tools = withActive(tools, textTools, overlayId);
     currentData = data;
@@ -288,12 +288,12 @@ describe('Overlay Switching Integration', () => {
         (v) => v.book === 'Genesis' && v.chapter === 1 && v.verse === 1,
       );
       if (genesisVerse) {
-        const color = overlayOn()!.colorsFor({
+        const color = overlayOn()!.pictureFor({
           items: [genesisVerse],
           settings: settingsIn(tools, overlayOn()!),
           data: currentData,
           focus: { hovered: null, pinned: null },
-        })[0];
+        }).colors[0];
         expect(color).not.toBeNull();
       }
     });
@@ -389,7 +389,9 @@ describe('Overlay Switching Integration', () => {
       const overlayWithoutDestroy = testOverlay({
         id: 'test-overlay-2',
         name: 'Test Overlay 2',
-        colorsFor: ({ items }) => items.map(() => [0, 1, 0] as [number, number, number]),
+        pictureFor: ({ items }) => ({
+          colors: items.map(() => [0, 1, 0] as [number, number, number]),
+        }),
         // No destroy method
       });
 
@@ -403,7 +405,7 @@ describe('Overlay Switching Integration', () => {
   });
 
   it('only Haftarah and Echoes say their colors depend on the hovered verse', () => {
-    const hoverSensitive = getAllOverlays().filter((o) => o.hoverChangesColors);
+    const hoverSensitive = getAllOverlays().filter((o) => o.hoverChangesPicture);
     expect(hoverSensitive.map((o) => o.id)).toEqual(['haftarah', 'echoes']);
   });
 
@@ -472,18 +474,18 @@ describe('Overlay Switching Integration', () => {
       switchToOverlay('references');
 
       const verse = verses[0];
-      const color1 = overlayOn()!.colorsFor({
+      const color1 = overlayOn()!.pictureFor({
         items: [verse],
         settings: settingsIn(tools, overlayOn()!),
         data: currentData,
         focus: { hovered: null, pinned: null },
-      })[0];
-      const color2 = overlayOn()!.colorsFor({
+      }).colors[0];
+      const color2 = overlayOn()!.pictureFor({
         items: [verse],
         settings: settingsIn(tools, overlayOn()!),
         data: currentData,
         focus: { hovered: null, pinned: null },
-      })[0];
+      }).colors[0];
 
       // Same verse should return same color (reference equality not guaranteed, but values should match)
       expect(JSON.stringify(color1)).toBe(JSON.stringify(color2));
@@ -498,12 +500,12 @@ describe('Overlay Switching Integration', () => {
       };
 
       expect(() => {
-        overlay.colorsFor({
+        overlay.pictureFor({
           items: verses,
           settings: settingsIn(tools, overlay),
           data: malformed,
           focus: { hovered: null, pinned: null },
-        });
+        }).colors;
       }).not.toThrow();
     });
   });

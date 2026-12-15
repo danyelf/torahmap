@@ -45,12 +45,12 @@ const link: { open?: (id: string) => void } = {};
 const overlay = rabbisOverlay(base, link);
 const picking = (...picked: string[]): PickSettings => ({ picked });
 const colors = (settings: PickSettings, ...ids: string[]) =>
-  overlay.colorsFor({
+  overlay.pictureFor({
     items: ids.map(item),
     settings,
     data,
     focus: { hovered: null, pinned: null },
-  });
+  }).colors;
 const unlitColor = colors(picking('lakish'), 'A.2a.4')[0];
 
 describe('the rabbis overlay colors', () => {
@@ -87,12 +87,12 @@ describe('the rabbis overlay colors', () => {
   });
 
   it('marks lit passages to stand out', () => {
-    const lit = overlay.standoutsFor!({
+    const lit = overlay.pictureFor({
       items: ['A.2a.1', 'A.2a.3', 'A.2a.4'].map(item),
       settings: picking('lakish', 'gamliel-a'),
       data,
       focus: { hovered: null, pinned: null },
-    });
+    }).standout!;
     expect(lit).toEqual([true, true, false]);
   });
 
@@ -221,12 +221,12 @@ describe('the passage list', () => {
     const settings = picking('lakish');
     const lit = Object.keys(dating.segments).filter(
       (id) =>
-        overlay.standoutsFor!({
+        overlay.pictureFor({
           items: [item(id)],
           settings,
           data,
           focus: { hovered: null, pinned: null },
-        })[0],
+        }).standout![0],
     );
     expect(rows(settings)).toHaveLength(lit.length);
   });

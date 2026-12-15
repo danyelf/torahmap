@@ -1,5 +1,4 @@
-import type { GrownPointer, Pointer, SpatialItem } from '@torahmap/engine';
-import type { Color } from '@torahmap/utils';
+import type { GrownPointer, ItemColor, Picture, Pointer, SpatialItem } from '@torahmap/engine';
 import type { TextLanguage } from '../language.ts';
 import type { UrlParamSpec, UrlParamValues } from '@torahmap/link';
 import type { Credit } from '../credits.ts';
@@ -29,8 +28,11 @@ export interface PanelComparison<T> {
   hold(id: string): void;
 }
 
-/** What each of an overlay's color hooks is given. */
-export interface ColorArgs<T, S = unknown, D = unknown> {
+/** What an overlay draws: a null color is the square's base color. */
+export type OverlayPicture = Pick<Picture<ItemColor | null>, 'colors' | 'standout' | 'halo'>;
+
+/** What an overlay's picture and pointer hooks are given. */
+export interface PictureArgs<T, S = unknown, D = unknown> {
   items: SpatialItem<T>[];
   settings: S;
   data: D;
@@ -135,24 +137,16 @@ interface OverlayMembers<T, S, D> {
 
   destroy?(): void;
 
-  // One color per item, as the map and the story's blend ask for them: null
-  // renders default gray; Color[] splits the square corner to corner, one band
-  // per color. Only some overlays' colors depend on the focus, and each decides
+  // What the overlay draws, one entry per item in each list, as the map and the story's blend
+  // ask for it. `standout` and `halo` are for an overlay that lights only a few squares, as a
+  // search match is lit. Only some overlays' pictures depend on the focus, and each decides
   // whether the hovered or the pinned square wins.
-  colorsFor(args: ColorArgs<T, S, D>): (Color | Color[] | null)[];
-
-  // Which of the items stand out, as a search match does: drawn over the rest and
-  // never too small to see. For an overlay that can light only a few squares.
-  standoutsFor?(args: ColorArgs<T, S, D>): boolean[];
+  pictureFor(args: PictureArgs<T, S, D>): OverlayPicture;
 
   // Short tapered lines from squares toward other squares, drawn over the map, and which of them
   // grow to halfway for the focus: pointersFor's list is the same for the same settings and data.
-  pointersFor?(args: Omit<ColorArgs<T, S, D>, 'focus'>): Pointer[];
-  grownPointersFor?(args: ColorArgs<T, S, D>): GrownPointer[];
-
-  // Which of the standouts also keep a faint halo when zoomed in, where a
-  // standout is otherwise a plain square.
-  halosFor?(args: ColorArgs<T, S, D>): boolean[];
+  pointersFor?(args: Omit<PictureArgs<T, S, D>, 'focus'>): Pointer[];
+  grownPointersFor?(args: PictureArgs<T, S, D>): GrownPointer[];
 
   // The panel may be drawn without the overlay's data; then data is null.
   //
@@ -215,10 +209,10 @@ interface OverlayMembers<T, S, D> {
 
   getHoverInfo?(item: SpatialItem<T>, settings: S, data: D): string | null;
 
-  // Declaring this marks an overlay's colors as depending on the hovered square:
-  // the map recomputes them when it says so, and the story's blend does not
-  // memoize them. True when moving the hover from `before` to `after` changes them.
-  hoverChangesColors?(
+  // Declaring this marks an overlay's picture as depending on the hovered square:
+  // the map recomputes it when it says so, and the story's blend does not
+  // memoize it. True when moving the hover from `before` to `after` changes it.
+  hoverChangesPicture?(
     before: SpatialItem<T> | null,
     after: SpatialItem<T> | null,
     settings: S,
@@ -226,7 +220,7 @@ interface OverlayMembers<T, S, D> {
   ): boolean;
 
   // The same for the pinned square.
-  pinChangesColors?(
+  pinChangesPicture?(
     before: SpatialItem<T> | null,
     after: SpatialItem<T> | null,
     settings: S,

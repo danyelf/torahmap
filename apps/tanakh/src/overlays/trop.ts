@@ -175,10 +175,6 @@ function countAt(verse: TanakhLayout, derived: TropDerivation): number {
   return derived.verseLookup.get(verse.id) ?? 0;
 }
 
-function tropColorAt(verse: TanakhLayout, derived: TropDerivation | null): Color | null {
-  return derived && derived.colorOf(countAt(verse, derived));
-}
-
 function markButton(mark: TropMark, system: System): HTMLButtonElement {
   const { name, hebrewName } = nameIn(mark, system);
   const other = otherName(mark, system);
@@ -287,20 +283,15 @@ export const tropOverlay: Overlay<TanakhIdentity, TropSettings, TropData> = {
     marksOf(data);
   },
 
-  colorsFor({ items, settings, data }) {
+  pictureFor({ items, settings, data }) {
     const derived = derivationFor(data, settings);
-    return items.map((item) => tropColorAt(item, derived));
-  },
-
-  standoutsFor({ items, settings, data }) {
-    const derived = derivationFor(data, settings);
-    if (!derived) return items.map(() => false);
-    return items.map((item) => countAt(item, derived) >= derived.glowFrom);
-  },
-
-  halosFor({ items, settings, data }) {
-    const derived = derivationFor(data, settings);
-    return items.map((item) => !!derived && countAt(item, derived) >= derived.haloFrom);
+    const counts = items.map((item) => (derived ? countAt(item, derived) : 0));
+    const reach = (least: number) => counts.map((count) => count >= least);
+    return {
+      colors: counts.map((count) => derived && derived.colorOf(count)),
+      standout: reach(derived?.glowFrom ?? Infinity),
+      halo: reach(derived?.haloFrom ?? Infinity),
+    };
   },
 
   settingsFromUrl(params: UrlParamValues<typeof TROP.urlParams>): TropSettings {

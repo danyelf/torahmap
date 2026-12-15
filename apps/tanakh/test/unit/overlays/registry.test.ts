@@ -6,7 +6,7 @@ function claiming(key: string): TanakhOverlay {
   return {
     id: `claims-${key}`,
     name: 'Claims',
-    colorsFor: ({ items }) => items.map(() => null),
+    pictureFor: ({ items }) => ({ colors: items.map(() => null) }),
     urlParams: [{ key, kind: 'token' }],
     settingsFromUrl: (params) => params,
     settingsToUrl: () => ({}),

@@ -384,33 +384,33 @@ describe('Trop Overlay', () => {
       expect(host.getItemColor(verse)).toEqual(host.getItemColor(verse));
     });
 
-    it('colorsFor gives a verse the same color alone as in a batch', () => {
+    it('pictureFor gives a verse the same color alone as in a batch', () => {
       const host = makeHost();
       selectFirstMark(host);
 
-      const fromColorsFor = tropOverlay.colorsFor!({
+      const inBatch = tropOverlay.pictureFor({
         items: testVerses,
         settings: host.settings,
         data: host.data,
         focus: { hovered: null, pinned: null },
-      });
+      }).colors;
       const alone = testVerses.map((v) => host.getItemColor(v));
-      expect(fromColorsFor).toEqual(alone);
+      expect(inBatch).toEqual(alone);
     });
 
-    it('colorsFor does not read or write the settings a host holds', () => {
+    it('pictureFor does not read or write the settings a host holds', () => {
       const host = makeHost();
       selectFirstMark(host);
       const held = host.settings;
       const urlBefore = host.toUrl();
 
       const otherSettings: TropSettings = { tab: 'prose', mark: null, preview: null };
-      tropOverlay.colorsFor!({
+      tropOverlay.pictureFor({
         items: testVerses,
         settings: otherSettings,
         data: host.data,
         focus: { hovered: null, pinned: null },
-      });
+      }).colors;
 
       expect(host.settings).toBe(held);
       expect(host.toUrl()).toEqual(urlBefore);
@@ -675,23 +675,23 @@ describe('Trop Overlay', () => {
   describe('data', () => {
     it('colors the same whether or not prebuild ran first', () => {
       const settings: TropSettings = { tab: 'prose', mark: 'tipcha', preview: null };
-      const onDemand = tropOverlay.colorsFor!({
+      const onDemand = tropOverlay.pictureFor({
         items: testVerses,
         settings,
         data: {
           texts: structuredClone(testVerseTexts),
         },
         focus: { hovered: null, pinned: null },
-      });
+      }).colors;
       const fresh = { texts: structuredClone(testVerseTexts) };
       tropOverlay.prebuild!(fresh);
       expect(
-        tropOverlay.colorsFor!({
+        tropOverlay.pictureFor({
           items: testVerses,
           settings,
           data: fresh,
           focus: { hovered: null, pinned: null },
-        }),
+        }).colors,
       ).toEqual(onDemand);
     });
 
@@ -775,12 +775,12 @@ describe('Trop Overlay', () => {
       },
     });
     const standouts = (mark: string | null, texts: VerseTexts) =>
-      tropOverlay.standoutsFor!({
+      tropOverlay.pictureFor({
         items: verses,
         settings: { tab: 'prose', mark, preview: null },
         data: { texts },
         focus: { hovered: null, pinned: null },
-      });
+      }).standout!;
 
     it('makes the verses holding a rare mark stand out, and no others', () => {
       expect(standouts('shalshelet', textsWith(1))).toEqual([true, false]);
@@ -795,12 +795,14 @@ describe('Trop Overlay', () => {
       return { 'Genesis': { '1': chapter } };
     };
     const glowing = (high: number) =>
-      tropOverlay.standoutsFor!({
-        items: [1, 2, 300].map((verse) => createVerse({ chapter: 1, verse })),
-        settings: { tab: 'prose', mark: 'tipcha', preview: null },
-        data: { texts: crowd(high) },
-        focus: { hovered: null, pinned: null },
-      }).map(Boolean);
+      tropOverlay
+        .pictureFor({
+          items: [1, 2, 300].map((verse) => createVerse({ chapter: 1, verse })),
+          settings: { tab: 'prose', mark: 'tipcha', preview: null },
+          data: { texts: crowd(high) },
+          focus: { hovered: null, pinned: null },
+        })
+        .standout!.map(Boolean);
 
     it('makes only a verse with an unusually high count stand out for a mark drawn by count', () => {
       expect(glowing(20)).toEqual([false, false, true]);

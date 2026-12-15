@@ -23,12 +23,12 @@ const data: ActSearchData = {
 };
 const ITEMS = [item('Recital.1', 'recital'), item('9(2)'), item('9(3)')];
 const colors = (params: Record<string, string>) =>
-  actSearch.colorsFor({
+  actSearch.pictureFor({
     items: ITEMS,
     settings: actSearch.settingsFromUrl!(params),
     data,
     focus: { hovered: null, pinned: null },
-  });
+  }).colors;
 const found = (params: Record<string, string>) =>
   colors(params).flatMap((c, i) => (c ? [ITEMS[i].id] : []));
 

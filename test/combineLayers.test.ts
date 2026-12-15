@@ -23,7 +23,9 @@ describe('combineLayers', () => {
   describe('with no search', () => {
     it('passes the overlay through untouched, with no rings', () => {
       const overlay = [RED, null, [RED, BLUE] as Color[]];
-      expect(combineLayers(3, null, overlay, getDefaultColor)).toEqual({ colors: overlay });
+      expect(combineLayers(3, null, { colors: overlay }, getDefaultColor)).toEqual({
+        colors: overlay,
+      });
     });
 
     it('leaves every verse gray with no overlay either', () => {
@@ -59,51 +61,54 @@ describe('combineLayers', () => {
 
   describe('search over an overlay', () => {
     it('rings a match in its search color around the overlay color', () => {
-      const { colors, rings } = combineLayers(1, [CYAN], [RED], getDefaultColor);
+      const { colors, rings } = combineLayers(1, [CYAN], { colors: [RED] }, getDefaultColor);
       expect(colors[0]).toEqual(RED);
       expect(rings![0]).toEqual(CYAN);
     });
 
     it('leaves the hole gray where the overlay has no color for the match', () => {
-      const { colors, rings } = combineLayers(1, [CYAN], [null], getDefaultColor);
+      const { colors, rings } = combineLayers(1, [CYAN], { colors: [null] }, getDefaultColor);
       expect(colors[0]).toBeNull();
       expect(rings![0]).toEqual(CYAN);
     });
 
     it('splits the ring of a verse several words match', () => {
-      expect(combineLayers(1, [[CYAN, ORANGE]], [RED], getDefaultColor).rings![0]).toEqual([
-        CYAN,
-        ORANGE,
-      ]);
+      expect(
+        combineLayers(1, [[CYAN, ORANGE]], { colors: [RED] }, getDefaultColor).rings![0],
+      ).toEqual([CYAN, ORANGE]);
     });
 
     it('dims a verse it does not match, and gives it no ring', () => {
-      const { colors, rings } = combineLayers(1, [null], [RED], getDefaultColor);
+      const { colors, rings } = combineLayers(1, [null], { colors: [RED] }, getDefaultColor);
       expect(colors[0]).toEqual(scaled(RED, DIM));
       expect(rings![0]).toBeNull();
     });
 
     it('dims each stripe of a verse the overlay splits', () => {
-      expect(combineLayers(1, [null], [[RED, BLUE]], getDefaultColor).colors[0]).toEqual([
-        scaled(RED, DIM),
-        scaled(BLUE, DIM),
-      ]);
+      expect(
+        combineLayers(1, [null], { colors: [[RED, BLUE]] }, getDefaultColor).colors[0],
+      ).toEqual([scaled(RED, DIM), scaled(BLUE, DIM)]);
     });
 
     it('dims the gray of a verse the overlay leaves uncolored', () => {
-      expect(combineLayers(1, [null], [null], getDefaultColor).colors[0]).toEqual(
+      expect(combineLayers(1, [null], { colors: [null] }, getDefaultColor).colors[0]).toEqual(
         scaled(getDefaultColor(0), DIM),
       );
     });
 
     it("dims the text's base color of a square the overlay leaves uncolored", () => {
-      expect(combineLayers(1, [null], [null], () => BLUE, DIM).colors[0]).toEqual(
+      expect(combineLayers(1, [null], { colors: [null] }, () => BLUE, DIM).colors[0]).toEqual(
         scaled(BLUE, DIM),
       );
     });
 
     it('dims every verse when the search matches nothing', () => {
-      const { colors, rings } = combineLayers(2, [null, null], [RED, BLUE], getDefaultColor);
+      const { colors, rings } = combineLayers(
+        2,
+        [null, null],
+        { colors: [RED, BLUE] },
+        getDefaultColor,
+      );
       expect(colors).toEqual([scaled(RED, DIM), scaled(BLUE, DIM)]);
       expect(rings).toEqual([null, null]);
     });
@@ -111,19 +116,19 @@ describe('combineLayers', () => {
 
   describe('with the overlay in front', () => {
     it('leaves a non-match at the overlay color, full strength', () => {
-      const { colors, rings } = combineLayers(1, [null], [RED], getDefaultColor, 1);
+      const { colors, rings } = combineLayers(1, [null], { colors: [RED] }, getDefaultColor, 1);
       expect(colors[0]).toEqual(RED);
       expect(rings![0]).toBeNull();
     });
 
     it('still rings a match', () => {
-      const { colors, rings } = combineLayers(1, [CYAN], [RED], getDefaultColor, 1);
+      const { colors, rings } = combineLayers(1, [CYAN], { colors: [RED] }, getDefaultColor, 1);
       expect(colors[0]).toEqual(RED);
       expect(rings![0]).toEqual(CYAN);
     });
 
     it('leaves the default gray undimmed where the overlay has no color', () => {
-      expect(combineLayers(1, [null], [null], getDefaultColor, 1).colors[0]).toEqual(
+      expect(combineLayers(1, [null], { colors: [null] }, getDefaultColor, 1).colors[0]).toEqual(
         getDefaultColor(0),
       );
     });
@@ -135,23 +140,20 @@ describe('combineLayers', () => {
     });
 
     it('makes every match stand out over an overlay', () => {
-      const { standout } = combineLayers(2, [null, CYAN], [RED, RED], getDefaultColor);
+      const { standout } = combineLayers(2, [null, CYAN], { colors: [RED, RED] }, getDefaultColor);
       expect(standout).toEqual([false, true]);
     });
 
     it('makes nothing stand out with no search', () => {
-      expect(combineLayers(1, null, [RED], getDefaultColor).standout).toBeUndefined();
+      expect(combineLayers(1, null, { colors: [RED] }, getDefaultColor).standout).toBeUndefined();
     });
 
     it('makes the squares the overlay marks stand out', () => {
       const { standout } = combineLayers(
         2,
         null,
-        [RED, RED],
+        { colors: [RED, RED], standout: [false, true] },
         getDefaultColor,
-        undefined,
-        undefined,
-        [false, true],
       );
       expect(standout).toEqual([false, true]);
     });
@@ -160,11 +162,8 @@ describe('combineLayers', () => {
       const { standout } = combineLayers(
         3,
         [CYAN, null, null],
-        [RED, RED, RED],
+        { colors: [RED, RED, RED], standout: [false, true, false] },
         getDefaultColor,
-        undefined,
-        undefined,
-        [false, true, false],
       );
       expect(standout).toEqual([true, true, false]);
     });
@@ -173,15 +172,11 @@ describe('combineLayers', () => {
       const withHalo = combineLayers(
         2,
         null,
-        [RED, RED],
+        { colors: [RED, RED], standout: [true, true], halo: [false, true] },
         getDefaultColor,
-        undefined,
-        undefined,
-        [true, true],
-        [false, true],
       );
       expect(withHalo.halo).toEqual([false, true]);
-      expect(combineLayers(1, null, [RED], getDefaultColor).halo).toBeUndefined();
+      expect(combineLayers(1, null, { colors: [RED] }, getDefaultColor).halo).toBeUndefined();
     });
   });
 });
@@ -239,13 +234,11 @@ describe('fillDefaultColors', () => {
 });
 
 describe('toolsPicture', () => {
-  it('hands each color hook the hovered and the pinned square', () => {
+  it('hands the overlay the hovered and the pinned square', () => {
     const items = [createVerse({ verse: 1 }), createVerse({ verse: 2 })];
     const focus = { hovered: items[0], pinned: items[1] };
-    const colorsFor = vi.fn(() => [RED, RED]);
-    const standoutsFor = vi.fn(() => [false, false]);
-    const halosFor = vi.fn(() => [false, false]);
-    const overlay = { ...testOverlay({ id: 'o', name: 'O', colorsFor }), standoutsFor, halosFor };
+    const pictureFor = vi.fn(() => ({ colors: [RED, RED] }));
+    const overlay = testOverlay({ id: 'o', name: 'O', pictureFor });
 
     toolsPicture(
       { overlay: { tool: overlay, settings: 'settings', data: 'data' }, search: null },
@@ -255,21 +248,19 @@ describe('toolsPicture', () => {
     );
 
     const args = { items, settings: 'settings', data: 'data', focus };
-    expect(colorsFor).toHaveBeenCalledWith(args);
-    expect(standoutsFor).toHaveBeenCalledWith(args);
-    expect(halosFor).toHaveBeenCalledWith(args);
+    expect(pictureFor).toHaveBeenCalledWith(args);
   });
 
   it('asks each tool for its colors and combines them, search over overlay', () => {
     const overlay = testOverlay({
       id: 'o',
       name: 'O',
-      colorsFor: ({ items }) => items.map(() => RED),
+      pictureFor: ({ items }) => ({ colors: items.map(() => RED) }),
     });
     const search = testOverlay({
       id: 's',
       name: 'S',
-      colorsFor: ({ items }) => items.map((v) => (v.verse === 1 ? CYAN : null)),
+      pictureFor: ({ items }) => ({ colors: items.map((v) => (v.verse === 1 ? CYAN : null)) }),
     });
     const items = [createVerse({ verse: 1 }), createVerse({ verse: 2 })];
 
@@ -287,11 +278,16 @@ describe('toolsPicture', () => {
     expect(picture.rings).toEqual([CYAN, null]);
   });
 
-  it('asks the overlay which of its squares stand out', () => {
-    const overlay = {
-      ...testOverlay({ id: 'o', name: 'O', colorsFor: ({ items }) => items.map(() => RED) }),
-      standoutsFor: ({ items }: { items: { verse: number }[] }) => items.map((v) => v.verse === 2),
-    };
+  it('asks the overlay which of its squares stand out and keep a halo', () => {
+    const overlay = testOverlay({
+      id: 'o',
+      name: 'O',
+      pictureFor: ({ items }) => ({
+        colors: items.map(() => RED),
+        standout: items.map((v) => v.verse === 2),
+        halo: items.map((v) => v.verse === 2),
+      }),
+    });
     const items = [createVerse({ verse: 1 }), createVerse({ verse: 2 })];
 
     const picture = toolsPicture(
@@ -302,13 +298,14 @@ describe('toolsPicture', () => {
     );
 
     expect(picture.standout).toEqual([false, true]);
+    expect(picture.halo).toEqual([false, true]);
   });
 
   it('passes a non-match dim through to combineLayers', () => {
     const overlay = testOverlay({
       id: 'o',
       name: 'O',
-      colorsFor: ({ items }) => items.map(() => RED),
+      pictureFor: ({ items }) => ({ colors: items.map(() => RED) }),
     });
     const search = testOverlay({ id: 's', name: 'S' });
     const items = [createVerse({ verse: 1 })];
