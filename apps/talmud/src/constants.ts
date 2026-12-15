@@ -1,6 +1,6 @@
 // Talmud-specific layout and color constants.
 
-import type { BookTab, SectionLabelSize, SectionName } from '@torahmap/shell/mapLabels.ts';
+import type { BookTab, SectionLabelSize, SectionName } from '@torahmap/kit/labels/mapLabels.ts';
 import type { Color } from '@torahmap/utils';
 
 export const SEGMENT_SIZE = 6; // px per segment square

@@ -6,7 +6,7 @@
 // the selection silently lands on a different word.
 
 import { describe, it, expect } from 'vitest';
-import { PREFERRED_TERM_COLORS, TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
+import { PREFERRED_TERM_COLORS, TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
 import { parseSearchTerms } from '@torahmap/search';
 import { meaningsInVerse, sameMeaning, versesFor } from '../../src/search/dictionary.ts';
 import {

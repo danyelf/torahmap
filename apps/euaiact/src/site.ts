@@ -1,10 +1,10 @@
 // What the AI Act's site calls itself.
 
 import { MAKER_EMAIL, viewTitle } from '@torahmap/site';
-import type { Site } from '@torahmap/shell/app/text.ts';
+import type { Site } from '@torahmap/kit/contracts/text.ts';
 import { actRef } from './ids.ts';
 import { EUAIACT_PAGE, EUR_LEX } from './page.ts';
-import { collectedMonth } from '@torahmap/shell/credits.ts';
+import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from './collected.json';
 
 export const euaiactSite: Site = {

@@ -44,6 +44,8 @@ it belongs to, no circular dependencies.
 - Much of how the squares are drawn avoids moiré (the light and dark bands a grid of tiny squares
   makes against the screen's pixels); comments mark each piece. Before changing one, look at zoom
   0.25 and 0.22 on screens of density 1.5 and 2, at rest and while panning.
+- A new kit module: which folder, and who uses it? The rule is in the `kit` bullet of
+  `docs/working-in-the-repo.md`.
 - The controls are listed once, in the About panel (`packages/shell/src/aboutPanel.ts`); keep it in
   step with the code.
 

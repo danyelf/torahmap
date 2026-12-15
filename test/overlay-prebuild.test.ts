@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { memoByValueAndLatestKey } from '@torahmap/utils';
-import { optional, type Loaded } from '../packages/shell/src/dataFiles.ts';
-import type { Overlay } from '../packages/shell/src/overlays/types.ts';
+import { optional, type Loaded } from '../packages/kit/src/data/files.ts';
+import type { Overlay } from '../packages/kit/src/contracts/overlay.ts';
 import { prebuildCompleted } from '../packages/shell/src/overlays/prebuild.ts';
 import { testOverlay } from '../apps/tanakh/test/helpers/fixtures.ts';
 

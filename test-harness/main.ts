@@ -2,7 +2,7 @@
 // Loads search's real files and renders the real search controls
 // No WebGL, no map, no verse layout — just the input pipeline
 
-import { dataFor, loadFiles, overlayFiles } from '@torahmap/shell/dataFiles.ts';
+import { dataFor, loadFiles, overlayFiles } from '@torahmap/kit/data/files.ts';
 import { isHebrew } from '@torahmap/hebrew';
 import { settingsFromLink } from '@torahmap/shell/overlays/settings.ts';
 import {

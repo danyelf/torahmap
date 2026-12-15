@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENGLISH } from '@torahmap/shell/language.ts';
+import { ENGLISH } from '@torahmap/kit/controls/language.ts';
 import { euaiactText } from '../src/text.ts';
 import { STRUCTURE_FILE, TEXTS_FILE } from '../src/data.ts';
 import { actFixture } from './helpers/actFixture.ts';

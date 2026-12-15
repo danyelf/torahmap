@@ -13,7 +13,7 @@ import { describe, it, expect } from 'vitest';
 import { parseVerseId } from '@torahmap/link/tanakh';
 import { meaningsInVerse, wordMatches, wordsOfVerse } from '../../../src/search/dictionary';
 import { splitIntoWords, stripNikkud } from '@torahmap/hebrew';
-import { textWords } from '@torahmap/shell/textWords.ts';
+import { textWords } from '@torahmap/kit/text/words.ts';
 import type { TextRange } from '@torahmap/utils';
 import { realSearchData } from '../../helpers/searchData';
 

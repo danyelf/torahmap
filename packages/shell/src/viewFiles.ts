@@ -1,18 +1,18 @@
 // The files what the reader sees needs, fetched as soon as it needs them, and
 // what each place shows while they are on their way or failed. The shell says
 // what is shown: the tools, the pinned square, the story's stop.
-import { requiredFiles } from './dataFiles.ts';
+import { requiredFiles } from '@torahmap/kit/data/files.ts';
 import type { LandingView, OpeningView } from './downloads.ts';
 import type { ColorSource } from './scrollytelling/driver.ts';
 import { shownLanguages } from './languageChoice.ts';
-import type { TextLanguage } from './language.ts';
+import type { TextLanguage } from '@torahmap/kit/controls/language.ts';
 import { LOADING, loadNotice } from './loadNotice.ts';
 import type { LegendRow } from './mapLegend.ts';
 import type { FrontTool } from './frame.ts';
 import type { Loader } from './loader.ts';
-import type { Overlay } from './overlays/types.ts';
-import type { SearchTool } from './app/search.ts';
-import type { TextFiles } from './app/text.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
+import type { SearchTool } from '@torahmap/kit/contracts/search.ts';
+import type { TextFiles } from '@torahmap/kit/contracts/text.ts';
 
 export interface ViewFiles<I> {
   /** What the first view shows, with `tools` on and `item`'s popup open. */

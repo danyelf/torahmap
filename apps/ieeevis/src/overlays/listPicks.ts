@@ -2,7 +2,7 @@
 // its name. No page in here.
 
 import { memoByValue } from '@torahmap/utils';
-import { pickSlots, plainName, type PickSettings } from '@torahmap/shell/overlays/picks.ts';
+import { pickSlots, plainName, type PickSettings } from '@torahmap/kit/picks/picks.ts';
 import { papersOf, type Paper, type Structure } from '../data.ts';
 
 export interface ListData {

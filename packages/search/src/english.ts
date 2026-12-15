@@ -1,4 +1,4 @@
-import { ENGLISH } from '@torahmap/shell/language.ts';
+import { ENGLISH } from '@torahmap/kit/controls/language.ts';
 import type { TextRange } from '@torahmap/utils';
 import type { SearchLanguage } from './language.ts';
 

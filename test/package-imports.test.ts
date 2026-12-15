@@ -39,7 +39,7 @@ function codeFiles(dir: string): string[] {
 /**
  * Each import in a package that leaves its folder, names a package its package.json does not list,
  * or names the Tanakh's code from outside it. A package's tests and its own `src/tanakh.ts` may;
- * an app's may not.
+ * an app's may not. Only `src/main.ts` and tests may import the shell: the rest builds on the kit.
  */
 function importProblems(pkg: string): string[] {
   const { name, dependencies = {} } = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
@@ -60,6 +60,9 @@ function importProblems(pkg: string): string[] {
       if (!named) return [];
       if (named !== name && !(named in dependencies)) return [`${where}, not in its package.json`];
       const own = relative(pkg, file);
+      if (named === '@torahmap/shell' && own.startsWith('src/') && own !== 'src/main.ts') {
+        return [`${where}, the running app outside main.ts`];
+      }
       const mayUseTanakh =
         TANAKH_IMPORTS[name] === 'all' ||
         own.startsWith('test/') ||
@@ -84,7 +87,7 @@ describe("a package's imports", () => {
     expect(importProblems(join(ROOT, path))).toEqual([]);
   });
 
-  it('are caught leaving the package, naming an unlisted one, or reaching the Tanakh', () => {
+  it('are caught leaving the package, naming an unlisted one, reaching the Tanakh, or reaching the running app outside main.ts', () => {
     const pkg = mkdtempSync(join(tmpdir(), 'package-imports-'));
     try {
       mkdirSync(join(pkg, 'src'));
@@ -92,7 +95,11 @@ describe("a package's imports", () => {
         join(pkg, 'package.json'),
         JSON.stringify({
           name: '@torahmap/planted',
-          dependencies: { '@torahmap/link': '*', '@torahmap/stories': '*' },
+          dependencies: {
+            '@torahmap/link': '*',
+            '@torahmap/shell': '*',
+            '@torahmap/stories': '*',
+          },
         }),
       );
       writeFileSync(
@@ -113,8 +120,13 @@ describe("a package's imports", () => {
       );
       writeFileSync(join(pkg, 'src/k.tsx'), "import { k } from '../../k.ts';");
       writeFileSync(join(pkg, 'src/tanakh.ts'), "import { m } from '@torahmap/link/tanakh';");
+      writeFileSync(join(pkg, 'src/main.ts'), "import { o } from '@torahmap/shell/main.ts';");
+      writeFileSync(join(pkg, 'src/p.ts'), "import { p } from '@torahmap/shell/frame.ts';");
       mkdirSync(join(pkg, 'test'));
-      writeFileSync(join(pkg, 'test/n.test.ts'), "import { n } from '@torahmap/stories/tanakh';");
+      writeFileSync(
+        join(pkg, 'test/n.test.ts'),
+        "import { n } from '@torahmap/stories/tanakh';\nimport { q } from '@torahmap/shell/frame.ts';",
+      );
       expect(importProblems(pkg).sort()).toEqual(
         [
           'src/index.ts imports ../../src/b.ts, outside its package',
@@ -125,6 +137,7 @@ describe("a package's imports", () => {
           'src/index.ts imports ../../j.json, outside its package',
           'src/k.tsx imports ../../k.ts, outside its package',
           "src/index.ts imports @torahmap/stories/tanakh, the Tanakh's own code",
+          'src/p.ts imports @torahmap/shell/frame.ts, the running app outside main.ts',
         ].sort(),
       );
     } finally {
@@ -229,5 +242,82 @@ describe('the code each page runs', () => {
   it('for the Tanakh and the Talmud, is none of the AI Act’s', () => {
     expect(reached('apps/tanakh/src/main.ts').filter(EUAIACT_CODE)).toEqual([]);
     expect(reached('apps/talmud/src/main.ts').filter(EUAIACT_CODE)).toEqual([]);
+  });
+});
+
+const KIT = 'packages/kit/src/';
+
+/** Who imports each kit module under `root`: `kit`, `packages/shell`, `packages/search` or an app. */
+function kitUsers(root: string): Map<string, Set<string>> {
+  const users = new Map(
+    codeFiles(join(root, KIT)).map((file) => [relative(root, file), new Set<string>()]),
+  );
+  const apps = existsSync(join(root, 'apps')) ? readdirSync(join(root, 'apps')) : [];
+  const sources = [
+    'packages/kit',
+    'packages/shell',
+    'packages/search',
+    ...apps.map((a) => `apps/${a}`),
+  ]
+    .map((dir) => join(root, dir, 'src'))
+    .filter(existsSync)
+    .flatMap(codeFiles);
+  for (const file of sources) {
+    const from = relative(root, file);
+    const user = from.startsWith(KIT) ? 'kit' : from.split('/').slice(0, 2).join('/');
+    for (const [, spec] of readFileSync(file, 'utf8').matchAll(IMPORT)) {
+      if (ASSET.test(spec)) continue;
+      const path = target(file, spec);
+      const module = path && relative(root, path);
+      if (module && module !== from) users.get(module)?.add(user);
+    }
+  }
+  return users;
+}
+
+/**
+ * Why a kit module with these users does not belong there, or null when it does: another kit module
+ * uses it, or at least two of the shell, the apps and search do.
+ */
+function notShared(users: Set<string>): string | null {
+  const outside = [...users].filter((user) => user !== 'kit');
+  return users.has('kit') || outside.length >= 2
+    ? null
+    : `used by ${outside.join(', ') || 'nothing'} alone`;
+}
+
+describe('each kit module', () => {
+  it.each([...kitUsers(ROOT)])('%s is shared', (_, users) => {
+    expect(notShared(users)).toBeNull();
+  });
+
+  it('is caught with one user, or none, outside the kit', () => {
+    const root = mkdtempSync(join(tmpdir(), 'kit-users-'));
+    const write = (path: string, code: string) => {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), code);
+    };
+    const kit = (name: string) => `'../../../packages/kit/src/${name}.ts'`;
+    try {
+      for (const name of ['lonely', 'shared', 'helper', 'unused']) {
+        write(`${KIT}${name}.ts`, 'export {};');
+      }
+      write(`${KIT}inner.ts`, "import './helper.ts';");
+      write('apps/a/src/x.ts', `import ${kit('lonely')};\nimport ${kit('shared')};`);
+      write('packages/search/src/y.ts', `import ${kit('shared')};`);
+      write('packages/engine/src/z.ts', `import ${kit('lonely')};`);
+      const found = Object.fromEntries(
+        [...kitUsers(root)].map(([module, users]) => [module, notShared(users)]),
+      );
+      expect(found).toEqual({
+        [`${KIT}lonely.ts`]: 'used by apps/a alone',
+        [`${KIT}shared.ts`]: null,
+        [`${KIT}helper.ts`]: null,
+        [`${KIT}inner.ts`]: 'used by nothing alone',
+        [`${KIT}unused.ts`]: 'used by nothing alone',
+      });
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   });
 });

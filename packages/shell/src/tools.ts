@@ -1,8 +1,8 @@
 // The map shows an overlay and a search side by side, each on or off.
-import type { Overlay, SettingsUpdate, ToolOnMap, Tools } from './overlays/types.ts';
+import type { Overlay, SettingsUpdate, ToolOnMap, Tools } from '@torahmap/kit/contracts/overlay.ts';
 import { settingsFromLink, settingsToLink, type LinkParams } from './overlays/settings.ts';
-import type { SearchTool } from './app/search.ts';
-import { dataFor, type Loaded } from './dataFiles.ts';
+import type { SearchTool } from '@torahmap/kit/contracts/search.ts';
+import { dataFor, type Loaded } from '@torahmap/kit/data/files.ts';
 
 function withData<T>(tool: Overlay<T>, settings: unknown, loaded: Loaded): ToolOnMap<T> | null {
   const data = dataFor(tool, loaded);

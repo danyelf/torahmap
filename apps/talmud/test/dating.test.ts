@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { MAP_BACKGROUND } from '@torahmap/engine';
 import { colorToCss } from '@torahmap/utils';
 import { rgbToHsl } from '@torahmap/utils';
-import { ENGLISH, HEBREW } from '@torahmap/shell/language.ts';
+import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
 import type { TalmudStructure } from '../src/data.ts';
 import { DATING_FILE, type TalmudDating } from '../src/dating.ts';
 import { talmudId } from '../src/layout.ts';

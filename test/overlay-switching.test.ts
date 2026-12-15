@@ -14,7 +14,7 @@ import {
   testOverlay,
 } from '../apps/tanakh/test/helpers/fixtures.ts';
 import { initBookData } from '@torahmap/tanakh/books.ts';
-import { dataFor } from '../packages/shell/src/dataFiles.ts';
+import { dataFor } from '../packages/kit/src/data/files.ts';
 import { configure as configureSearch, searchTool } from '@torahmap/tanakh/search/index.ts';
 import { referencesOverlay } from '@torahmap/tanakh/overlays/references.ts';
 import type { ReferenceCounts } from '@torahmap/tanakh/overlays/references/data.ts';

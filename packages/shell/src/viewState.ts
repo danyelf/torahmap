@@ -7,7 +7,7 @@ import {
 } from '@torahmap/engine';
 import { linkKind, type OverlayParams, type UrlParamValues, type UrlState } from '@torahmap/link';
 import type { Frame, FrontTool } from './frame.ts';
-import { NO_OVERLAY } from './overlays/types.ts';
+import { NO_OVERLAY } from '@torahmap/kit/contracts/overlay.ts';
 
 /**
  * Everything a link decides, with nothing left out. A field the link does not

@@ -1,5 +1,5 @@
-import type { Overlay } from './types.ts';
-import { dataFor, type Loaded } from '../dataFiles.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
+import { dataFor, type Loaded } from '@torahmap/kit/data/files.ts';
 
 /**
  * Call the prebuild of each overlay whose data `loaded()` completes or changes

@@ -1,15 +1,10 @@
 // Global constants for the application
 
-import type { Color } from '@torahmap/utils';
-
 export const ZOOM_OUT_FACTOR = 0.9; // 10% zoom out per wheel tick
 export const ZOOM_IN_FACTOR = 1.1; // 10% zoom in per wheel tick
 
 // Debounced so pan/zoom doesn't flood browser history with replaceState calls
 export const URL_UPDATE_DEBOUNCE_MS = 300;
-
-/** The gray of a square left out. */
-export const DIMMED_GRAY: Color = [0.18, 0.18, 0.18];
 
 /**
  * What a square a search does not match keeps of its overlay color, judged by

@@ -1,7 +1,7 @@
 // Which text's page each address serves, for the Vite config. Imports only the texts' copy.
 
 import { TANAKH_PATH } from '@torahmap/site';
-import type { PageCopy } from '@torahmap/shell/app/page.ts';
+import type { PageCopy } from '@torahmap/kit/contracts/page.ts';
 import { TANAKH_PAGE } from '@torahmap/tanakh/page.ts';
 import { TALMUD_PAGE, TALMUD_PATH } from '@torahmap/talmud/page.ts';
 import { EUAIACT_PAGE, EUAIACT_PATH } from '@torahmap/euaiact/page.ts';

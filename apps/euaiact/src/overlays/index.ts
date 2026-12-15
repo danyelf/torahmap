@@ -1,5 +1,5 @@
 import type { UrlParamSpec } from '@torahmap/link';
-import type { Overlay } from '@torahmap/shell/overlays/types.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import type { ActItem } from '../layout.ts';
 import { amendmentOverlay } from './amendment.ts';
 import { REFERENCE_PARAMS, referencesOverlay } from './references.ts';

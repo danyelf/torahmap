@@ -2,8 +2,8 @@
 // and every story, each in its own words.
 import { escapeHtml } from '@torahmap/utils';
 import { firstSentence, type Story, type StoryData } from '@torahmap/stories';
-import type { Overlay } from './overlays/types.ts';
-import { CONTROL, icon } from './controls.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
+import { CONTROL, icon } from '@torahmap/kit/controls/controls.ts';
 
 export type StartChoice =
   { kind: 'search' } | { kind: 'overlay'; id: string } | { kind: 'story'; id: string };

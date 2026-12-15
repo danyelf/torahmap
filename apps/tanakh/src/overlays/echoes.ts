@@ -1,16 +1,16 @@
 // Echoes: each verse colored by how far away the verses that share a phrase with it are.
 
 import { type Color, brighten, colorToCss, memoByValue, memoByValueAndKey } from '@torahmap/utils';
-import { rowFor } from '@torahmap/shell/keys.ts';
+import { rowFor } from '@torahmap/kit/controls/keys.ts';
 import { type GrownPointer, type Pointer, squareCenter } from '@torahmap/engine';
 import './echoes.css';
-import type { Focus, Overlay, UrlParamValues } from '@torahmap/shell/overlays/types.ts';
-import { HEBREW, type TextLanguage } from '@torahmap/shell/language.ts';
-import { optional } from '@torahmap/shell/dataFiles.ts';
+import type { Focus, Overlay, UrlParamValues } from '@torahmap/kit/contracts/overlay.ts';
+import { HEBREW, type TextLanguage } from '@torahmap/kit/controls/language.ts';
+import { optional } from '@torahmap/kit/data/files.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { legendCaption } from './legend.ts';
-import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
-import { needsDrawing } from '@torahmap/shell/overlays/drawnFor.ts';
+import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
+import { needsDrawing } from './drawnFor.ts';
 import { getDefaultColor } from '../baseColor.ts';
 import { readingOrder, type Place } from '../books.ts';
 import { verseRef } from '@torahmap/link/tanakh';

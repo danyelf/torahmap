@@ -8,8 +8,8 @@ import {
   type ExtraMode,
   type TermSettings,
 } from '@torahmap/search';
-import { HEBREW } from '@torahmap/shell/language.ts';
-import { trackSearchExecute } from '@torahmap/shell/report.ts';
+import { HEBREW } from '@torahmap/kit/controls/language.ts';
+import { trackSearchExecute } from '@torahmap/kit/data/report.ts';
 import { MEANINGS_KEY, SEARCH_URL_PARAMS } from '@torahmap/overlay-catalog';
 import type { TanakhLayout } from '../types.ts';
 import { dictionaryOf, SEARCH_FILES, textIndexOf, type SearchData } from './data.ts';
@@ -31,7 +31,7 @@ import {
 import { meaningSummary, narrowedForms, renderMeanings, renderRelated } from './meaningRows.ts';
 import { TANAKH_LANGUAGES } from './languages.ts';
 import { searchTelemetry } from './telemetry.ts';
-import { collectedMonth } from '@torahmap/shell/credits.ts';
+import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
 
 export type SearchSettings = TermSettings;

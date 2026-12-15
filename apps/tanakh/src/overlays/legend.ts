@@ -1,7 +1,7 @@
 // Small pieces of legend markup for overlays that build their own HTML.
 
 import { type Scale, type Color, colorToCss, interpolateGradient } from '@torahmap/utils';
-import type { OverlaySummary } from '@torahmap/shell/overlays/types.ts';
+import type { OverlaySummary } from '@torahmap/kit/contracts/overlay.ts';
 import './legend.css';
 
 /** Samples across the strip: enough to read as continuous, few enough to stay short. */

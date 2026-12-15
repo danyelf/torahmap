@@ -2,9 +2,9 @@
 
 import { MAKER_EMAIL } from '@torahmap/site';
 import { describeLink } from '@torahmap/site/tanakh';
-import type { Site } from '@torahmap/shell/app/text.ts';
+import type { Site } from '@torahmap/kit/contracts/text.ts';
 import { TANAKH_PAGE } from './page.ts';
-import { collectedMonth } from '@torahmap/shell/credits.ts';
+import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from './collected.json';
 
 export const tanakhSite: Site = {

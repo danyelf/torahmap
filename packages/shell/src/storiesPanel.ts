@@ -1,5 +1,5 @@
 import { escapeHtml } from '@torahmap/utils';
-import { CONTROL } from './controls.ts';
+import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { panelHtml } from './panel.ts';
 import type { StoryPlace } from './menu.ts';
 

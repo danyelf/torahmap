@@ -11,10 +11,10 @@ import {
   PEREK_SIZE,
   SEDARIM,
 } from './constants.ts';
-import { HEBREW_LABEL_FONT, HEBREW_LABEL_SCALE } from '@torahmap/shell/labelTypography.ts';
-import { coverElement, placeCover } from '@torahmap/shell/covers.ts';
+import { HEBREW_LABEL_FONT, HEBREW_LABEL_SCALE } from '@torahmap/kit/labels/typography.ts';
+import { coverElement, placeCover } from '@torahmap/kit/labels/covers.ts';
 import './talmudLabels.css';
-import { createRowNumbers, labelGroup, type Placed } from '@torahmap/shell/rowNumbers.ts';
+import { createRowNumbers, labelGroup, type Placed } from '@torahmap/kit/labels/rowNumbers.ts';
 
 interface Pan {
   x: number;

@@ -1,6 +1,6 @@
 // Events for the site's own Worker (apps/worker/src/index.ts). No cookies and no
 // browser storage: the visit id lives in memory, so a reload is a new visit.
-import { installReporter } from './report.ts';
+import { installReporter } from '@torahmap/kit/data/report.ts';
 import { driverKind, type Driver } from './scrollytelling/driver.ts';
 import {
   errorMessage,

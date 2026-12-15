@@ -29,7 +29,7 @@ const RULES: [RegExp, Suite[]][] = [
   // What downloads when, and what the page says while it waits. What main.ts
   // asks of these is loading's too: see the comment above createLoader.
   [
-    /^packages\/shell\/src\/(loader|viewFiles|downloads|dataFiles|loadNotice|overlays\/prebuild)\.ts$/,
+    /^packages\/shell\/src\/(loader|viewFiles|downloads|loadNotice|overlays\/prebuild)\.ts$|^packages\/kit\/src\/data\/files\.ts$/,
     LOADING,
   ],
   [/^apps\/[^/]+\/src\/files\.ts$/, LOADING],

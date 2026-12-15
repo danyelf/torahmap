@@ -1,7 +1,7 @@
 // What the Talmud's page says before the map runs. Imported by the Vite config, so it imports no app code.
 
 import { ORIGIN } from '@torahmap/site';
-import type { PageCopy } from '@torahmap/shell/app/page.ts';
+import type { PageCopy } from '@torahmap/kit/contracts/page.ts';
 
 /** Where the Talmud's page is served, under the site's address. */
 export const TALMUD_PATH = '/talmud/';

@@ -1,9 +1,9 @@
 // What one article cites, and what cites it: the article under the pointer, or else the one typed.
 
 import type { UrlParamSpec } from '@torahmap/link';
-import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
-import type { Overlay } from '@torahmap/shell/overlays/types.ts';
-import { CONTROL } from '@torahmap/shell/controls.ts';
+import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
+import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { hex, type Color } from '@torahmap/utils';
 import { REFS_FILE, type ActRef } from '../data.ts';
 import { layerOf, ownerOf } from '../ids.ts';

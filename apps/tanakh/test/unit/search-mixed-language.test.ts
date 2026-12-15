@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { buildTextIndex } from '../../src/search/search.ts';
 import { addTerm, itemsForTerm, languageOf } from '@torahmap/search';
 import { TANAKH_LANGUAGES } from '../../src/search/languages.ts';
-import { ENGLISH, HEBREW } from '@torahmap/shell/language.ts';
+import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
 import { ALL_TEXTS_FIXTURE } from '../helpers/mixedLanguageTexts.ts';
 import { meaningsFor, versesFor } from '../../src/search/dictionary.ts';
 import { inTextsOrder, realSearchData } from '../helpers/searchData';

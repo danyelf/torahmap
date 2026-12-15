@@ -2,8 +2,8 @@
 // offered by a text that has two. Search still takes both; only what is
 // displayed changes.
 
-import { CONTROL } from './controls.ts';
-import { ENGLISH, HEBREW, type TextLanguage } from './language.ts';
+import { CONTROL } from '@torahmap/kit/controls/controls.ts';
+import { ENGLISH, HEBREW, type TextLanguage } from '@torahmap/kit/controls/language.ts';
 
 /** One language alone, or both. */
 type LanguageChoice = TextLanguage | 'both';

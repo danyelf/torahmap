@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ENGLISH } from '@torahmap/shell/language.ts';
+import { ENGLISH } from '@torahmap/kit/controls/language.ts';
 import { provisionReader } from '../src/references.ts';
 
 const { read, complete } = provisionReader([

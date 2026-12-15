@@ -5,7 +5,7 @@
 // name a term by its position in the searched list. Those are the same number
 // until a term is removed, and then they are not.
 
-import { TERM_PALETTE } from '@torahmap/shell/overlays/palette.ts';
+import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { searchTool } from '../../../src/search/index';
 import { configure } from '../../../src/search/index.ts';

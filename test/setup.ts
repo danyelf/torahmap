@@ -2,7 +2,7 @@
 // Serve data files from disk instead of over the network.
 //
 // The app fetches its data with a relative URL (`fetchData` in
-// packages/shell/src/dataFiles.ts asks for `/data/<file>`). happy-dom resolves relative
+// packages/kit/src/data/files.ts asks for `/data/<file>`). happy-dom resolves relative
 // URLs against the test environment's base, http://localhost:3000, so every
 // test that initializes a data-loading overlay was making a real HTTP request
 // to a dev server that is not running. Each one failed with ECONNREFUSED, the

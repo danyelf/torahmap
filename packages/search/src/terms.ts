@@ -6,12 +6,8 @@
 // that choice the moment an earlier term is edited, because every later index
 // shifts and the choice lands silently on a different word.
 
-import {
-  freeColor,
-  PREFERRED_TERM_COLORS,
-  TERM_PALETTE,
-} from '@torahmap/shell/overlays/palette.ts';
-import { plainName } from '@torahmap/shell/overlays/picks.ts';
+import { freeColor, PREFERRED_TERM_COLORS, TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
+import { plainName } from '@torahmap/kit/picks/picks.ts';
 import { isSearchableWord } from '@torahmap/utils';
 import { TERM_SEPARATORS } from './constants.ts';
 import type { ExtraMode } from './extraMode.ts';

@@ -1,7 +1,7 @@
 // An overlay that lights the papers listed under the authors, keywords, cited people or cited works a reader picks,
 // each pick in a color of its own.
 
-import type { FileNames, Overlay, SettingsUpdate } from '@torahmap/shell/overlays/types.ts';
+import type { FileNames, Overlay, SettingsUpdate } from '@torahmap/kit/contracts/overlay.ts';
 import {
   addPick,
   MAX_PICKS,
@@ -9,7 +9,7 @@ import {
   picksFromUrl,
   picksToUrl,
   removePick,
-} from '@torahmap/shell/overlays/picks.ts';
+} from '@torahmap/kit/picks/picks.ts';
 import {
   pickChip,
   pickChips,
@@ -22,15 +22,15 @@ import {
   pickRow,
   pickSuggestions,
   type PickFinder,
-} from '@torahmap/shell/overlays/pickFinder.ts';
-import { trackOverlayPick, type PickHow } from '@torahmap/shell/report.ts';
+} from '@torahmap/kit/picks/finder.ts';
+import { trackOverlayPick, type PickHow } from '@torahmap/kit/data/report.ts';
 import { brighten, colorToCss, isSearchableWord, type Color } from '@torahmap/utils';
 import { createResultsList, mark } from '@torahmap/search';
 import { baseColor, isPlaceholder } from '../baseColor.ts';
 import { entriesOf } from '../citations.ts';
 import { REFERENCES_SECTION, type Paper } from '../data.ts';
 import { pieceId, type PieceItem } from '../layout.ts';
-import { legendRow, swatchList } from '@torahmap/shell/overlays/swatchList.ts';
+import { legendRow, swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import {
   listedBy,
   picksOf,

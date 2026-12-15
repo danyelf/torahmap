@@ -1,4 +1,4 @@
-import type { TextFiles } from '@torahmap/shell/app/text.ts';
+import type { TextFiles } from '@torahmap/kit/contracts/text.ts';
 import { STRUCTURE_FILE, TEXTS_FILE } from './data.ts';
 import type { PieceItem } from './layout.ts';
 

@@ -2,12 +2,7 @@
 // each pick gets. No page in here.
 
 import { memoByValue, type Color } from '@torahmap/utils';
-import {
-  pickColors,
-  pickSlots,
-  plainName,
-  type PickSettings,
-} from '@torahmap/shell/overlays/picks.ts';
+import { pickColors, pickSlots, plainName, type PickSettings } from '@torahmap/kit/picks/picks.ts';
 import { isSure, type Rabbi, type TalmudDating } from '../dating.ts';
 import { ERAS, eraOf, eraText, TRANSITION } from './dating.ts';
 

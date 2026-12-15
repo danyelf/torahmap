@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
 import { ABRAHAM, CHROME, STATES } from './app.ts';
 import { measureLayout, testPanelsOpen, testStates } from './check.ts';
-import { NO_OVERLAY } from '@torahmap/shell/overlays/types.ts';
+import { NO_OVERLAY } from '@torahmap/kit/contracts/overlay.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
 import {
   canvasShot,

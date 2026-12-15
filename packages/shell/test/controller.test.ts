@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { computeInterpolatedState } from '../src/scrollytelling/controller.ts';
-import type { ResolvedStoryStop } from '../src/scrollytelling/types.ts';
+import type { ResolvedStoryStop } from '@torahmap/kit/contracts/story.ts';
 
 const stops: ResolvedStoryStop[] = [
   { id: 'a', title: 'A', text: 'First', camera: { x: 0, y: 0, zoom: 1 }, overlay: null },

@@ -2,7 +2,7 @@
 
 import type { MapItem } from '@torahmap/engine';
 import { idHash, positionJitter } from '@torahmap/utils';
-import type { BookBox } from '@torahmap/shell/mapLabels.ts';
+import type { BookBox } from '@torahmap/kit/labels/mapLabels.ts';
 import type { ActBlock, ActCell, ActGroup, ActStructure, Origin } from './data.ts';
 import type { Layer } from './ids.ts';
 import {

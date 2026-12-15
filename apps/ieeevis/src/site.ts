@@ -1,9 +1,9 @@
 // What the IEEE VIS map's site calls itself.
 
 import { viewTitle } from '@torahmap/site';
-import type { Site } from '@torahmap/shell/app/text.ts';
+import type { Site } from '@torahmap/kit/contracts/text.ts';
 import { IEEEVIS_PAGE, WORDS_PER_SQUARE } from './page.ts';
-import { collectedMonth } from '@torahmap/shell/credits.ts';
+import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from './collected.json';
 
 export const ieeevisSite: Site = {

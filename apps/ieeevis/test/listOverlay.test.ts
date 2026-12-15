@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { configureAnalytics } from '@torahmap/shell/analytics.ts';
-import { pickColors } from '@torahmap/shell/overlays/picks.ts';
+import { pickColors } from '@torahmap/kit/picks/picks.ts';
 import type { Structure } from '../src/data.ts';
 import type { PieceItem } from '../src/layout.ts';
 import { authorsOverlay } from '../src/overlays/authors.ts';

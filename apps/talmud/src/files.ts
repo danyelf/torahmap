@@ -1,5 +1,5 @@
-import type { TextFiles } from '@torahmap/shell/app/text.ts';
-import { ENGLISH } from '@torahmap/shell/language.ts';
+import type { TextFiles } from '@torahmap/kit/contracts/text.ts';
+import { ENGLISH } from '@torahmap/kit/controls/language.ts';
 import { STRUCTURE_FILE, englishFile, textsFile } from './data.ts';
 import type { TalmudLayoutItem } from './layout.ts';
 

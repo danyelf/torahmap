@@ -1,6 +1,6 @@
 import { type Color, type ColorStop, scale, SQRT, type Scale, memoByValue } from '@torahmap/utils';
 import './verse-length.css';
-import type { Overlay } from '@torahmap/shell/overlays/types.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { verseId } from '@torahmap/link/tanakh';
 import { TEXTS_FILE, type VerseTexts } from '../verseTexts.ts';

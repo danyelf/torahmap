@@ -18,7 +18,7 @@ import {
   trackStoryStop,
   trackViewSettled,
 } from '@torahmap/shell/analytics.ts';
-import { reportError, trackOverlayPick, trackSearchExecute } from '@torahmap/shell/report.ts';
+import { reportError, trackOverlayPick, trackSearchExecute } from '@torahmap/kit/data/report.ts';
 
 let send: ReturnType<typeof vi.fn<(body: string) => void>>;
 

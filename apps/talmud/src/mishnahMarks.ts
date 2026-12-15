@@ -1,7 +1,7 @@
 // A letter on the first square of each Mishnah (מ) and of the Gemara after it (ג).
 
 import { SQUARE_GAP } from '@torahmap/engine';
-import { HEBREW_LABEL_FONT } from '@torahmap/shell/labelTypography.ts';
+import { HEBREW_LABEL_FONT } from '@torahmap/kit/labels/typography.ts';
 import { MISHNAH_LETTER_ZOOM, SEGMENT_SIZE } from './constants.ts';
 import type { TalmudLayoutItem } from './layout.ts';
 

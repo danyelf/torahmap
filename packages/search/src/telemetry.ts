@@ -1,7 +1,7 @@
 // Which searched terms are worth an analytics event, and when: once the reader
 // has stopped changing the search and search has its data.
 import { debounce } from '@torahmap/utils';
-import type { SearchTelemetry } from '@torahmap/shell/app/search.ts';
+import type { SearchTelemetry } from '@torahmap/kit/contracts/search.ts';
 import type { SearchTerm } from './terms.ts';
 
 /** What was last recorded for each term, by term id. */

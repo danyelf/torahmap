@@ -1,0 +1,40 @@
+{
+  "name": "@torahmap/kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contracts/overlay.ts": "./src/contracts/overlay.ts",
+    "./contracts/page.ts": "./src/contracts/page.ts",
+    "./contracts/popupText.ts": "./src/contracts/popupText.ts",
+    "./contracts/search.ts": "./src/contracts/search.ts",
+    "./contracts/story.ts": "./src/contracts/story.ts",
+    "./contracts/text.ts": "./src/contracts/text.ts",
+    "./controls/controls.ts": "./src/controls/controls.ts",
+    "./controls/keys.ts": "./src/controls/keys.ts",
+    "./controls/language.ts": "./src/controls/language.ts",
+    "./data/files.ts": "./src/data/files.ts",
+    "./data/report.ts": "./src/data/report.ts",
+    "./labels/covers.ts": "./src/labels/covers.ts",
+    "./labels/mapLabels.ts": "./src/labels/mapLabels.ts",
+    "./labels/rowNumbers.ts": "./src/labels/rowNumbers.ts",
+    "./labels/typography.ts": "./src/labels/typography.ts",
+    "./legend/swatchList.ts": "./src/legend/swatchList.ts",
+    "./picks/finder.ts": "./src/picks/finder.ts",
+    "./picks/palette.ts": "./src/picks/palette.ts",
+    "./picks/picks.ts": "./src/picks/picks.ts",
+    "./text/credits.ts": "./src/text/credits.ts",
+    "./text/links.ts": "./src/text/links.ts",
+    "./text/references.ts": "./src/text/references.ts",
+    "./text/runs.ts": "./src/text/runs.ts",
+    "./text/styles.ts": "./src/text/styles.ts",
+    "./text/words.ts": "./src/text/words.ts"
+  },
+  "dependencies": {
+    "@torahmap/engine": "*",
+    "@torahmap/hebrew": "*",
+    "@torahmap/link": "*",
+    "@torahmap/stories": "*",
+    "@torahmap/telemetry": "*",
+    "@torahmap/utils": "*"
+  }
+}

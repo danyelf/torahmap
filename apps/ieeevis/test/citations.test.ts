@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pickColors } from '@torahmap/shell/overlays/picks.ts';
+import { pickColors } from '@torahmap/kit/picks/picks.ts';
 import {
   entriesOf,
   peopleAt,

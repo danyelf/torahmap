@@ -12,9 +12,9 @@ import {
   oklchToRgb,
 } from '@torahmap/utils';
 import './trop.css';
-import type { Overlay, UrlParamValues, SettingsUpdate } from '@torahmap/shell/overlays/types.ts';
+import type { Overlay, UrlParamValues, SettingsUpdate } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
-import { HEBREW, type TextLanguage } from '@torahmap/shell/language.ts';
+import { HEBREW, type TextLanguage } from '@torahmap/kit/controls/language.ts';
 import { verseId } from '@torahmap/link/tanakh';
 import { isNikkud } from '@torahmap/hebrew';
 import { TEXTS_FILE, type VerseTexts } from '../verseTexts.ts';
@@ -35,9 +35,9 @@ import {
   type TropIndexEntry,
   type TropMark,
 } from './trop/marks.ts';
-import { hebrewSpan } from '@torahmap/shell/mapLabels.ts';
+import { hebrewSpan } from '@torahmap/kit/labels/mapLabels.ts';
 import { legendCaption } from './legend.ts';
-import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
+import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { TROP } from '@torahmap/overlay-catalog';
 
 /**

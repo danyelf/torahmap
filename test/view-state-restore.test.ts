@@ -11,7 +11,7 @@ import {
 import { registerAllOverlays, getOverlay } from '@torahmap/tanakh/overlays/index.ts';
 import { configure as configureSearch } from '@torahmap/tanakh/search/index.ts';
 import { SAMPLE_VERSES, SAMPLE_LOADED } from '../apps/tanakh/test/helpers/fixtures.ts';
-import { dataFor } from '../packages/shell/src/dataFiles.ts';
+import { dataFor } from '../packages/kit/src/data/files.ts';
 import {
   mockHistory,
   mockWindowLocation,

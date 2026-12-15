@@ -11,7 +11,7 @@ describe('suitesFor', () => {
       'packages/shell/src/viewFiles.ts',
       'packages/shell/src/downloads.ts',
       'packages/shell/src/overlays/prebuild.ts',
-      'packages/shell/src/dataFiles.ts',
+      'packages/kit/src/data/files.ts',
       'packages/shell/src/loadNotice.ts',
       'apps/talmud/src/files.ts',
       'test/loading/tanakh.spec.ts',

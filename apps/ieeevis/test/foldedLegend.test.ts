@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { Overlay } from '@torahmap/shell/overlays/types.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import type { PieceItem } from '../src/layout.ts';
 import { kindsOverlay } from '../src/overlays/kinds.ts';
 import { sectionsOverlay } from '../src/overlays/sections.ts';

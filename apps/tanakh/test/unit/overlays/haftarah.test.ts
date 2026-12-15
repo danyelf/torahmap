@@ -8,7 +8,7 @@ import { toolsPicture } from '@torahmap/shell/itemColoring.ts';
 import { getDefaultColor } from '../../../src/baseColor';
 import type { TanakhLayout } from '../../../src/types';
 import type { HaftarahData } from '../../../src/overlays/haftarah/readings';
-import { DIMMED_GRAY } from '@torahmap/shell/constants.ts';
+import { DIMMED_GRAY } from '@torahmap/kit/contracts/overlay.ts';
 
 const DATA: HaftarahData = { mappings: SAMPLE_HAFTARAH_MAPPINGS, structure: SAMPLE_STRUCTURE };
 const haftarahOverlay = hostOverlay(overlay, DATA);

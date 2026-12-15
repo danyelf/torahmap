@@ -53,6 +53,7 @@
     "@torahmap/engine": "*",
     "@torahmap/euaiact": "*",
     "@torahmap/ieeevis": "*",
+    "@torahmap/kit": "*",
     "@torahmap/link": "*",
     "@torahmap/overlay-catalog": "*",
     "@torahmap/shell": "*",

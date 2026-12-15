@@ -3,7 +3,7 @@
 
 import { BAND_OFFSET, MULTICOLOR_GROWTH, SQUARE_GAP } from '@torahmap/engine';
 import { readFileSync } from 'node:fs';
-import { loadNamedFiles } from '@torahmap/shell/dataFiles.ts';
+import { loadNamedFiles } from '@torahmap/kit/data/files.ts';
 import { STRUCTURE_FILE, TEXTS_FILE, type VerseTexts } from '@torahmap/tanakh/verseTexts.ts';
 import {
   deriveHaftarah,

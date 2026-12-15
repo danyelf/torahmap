@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import type { SearchTool } from '../src/app/search.ts';
-import type { Overlay } from '../src/overlays/types.ts';
+import type { SearchTool } from '@torahmap/kit/contracts/search.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import {
   activeOverlay,
   emptyTools,

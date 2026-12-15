@@ -1,7 +1,7 @@
 // The Tanakh as a text for the app shell.
 
 import { computeLayout, getLayoutBounds } from './layout.ts';
-import { createMapLabels } from '@torahmap/shell/mapLabels.ts';
+import { createMapLabels } from '@torahmap/kit/labels/mapLabels.ts';
 import { SECTION_NAMES, SECTION_SIZE, bookBoxes } from './labels.ts';
 import { createMapTitle, updateMapTitlePosition } from './mapTitle.ts';
 import { structureFrom } from './verseTexts.ts';
@@ -10,7 +10,7 @@ import { getDefaultColor } from './baseColor.ts';
 import { popupText } from './popup.ts';
 import { EXAMPLES, verseReader } from './references.ts';
 import { createCamera } from './camera.ts';
-import { reportError } from '@torahmap/shell/report.ts';
+import { reportError } from '@torahmap/kit/data/report.ts';
 import { STORIES } from '@torahmap/stories/tanakh';
 import { resolveStops } from './stories.ts';
 import { registerAllOverlays, getAllOverlays } from './overlays/index.ts';
@@ -18,10 +18,10 @@ import { configure as configureSearch, searchTool, type SearchSettings } from '.
 import { listenForWordClicks } from './search/wordClicks.ts';
 import type { TanakhLayout } from './types.ts';
 import { tanakhFiles } from './files.ts';
-import type { MapText } from '@torahmap/shell/app/text.ts';
+import type { MapText } from '@torahmap/kit/contracts/text.ts';
 import { tanakhSite } from './site.ts';
 import { LINK_KEYS } from '@torahmap/overlay-catalog';
-import { ENGLISH, HEBREW } from '@torahmap/shell/language.ts';
+import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
 
 export const tanakhText: MapText<TanakhLayout, SearchSettings> = {
   site: tanakhSite,

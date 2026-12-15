@@ -7,7 +7,7 @@ import { createVerse } from '../../helpers/fixtures';
 import { initBookData } from '../../../src/books';
 import type { TanakhLayout } from '../../../src/types';
 import { hostOverlay } from '../../helpers/overlayHost';
-import { ENGLISH, HEBREW } from '@torahmap/shell/language.ts';
+import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
 import type { LexiconFile } from '../../../src/search/search';
 
 const data: EchoesData = {

@@ -9,7 +9,7 @@ import {
 } from '@torahmap/hebrew';
 import { fromRoman } from '@torahmap/utils';
 import { passageRef, verseId, type ChapterPlace } from '@torahmap/link/tanakh';
-import type { GoTo, Reference } from '@torahmap/shell/app/text.ts';
+import type { GoTo, Reference } from '@torahmap/kit/contracts/text.ts';
 import type { Book } from './types.ts';
 import {
   namedBy,
@@ -17,7 +17,7 @@ import {
   RANGE,
   referenceReader,
   type Token,
-} from '@torahmap/shell/references.ts';
+} from '@torahmap/kit/text/references.ts';
 
 export const EXAMPLES = ['II Samuel 17', 'Genesis 2:2', 'Shemot 4:1', 'שמות כב'];
 

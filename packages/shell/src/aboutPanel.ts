@@ -1,11 +1,11 @@
 import { escapeHtml } from '@torahmap/utils';
 import './styles/about.css';
-import { renderCreditsHtml, type Credit } from './credits.ts';
-import { icon } from './controls.ts';
+import { renderCreditsHtml, type Credit } from '@torahmap/kit/text/credits.ts';
+import { icon } from '@torahmap/kit/controls/controls.ts';
 import { panelHtml } from './panel.ts';
 import { SHORTCUT_KEYS, keyCap } from './shortcuts.ts';
 import { languageChoiceHtml } from './languageChoice.ts';
-import type { Site } from './app/text.ts';
+import type { Site } from '@torahmap/kit/contracts/text.ts';
 
 // GitHub's Octicons (MIT): mark-github and mail.
 const GITHUB_ICON = icon(

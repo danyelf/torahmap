@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ActItem } from '../src/layout.ts';
-import { ENGLISH } from '@torahmap/shell/language.ts';
+import { ENGLISH } from '@torahmap/kit/controls/language.ts';
 import { AMENDED } from '../src/overlays/amendment.ts';
 import { actSearch, type ActSearchData } from '../src/search.ts';
 

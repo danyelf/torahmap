@@ -2,15 +2,15 @@
 // the search, with its words clickable for the search.
 
 import type { MapItem, ScreenPoint, Viewport } from '@torahmap/engine';
-import { ENGLISH, HEBREW, type TextLanguage } from './language.ts';
-import type { PopupActions, ToolOnMap } from './overlays/types.ts';
-import { textWords, wrapWordsInFragment } from './textWords.ts';
-import { actAsButton } from './keys.ts';
+import { ENGLISH, HEBREW, type TextLanguage } from '@torahmap/kit/controls/language.ts';
+import type { PopupActions, ToolOnMap } from '@torahmap/kit/contracts/overlay.ts';
+import { textWords, wrapWordsInFragment } from '@torahmap/kit/text/words.ts';
+import { actAsButton } from '@torahmap/kit/controls/keys.ts';
 import { combineMarks } from './textMarks.ts';
-import { insertReferences, linkStretches } from './textLinks.ts';
+import { insertReferences, linkStretches } from '@torahmap/kit/text/links.ts';
 import type { TextRange } from '@torahmap/utils';
-import { styleStretches } from './textStyles.ts';
-import type { PopupText, WordClick } from './popupText.ts';
+import { styleStretches } from '@torahmap/kit/text/styles.ts';
+import type { PopupText, WordClick } from '@torahmap/kit/contracts/popupText.ts';
 
 /** A fragment holding just a text node, for text no overlay has marked up. */
 function textFragment(text: string): DocumentFragment {

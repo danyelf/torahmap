@@ -1,4 +1,4 @@
-import type { Overlay, UrlParamSpec } from './types.ts';
+import type { Overlay, UrlParamSpec } from '@torahmap/kit/contracts/overlay.ts';
 import { validateOverlayParams } from '@torahmap/link';
 
 export type LinkParams = URLSearchParams | Readonly<Record<string, string | undefined>>;

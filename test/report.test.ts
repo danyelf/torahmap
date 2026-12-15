@@ -4,7 +4,7 @@ import {
   reportError,
   trackOverlayPick,
   type Reporter,
-} from '../packages/shell/src/report.ts';
+} from '../packages/kit/src/data/report.ts';
 
 const reporter = (): Reporter => ({ track: vi.fn(), error: vi.fn() });
 

@@ -115,9 +115,16 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   - `engine` — drawing the squares, the camera, hit testing and the cross-fade, knowing nothing of
     any text. It touches the page only inside its functions and says `"sideEffects": false`, so
     the Worker, which reaches it through links and stories, bundles none of its drawing.
-  - `shell` — the app shell, `createApp(text)`: what every text's page runs. The modules a text
-    may use are the ones its `package.json` exports, each at its own path, as
-    `@torahmap/shell/main.ts`.
+  - `shell` — the app shell, `createApp(text)`: what every text's page runs. A text imports it
+    only in its `main.ts`.
+  - `kit` — what a text and search build with: the contracts the shell reads (`contracts/`),
+    data files and reporting (`data/`), legend rows, picks, map labels, text helpers and the
+    shared controls, a folder each. The modules it offers are the ones its `package.json`
+    exports, each at its own path, as `@torahmap/kit/contracts/overlay.ts`. A module belongs here when
+    it holds none of the running app's state and is shared: a contract the shell reads, used by
+    two of the shell, an app and search, or used by another kit module; a test checks the last two.
+    One that fits no folder belongs in an app or in `utils`, or is a new purpose that gets its own
+    folder.
   - `search` — a text's term search, `createTermSearch`: terms, matching through the languages a
     text gives it, results, marks and link. It knows no language but English, and the Tanakh's
     forms mode plugs into it as one extra mode.
@@ -130,7 +137,7 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
     own, compiled from Markdown by `generate.mjs`, at `@torahmap/stories/tanakh`.
   - `site` — the address and view titles every text's site shares; at `@torahmap/site/tanakh`,
     what the Tanakh's site calls things: the site's name and tagline, and how a link is described.
-    Each text's own copy is its `site` slot, `packages/shell/src/app/text.ts`.
+    Each text's own copy is its `site` slot, `packages/kit/src/contracts/text.ts`.
 
   A package's Tanakh-only code sits behind its `/tanakh` entry, so the app shell can import the
   rest.

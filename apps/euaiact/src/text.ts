@@ -3,13 +3,13 @@
 import { cameraToFit } from '@torahmap/engine';
 import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
-import type { MapText } from '@torahmap/shell/app/text.ts';
+import type { MapText } from '@torahmap/kit/contracts/text.ts';
 import { EXAMPLES, provisionReader } from './references.ts';
-import { ENGLISH } from '@torahmap/shell/language.ts';
-import { createMapLabels, sectionLabelReach } from '@torahmap/shell/mapLabels.ts';
+import { ENGLISH } from '@torahmap/kit/controls/language.ts';
+import { createMapLabels, sectionLabelReach } from '@torahmap/kit/labels/mapLabels.ts';
 import type { Story } from '@torahmap/stories';
 import { layerColor } from './baseColor.ts';
-import { createRowNumbers } from '@torahmap/shell/rowNumbers.ts';
+import { createRowNumbers } from '@torahmap/kit/labels/rowNumbers.ts';
 import {
   ARTICLE_NUMBER,
   ARTICLE_NUMBER_ZOOM,

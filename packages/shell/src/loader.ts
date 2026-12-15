@@ -3,11 +3,11 @@
 // timing. The shell hears when a file lands or fails and redraws.
 import { whenIdle } from '@torahmap/utils';
 import { downloadKbps, trackLoadTiming } from './analytics.ts';
-import { dataFor, downloadFiles, type Loaded } from './dataFiles.ts';
+import { dataFor, downloadFiles, type Loaded } from '@torahmap/kit/data/files.ts';
 import { downloadStages, waitingOn, type LoadState } from './downloads.ts';
 import { prebuildCompleted } from './overlays/prebuild.ts';
-import type { Overlay } from './overlays/types.ts';
-import type { SearchTool } from './app/search.ts';
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
+import type { SearchTool } from '@torahmap/kit/contracts/search.ts';
 
 export interface Loader {
   /** What has landed so far. */

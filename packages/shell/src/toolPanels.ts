@@ -1,5 +1,5 @@
-import { NO_OVERLAY } from './overlays/types.ts';
-import { CONTROL } from './controls.ts';
+import { NO_OVERLAY } from '@torahmap/kit/contracts/overlay.ts';
+import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { panelHtml } from './panel.ts';
 
 /**

@@ -4,7 +4,7 @@
 import { memoByValue, memoByValueAndLatestKey } from '@torahmap/utils';
 import { hebrew } from '@torahmap/hebrew';
 import { TERM_SEARCH_PARAMS } from '@torahmap/link';
-import { optional } from '@torahmap/shell/dataFiles.ts';
+import { optional } from '@torahmap/kit/data/files.ts';
 import {
   activeTerms,
   buildTextIndex,

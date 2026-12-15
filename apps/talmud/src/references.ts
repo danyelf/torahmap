@@ -7,8 +7,8 @@ import {
   withoutPointsOrGeresh,
   writtenNumber,
 } from '@torahmap/hebrew';
-import type { GoTo, Reference } from '@torahmap/shell/app/text.ts';
-import { eachWord, namedBy, referenceReader, type Token } from '@torahmap/shell/references.ts';
+import type { GoTo, Reference } from '@torahmap/kit/contracts/text.ts';
+import { eachWord, namedBy, referenceReader, type Token } from '@torahmap/kit/text/references.ts';
 import type { TalmudAmud, TalmudTractate } from './data.ts';
 import { dafRef, talmudId, talmudRef } from './layout.ts';
 import type { TalmudIdentity } from './types.ts';
