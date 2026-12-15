@@ -4,7 +4,12 @@ import { colorSwatches, renderStoryPanel } from '../src/scrollytelling/storyPane
 import type { Overlay, OverlaySummary, ToolOnMap } from '../src/overlays/types.ts';
 
 const tool = (summary: OverlaySummary): ToolOnMap<unknown> => ({
-  tool: { id: 't', name: 'T', colorsFor: () => [], summary: () => summary } as Overlay<unknown>,
+  tool: {
+    id: 't',
+    name: 'T',
+    pictureFor: () => ({ colors: [] }),
+    summary: () => summary,
+  } as Overlay<unknown>,
   settings: undefined,
   data: undefined,
 });

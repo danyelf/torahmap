@@ -81,7 +81,7 @@ describe('Verse Length Overlay', () => {
     });
 
     it('has required methods', () => {
-      expect(overlay.colorsFor).toBeDefined();
+      expect(overlay.pictureFor).toBeDefined();
       expect(overlay.renderLegend).toBeDefined();
       expect(overlay.getHoverInfo).toBeDefined();
       expect(overlay.renderSidebarInfo).toBeDefined();
@@ -810,22 +810,22 @@ describe('Verse Length Overlay', () => {
         createVerse({ book: 'Genesis', chapter: 1, verse: 1 }),
         createVerse({ book: 'Exodus', chapter: 1, verse: 2 }),
       ];
-      const onDemand = overlay.colorsFor({
+      const onDemand = overlay.pictureFor({
         items: verses,
         settings: undefined,
         data: {
           texts: structuredClone(testVerseTexts),
         },
         focus: { hovered: null, pinned: null },
-      });
+      }).colors;
       overlay.prebuild!(fresh);
       expect(
-        overlay.colorsFor({
+        overlay.pictureFor({
           items: verses,
           settings: undefined,
           data: fresh,
           focus: { hovered: null, pinned: null },
-        }),
+        }).colors,
       ).toEqual(onDemand);
     });
 

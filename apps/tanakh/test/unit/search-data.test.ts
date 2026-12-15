@@ -67,28 +67,28 @@ describe('one search over two dictionaries', () => {
     // Unknown to the dictionary the word finds nothing; known, it finds the
     // verses the dictionary files it under.
     expect(
-      searchTool.colorsFor({
+      searchTool.pictureFor({
         items: verses,
         settings,
         data: unknown,
         focus: { hovered: null, pinned: null },
-      }),
+      }).colors,
     ).toEqual([null, null]);
     expect(
-      searchTool.colorsFor({
+      searchTool.pictureFor({
         items: verses,
         settings,
         data: known,
         focus: { hovered: null, pinned: null },
-      }),
+      }).colors,
     ).toEqual([null, colorsOf('קול')[0]]);
     expect(
-      searchTool.colorsFor({
+      searchTool.pictureFor({
         items: verses,
         settings,
         data: unknown,
         focus: { hovered: null, pinned: null },
-      }),
+      }).colors,
     ).toEqual([null, null]);
   });
 });

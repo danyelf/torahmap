@@ -13,7 +13,7 @@ const HEBREW_OF: Record<string, string> = { a: 'אבג דהו', b: 'זחט דה�
 const comparing = {
   id: 'comparing',
   name: 'Comparing',
-  colorsFor: () => [],
+  pictureFor: () => ({ colors: [] }),
   compareTexts: (_pinned: MapItem, _compared: MapItem, hebrew: [string, string]) =>
     hebrew.map((text) => {
       const fragment = document.createDocumentFragment();

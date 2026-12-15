@@ -54,12 +54,12 @@ const recording = () => {
   };
 };
 const colors = (picked: string[], ...papers: number[]) =>
-  authorsOverlay.colorsFor({
+  authorsOverlay.pictureFor({
     items: squares(...papers) as never,
     settings: { picked },
     data,
     focus: { hovered: null, pinned: null },
-  });
+  }).colors;
 
 describe('the authors overlay', () => {
   it('lights an author’s papers and dims the rest', () => {
@@ -81,12 +81,12 @@ describe('the authors overlay', () => {
 
   it('stands out only the picked authors’ papers', () => {
     expect(
-      authorsOverlay.standoutsFor!({
+      authorsOverlay.pictureFor({
         items: squares(0, 1, 2) as never,
         settings: { picked: ['Ana Silva'] },
         data,
         focus: { hovered: null, pinned: null },
-      }),
+      }).standout!,
     ).toEqual([true, false, false]);
   });
 
@@ -123,12 +123,12 @@ describe('finding an author', () => {
 
 describe('the keywords overlay', () => {
   const colorOf = (picked: string[], ...papers: number[]) =>
-    keywordsOverlay.colorsFor({
+    keywordsOverlay.pictureFor({
       items: squares(...papers) as never,
       settings: { picked },
       data,
       focus: { hovered: null, pinned: null },
-    });
+    }).colors;
 
   it('lights the papers that list a keyword, and dims the ones that list none', () => {
     const [listed, none] = colorOf(['Visual analytics'], 1, 2);

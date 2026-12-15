@@ -34,8 +34,8 @@ export interface OverlayHost<S, D> {
   /** Called after every change the controls or `change` make. Restoring is not a change. */
   onChange(listener: () => void): void;
   toUrl(): Record<string, string>;
-  /** The color of one verse, as `colorsFor` gives it with nothing hovered. */
-  getItemColor(verse: TanakhLayout): ReturnType<TanakhOverlay['colorsFor']>[number];
+  /** The color of one verse, as `pictureFor` gives it with nothing hovered. */
+  getItemColor(verse: TanakhLayout): ReturnType<TanakhOverlay['pictureFor']>['colors'][number];
   /** Returns false when the overlay declares no hoverChangesColors of its own. */
   hoverChangesColors(before: TanakhLayout | null, after: TanakhLayout | null): boolean;
   getHoverInfo(verse: TanakhLayout): string | null;
@@ -103,12 +103,12 @@ export function hostOverlay<S, D>(
       return settingsToLink(overlay, settings);
     },
     getItemColor(verse) {
-      return overlay.colorsFor({
+      return overlay.pictureFor({
         items: [verse],
         settings,
         data: held,
         focus: { hovered: null, pinned: null },
-      })[0];
+      }).colors[0];
     },
     hoverChangesColors(before, after) {
       return overlay.hoverChangesColors?.(before, after, settings, held) ?? false;

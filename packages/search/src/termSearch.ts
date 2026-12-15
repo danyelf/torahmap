@@ -552,9 +552,9 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       extraOf(data);
     },
 
-    colorsFor({ items: list, settings, data }) {
+    pictureFor({ items: list, settings, data }) {
       const search = searchFor(data, settings);
-      return list.map((item) => searchColorAt(item, search));
+      return { colors: list.map((item) => searchColorAt(item, search)) };
     },
 
     urlParams: spec.urlParams,

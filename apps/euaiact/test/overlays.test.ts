@@ -19,12 +19,12 @@ const item = (id: string, over: Partial<ActItem> = {}): ActItem => ({
 describe('the amendment overlay', () => {
   it('colors text inserted and replaced in 2026 differently from the rest', () => {
     const color = (origin: ActItem['origin']) =>
-      amendmentOverlay.colorsFor({
+      amendmentOverlay.pictureFor({
         items: [item('1', { origin })],
         settings: undefined as never,
         data: undefined as never,
         focus: { hovered: null, pinned: null },
-      })[0];
+      }).colors[0];
     expect(color('M1 inserted')).not.toEqual(color('B'));
     expect(color('M1 replaced')).not.toEqual(color('B'));
     expect(color('M1 replaced')).not.toEqual(color('M1 inserted'));
@@ -32,12 +32,12 @@ describe('the amendment overlay', () => {
 
   it('draws a list’s lead-in darker than its points', () => {
     const color = (lead: boolean) =>
-      amendmentOverlay.colorsFor({
+      amendmentOverlay.pictureFor({
         items: [item('1', { lead })],
         settings: undefined as never,
         data: undefined as never,
         focus: { hovered: null, pinned: null },
-      })[0];
+      }).colors[0];
     expect(color(true)).not.toEqual(color(false));
   });
 });
@@ -52,12 +52,12 @@ describe('the what-points-here overlay', () => {
     ['6(1)', '6(2)'],
   ];
   const colors = (squares: ActItem[], article = '6') =>
-    referencesOverlay.colorsFor({
+    referencesOverlay.pictureFor({
       items: squares,
       settings: { article },
       data: { refs },
       focus: { hovered: null, pinned: null },
-    });
+    }).colors;
 
   it('marks the article itself', () => {
     expect(colors([item('6(2)')])[0]).toEqual(FOCUS);
@@ -90,12 +90,12 @@ describe('the what-points-here overlay', () => {
 
   describe('while the pointer is on a square', () => {
     const hover = (squares: ActItem[], on: ActItem, article = '') =>
-      referencesOverlay.colorsFor({
+      referencesOverlay.pictureFor({
         items: squares,
         settings: { article },
         data: { refs },
         focus: { hovered: on, pinned: null },
-      });
+      }).colors;
 
     it('shows the references of the article the square is in', () => {
       const shown = hover([item('9(1)'), item('6(1)'), item('6(2)')], item('9(3)'));

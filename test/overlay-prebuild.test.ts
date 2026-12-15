@@ -139,7 +139,7 @@ function indexing() {
     id: 'indexing',
     name: 'indexing',
     data: { text: 'text.json', english: optional('english.json') },
-    colorsFor: () => [],
+    pictureFor: () => ({ colors: [] }),
     prebuild: ({ text, english }: Data) => void index(text, english),
   } as Overlay<object, never, Data>;
   return { overlay, builds, search: ({ text, english }: Data) => void index(text, english) };

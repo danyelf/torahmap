@@ -1687,12 +1687,12 @@ describe('Search Overlay', () => {
   describe('Colors for settings it is handed', () => {
     /** The colors for the search a link with this query describes. */
     function colorsFor(items: TanakhLayout[], q: string) {
-      return searchOverlay.overlay.colorsFor!({
+      return searchOverlay.overlay.pictureFor({
         items,
         settings: searchOverlay.fromUrl({ search: q }),
         data: searchOverlay.data,
         focus: { hovered: null, pinned: null },
-      });
+      }).colors;
     }
 
     // A failing assertion below must not skip this and leave later tests
@@ -1814,12 +1814,12 @@ describe('Search Overlay', () => {
 
     /** The colors for the search a link with this query describes. */
     function colorsFor(items: TanakhLayout[], q: string) {
-      return searchOverlay.overlay.colorsFor!({
+      return searchOverlay.overlay.pictureFor({
         items,
         settings: searchOverlay.fromUrl({ search: q }),
         data: searchOverlay.data,
         focus: { hovered: null, pinned: null },
-      });
+      }).colors;
     }
   });
 

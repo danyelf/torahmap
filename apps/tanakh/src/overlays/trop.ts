@@ -287,20 +287,15 @@ export const tropOverlay: Overlay<TanakhIdentity, TropSettings, TropData> = {
     marksOf(data);
   },
 
-  colorsFor({ items, settings, data }) {
+  pictureFor({ items, settings, data }) {
     const derived = derivationFor(data, settings);
-    return items.map((item) => tropColorAt(item, derived));
-  },
-
-  standoutsFor({ items, settings, data }) {
-    const derived = derivationFor(data, settings);
-    if (!derived) return items.map(() => false);
-    return items.map((item) => countAt(item, derived) >= derived.glowFrom);
-  },
-
-  halosFor({ items, settings, data }) {
-    const derived = derivationFor(data, settings);
-    return items.map((item) => !!derived && countAt(item, derived) >= derived.haloFrom);
+    const counts = items.map((item) => (derived ? countAt(item, derived) : 0));
+    const reach = (least = Infinity) => counts.map((count) => count >= least);
+    return {
+      colors: items.map((item) => tropColorAt(item, derived)),
+      standout: reach(derived?.glowFrom),
+      halo: reach(derived?.haloFrom),
+    };
   },
 
   settingsFromUrl(params: UrlParamValues<typeof TROP.urlParams>): TropSettings {

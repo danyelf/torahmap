@@ -234,13 +234,11 @@ describe('fillDefaultColors', () => {
 });
 
 describe('toolsPicture', () => {
-  it('hands each color hook the hovered and the pinned square', () => {
+  it('hands the overlay the hovered and the pinned square', () => {
     const items = [createVerse({ verse: 1 }), createVerse({ verse: 2 })];
     const focus = { hovered: items[0], pinned: items[1] };
-    const colorsFor = vi.fn(() => [RED, RED]);
-    const standoutsFor = vi.fn(() => [false, false]);
-    const halosFor = vi.fn(() => [false, false]);
-    const overlay = { ...testOverlay({ id: 'o', name: 'O', colorsFor }), standoutsFor, halosFor };
+    const pictureFor = vi.fn(() => ({ colors: [RED, RED] }));
+    const overlay = testOverlay({ id: 'o', name: 'O', pictureFor });
 
     toolsPicture(
       { overlay: { tool: overlay, settings: 'settings', data: 'data' }, search: null },
@@ -250,21 +248,19 @@ describe('toolsPicture', () => {
     );
 
     const args = { items, settings: 'settings', data: 'data', focus };
-    expect(colorsFor).toHaveBeenCalledWith(args);
-    expect(standoutsFor).toHaveBeenCalledWith(args);
-    expect(halosFor).toHaveBeenCalledWith(args);
+    expect(pictureFor).toHaveBeenCalledWith(args);
   });
 
   it('asks each tool for its colors and combines them, search over overlay', () => {
     const overlay = testOverlay({
       id: 'o',
       name: 'O',
-      colorsFor: ({ items }) => items.map(() => RED),
+      pictureFor: ({ items }) => ({ colors: items.map(() => RED) }),
     });
     const search = testOverlay({
       id: 's',
       name: 'S',
-      colorsFor: ({ items }) => items.map((v) => (v.verse === 1 ? CYAN : null)),
+      pictureFor: ({ items }) => ({ colors: items.map((v) => (v.verse === 1 ? CYAN : null)) }),
     });
     const items = [createVerse({ verse: 1 }), createVerse({ verse: 2 })];
 
@@ -283,10 +279,14 @@ describe('toolsPicture', () => {
   });
 
   it('asks the overlay which of its squares stand out', () => {
-    const overlay = {
-      ...testOverlay({ id: 'o', name: 'O', colorsFor: ({ items }) => items.map(() => RED) }),
-      standoutsFor: ({ items }: { items: { verse: number }[] }) => items.map((v) => v.verse === 2),
-    };
+    const overlay = testOverlay({
+      id: 'o',
+      name: 'O',
+      pictureFor: ({ items }) => ({
+        colors: items.map(() => RED),
+        standout: items.map((v) => v.verse === 2),
+      }),
+    });
     const items = [createVerse({ verse: 1 }), createVerse({ verse: 2 })];
 
     const picture = toolsPicture(
@@ -303,7 +303,7 @@ describe('toolsPicture', () => {
     const overlay = testOverlay({
       id: 'o',
       name: 'O',
-      colorsFor: ({ items }) => items.map(() => RED),
+      pictureFor: ({ items }) => ({ colors: items.map(() => RED) }),
     });
     const search = testOverlay({ id: 's', name: 'S' });
     const items = [createVerse({ verse: 1 })];

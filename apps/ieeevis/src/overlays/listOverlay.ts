@@ -270,21 +270,21 @@ export function listOverlay<D extends ListData>(
     settingsToUrl: ({ picked }) =>
       Object.fromEntries(picked.length ? [[kind.urlKey, picksToUrl(picked)]] : []),
 
-    colorsFor({ items, settings, data }) {
+    pictureFor({ items, settings, data }) {
       const picked = picks.picked(settings, data);
-      if (!picked.length) return items.map(baseColor);
+      const litOf = items.map((item) => litBy(picked, item.paper, item.id, data));
+      const standout = litOf.map((lit) => lit.length > 0);
+      if (!picked.length) return { colors: items.map(baseColor), standout };
       const colors = colorsOf(picked);
-      return items.map((item) => {
-        const lit = litBy(picked, item.paper, item.id, data).map((i) => colors[i]);
-        if (!lit.length) return unlit(item);
-        const shown = isPlaceholder(item) ? lit.map((c) => brighten(c, PLACEHOLDER_KEEPS)) : lit;
-        return shown.length === 1 ? shown[0] : shown;
-      });
-    },
-
-    standoutsFor({ items, settings, data }) {
-      const picked = picks.picked(settings, data);
-      return items.map((item) => litBy(picked, item.paper, item.id, data).length > 0);
+      return {
+        colors: items.map((item, n) => {
+          const lit = litOf[n].map((i) => colors[i]);
+          if (!lit.length) return unlit(item);
+          const shown = isPlaceholder(item) ? lit.map((c) => brighten(c, PLACEHOLDER_KEEPS)) : lit;
+          return shown.length === 1 ? shown[0] : shown;
+        }),
+        standout,
+      };
     },
 
     renderControls(container, settings, onChange, data, travelTo) {

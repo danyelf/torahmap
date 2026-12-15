@@ -317,8 +317,8 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
   ],
   data: { counts: 'overlays/commentary/counts.json' },
 
-  colorsFor({ items, settings, data }) {
-    return items.map((item) => referencesColorAt(data, item, settings.category));
+  pictureFor({ items, settings, data }) {
+    return { colors: items.map((item) => referencesColorAt(data, item, settings.category)) };
   },
 
   pointersFor({ items, settings, data }) {

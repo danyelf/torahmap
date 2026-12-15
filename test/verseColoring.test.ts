@@ -1,46 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { TanakhOverlay } from '@torahmap/tanakh/overlays/index.ts';
 import type { TanakhLayout } from '@torahmap/tanakh/types.ts';
-import { overlayColorsFor, layerToRecompute } from '../packages/shell/src/itemColoring.ts';
+import { layerToRecompute } from '../packages/shell/src/itemColoring.ts';
 import { createVerse, testOverlay } from '../apps/tanakh/test/helpers/fixtures.ts';
 
 describe('itemColoring', () => {
-  describe('overlayColorsFor', () => {
-    it('hands colorsFor the squares, settings, data and focus as given', () => {
-      const verses = [createVerse({ verse: 1 }), createVerse({ verse: 2 })];
-      const colorsFor = vi.fn().mockReturnValue([[1, 0, 0], null]);
-      const overlay: TanakhOverlay = {
-        id: 'test',
-        name: 'Test',
-        colorsFor,
-      };
-
-      const args = {
-        items: verses,
-        settings: 'settings',
-        data: 'data',
-        focus: { hovered: verses[1], pinned: verses[0] },
-      };
-      const colors = overlayColorsFor(overlay, args);
-
-      expect(colors).toEqual([[1, 0, 0], null]);
-      expect(colorsFor).toHaveBeenCalledWith(args);
-    });
-
-    it('gives no color to any item when there is no overlay', () => {
-      const verses = [createVerse({ verse: 1 }), createVerse({ verse: 2 })];
-
-      expect(
-        overlayColorsFor(null, {
-          items: verses,
-          settings: undefined,
-          data: undefined,
-          focus: { hovered: null, pinned: null },
-        }),
-      ).toEqual([null, null]);
-    });
-  });
-
   describe('layerToRecompute', () => {
     const recompute = (
       source: Parameters<typeof layerToRecompute>[0],

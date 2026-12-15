@@ -31,7 +31,7 @@ function paletteTool(id: string): Overlay<object, Colors> {
     urlParams: [{ key: `${id}Colors`, kind: 'text', default: '' }],
     settingsFromUrl: (params) => parseColors(params[`${id}Colors`]),
     settingsToUrl: (colors) => ({ [`${id}Colors`]: colors.join(',') }),
-    colorsFor: () => [],
+    pictureFor: () => ({ colors: [] }),
   };
 }
 
@@ -107,7 +107,7 @@ describe('leaving a story', () => {
     urlParams: [{ key: 'shade', kind: 'text', default: 'warm' }],
     settingsFromUrl: (params) => ({ shade: params.shade ?? 'warm', highlight: false }),
     settingsToUrl: ({ shade }) => ({ shade }),
-    colorsFor: () => [],
+    pictureFor: () => ({ colors: [] }),
   };
 
   it('keeps of the overlay only what a link carries', () => {

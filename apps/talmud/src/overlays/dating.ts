@@ -197,7 +197,7 @@ export function datingOverlay(
     ],
     data: { dating: DATING_FILE },
 
-    colorsFor: ({ items, data }) => items.map((item) => colorOf(item, data)),
+    pictureFor: ({ items, data }) => ({ colors: items.map((item) => colorOf(item, data)) }),
 
     renderLegend(container, _settings, data) {
       if (!data) return;

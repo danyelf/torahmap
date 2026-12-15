@@ -266,12 +266,12 @@ export const SAMPLE_TROP_MARKS = {
   ZAQEF_QATAN: '\u0594',
 };
 
-/** A test overlay; with no `colorsFor` of its own it leaves every item gray. */
+/** A test overlay; with no `pictureFor` of its own it leaves every item gray. */
 export function testOverlay<T = TanakhIdentity, S = unknown, D = unknown>(
-  fields: Omit<Overlay<T, S, D>, 'colorsFor'> & Partial<Pick<Overlay<T, S, D>, 'colorsFor'>>,
+  fields: Omit<Overlay<T, S, D>, 'pictureFor'> & Partial<Pick<Overlay<T, S, D>, 'pictureFor'>>,
 ): Overlay<T, S, D> {
   return {
-    colorsFor: ({ items }) => items.map(() => null),
+    pictureFor: ({ items }) => ({ colors: items.map(() => null) }),
     ...fields,
   } as Overlay<T, S, D>;
 }

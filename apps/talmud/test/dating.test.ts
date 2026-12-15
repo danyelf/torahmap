@@ -46,12 +46,12 @@ const item = (id: string) => ({ id, x: 0, y: 0, size: 6 }) as never;
 const base = () => [0.6, 0.5, 0.4] as [number, number, number];
 const overlay = datingOverlay(base);
 const color = (id: string) =>
-  overlay.colorsFor({
+  overlay.pictureFor({
     items: [item(id)],
     settings: undefined as never,
     data: { dating },
     focus: { hovered: null, pinned: null },
-  })[0] as number[];
+  }).colors[0] as number[];
 
 describe('the dating overlay', () => {
   it('links a shared name that can mean one person to that person', () => {
@@ -115,12 +115,12 @@ describe('the dating overlay', () => {
   it('colors many segments as it colors one', () => {
     const ids = ['A.2a.1', 'A.2a.3', 'A.2a.9'];
     expect(
-      overlay.colorsFor({
+      overlay.pictureFor({
         items: ids.map(item),
         settings: undefined as never,
         data: { dating },
         focus: { hovered: null, pinned: null },
-      }),
+      }).colors,
     ).toEqual(ids.map(color));
   });
 

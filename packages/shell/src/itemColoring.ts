@@ -2,7 +2,7 @@
 
 import { type SpatialItem, type ItemColor, type Picture, sameItem } from '@torahmap/engine';
 import { type Color, brighten } from '@torahmap/utils';
-import type { ColorArgs, Focus, Overlay, OverlayPicture, ToolOnMap, Tools } from './overlays/types';
+import type { Focus, OverlayPicture, ToolOnMap, Tools } from './overlays/types';
 import type { ColorSource } from './scrollytelling/driver';
 import { SEARCH_NON_MATCH_DIM, DIMMED_GRAY } from './constants';
 
@@ -109,14 +109,6 @@ export function takePassageLook(
   return { ...picture, colors, rings, ...(uncolored && { uncolored }) };
 }
 
-/** A settled overlay's colors, one entry per item. */
-export function overlayColorsFor<T, S, D>(
-  overlay: Overlay<T, S, D> | null,
-  args: ColorArgs<T, S, D>,
-): (ItemColor | null)[] {
-  return overlay ? overlay.colorsFor(args) : args.items.map(() => null);
-}
-
 /** The map's colors for the tools a view shows. The color arguments pass through to combineLayers. */
 export function toolsPicture<T>(
   tools: Tools<T>,
@@ -126,19 +118,12 @@ export function toolsPicture<T>(
   nonMatchDim?: number,
   keepsBase?: number,
 ): Picture<ItemColor | null> {
-  const argsOf = ({ settings, data }: ToolOnMap<T>) => ({ items, settings, data, focus });
-  const colorsOf = (on: ToolOnMap<T> | null) => on && overlayColorsFor(on.tool, argsOf(on));
-  const { overlay } = tools;
-  const standout = overlay && overlay.tool.standoutsFor?.(argsOf(overlay));
-  const halo = overlay && overlay.tool.halosFor?.(argsOf(overlay));
+  const pictureOf = (on: ToolOnMap<T> | null) =>
+    on && on.tool.pictureFor({ items, settings: on.settings, data: on.data, focus });
   return combineLayers(
     items.length,
-    colorsOf(tools.search),
-    overlay && {
-      colors: colorsOf(overlay)!,
-      ...(standout && { standout }),
-      ...(halo && { halo }),
-    },
+    pictureOf(tools.search)?.colors ?? null,
+    pictureOf(tools.overlay),
     base,
     nonMatchDim,
     keepsBase,

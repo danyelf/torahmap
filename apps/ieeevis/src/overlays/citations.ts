@@ -56,13 +56,9 @@ export const citationsOverlay: Overlay<PieceItem, CitationSettings, CitedData> =
     ),
   }),
 
-  colorsFor(args) {
+  pictureFor(args) {
     const { overlay, settings } = shown(args.settings);
-    return overlay.colorsFor({ ...args, settings });
-  },
-  standoutsFor(args) {
-    const { overlay, settings } = shown(args.settings);
-    return overlay.standoutsFor!({ ...args, settings });
+    return overlay.pictureFor({ ...args, settings });
   },
 
   renderControls(container, settings, onChange, data, travelTo, fitTo) {

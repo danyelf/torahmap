@@ -56,20 +56,20 @@ describe('Echoes overlay', () => {
     const items = [1, 2, 3, 4].map(verse);
     const settings = echoSettings;
     expect(
-      echoesOverlay.standoutsFor!({
+      echoesOverlay.pictureFor({
         items,
         settings,
         data,
         focus: { hovered: verse(1), pinned: null },
-      }),
+      }).standout!,
     ).toEqual([true, false, false, true]);
     expect(
-      echoesOverlay.standoutsFor!({
+      echoesOverlay.pictureFor({
         items,
         settings,
         data,
         focus: { hovered: verse(2), pinned: null },
-      }),
+      }).standout!,
     ).toEqual([false, false, false, false]);
   });
 
@@ -98,7 +98,7 @@ describe('Echoes overlay', () => {
   it('colors the map as usual when neither the hovered nor the pinned verse has echoes', () => {
     const items = [1, 2, 3, 4].map(verse);
     const paint = (focus: { hovered: TanakhLayout | null; pinned: TanakhLayout | null }) =>
-      echoesOverlay.colorsFor!({ items, settings: echoSettings, data, focus });
+      echoesOverlay.pictureFor({ items, settings: echoSettings, data, focus }).colors;
     expect(paint({ hovered: verse(2), pinned: verse(3) })).toEqual(
       paint({ hovered: null, pinned: null }),
     );
@@ -118,29 +118,29 @@ describe('Echoes overlay', () => {
     const items = [1, 2, 3, 4].map(verse);
     const settings = echoSettings;
     const plain = items.map((item) => host().getItemColor(item));
-    const pinOnly = echoesOverlay.colorsFor!({
+    const pinOnly = echoesOverlay.pictureFor({
       items,
       settings,
       data,
       focus: { hovered: null, pinned: verse(1) },
-    });
+    }).colors;
     expect(pinOnly[3]).not.toEqual(plain[3]);
     // A hover on a verse with none leaves the pin's showing.
     expect(
-      echoesOverlay.colorsFor!({
+      echoesOverlay.pictureFor({
         items,
         settings,
         data,
         focus: { hovered: verse(2), pinned: verse(1) },
-      }),
+      }).colors,
     ).toEqual(pinOnly);
     expect(
-      echoesOverlay.standoutsFor!({
+      echoesOverlay.pictureFor({
         items,
         settings,
         data,
         focus: { hovered: null, pinned: verse(1) },
-      }),
+      }).standout!,
     ).toEqual([true, false, false, true]);
   });
 
@@ -171,7 +171,7 @@ describe('Echoes overlay', () => {
     hovered: ReturnType<typeof verse> | null,
     words = 5,
   ) =>
-    echoesOverlay.colorsFor!({
+    echoesOverlay.pictureFor({
       items,
       settings: { words },
       data: {
@@ -179,7 +179,7 @@ describe('Echoes overlay', () => {
         echoes,
       },
       focus: { hovered, pinned: null },
-    });
+    }).colors;
 
   it('shows a verse without echoes in a darker map gray', () => {
     const [first, second] = colors({ 0: [3, 5] }, null);
@@ -229,12 +229,12 @@ describe('Echoes overlay', () => {
       hovered: (typeof places)[number] | null = null,
       pinned: (typeof places)[number] | null = null,
     ) =>
-      echoesOverlay.colorsFor!({
+      echoesOverlay.pictureFor({
         items: places,
         settings: echoSettings,
         data: { ...data, echoes },
         focus: { hovered, pinned },
-      });
+      }).colors;
     const [chapter, book, section, other] = DISTANCE_STEPS.map((step) => step.color);
     const light = (color: Color) => color[0] + color[1] + color[2];
 
@@ -294,12 +294,12 @@ describe('Echoes overlay', () => {
 
     it('lights only the echo a pinned verse is compared with', () => {
       const echoes = { 0: [2, 5, 3, 5] };
-      const colors = echoesOverlay.colorsFor!({
+      const colors = echoesOverlay.pictureFor({
         items: places,
         settings: echoSettings,
         data: { ...data, echoes },
         focus: comparing,
-      });
+      }).colors;
       expect(colors[2]).toEqual(paint(echoes, null, places[0])[2]);
       expect(colors[3]).toEqual(paint(echoes)[3]);
     });

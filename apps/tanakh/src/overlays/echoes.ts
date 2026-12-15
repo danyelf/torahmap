@@ -279,8 +279,10 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     container.querySelector('input')!.value = String(settings.words);
   },
 
-  colorsFor({ items, settings, data, focus }) {
-    return echoColors(items, data, settings, focus);
+  // The matches stay visible zoomed out, as search matches do, and ring when zoomed in.
+  pictureFor({ items, settings, data, focus }) {
+    const matches = matched(items, data, settings, focus.hovered, focus.pinned);
+    return { colors: echoColors(items, data, settings, focus), standout: matches, halo: matches };
   },
 
   pointersFor({ items, settings, data }) {
@@ -289,15 +291,6 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
 
   grownPointersFor({ items, settings, data, focus }) {
     return grownEchoPointers(items, data, settings, focus);
-  },
-
-  // The matches stay visible zoomed out, as search matches do, and ring when zoomed in.
-  standoutsFor({ items, settings, data, focus }) {
-    return matched(items, data, settings, focus.hovered, focus.pinned);
-  },
-
-  halosFor({ items, settings, data, focus }) {
-    return matched(items, data, settings, focus.hovered, focus.pinned);
   },
 
   renderFocus(container, hovered, pinned, settings, data, travelTo, compare) {

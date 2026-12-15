@@ -310,10 +310,12 @@ export function rabbisOverlay(
     settingsToUrl: ({ picked }) =>
       Object.fromEntries(picked.length ? [['rabbis', picksToUrl(picked)]] : []),
 
-    colorsFor: ({ items, settings, data }) => colorsOf(items, settings, data),
-    standoutsFor({ items, settings, data }) {
+    pictureFor({ items, settings, data }) {
       const places = pickedPlaces(settings, data);
-      return items.map((item) => namedIn(data, item.id, places).size > 0);
+      return {
+        colors: colorsOf(items, settings, data),
+        standout: items.map((item) => namedIn(data, item.id, places).size > 0),
+      };
     },
 
     renderControls(container, settings, onChange, data, travelTo) {

@@ -35,23 +35,23 @@ describe('a term search with no extra mode', () => {
 
   it('colors the items a whole word finds, and only those', () => {
     const settings = fromLink({ search: 'gamma', mode: 'w' });
-    const colors = search.tool.colorsFor({
+    const colors = search.tool.pictureFor({
       items,
       settings,
       data,
       focus: { hovered: null, pinned: null },
-    });
+    }).colors;
     expect(colors.map((c) => c !== null)).toEqual([false, true, false]);
   });
 
   it('finds a substring inside longer words by default', () => {
     const settings = fromLink({ search: 'gamma' });
-    const colors = search.tool.colorsFor({
+    const colors = search.tool.pictureFor({
       items,
       settings,
       data,
       focus: { hovered: null, pinned: null },
-    });
+    }).colors;
     expect(colors.map((c) => c !== null)).toEqual([false, true, true]);
   });
 

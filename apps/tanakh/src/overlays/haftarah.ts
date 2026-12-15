@@ -336,10 +336,10 @@ export const haftarahOverlay: Overlay<TanakhIdentity, HaftarahSettings, Haftarah
     return relevantId(before, settings, data) !== relevantId(after, settings, data);
   },
 
-  colorsFor({ items, settings, data, focus }) {
+  pictureFor({ items, settings, data, focus }) {
     const derived = deriveHaftarah(data, settings.custom);
     const lit = litFor(data, settings, focus.hovered, focus.pinned);
-    return items.map((item) => colorAt(item, derived, lit));
+    return { colors: items.map((item) => colorAt(item, derived, lit)) };
   },
 
   renderControls(

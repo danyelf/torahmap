@@ -125,11 +125,13 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
 
   data: { dates: 'text-dating.json' },
 
-  colorsFor({ items, data }) {
-    return items.map((item) => {
-      const verseData = getVerseData(data, item);
-      return verseData ? getVerseColorFromDate(midpointBCE(verseData.d)) : null;
-    });
+  pictureFor({ items, data }) {
+    return {
+      colors: items.map((item) => {
+        const verseData = getVerseData(data, item);
+        return verseData ? getVerseColorFromDate(midpointBCE(verseData.d)) : null;
+      }),
+    };
   },
 
   renderLegend(container: HTMLElement) {
