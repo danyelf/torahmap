@@ -96,6 +96,9 @@ In the shell:
 - `toolsPicture` keeps its signature. From the search it uses the colors alone, as now: every match
   stands out.
 - `overlayColorsFor` goes; only `toolsPicture` and tests call it.
+- `hoverChangesColors` and `pinChangesColors` become `hoverChangesPicture` and
+  `pinChangesPicture`: Echoes' standouts and halos already follow the hover, so they were never
+  only about colors.
 
 It touches 14 overlays and the shared search, and 65 calls in 19 test files. Most of those become
 `pictureFor(args).colors`.
@@ -138,10 +141,11 @@ stop at four, and the longest list is Text Dating's six eras. So the limit cuts 
 
 ## Not in this change
 
-- **Pointers** (`pointersFor`, `grownPointersFor`). The full list is made once for each settings
+- **Pointers** (`pointersFor`, `grownPointersFor`). A pointer runs between two squares, so it is
+  not a row of a table with a row for each square. The full list is made once for each settings
   and data, and the hover only picks which of them grow. In a picture worked out again on each hover,
   that saving would be lost.
-- **`hoverChangesColors` and `pinChangesColors`.** One "what the picture depends on" key could
+- **Folding `hoverChangesPicture` and `pinChangesPicture` into one.** One "what the picture depends on" key could
   replace both, but Haftarah answers differently for the hover and the pin, so it is not a simple
   swap.
 - **The comparison hooks** (C above).
