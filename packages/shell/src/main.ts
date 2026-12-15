@@ -86,7 +86,7 @@ import { parseUrlState, updateUrl, subscribeToHistory, applyingExternalState } f
 import { resolveViewState, cameraForView, opensFolded, applyViewState } from './viewState.ts';
 import { tabTitle } from './tabTitle.ts';
 import { linkForScreen, pushes } from './linkForScreen.ts';
-import { getSidebarElements, placePopup, updateSidebar } from './sidebar.ts';
+import { getSidebarElements, placePopup, setWordClickHandler, updateSidebar } from './sidebar.ts';
 import { createMapGestures, escapeDoes, tapDoes } from './mapGestures.ts';
 import { onMac } from './shortcuts.ts';
 import { restingHover } from './restingHover.ts';
@@ -1441,6 +1441,7 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
     loaded: loader.loaded,
     holdPopup: popupHold.hold,
     pinAndGlide,
+    onWordClick: setWordClickHandler,
     openOverlay: (overlay, update) => {
       takeOver('takeover');
       // One change, so one paint and one history entry, with Back returning to before the click.
