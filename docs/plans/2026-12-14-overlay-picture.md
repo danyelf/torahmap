@@ -2,7 +2,7 @@
 
 **Issue:** #746
 **Date:** 2026-12-14
-**Status:** Proposed. Danyel chose the approach (B below) in chat on 2026-12-14; this document is for his approval before any code.
+**Status:** Approved. Part 1 is built in #748; part 2, the legend swatches, is next.
 
 ## Why
 
@@ -65,7 +65,7 @@ table, so a new way to draw a square is a new column rather than another hook.
 /** What an overlay draws: a null color is the square's base color. */
 export type OverlayPicture = Pick<Picture<ItemColor | null>, 'colors' | 'standout' | 'halo'>;
 
-pictureFor(args: ColorArgs<T, S, D>): OverlayPicture;   // replaces the three hooks
+pictureFor(args: PictureArgs<T, S, D>): OverlayPicture;   // replaces the three hooks
 ```
 
 `Pick`, because the rest of `Picture` is not an overlay's to set: `rings` shows a search match over

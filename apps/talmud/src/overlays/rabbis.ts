@@ -1,12 +1,7 @@
 // Lights every passage that names the rabbis a reader picks, each rabbi in a color of his own.
 
 import './rabbis.css';
-import type {
-  Overlay,
-  OverlayPicture,
-  SettingsUpdate,
-  UrlParamSpec,
-} from '@torahmap/shell/overlays/types.ts';
+import type { Overlay, SettingsUpdate, UrlParamSpec } from '@torahmap/shell/overlays/types.ts';
 import { HEBREW } from '@torahmap/shell/language.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { colorToCss, isSearchableWord, type Color } from '@torahmap/utils';
@@ -92,31 +87,6 @@ export function rabbisOverlay(
   link: RabbiLink,
 ): Overlay<TalmudLayoutItem, PickSettings, RabbiData> {
   const unlit = (item: TalmudLayoutItem): Color => fadeTo(base(item), RABBIS_UNLIT_KEEPS);
-
-  /** The colors to draw a passage in: one when one picked rabbi is named there, else a split. */
-  function pictureOf(
-    items: readonly TalmudLayoutItem[],
-    settings: PickSettings,
-    data: RabbiData,
-  ): OverlayPicture {
-    const places = pickedPlaces(settings, data);
-    const namedAt = items.map((item) => namedIn(data, item.id, places));
-    const standout = namedAt.map((named) => named.size > 0);
-    if (!places.length) return { colors: items.map(base), standout };
-    const colors = pickedColors(settings, data);
-    const drawnColors = items.map((item, k) => {
-      const dim = unlit(item);
-      const named = namedAt[k];
-      const drawn = places.flatMap((place, i) => {
-        const how = named.get(place);
-        if (!how) return [];
-        return [how === 'sure' ? colors[i] : faded(colors[i])];
-      });
-      if (!drawn.length) return dim;
-      return drawn.length === 1 ? drawn[0] : drawn;
-    });
-    return { colors: drawnColors, standout };
-  }
 
   /** A rabbi as every list of rabbis shows him: his names on one line, his generation and years under it. */
   const rabbiLine = (rabbi: Rabbi, dating: TalmudDating): HTMLElement => {
@@ -318,7 +288,26 @@ export function rabbisOverlay(
     settingsToUrl: ({ picked }) =>
       Object.fromEntries(picked.length ? [['rabbis', picksToUrl(picked)]] : []),
 
-    pictureFor: ({ items, settings, data }) => pictureOf(items, settings, data),
+    // A passage takes one color when one picked rabbi is named there, else a split.
+    pictureFor({ items, settings, data }) {
+      const places = pickedPlaces(settings, data);
+      const namedAt = items.map((item) => namedIn(data, item.id, places));
+      const standout = namedAt.map((named) => named.size > 0);
+      if (!places.length) return { colors: items.map(base), standout };
+      const colors = pickedColors(settings, data);
+      const drawnColors = items.map((item, k) => {
+        const dim = unlit(item);
+        const named = namedAt[k];
+        const drawn = places.flatMap((place, i) => {
+          const how = named.get(place);
+          if (!how) return [];
+          return [how === 'sure' ? colors[i] : faded(colors[i])];
+        });
+        if (!drawn.length) return dim;
+        return drawn.length === 1 ? drawn[0] : drawn;
+      });
+      return { colors: drawnColors, standout };
+    },
 
     renderControls(container, settings, onChange, data, travelTo) {
       const finder = finderIn(container);

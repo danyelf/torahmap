@@ -4,12 +4,7 @@ import { type Color, brighten, colorToCss, memoByValue, memoByValueAndKey } from
 import { rowFor } from '@torahmap/shell/keys.ts';
 import { type GrownPointer, type Pointer, squareCenter } from '@torahmap/engine';
 import './echoes.css';
-import type {
-  Focus,
-  Overlay,
-  OverlayPicture,
-  UrlParamValues,
-} from '@torahmap/shell/overlays/types.ts';
+import type { Focus, Overlay, UrlParamValues } from '@torahmap/shell/overlays/types.ts';
 import { HEBREW, type TextLanguage } from '@torahmap/shell/language.ts';
 import { optional } from '@torahmap/shell/dataFiles.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
@@ -111,40 +106,6 @@ const FOCUSED_VERSE: Color = [0.85, 0.85, 0.85];
 const LIT_SHARE = 0.35;
 
 const lit = (color: Color): Color => color.map((c) => c + (1 - c) * LIT_SHARE) as Color;
-
-/**
- * A verse with echoes wears the color of its farthest one; one without keeps the plain gray. With
- * a verse focused, it is pale gray, its echoes are lit and every other verse goes out of focus;
- * while it is compared with one echo, only that one is lit.
- */
-function echoPicture(
-  items: TanakhLayout[],
-  data: EchoesData,
-  settings: EchoesSettings,
-  focus: Focus<TanakhIdentity>,
-): OverlayPicture {
-  const { places, positions } = readingOrder();
-  const farthestEcho = (id: string): Color | null => {
-    const position = positions.get(id)!;
-    const echoes = echoesAt(data.echoes, position, settings.words);
-    if (echoes.length === 0) return null;
-    const from = places[position];
-    const farthest = Math.max(...echoes.map(([other]) => distanceStep(from, places[other])));
-    return DISTANCE_STEPS[farthest].color;
-  };
-  const focused = focusedVerse(data, settings, focus.hovered, focus.pinned);
-  const matches = focused && echoesOf(data, settings, focused)!.matches;
-  const colors = items.map(({ id }, i) => {
-    if (id === focused?.id) return FOCUSED_VERSE;
-    const color = farthestEcho(id);
-    if (!color) return brighten(getDefaultColor(i), PLAIN_BRIGHTNESS);
-    if (!matches) return color;
-    if (!matches.has(id)) return outOfFocus(color);
-    return !focus.compared || id === focus.compared.id ? lit(color) : color;
-  });
-  const standout = items.map(({ id }) => !!matches?.has(id));
-  return { colors, standout, halo: standout };
-}
 
 // How far a pointer reaches toward an echo, in map units (a cell is SQUARE_SIZE): farther toward another
 // section of the Tanakh.
@@ -264,9 +225,32 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     container.querySelector('input')!.value = String(settings.words);
   },
 
+  // A verse with echoes wears the color of its farthest one; one without keeps the plain gray. With
+  // a verse focused, it is pale gray, its echoes are lit and every other verse goes out of focus;
+  // while it is compared with one echo, only that one is lit.
   // The matches stay visible zoomed out, as search matches do, and ring when zoomed in.
   pictureFor({ items, settings, data, focus }) {
-    return echoPicture(items, data, settings, focus);
+    const { places, positions } = readingOrder();
+    const farthestEcho = (id: string): Color | null => {
+      const position = positions.get(id)!;
+      const echoes = echoesAt(data.echoes, position, settings.words);
+      if (echoes.length === 0) return null;
+      const from = places[position];
+      const farthest = Math.max(...echoes.map(([other]) => distanceStep(from, places[other])));
+      return DISTANCE_STEPS[farthest].color;
+    };
+    const focused = focusedVerse(data, settings, focus.hovered, focus.pinned);
+    const matches = focused && echoesOf(data, settings, focused)!.matches;
+    const colors = items.map(({ id }, i) => {
+      if (id === focused?.id) return FOCUSED_VERSE;
+      const color = farthestEcho(id);
+      if (!color) return brighten(getDefaultColor(i), PLAIN_BRIGHTNESS);
+      if (!matches) return color;
+      if (!matches.has(id)) return outOfFocus(color);
+      return !focus.compared || id === focus.compared.id ? lit(color) : color;
+    });
+    const standout = items.map(({ id }) => !!matches?.has(id));
+    return { colors, standout, halo: standout };
   },
 
   pointersFor({ items, settings, data }) {
