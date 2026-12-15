@@ -1,6 +1,6 @@
 // Events for the site's own Worker (apps/worker/src/index.ts). No cookies and no
 // browser storage: the visit id lives in memory, so a reload is a new visit.
-import type { TextLanguage } from './language.ts';
+import { installReporter } from './report.ts';
 import { driverKind, type Driver } from './scrollytelling/driver.ts';
 import {
   errorMessage,
@@ -137,45 +137,12 @@ export function trackOverlaySwitch(overlay: string, previousOverlay: string): vo
 }
 
 /** How a reader changed an overlay's picks. */
-export type PickHow = 'typed' | 'quick' | 'unpick';
-
-export function trackOverlayPick(overlay: string, pick: string, how: PickHow, typed = ''): void {
-  track('overlay_pick', { overlay, pick, how, typed: typed.slice(0, MAX_BLOB_CHARS) });
-}
-
-export function trackSearchExecute(
-  term: string,
-  language: TextLanguage,
-  searchMode: string,
-  resultCount: number,
-): void {
-  track('search_execute', {
-    term: term.slice(0, 40),
-    language,
-    search_mode: searchMode,
-    result_count: resultCount,
-  });
-}
-
 export function trackGoTo(typed: string, ref: string, area: string): void {
   track('go_to', { typed, ref, area });
 }
 
 export function trackSquareClick(id: string, area: string): void {
   track('square_click', { id, area });
-}
-
-export function trackWordMenuOpen(
-  word: string,
-  id: string,
-  meanings: number,
-  paletteFull: boolean,
-): void {
-  track('word_menu_open', { word, id, meanings, palette_full: paletteFull ? 'yes' : 'no' });
-}
-
-export function trackWordSearch(word: string, choice: string, id: string): void {
-  track('word_search', { word, choice, id });
 }
 
 export function trackMenu(state: 'open' | 'closed', item = ''): void {
@@ -241,11 +208,7 @@ function trackError(source: ErrorSource, text: string): void {
   track('error', { source, message });
 }
 
-/** Logs an error the page handled, and reports it, after `context` if given. */
-export function reportError(source: ErrorSource, error: unknown, context?: string): void {
-  console.error(context ? `${source}: ${context}:` : `${source}:`, error);
-  trackError(source, context ? `${context}: ${errorMessage(error)}` : errorMessage(error));
-}
+installReporter({ track, error: trackError });
 
 // The browser's notice that a resize observer was held over a frame. On a
 // phone the map resizes as the sheet does, inside the sheet's observer, so it

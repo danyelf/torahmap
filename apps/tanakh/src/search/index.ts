@@ -9,7 +9,7 @@ import {
   type TermSettings,
 } from '@torahmap/search';
 import { HEBREW } from '@torahmap/shell/language.ts';
-import { trackSearchExecute } from '@torahmap/shell/analytics.ts';
+import { trackSearchExecute } from '@torahmap/shell/report.ts';
 import { MEANINGS_KEY, SEARCH_URL_PARAMS } from '@torahmap/overlay-catalog';
 import type { TanakhLayout } from '../types.ts';
 import { dictionaryOf, SEARCH_FILES, textIndexOf, type SearchData } from './data.ts';

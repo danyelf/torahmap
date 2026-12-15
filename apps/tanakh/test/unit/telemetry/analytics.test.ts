@@ -5,22 +5,20 @@ import {
   arrivedWith,
   configureAnalytics,
   downloadKbps,
-  reportError,
   reportVisitEnd,
   menuTelemetry,
   trackMenu,
-  trackOverlayPick,
   reportUncaughtErrors,
   trackStoryExit,
   trackStoryReturn,
   trackPageView,
-  trackSearchExecute,
   trackLinkOut,
   trackShare,
   trackSquareClick,
   trackStoryStop,
   trackViewSettled,
 } from '@torahmap/shell/analytics.ts';
+import { reportError, trackOverlayPick, trackSearchExecute } from '@torahmap/shell/report.ts';
 
 let send: ReturnType<typeof vi.fn<(body: string) => void>>;
 

@@ -23,7 +23,7 @@ import {
   pickSuggestions,
   type PickFinder,
 } from '@torahmap/shell/overlays/pickFinder.ts';
-import { trackOverlayPick, type PickHow } from '@torahmap/shell/analytics.ts';
+import { trackOverlayPick, type PickHow } from '@torahmap/shell/report.ts';
 import { brighten, colorToCss, isSearchableWord, type Color } from '@torahmap/utils';
 import { createResultsList, mark } from '@torahmap/search';
 import { baseColor, isPlaceholder } from '../baseColor.ts';

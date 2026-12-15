@@ -1,6 +1,7 @@
 // The Talmud map: the app shell given the Talmud.
 import { createApp } from '@torahmap/shell/main.ts';
-import { reportError, reportUncaughtErrors } from '@torahmap/shell/analytics.ts';
+import { reportUncaughtErrors } from '@torahmap/shell/analytics.ts';
+import { reportError } from '@torahmap/shell/report.ts';
 import { talmudText } from './text.ts';
 
 reportUncaughtErrors();

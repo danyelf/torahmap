@@ -64,7 +64,6 @@ import {
   arrivedWith,
   configureAnalytics,
   driverChangeEvent,
-  reportError,
   trackOverlaySwitch,
   trackPageView,
   trackLinkOut,
@@ -81,6 +80,7 @@ import {
   type ExitHow,
   type ReturnHow,
 } from './analytics.ts';
+import { reportError } from './report.ts';
 import { linkKind, linkNamesAView, type LinkKeys, type UrlState } from '@torahmap/link';
 import { parseUrlState, updateUrl, subscribeToHistory, applyingExternalState } from './urlState.ts';
 import { resolveViewState, cameraForView, opensFolded, applyViewState } from './viewState.ts';

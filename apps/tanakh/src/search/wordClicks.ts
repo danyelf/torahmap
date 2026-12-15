@@ -8,7 +8,7 @@ import { stripNikkud } from '@torahmap/hebrew';
 import { meaningsInVerse, wordsOfVerse } from './dictionary.ts';
 import { dictionaryOf } from './data.ts';
 import { openWordMenu } from './wordMenu.ts';
-import { trackWordMenuOpen, trackWordSearch } from '@torahmap/shell/analytics.ts';
+import { trackWordMenuOpen, trackWordSearch } from '@torahmap/shell/report.ts';
 import { searchTool, searchForMeaning, canAddTerm, type SearchSettings } from './index.ts';
 
 /** What the word menu reads and changes. */

@@ -10,7 +10,7 @@ import {
   searchTelemetry,
   type SearchEntry,
 } from '@torahmap/search';
-import { trackSearchExecute } from '@torahmap/shell/analytics.ts';
+import { trackSearchExecute } from '@torahmap/shell/report.ts';
 import { ENGLISH } from '@torahmap/shell/language.ts';
 import { papersOf, STRUCTURE_FILE, TEXTS_FILE, type PaperTexts, type Structure } from './data.ts';
 import { paperOf, pieceId } from './layout.ts';

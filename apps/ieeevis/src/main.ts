@@ -1,6 +1,7 @@
 // The IEEE VIS 2026 map: the app shell given the program.
 import { createApp } from '@torahmap/shell/main.ts';
-import { reportError, reportUncaughtErrors } from '@torahmap/shell/analytics.ts';
+import { reportUncaughtErrors } from '@torahmap/shell/analytics.ts';
+import { reportError } from '@torahmap/shell/report.ts';
 import { ieeevisText } from './text.ts';
 
 reportUncaughtErrors();

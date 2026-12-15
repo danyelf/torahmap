@@ -28,6 +28,7 @@
     "./overlays/types.ts": "./src/overlays/types.ts",
     "./popupText.ts": "./src/popupText.ts",
     "./references.ts": "./src/references.ts",
+    "./report.ts": "./src/report.ts",
     "./rowNumbers.ts": "./src/rowNumbers.ts",
     "./scrollytelling/types.ts": "./src/scrollytelling/types.ts",
     "./sidebar.ts": "./src/sidebar.ts",
