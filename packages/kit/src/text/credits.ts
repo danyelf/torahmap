@@ -8,7 +8,7 @@
 // before what each feature adds.
 //
 // This module imports nothing but a leaf utility. In particular it does not
-// import Overlay, since overlays/types.ts imports Credit from here and that
+// import Overlay, since contracts/overlay.ts imports Credit from here and that
 // would close a loop; the renderer takes the smallest shape it actually needs
 // instead.
 

@@ -8,15 +8,15 @@ import {
   escapeHtml,
   lingeringHover,
 } from '@torahmap/utils';
-import type {
-  FitTo,
-  Overlay,
-  SettingsUpdate,
-  UrlParamValues,
+import {
+  DIMMED_GRAY,
+  type FitTo,
+  type Overlay,
+  type SettingsUpdate,
+  type UrlParamValues,
 } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { passageRef, verseId } from '@torahmap/link/tanakh';
-import { DIMMED_GRAY } from '@torahmap/kit/contracts/overlay.ts';
 import {
   deriveHaftarah,
   forEachVerseInRange,

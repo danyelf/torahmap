@@ -120,8 +120,8 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   - `kit` — what a text and search build with: the contracts the shell reads (`contracts/`),
     data files and reporting (`data/`), legend rows, picks, map labels, text helpers and the
     shared controls, a folder each. The modules it offers are the ones its `package.json`
-    exports, each at its own path, as `@torahmap/kit/contracts/overlay.ts`. A module is here only
-    while another kit module, or two of the shell, the texts and search, use it; a test checks.
+    exports, each at its own path, as `@torahmap/kit/contracts/overlay.ts`. A test checks that each
+    is shared.
   - `search` — a text's term search, `createTermSearch`: terms, matching through the languages a
     text gives it, results, marks and link. It knows no language but English, and the Tanakh's
     forms mode plugs into it as one extra mode.

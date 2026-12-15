@@ -4,7 +4,6 @@
   "type": "module",
   "exports": {
     "./analytics.ts": "./src/analytics.ts",
-    "./constants.ts": "./src/constants.ts",
     "./frame.ts": "./src/frame.ts",
     "./itemColoring.ts": "./src/itemColoring.ts",
     "./main.ts": "./src/main.ts",
@@ -13,7 +12,6 @@
   },
   "dependencies": {
     "@torahmap/engine": "*",
-    "@torahmap/hebrew": "*",
     "@torahmap/kit": "*",
     "@torahmap/link": "*",
     "@torahmap/stories": "*",

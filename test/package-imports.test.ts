@@ -247,38 +247,77 @@ describe('the code each page runs', () => {
 
 const KIT = 'packages/kit/src/';
 
-/** Who imports each kit module, as `kit`, `packages/shell`, `apps/tanakh` and so on. */
-function kitUsers(): Map<string, Set<string>> {
+/** Who imports each kit module under `root`: `kit`, `packages/shell`, `packages/search` or an app. */
+function kitUsers(root: string): Map<string, Set<string>> {
   const users = new Map(
-    codeFiles(join(ROOT, KIT)).map((file) => [relative(ROOT, file), new Set<string>()]),
+    codeFiles(join(root, KIT)).map((file) => [relative(root, file), new Set<string>()]),
   );
-  const sources = ['packages', 'apps'].flatMap((dir) =>
-    readdirSync(join(ROOT, dir))
-      .map((name) => join(ROOT, dir, name, 'src'))
-      .filter(existsSync)
-      .flatMap(codeFiles),
-  );
+  const apps = existsSync(join(root, 'apps')) ? readdirSync(join(root, 'apps')) : [];
+  const sources = [
+    'packages/kit',
+    'packages/shell',
+    'packages/search',
+    ...apps.map((a) => `apps/${a}`),
+  ]
+    .map((dir) => join(root, dir, 'src'))
+    .filter(existsSync)
+    .flatMap(codeFiles);
   for (const file of sources) {
-    const from = relative(ROOT, file);
+    const from = relative(root, file);
     const user = from.startsWith(KIT) ? 'kit' : from.split('/').slice(0, 2).join('/');
     for (const [, spec] of readFileSync(file, 'utf8').matchAll(IMPORT)) {
       if (ASSET.test(spec)) continue;
       const path = target(file, spec);
-      const module = path && relative(ROOT, path);
+      const module = path && relative(root, path);
       if (module && module !== from) users.get(module)?.add(user);
     }
   }
   return users;
 }
 
-// A module belongs in the kit when another kit module uses it or at least two of the shell, the
-// apps and search do. One with a single user belongs with that user.
+/**
+ * Why a kit module with these users does not belong there, or null when it does: another kit module
+ * uses it, or at least two of the shell, the apps and search do.
+ */
+function notShared(users: Set<string>): string | null {
+  const outside = [...users].filter((user) => user !== 'kit');
+  return users.has('kit') || outside.length >= 2
+    ? null
+    : `used by ${outside.join(', ') || 'nothing'} alone`;
+}
+
 describe('each kit module', () => {
-  it.each([...kitUsers()])('%s is shared', (_, users) => {
-    const outside = [...users].filter((user) => user !== 'kit');
-    expect(
-      users.has('kit') || outside.length >= 2,
-      `used by ${outside.join(', ') || 'nothing'} alone`,
-    ).toBe(true);
+  it.each([...kitUsers(ROOT)])('%s is shared', (_, users) => {
+    expect(notShared(users)).toBeNull();
+  });
+
+  it('is caught with one user, or none, outside the kit', () => {
+    const root = mkdtempSync(join(tmpdir(), 'kit-users-'));
+    const write = (path: string, code: string) => {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), code);
+    };
+    const kit = (name: string) => `'../../../packages/kit/src/${name}.ts'`;
+    try {
+      for (const name of ['lonely', 'shared', 'helper', 'unused']) {
+        write(`${KIT}${name}.ts`, 'export {};');
+      }
+      write(`${KIT}inner.ts`, "import './helper.ts';");
+      write('apps/a/src/x.ts', `import ${kit('lonely')};\nimport ${kit('shared')};`);
+      write('packages/search/src/y.ts', `import ${kit('shared')};`);
+      write('packages/engine/src/z.ts', `import ${kit('lonely')};`);
+      const found = Object.fromEntries(
+        [...kitUsers(root)].map(([module, users]) => [module, notShared(users)]),
+      );
+      expect(found).toEqual({
+        [`${KIT}lonely.ts`]: 'used by apps/a alone',
+        [`${KIT}shared.ts`]: null,
+        [`${KIT}helper.ts`]: null,
+        [`${KIT}inner.ts`]: 'used by nothing alone',
+        [`${KIT}unused.ts`]: 'used by nothing alone',
+      });
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   });
 });

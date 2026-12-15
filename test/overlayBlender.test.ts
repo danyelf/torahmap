@@ -14,10 +14,11 @@ import { referencesOverlay } from '@torahmap/tanakh/overlays/references.ts';
 import { settingsFromLink } from '../packages/shell/src/overlays/settings.ts';
 import type { ResolvedStoryStop } from '../packages/kit/src/contracts/story.ts';
 import type { TanakhLayout } from '@torahmap/tanakh/types.ts';
-import type {
-  PictureArgs,
-  Overlay,
-  UrlParamValues,
+import {
+  DIMMED_GRAY,
+  type PictureArgs,
+  type Overlay,
+  type UrlParamValues,
 } from '../packages/kit/src/contracts/overlay.ts';
 import type { TanakhOverlay } from '@torahmap/tanakh/overlays/index.ts';
 import {
@@ -26,7 +27,6 @@ import {
   testOverlay,
 } from '../apps/tanakh/test/helpers/fixtures.ts';
 import { getDefaultColor } from '../apps/tanakh/src/baseColor.ts';
-import { DIMMED_GRAY } from '../packages/kit/src/contracts/overlay.ts';
 import { SEARCH_NON_MATCH_DIM } from '../packages/shell/src/constants.ts';
 
 // The tools a stop can name, as a text hands them over: the overlays these
