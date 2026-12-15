@@ -3,7 +3,7 @@
 import type { UrlParamSpec } from '@torahmap/link';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
 import type { Overlay } from '@torahmap/shell/overlays/types.ts';
-import { CONTROL } from '@torahmap/shell/panel.ts';
+import { CONTROL } from '@torahmap/shell/controls.ts';
 import { hex, type Color } from '@torahmap/utils';
 import { REFS_FILE, type ActRef } from '../data.ts';
 import { layerOf, ownerOf } from '../ids.ts';

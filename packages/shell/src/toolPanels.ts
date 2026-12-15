@@ -1,5 +1,6 @@
 import { NO_OVERLAY } from './overlays/types.ts';
-import { CONTROL, panelHtml } from './panel.ts';
+import { CONTROL } from './controls.ts';
+import { panelHtml } from './panel.ts';
 
 /**
  * The picker, then whatever the chosen overlay draws, or with None the places

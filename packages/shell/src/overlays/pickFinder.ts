@@ -3,7 +3,7 @@
 
 import './pickFinder.css';
 import { colorToCss, type Color } from '@torahmap/utils';
-import { CONTROL } from '../panel.ts';
+import { CONTROL } from '../controls.ts';
 
 export interface PickFinder {
   root: HTMLElement;

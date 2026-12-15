@@ -2,7 +2,7 @@
 // offered by a text that has two. Search still takes both; only what is
 // displayed changes.
 
-import { CONTROL } from './panel.ts';
+import { CONTROL } from './controls.ts';
 import { ENGLISH, HEBREW, type TextLanguage } from './language.ts';
 
 /** One language alone, or both. */

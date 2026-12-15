@@ -1,7 +1,8 @@
 import { escapeHtml } from '@torahmap/utils';
 import './styles/about.css';
 import { renderCreditsHtml, type Credit } from './credits.ts';
-import { icon, panelHtml } from './panel.ts';
+import { icon } from './controls.ts';
+import { panelHtml } from './panel.ts';
 import { SHORTCUT_KEYS, keyCap } from './shortcuts.ts';
 import { languageChoiceHtml } from './languageChoice.ts';
 import type { Site } from './app/text.ts';

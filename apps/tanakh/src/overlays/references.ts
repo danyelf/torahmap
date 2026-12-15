@@ -16,7 +16,7 @@ import { type Row, citationsOf, rowsOf } from './references/citations.ts';
 import type { ReferencesData, VerseReferences } from './references/data.ts';
 import './references.css';
 import { axisStrip, legendCaption, renderAxis, renderAxisWithZero } from './legend.ts';
-import { CONTROL } from '@torahmap/shell/panel.ts';
+import { CONTROL } from '@torahmap/shell/controls.ts';
 import { swatchList } from '@torahmap/shell/overlays/swatchList.ts';
 import { needsDrawing } from '@torahmap/shell/overlays/drawnFor.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';

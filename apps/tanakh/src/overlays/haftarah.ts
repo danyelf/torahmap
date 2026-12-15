@@ -30,7 +30,7 @@ import {
   type OccasionCategory,
   type VerseRange,
 } from './haftarah/readings.ts';
-import { CONTROL } from '@torahmap/shell/panel.ts';
+import { CONTROL } from '@torahmap/shell/controls.ts';
 import { buildLegendGradient, legendCaption } from './legend.ts';
 import { HAFTARAH, HAFTARAH_CUSTOMS } from '@torahmap/overlay-catalog';
 import { collectedMonth } from '@torahmap/shell/credits.ts';

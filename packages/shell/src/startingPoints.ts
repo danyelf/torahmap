@@ -3,7 +3,7 @@
 import { escapeHtml } from '@torahmap/utils';
 import { firstSentence, type Story, type StoryData } from '@torahmap/stories';
 import type { Overlay } from './overlays/types.ts';
-import { CONTROL, icon } from './panel.ts';
+import { CONTROL, icon } from './controls.ts';
 
 export type StartChoice =
   { kind: 'search' } | { kind: 'overlay'; id: string } | { kind: 'story'; id: string };
