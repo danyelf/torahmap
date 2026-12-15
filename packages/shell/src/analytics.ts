@@ -136,7 +136,6 @@ export function trackOverlaySwitch(overlay: string, previousOverlay: string): vo
   track('overlay_switch', { overlay, previous_overlay: previousOverlay });
 }
 
-/** How a reader changed an overlay's picks. */
 export function trackGoTo(typed: string, ref: string, area: string): void {
   track('go_to', { typed, ref, area });
 }

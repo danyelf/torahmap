@@ -1,4 +1,3 @@
-// The control classes every panel shares, and its icons.
 import './styles/controls.css';
 
 /** The control classes every panel shares (styles/controls.css). */

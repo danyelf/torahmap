@@ -30,6 +30,7 @@ export function reportError(source: ErrorSource, error: unknown, context?: strin
   reporter?.error(source, context ? `${context}: ${errorMessage(error)}` : errorMessage(error));
 }
 
+/** How a reader changed an overlay's picks. */
 export type PickHow = 'typed' | 'quick' | 'unpick';
 
 export function trackOverlayPick(overlay: string, pick: string, how: PickHow, typed = ''): void {
