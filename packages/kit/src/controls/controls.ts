@@ -1,6 +1,6 @@
 import './controls.css';
 
-/** The control classes every panel shares (styles/controls.css). */
+/** The control classes every panel shares (controls.css). */
 export const CONTROL = {
   button: 'control-button',
   quiet: 'control-button quiet',

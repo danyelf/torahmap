@@ -181,8 +181,9 @@ interface OverlayMembers<T, S, D> {
 
   // Says in the panel what the overlay finds about the hovered or pinned square. The app calls
   // this again with the same container, so bring what is there up to date, and empty it when
-  // there is nothing to say: a list the pointer is on must keep its place. `travelTo` as for
-  // the controls; `compare` only under an overlay with comparesWith.
+  // there is nothing to say: a list the pointer is on must keep its place. What is there may be
+  // another overlay's: the app empties the container only under an overlay that draws nothing
+  // here. `travelTo` as for the controls; `compare` only under an overlay with comparesWith.
   renderFocus?(
     container: HTMLElement,
     hovered: SpatialItem<T> | null,
