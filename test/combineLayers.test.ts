@@ -278,13 +278,14 @@ describe('toolsPicture', () => {
     expect(picture.rings).toEqual([CYAN, null]);
   });
 
-  it('asks the overlay which of its squares stand out', () => {
+  it('asks the overlay which of its squares stand out and keep a halo', () => {
     const overlay = testOverlay({
       id: 'o',
       name: 'O',
       pictureFor: ({ items }) => ({
         colors: items.map(() => RED),
         standout: items.map((v) => v.verse === 2),
+        halo: items.map((v) => v.verse === 2),
       }),
     });
     const items = [createVerse({ verse: 1 }), createVerse({ verse: 2 })];
@@ -297,6 +298,7 @@ describe('toolsPicture', () => {
     );
 
     expect(picture.standout).toEqual([false, true]);
+    expect(picture.halo).toEqual([false, true]);
   });
 
   it('passes a non-match dim through to combineLayers', () => {

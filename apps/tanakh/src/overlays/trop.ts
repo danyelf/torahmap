@@ -175,10 +175,6 @@ function countAt(verse: TanakhLayout, derived: TropDerivation): number {
   return derived.verseLookup.get(verse.id) ?? 0;
 }
 
-function tropColorAt(verse: TanakhLayout, derived: TropDerivation | null): Color | null {
-  return derived && derived.colorOf(countAt(verse, derived));
-}
-
 function markButton(mark: TropMark, system: System): HTMLButtonElement {
   const { name, hebrewName } = nameIn(mark, system);
   const other = otherName(mark, system);
@@ -292,7 +288,7 @@ export const tropOverlay: Overlay<TanakhIdentity, TropSettings, TropData> = {
     const counts = items.map((item) => (derived ? countAt(item, derived) : 0));
     const reach = (least: number) => counts.map((count) => count >= least);
     return {
-      colors: items.map((item) => tropColorAt(item, derived)),
+      colors: counts.map((count) => derived && derived.colorOf(count)),
       standout: reach(derived?.glowFrom ?? Infinity),
       halo: reach(derived?.haloFrom ?? Infinity),
     };

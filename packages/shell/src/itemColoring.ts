@@ -21,9 +21,8 @@ function brightenBands(color: ItemColor, factor: number): ItemColor {
  * search leads, 1 while the overlay leads; it does nothing with search alone.
  * With both on, a square neither colors dims from its `base` color. With
  * search alone, a square it does not find keeps `keepsBase` of its base
- * color, or goes gray without it. Every match stands out, so it shows at any
- * zoom, and so does every square the overlay's `standout` marks; its `halo`
- * keeps a faint glow on some of those at every zoom.
+ * color, or goes gray without it. Every match stands out, and so does every
+ * square the overlay's `standout` marks; the overlay's `halo` passes through.
  */
 export function combineLayers(
   count: number,

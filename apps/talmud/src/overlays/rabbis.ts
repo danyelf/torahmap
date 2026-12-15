@@ -1,7 +1,12 @@
 // Lights every passage that names the rabbis a reader picks, each rabbi in a color of his own.
 
 import './rabbis.css';
-import type { Overlay, SettingsUpdate, UrlParamSpec } from '@torahmap/shell/overlays/types.ts';
+import type {
+  Overlay,
+  OverlayPicture,
+  SettingsUpdate,
+  UrlParamSpec,
+} from '@torahmap/shell/overlays/types.ts';
 import { HEBREW } from '@torahmap/shell/language.ts';
 import { CONTROL } from '@torahmap/shell/panel.ts';
 import { colorToCss, isSearchableWord, type Color } from '@torahmap/utils';
@@ -89,17 +94,19 @@ export function rabbisOverlay(
   const unlit = (item: TalmudLayoutItem): Color => fadeTo(base(item), RABBIS_UNLIT_KEEPS);
 
   /** The colors to draw a passage in: one when one picked rabbi is named there, else a split. */
-  function colorsOf(
+  function pictureOf(
     items: readonly TalmudLayoutItem[],
     settings: PickSettings,
     data: RabbiData,
-  ): (Color | Color[])[] {
+  ): OverlayPicture {
     const places = pickedPlaces(settings, data);
-    if (!places.length) return items.map(base);
+    const namedAt = items.map((item) => namedIn(data, item.id, places));
+    const standout = namedAt.map((named) => named.size > 0);
+    if (!places.length) return { colors: items.map(base), standout };
     const colors = pickedColors(settings, data);
-    return items.map((item) => {
+    const drawnColors = items.map((item, k) => {
       const dim = unlit(item);
-      const named = namedIn(data, item.id, places);
+      const named = namedAt[k];
       const drawn = places.flatMap((place, i) => {
         const how = named.get(place);
         if (!how) return [];
@@ -108,6 +115,7 @@ export function rabbisOverlay(
       if (!drawn.length) return dim;
       return drawn.length === 1 ? drawn[0] : drawn;
     });
+    return { colors: drawnColors, standout };
   }
 
   /** A rabbi as every list of rabbis shows him: his names on one line, his generation and years under it. */
@@ -310,13 +318,7 @@ export function rabbisOverlay(
     settingsToUrl: ({ picked }) =>
       Object.fromEntries(picked.length ? [['rabbis', picksToUrl(picked)]] : []),
 
-    pictureFor({ items, settings, data }) {
-      const places = pickedPlaces(settings, data);
-      return {
-        colors: colorsOf(items, settings, data),
-        standout: items.map((item) => namedIn(data, item.id, places).size > 0),
-      };
-    },
+    pictureFor: ({ items, settings, data }) => pictureOf(items, settings, data),
 
     renderControls(container, settings, onChange, data, travelTo) {
       const finder = finderIn(container);

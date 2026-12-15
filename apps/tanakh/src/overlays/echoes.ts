@@ -4,7 +4,12 @@ import { type Color, brighten, colorToCss, memoByValue, memoByValueAndKey } from
 import { rowFor } from '@torahmap/shell/keys.ts';
 import { type GrownPointer, type Pointer, squareCenter } from '@torahmap/engine';
 import './echoes.css';
-import type { Focus, Overlay, UrlParamValues } from '@torahmap/shell/overlays/types.ts';
+import type {
+  Focus,
+  Overlay,
+  OverlayPicture,
+  UrlParamValues,
+} from '@torahmap/shell/overlays/types.ts';
 import { HEBREW, type TextLanguage } from '@torahmap/shell/language.ts';
 import { optional } from '@torahmap/shell/dataFiles.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
@@ -88,16 +93,6 @@ function focusedVerse(
   return withEchoes(data, settings, pinned) ?? withEchoes(data, settings, hovered);
 }
 
-function focusEchoes(
-  data: EchoesData,
-  settings: EchoesSettings,
-  hovered: TanakhLayout | null,
-  pinned: TanakhLayout | null,
-): Echoes | null {
-  const verse = focusedVerse(data, settings, hovered, pinned);
-  return verse && echoesOf(data, settings, verse);
-}
-
 // While a verse is focused, the others go this far toward a dark blue-gray.
 const OUT_OF_FOCUS: Color = [0.2, 0.24, 0.34];
 const OUT_OF_FOCUS_SHARE = 0.6;
@@ -122,12 +117,12 @@ const lit = (color: Color): Color => color.map((c) => c + (1 - c) * LIT_SHARE) a
  * a verse focused, it is pale gray, its echoes are lit and every other verse goes out of focus;
  * while it is compared with one echo, only that one is lit.
  */
-function echoColors(
+function echoPicture(
   items: TanakhLayout[],
   data: EchoesData,
   settings: EchoesSettings,
   focus: Focus<TanakhIdentity>,
-): Color[] {
+): OverlayPicture {
   const { places, positions } = readingOrder();
   const farthestEcho = (id: string): Color | null => {
     const position = positions.get(id)!;
@@ -139,7 +134,7 @@ function echoColors(
   };
   const focused = focusedVerse(data, settings, focus.hovered, focus.pinned);
   const matches = focused && echoesOf(data, settings, focused)!.matches;
-  return items.map(({ id }, i) => {
+  const colors = items.map(({ id }, i) => {
     if (id === focused?.id) return FOCUSED_VERSE;
     const color = farthestEcho(id);
     if (!color) return brighten(getDefaultColor(i), PLAIN_BRIGHTNESS);
@@ -147,6 +142,8 @@ function echoColors(
     if (!matches.has(id)) return outOfFocus(color);
     return !focus.compared || id === focus.compared.id ? lit(color) : color;
   });
+  const standout = items.map(({ id }) => !!matches?.has(id));
+  return { colors, standout, halo: standout };
 }
 
 // How far a pointer reaches toward an echo, in map units (a cell is SQUARE_SIZE): farther toward another
@@ -235,18 +232,6 @@ function grownEchoPointers(
   });
 }
 
-/** Which of `items` are the focused verse or its echoes. */
-function matched(
-  items: TanakhLayout[],
-  data: EchoesData,
-  settings: EchoesSettings,
-  hovered: TanakhLayout | null | undefined,
-  pinned: TanakhLayout | null | undefined,
-): boolean[] {
-  const matches = focusEchoes(data, settings, hovered ?? null, pinned ?? null)?.matches;
-  return items.map((item) => !!matches?.has(item.id));
-}
-
 export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> = {
   ...ECHOES,
   data: {
@@ -281,8 +266,7 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
 
   // The matches stay visible zoomed out, as search matches do, and ring when zoomed in.
   pictureFor({ items, settings, data, focus }) {
-    const matches = matched(items, data, settings, focus.hovered, focus.pinned);
-    return { colors: echoColors(items, data, settings, focus), standout: matches, halo: matches };
+    return echoPicture(items, data, settings, focus);
   },
 
   pointersFor({ items, settings, data }) {

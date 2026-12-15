@@ -32,7 +32,7 @@ export interface PanelComparison<T> {
 export type OverlayPicture = Pick<Picture<ItemColor | null>, 'colors' | 'standout' | 'halo'>;
 
 /** What an overlay's picture and pointer hooks are given. */
-export interface ColorArgs<T, S = unknown, D = unknown> {
+export interface PictureArgs<T, S = unknown, D = unknown> {
   items: SpatialItem<T>[];
   settings: S;
   data: D;
@@ -138,18 +138,15 @@ interface OverlayMembers<T, S, D> {
   destroy?(): void;
 
   // What the overlay draws, one entry per item in each list, as the map and the story's blend
-  // ask for it. `colors`: a Color[] splits the square corner to corner,
-  // one band per color. `standout`: the items that stand out, as a search match does, drawn over
-  // the rest and never too small to see; for an overlay that can light only a few squares.
-  // `halo`: the standouts that also keep a faint halo when zoomed in, where a standout is
-  // otherwise a plain square. Only some overlays' pictures depend on the focus, and each decides
+  // ask for it. `standout` and `halo` are for an overlay that lights only a few squares, as a
+  // search match is lit. Only some overlays' pictures depend on the focus, and each decides
   // whether the hovered or the pinned square wins.
-  pictureFor(args: ColorArgs<T, S, D>): OverlayPicture;
+  pictureFor(args: PictureArgs<T, S, D>): OverlayPicture;
 
   // Short tapered lines from squares toward other squares, drawn over the map, and which of them
   // grow to halfway for the focus: pointersFor's list is the same for the same settings and data.
-  pointersFor?(args: Omit<ColorArgs<T, S, D>, 'focus'>): Pointer[];
-  grownPointersFor?(args: ColorArgs<T, S, D>): GrownPointer[];
+  pointersFor?(args: Omit<PictureArgs<T, S, D>, 'focus'>): Pointer[];
+  grownPointersFor?(args: PictureArgs<T, S, D>): GrownPointer[];
 
   // The panel may be drawn without the overlay's data; then data is null.
   //

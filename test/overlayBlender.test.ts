@@ -14,7 +14,7 @@ import { referencesOverlay } from '@torahmap/tanakh/overlays/references.ts';
 import { settingsFromLink } from '../packages/shell/src/overlays/settings.ts';
 import type { ResolvedStoryStop } from '../packages/shell/src/scrollytelling/types.ts';
 import type { TanakhLayout } from '@torahmap/tanakh/types.ts';
-import type { ColorArgs, Overlay, UrlParamValues } from '../packages/shell/src/overlays/types.ts';
+import type { PictureArgs, Overlay, UrlParamValues } from '../packages/shell/src/overlays/types.ts';
 import type { TanakhOverlay } from '@torahmap/tanakh/overlays/index.ts';
 import {
   SAMPLE_COMMENTARY_COUNTS,
@@ -179,7 +179,7 @@ describe('story stop settings reach the overlay', () => {
     urlParams: [{ key: 'state', kind: 'token', allowed: ['on', 'off'] }],
     settingsFromUrl: (params) => params,
     settingsToUrl: () => ({}),
-    pictureFor({ items, settings }: ColorArgs<TanakhLayout, UrlParamValues>) {
+    pictureFor({ items, settings }: PictureArgs<TanakhLayout, UrlParamValues>) {
       received = { ...settings };
       return { colors: items.map(() => [0.5, 0.5, 0.5] as [number, number, number]) };
     },
