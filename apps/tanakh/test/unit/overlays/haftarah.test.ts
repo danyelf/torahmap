@@ -404,7 +404,7 @@ describe('Haftarah Overlay', () => {
 
     it('leaves the map hover out of the colors while a reading is previewed', () => {
       preview(BERESHIT);
-      expect(haftarahOverlay.hoverChangesColors(null, noach)).toBe(false);
+      expect(haftarahOverlay.hoverChangesPicture(null, noach)).toBe(false);
     });
   });
 
@@ -498,16 +498,16 @@ describe('Haftarah Overlay', () => {
 
     it('answers a pin move only while no reading is lit', () => {
       expect(
-        haftarahOverlay.overlay.pinChangesColors!(null, noach, haftarahOverlay.settings, DATA),
+        haftarahOverlay.overlay.pinChangesPicture!(null, noach, haftarahOverlay.settings, DATA),
       ).toBe(true);
       haftarahOverlay.restore({ reading: 'Bereshit' });
       expect(
-        haftarahOverlay.overlay.pinChangesColors!(null, noach, haftarahOverlay.settings, DATA),
+        haftarahOverlay.overlay.pinChangesPicture!(null, noach, haftarahOverlay.settings, DATA),
       ).toBe(false);
       // A name no reading has lights nothing, so the pin shows.
       haftarahOverlay.restore({ reading: 'Nonesuch' });
       expect(
-        haftarahOverlay.overlay.pinChangesColors!(null, noach, haftarahOverlay.settings, DATA),
+        haftarahOverlay.overlay.pinChangesPicture!(null, noach, haftarahOverlay.settings, DATA),
       ).toBe(true);
     });
 
@@ -694,27 +694,27 @@ describe('Haftarah Overlay', () => {
     });
   });
 
-  describe('which hover moves change the colors (hoverChangesColors)', () => {
+  describe('which hover moves change the colors (hoverChangesPicture)', () => {
     const torahVerse = createVerse({ book: 'Genesis', chapter: 1, verse: 1 });
     const psalmsVerse = createVerse({ book: 'Psalms', chapter: 1, verse: 1 });
     const ruthVerse = createVerse({ book: 'Ruth', chapter: 1, verse: 1 });
 
     it('is true from no hover onto a verse of a reading, and back', () => {
-      expect(haftarahOverlay.hoverChangesColors(null, torahVerse)).toBe(true);
-      expect(haftarahOverlay.hoverChangesColors(torahVerse, null)).toBe(true);
+      expect(haftarahOverlay.hoverChangesPicture(null, torahVerse)).toBe(true);
+      expect(haftarahOverlay.hoverChangesPicture(torahVerse, null)).toBe(true);
     });
 
     it('is true from a verse of a reading onto one outside every reading', () => {
-      expect(haftarahOverlay.hoverChangesColors(torahVerse, psalmsVerse)).toBe(true);
+      expect(haftarahOverlay.hoverChangesPicture(torahVerse, psalmsVerse)).toBe(true);
     });
 
     it('is false between verses outside every reading, or off the map', () => {
-      expect(haftarahOverlay.hoverChangesColors(psalmsVerse, ruthVerse)).toBe(false);
-      expect(haftarahOverlay.hoverChangesColors(psalmsVerse, null)).toBe(false);
+      expect(haftarahOverlay.hoverChangesPicture(psalmsVerse, ruthVerse)).toBe(false);
+      expect(haftarahOverlay.hoverChangesPicture(psalmsVerse, null)).toBe(false);
     });
 
     it('is false when the hovered verse stays the same', () => {
-      expect(haftarahOverlay.hoverChangesColors(torahVerse, torahVerse)).toBe(false);
+      expect(haftarahOverlay.hoverChangesPicture(torahVerse, torahVerse)).toBe(false);
     });
 
     it('judges relevance against the settings it is handed, not a stale custom', () => {
@@ -723,10 +723,10 @@ describe('Haftarah Overlay', () => {
       const sephardiOnly = createVerse({ book: 'Isaiah', chapter: 43, verse: 5 });
 
       haftarahOverlay.restore({ custom: 'sephardi' });
-      expect(haftarahOverlay.hoverChangesColors(null, sephardiOnly)).toBe(true);
+      expect(haftarahOverlay.hoverChangesPicture(null, sephardiOnly)).toBe(true);
 
       haftarahOverlay.restore({ custom: 'ashkenazi' });
-      expect(haftarahOverlay.hoverChangesColors(null, sephardiOnly)).toBe(false);
+      expect(haftarahOverlay.hoverChangesPicture(null, sephardiOnly)).toBe(false);
     });
   });
 

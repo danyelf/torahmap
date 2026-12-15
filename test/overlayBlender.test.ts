@@ -354,7 +354,7 @@ describe('the blender only skips the memo for a hover-responsive overlay', () =>
       id: 'test-hover',
       name: 'Test Hover',
       pictureFor: hoverPictureFor,
-      hoverChangesColors: () => false,
+      hoverChangesPicture: () => false,
     };
     registerOverlay(hoverOverlay);
 
@@ -427,10 +427,10 @@ describe('the blender only skips the memo for a hover-responsive overlay', () =>
       textTools,
     );
 
-    // Declares hoverChangesColors: its colors could depend on which verse is
+    // Declares hoverChangesPicture: its colors could depend on which verse is
     // hovered, so every call with a hovered verse is evaluated fresh.
     expect(hoverPictureFor).toHaveBeenCalledTimes(2);
-    // Doesn't declare hoverChangesColors: hover isn't part of its cache key, so
+    // Doesn't declare hoverChangesPicture: hover isn't part of its cache key, so
     // the second call (same settings) hits the entry the first call made.
     expect(noHoverPictureFor).toHaveBeenCalledTimes(1);
   });

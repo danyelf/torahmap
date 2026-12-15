@@ -212,10 +212,10 @@ interface OverlayMembers<T, S, D> {
 
   getHoverInfo?(item: SpatialItem<T>, settings: S, data: D): string | null;
 
-  // Declaring this marks an overlay's colors as depending on the hovered square:
-  // the map recomputes them when it says so, and the story's blend does not
-  // memoize them. True when moving the hover from `before` to `after` changes them.
-  hoverChangesColors?(
+  // Declaring this marks an overlay's picture as depending on the hovered square:
+  // the map recomputes it when it says so, and the story's blend does not
+  // memoize it. True when moving the hover from `before` to `after` changes it.
+  hoverChangesPicture?(
     before: SpatialItem<T> | null,
     after: SpatialItem<T> | null,
     settings: S,
@@ -223,7 +223,7 @@ interface OverlayMembers<T, S, D> {
   ): boolean;
 
   // The same for the pinned square.
-  pinChangesColors?(
+  pinChangesPicture?(
     before: SpatialItem<T> | null,
     after: SpatialItem<T> | null,
     settings: S,

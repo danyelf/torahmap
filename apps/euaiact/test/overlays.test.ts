@@ -119,7 +119,7 @@ describe('the what-points-here overlay', () => {
 
     it('changes the map only when the pointer moves to another article', () => {
       const changes = (a: ActItem | null, b: ActItem | null) =>
-        referencesOverlay.hoverChangesColors!(a, b, { article: '' }, { refs });
+        referencesOverlay.hoverChangesPicture!(a, b, { article: '' }, { refs });
       const recital = item('Recital.3', { layer: 'recital' });
       expect(changes(item('6(1)'), item('6(2)'))).toBe(false);
       expect(changes(item('6(1)'), item('9(2)'))).toBe(true);

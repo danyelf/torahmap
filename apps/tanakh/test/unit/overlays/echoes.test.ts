@@ -145,18 +145,18 @@ describe('Echoes overlay', () => {
   });
 
   it('repaints on a pin only when it starts or ends on a verse with echoes', () => {
-    const { pinChangesColors } = echoesOverlay;
+    const { pinChangesPicture } = echoesOverlay;
     const settings = echoSettings;
-    expect(pinChangesColors!(null, verse(1), settings, data)).toBe(true);
-    expect(pinChangesColors!(verse(2), verse(3), settings, data)).toBe(false);
+    expect(pinChangesPicture!(null, verse(1), settings, data)).toBe(true);
+    expect(pinChangesPicture!(verse(2), verse(3), settings, data)).toBe(false);
   });
 
   it('repaints on a hover only when it starts or ends on a verse with echoes', () => {
     const h = host();
-    expect(h.hoverChangesColors(null, verse(1))).toBe(true);
-    expect(h.hoverChangesColors(verse(1), verse(4))).toBe(true);
-    expect(h.hoverChangesColors(verse(2), verse(3))).toBe(false);
-    expect(h.hoverChangesColors(verse(2), null)).toBe(false);
+    expect(h.hoverChangesPicture(null, verse(1))).toBe(true);
+    expect(h.hoverChangesPicture(verse(1), verse(4))).toBe(true);
+    expect(h.hoverChangesPicture(verse(2), verse(3))).toBe(false);
+    expect(h.hoverChangesPicture(verse(2), null)).toBe(false);
   });
 
   it('gives no hover for a verse without echoes', () => {

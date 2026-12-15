@@ -405,7 +405,7 @@ describe('Overlay Switching Integration', () => {
   });
 
   it('only Haftarah and Echoes say their colors depend on the hovered verse', () => {
-    const hoverSensitive = getAllOverlays().filter((o) => o.hoverChangesColors);
+    const hoverSensitive = getAllOverlays().filter((o) => o.hoverChangesPicture);
     expect(hoverSensitive.map((o) => o.id)).toEqual(['haftarah', 'echoes']);
   });
 

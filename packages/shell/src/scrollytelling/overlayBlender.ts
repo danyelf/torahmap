@@ -100,7 +100,7 @@ export function pictureForStop<I extends MapItem>(
   keepsBase?: number,
 ): Picture {
   const state = tools.toolsOf(stop);
-  const byHover = !!(activeOverlay(state, tools)?.hoverChangesColors && hovered);
+  const byHover = !!(activeOverlay(state, tools)?.hoverChangesPicture && hovered);
 
   let byLoaded = picturesCache.get(items);
   if (!byLoaded) {

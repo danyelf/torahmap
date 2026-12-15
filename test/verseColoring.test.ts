@@ -23,7 +23,7 @@ describe('itemColoring', () => {
     const hoverSensitive = testOverlay({
       id: 'hover',
       name: 'Hover',
-      hoverChangesColors: () => true,
+      hoverChangesPicture: () => true,
     });
     const hoverBlind = testOverlay({ id: 'plain', name: 'Plain' });
 
@@ -40,7 +40,7 @@ describe('itemColoring', () => {
     });
 
     it('asks the overlay about a pin when only the pin moved', () => {
-      const pinSensitive = testOverlay({ id: 'pin', name: 'Pin', pinChangesColors: () => true });
+      const pinSensitive = testOverlay({ id: 'pin', name: 'Pin', pinChangesPicture: () => true });
       const tool = { tool: pinSensitive, settings: undefined, data: undefined };
       const none = { hovered: null, pinned: null };
       expect(layerToRecompute('overlay', tool, none, { hovered: null, pinned: a })).toBe('overlay');
@@ -89,12 +89,12 @@ describe('itemColoring', () => {
     });
 
     it('hands the overlay the settings and data to judge the hover by', () => {
-      const hoverChangesColors = vi.fn().mockReturnValue(false);
-      const overlay: TanakhOverlay = { ...hoverBlind, hoverChangesColors };
+      const hoverChangesPicture = vi.fn().mockReturnValue(false);
+      const overlay: TanakhOverlay = { ...hoverBlind, hoverChangesPicture };
 
       recompute('overlay', { tool: overlay, settings: 'settings', data: 'data' }, a, b);
 
-      expect(hoverChangesColors).toHaveBeenCalledWith(a, b, 'settings', 'data');
+      expect(hoverChangesPicture).toHaveBeenCalledWith(a, b, 'settings', 'data');
     });
   });
 });

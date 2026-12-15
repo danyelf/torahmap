@@ -47,7 +47,7 @@ export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceDat
   pictureFor: ({ items, settings, data, focus }) => ({
     colors: colorsOf(items, settings, focus.hovered, data),
   }),
-  hoverChangesColors: (before, after) => hoverTarget(before) !== hoverTarget(after),
+  hoverChangesPicture: (before, after) => hoverTarget(before) !== hoverTarget(after),
 
   renderControls(container, settings, onChange) {
     let box = container.querySelector<HTMLInputElement>('input');

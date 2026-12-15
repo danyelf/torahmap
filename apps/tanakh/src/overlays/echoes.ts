@@ -346,8 +346,8 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     }
   },
 
-  hoverChangesColors: echoesDiffer,
-  pinChangesColors: echoesDiffer,
+  hoverChangesPicture: echoesDiffer,
+  pinChangesPicture: echoesDiffer,
 
   renderLegend(container, _settings, data) {
     if (!data) {
