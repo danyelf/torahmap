@@ -506,7 +506,7 @@ describe('createProgram', () => {
 
     it('measures the ring in from the drawn edge', () => {
       createProgram(gl);
-      expect(shaderSourceOf(gl, 1)).toContain('float inset = u_ring.x + u_ring.y');
+      expect(shaderSourceOf(gl, 1)).toContain('float inset = (u_ring.x + u_ring.y) * ringShare');
     });
 
     it('vertex shader transforms positions correctly', () => {

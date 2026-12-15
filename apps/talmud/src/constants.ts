@@ -97,7 +97,7 @@ export const MISHNAH_BASE_COLOR: readonly [number, number, number] = [0.64, 0.5,
 export const GEMARA_BASE_COLOR: readonly [number, number, number] = [0.66, 0.57, 0.42];
 
 // A hadran line, which closes each perek, is a hollow square: a ring in this ivory round a hole of
-// the map's background. A square too small for the hole is solid ivory.
+// the map's background. As the squares shrink it thins and dims, so it never outshines them.
 export const HADRAN_RING_COLOR: Color = [0.95, 0.93, 0.86];
 
 // What a segment a search does not find keeps of its base color, so Mishnah

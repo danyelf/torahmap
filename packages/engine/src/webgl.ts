@@ -73,9 +73,10 @@ const VERTEX_SHADER = `#version 300 es
   flat out ivec4 v_counts;
   // How the hover changes each picture's fill (see lit).
   flat out ivec2 v_hover;
-  // The drawn square's width and height in device pixels, growth included, or
-  // 0 when the square is too small for a hole.
+  // The drawn square's width and height in device pixels, growth included.
   flat out vec2 v_side;
+  // Each picture's ring: the share of its full width and color it has, or 0 for no hole.
+  flat out vec2 v_ringShare;
   flat out float v_glow;
   // How far the halo reaches past the square, as a share of its side; 0 for none.
   flat out float v_halo;
@@ -91,9 +92,14 @@ const VERTEX_SHADER = `#version 300 es
   }
 
   // How far a picture grows a square past its own size, in world units.
-  float reach(vec4 shape, bool holes) {
+  float reach(vec4 shape, float ringShare) {
     float grow = shape.y * ${MULTICOLOR_GROWTH.toFixed(4)};
-    return shape.z > 0.0 && holes ? max(grow, u_ring.x / u_zoom) : grow;
+    return shape.z > 0.0 ? max(grow, u_ring.x * ringShare / u_zoom) : grow;
+  }
+
+  float ringShare(vec4 shape, float side) {
+    if (side >= u_ring.z) return 1.0;
+    return (int(shape.w) & ${SHAPE_FLAGS.FADING_RING}) != 0 ? side / u_ring.z : 0.0;
   }
 
   float standout(vec4 shape) {
@@ -119,7 +125,8 @@ const VERTEX_SHADER = `#version 300 es
     // Its shorter side, which is what has room for a hole or not.
     float side = min(a_rect.z - a_rect.x, a_rect.w - a_rect.y) * u_zoom;
     bool holes = side >= u_ring.z;
-    float grow = mix(reach(a_shape, holes), reach(a_nextShape, holes), u_fade);
+    v_ringShare = vec2(ringShare(a_shape, side), ringShare(a_nextShape, side));
+    float grow = mix(reach(a_shape, v_ringShare.x), reach(a_nextShape, v_ringShare.y), u_fade);
     // A square too small to draw cleanly reaches across the gap to its right, so
     // a row of them reads as one bar, and loses its sideways jitter, so the bar
     // has no notches. It keeps its vertical jitter: bars on an exact grid band
@@ -162,7 +169,7 @@ const VERTEX_SHADER = `#version 300 es
     v_hover = gl_InstanceID == u_hovered
       ? 1 + (ivec2(a_shape.w, a_nextShape.w) & ${SHAPE_FLAGS.UNCOLORED})
       : ivec2(0);
-    v_side = holes ? (rect.zw - rect.xy) * u_zoom : vec2(0.0);
+    v_side = (rect.zw - rect.xy) * u_zoom;
     v_round = holes ? isRound(a_shape) : 0.0;
     v_uv = uv;
     // The square's own corner, which zooming does not move, seeds its dithering noise
@@ -181,6 +188,7 @@ const FRAGMENT_SHADER = `#version 300 es
   flat in ivec4 v_counts;
   flat in ivec2 v_hover;
   flat in vec2 v_side;
+  flat in vec2 v_ringShare;
   flat in float v_glow;
   flat in float v_halo;
   flat in float v_round;
@@ -210,11 +218,11 @@ const FRAGMENT_SHADER = `#version 300 es
 
   // The ring is measured in from the drawn edge, so a grown square's ring is
   // as thick as any other's.
-  bool inHole(vec2 p) {
-    float inset = u_ring.x + u_ring.y;
+  bool inHole(vec2 p, float ringShare) {
+    float inset = (u_ring.x + u_ring.y) * ringShare;
     vec2 px = p * v_side;
     if (v_round > 0.0) return length(px - v_side * 0.5) < v_side.x * 0.5 - inset;
-    return v_side.x > 0.0 &&
+    return ringShare > 0.0 &&
       all(greaterThanEqual(px, vec2(inset))) &&
       all(lessThan(px, v_side - inset));
   }
@@ -225,14 +233,14 @@ const FRAGMENT_SHADER = `#version 300 es
   // along the cut, centered on the square, so the bands read as separate
   // pieces. hole: 0 anywhere, 1 outside the hole, 2 inside it. Alpha 0 where
   // no band covers p.
-  vec4 stripes(highp vec4 colors, int count, vec2 p, int hole) {
+  vec4 stripes(highp vec4 colors, int count, vec2 p, int hole, float ringShare) {
     for (int k = 0; k < 4; k++) {
       if (k >= count && k > 0) break;
       float s = (float(k) - float(max(count, 1) - 1) * 0.5) * ${BAND_OFFSET.toFixed(4)};
       vec2 q = p - s * vec2(1.0, -1.0);
       if (!inShape(q)) continue;
-      if (hole == 1 && inHole(q)) continue;
-      if (hole == 2 && !inHole(q)) continue;
+      if (hole == 1 && inHole(q, ringShare)) continue;
+      if (hole == 2 && !inHole(q, ringShare)) continue;
       if (count > 1 && int(floor(min((q.x + q.y) * 0.5, 0.999) * float(count))) != k) continue;
       highp float c = k == 0 ? colors.x : k == 1 ? colors.y : k == 2 ? colors.z : colors.w;
       return vec4(unpack(c), 1.0);
@@ -249,18 +257,21 @@ const FRAGMENT_SHADER = `#version 300 es
   }
 
   // One picture here: its ring, if it has one, and its fill inside the hole.
-  vec4 picture(highp vec4 fill, highp vec4 ring, int fillCount, int ringCount, int hover) {
-    if (ringCount == 0) return lit(stripes(fill, fillCount, v_uv, 0), hover);
-    vec4 r = stripes(ring, ringCount, v_uv, 1);
-    return r.a > 0.0 ? r : lit(stripes(fill, fillCount, v_uv, 2), hover);
+  vec4 picture(highp vec4 fill, highp vec4 ring, int fillCount, int ringCount, int hover, float ringShare) {
+    if (ringCount == 0) return lit(stripes(fill, fillCount, v_uv, 0, ringShare), hover);
+    vec4 r = stripes(ring, ringCount, v_uv, 1, ringShare);
+    if (r.a == 0.0) return lit(stripes(fill, fillCount, v_uv, 2, ringShare), hover);
+    // A fading ring dims toward the fill in its hole.
+    if (ringShare > 0.0) r.rgb = mix(unpack(fill.x), r.rgb, ringShare);
+    return r;
   }
 
   void main() {
     // Each picture is drawn whole and the two are faded, so neither's stripes
     // have to move to meet the other's. A band that has slid past the square
     // shows in one picture only, and the map does not blend, so it shows whole.
-    vec4 a = picture(v_fill, v_ring, v_counts.x, v_counts.y, v_hover.x);
-    vec4 b = picture(v_nextFill, v_nextRing, v_counts.z, v_counts.w, v_hover.y);
+    vec4 a = picture(v_fill, v_ring, v_counts.x, v_counts.y, v_hover.x, v_ringShare.x);
+    vec4 b = picture(v_nextFill, v_nextRing, v_counts.z, v_counts.w, v_hover.y, v_ringShare.y);
     if (a.a == 0.0 && b.a == 0.0) {
       if (v_halo <= 0.0) discard;
       // Outside the square of a standout with a halo: its fill, fading out.

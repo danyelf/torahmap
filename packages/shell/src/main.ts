@@ -245,7 +245,12 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
   const bothFar = (far = farOut) => ({ from: far, to: far });
   /** A picture with its holes filled with each square's base color, and its base ring. */
   const fill = (picture: Picture<ItemColor | null>, far = farOut): Picture<ItemColor> => {
-    const filled = fillDefaultColors(picture, base, baseRings && ((i) => baseRings[i]));
+    const filled = fillDefaultColors(
+      picture,
+      base,
+      baseRings && ((i) => baseRings[i]),
+      !!ringsFrom,
+    );
     return far && passages ? takePassageLook(filled, (i) => passages[i]) : filled;
   };
 
