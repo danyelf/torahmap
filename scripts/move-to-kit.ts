@@ -11,6 +11,11 @@ import { dirname, join, normalize, relative } from 'node:path';
 const SHELL = 'packages/shell/src/';
 const KIT = 'packages/kit/src/';
 
+if (!existsSync('packages/kit/package.json')) {
+  console.error('Rebase onto main first: the kit package is not here yet.');
+  process.exit(1);
+}
+
 /** Each moved file, from where it was in the shell to where it is now. */
 const MOVES: Record<string, string> = {
   'overlays/types.ts': 'contracts/overlay.ts',
