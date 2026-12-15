@@ -67,19 +67,27 @@ export function combineLayers(
  * marked `uncolored` for the hover. A cross-fade needs them so a still-uncolored square blends from its
  * own color rather than mergePictures's placeholder for "nothing here".
  * With `baseRing`, a square the picture gives no ring takes its base ring, unless it stands out,
- * since a small square is all ring and would hide its color.
+ * since a small square is all ring and would hide its color. With `baseRingsFade` those rings are
+ * marked to fade as the squares shrink.
  */
 export function fillDefaultColors(
   picture: Picture<ItemColor | null>,
   base: (index: number) => ItemColor,
   baseRing?: (index: number) => ItemColor | null,
+  baseRingsFade = false,
 ): Picture<ItemColor> {
+  const takesBaseRing = (i: number) => !picture.rings?.[i] && !picture.standout?.[i];
   return {
     ...picture,
     ...(baseRing && {
       rings: picture.colors.map(
-        (_, i) => picture.rings?.[i] ?? (picture.standout?.[i] ? null : baseRing(i)),
+        (_, i) => picture.rings?.[i] ?? (takesBaseRing(i) ? baseRing(i) : null),
       ),
+      ...(baseRingsFade && {
+        // A picture filled before has its base rings, marked already.
+        fadingRings:
+          picture.fadingRings ?? picture.colors.map((_, i) => takesBaseRing(i) && !!baseRing(i)),
+      }),
     }),
     colors: picture.colors.map((c, i) => c ?? base(i)),
     uncolored: picture.colors.map((c) => c === null),
@@ -98,14 +106,22 @@ export function takePassageLook(
   const colors = [...picture.colors];
   const rings = picture.colors.map((_, i) => picture.rings?.[i] ?? null);
   const uncolored = picture.uncolored && [...picture.uncolored];
+  const fadingRings = picture.fadingRings && [...picture.fadingRings];
   colors.forEach((_, i) => {
     const j = passageOf(i);
     if (j === null) return;
     colors[i] = picture.colors[j];
     rings[i] = picture.rings?.[j] ?? picture.colors[j];
     if (uncolored) uncolored[i] = uncolored[j];
+    if (fadingRings) fadingRings[i] = fadingRings[j];
   });
-  return { ...picture, colors, rings, ...(uncolored && { uncolored }) };
+  return {
+    ...picture,
+    colors,
+    rings,
+    ...(uncolored && { uncolored }),
+    ...(fadingRings && { fadingRings }),
+  };
 }
 
 /** The map's colors for the tools a view shows. The color arguments pass through to combineLayers. */

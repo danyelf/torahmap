@@ -52,6 +52,8 @@ export interface Picture<C = ItemColor> {
   colors: C[];
   growth?: number[];
   rings?: (C | null)[];
+  /** The rings that keep their hole at every size: below RING_MIN_SQUARE_PX they thin and dim with the square. */
+  fadingRings?: boolean[];
   uncolored?: boolean[];
   standout?: boolean[];
   /** The standouts that keep a faint halo at every zoom, not only as a dot when small. */
@@ -101,7 +103,13 @@ export function packColor([r, g, b]: Color): number {
 }
 
 /** The bits of a shape's last float. */
-export const SHAPE_FLAGS = { UNCOLORED: 1, STANDOUT: 2, HALO: 4, ROUND: 8 } as const;
+export const SHAPE_FLAGS = {
+  UNCOLORED: 1,
+  STANDOUT: 2,
+  HALO: 4,
+  ROUND: 8,
+  FADING_RING: 16,
+} as const;
 
 const SLOTS = {
   from: { fill: 'a_fill', ring: 'a_ring', shape: 'a_shape' },
@@ -140,6 +148,7 @@ export function buildItemGeometry<T>(
       (picture.uncolored?.[i] ? SHAPE_FLAGS.UNCOLORED : 0) |
       (picture.standout?.[i] ? SHAPE_FLAGS.STANDOUT : 0) |
       (picture.halo?.[i] ? SHAPE_FLAGS.HALO : 0) |
+      (picture.fadingRings?.[i] ? SHAPE_FLAGS.FADING_RING : 0) |
       (items[i].round ? SHAPE_FLAGS.ROUND : 0);
   };
 

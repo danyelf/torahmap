@@ -325,6 +325,30 @@ describe('toolsPicture', () => {
   });
 });
 
+describe('fading base rings', () => {
+  it('fades a base ring, never a ring a search match has', () => {
+    const filled = fillDefaultColors(
+      { colors: [null, null], rings: [ORANGE, null] },
+      () => BLUE,
+      () => RED,
+      true,
+    );
+    expect(filled.rings).toEqual([ORANGE, RED]);
+    expect(filled.fadingRings).toEqual([false, true]);
+  });
+
+  it('still fades them when a filled picture is filled again', () => {
+    const refill = (picture: Parameters<typeof fillDefaultColors>[0]) =>
+      fillDefaultColors(
+        picture,
+        () => BLUE,
+        () => RED,
+        true,
+      );
+    expect(refill(refill({ colors: [null] })).fadingRings).toEqual([true]);
+  });
+});
+
 describe('takePassageLook', () => {
   const IVORY: Color = [1, 1, 0.9];
 
@@ -342,6 +366,20 @@ describe('takePassageLook', () => {
       i === 1 ? 0 : null,
     );
     expect(picture.rings).toEqual([ORANGE, ORANGE]);
+  });
+
+  it('drops the fading of a ring it replaces', () => {
+    const filled = fillDefaultColors(
+      { colors: [RED, null] },
+      () => BLUE,
+      (i) => (i === 1 ? IVORY : null),
+      true,
+    );
+    expect(filled.fadingRings).toEqual([false, true]);
+    expect(takePassageLook(filled, (i) => (i === 1 ? 0 : null)).fadingRings).toEqual([
+      false,
+      false,
+    ]);
   });
 
   it('is the same picture when it is taken again', () => {

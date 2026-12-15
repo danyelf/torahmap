@@ -41,7 +41,7 @@ export const RINGS = {
   RING_OUTSIDE_PX: 1.5,
   RING_INSIDE_PX: 1,
   // A square smaller than this on screen has no room for a hole and is filled
-  // with its ring color. Rings can touch where layout jitter brings squares
+  // with its ring color, unless its ring fades (Picture.fadingRings). Rings can touch where layout jitter brings squares
   // close, as the multi-color growth already can.
   RING_MIN_SQUARE_PX: 8,
 } as const;

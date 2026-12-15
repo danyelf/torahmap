@@ -228,6 +228,16 @@ describe('buildItemGeometry', () => {
       expect(field(buffer, 0, 'a_nextShape')[3]).toBe(SHAPE_FLAGS.STANDOUT);
     });
 
+    it('marks a fading ring on the picture that has it', () => {
+      const buffer = buildItemGeometry(
+        createItems(1),
+        { colors: [WHITE], rings: [RED], fadingRings: [true] },
+        { colors: [WHITE], rings: [RED] },
+      );
+      expect(field(buffer, 0, 'a_shape')[3]).toBe(SHAPE_FLAGS.FADING_RING);
+      expect(field(buffer, 0, 'a_nextShape')[3]).toBe(0);
+    });
+
     it('marks a round square in both pictures, beside its other flags', () => {
       const buffer = buildItemGeometry(
         [createItem({ round: true }), createItem()],

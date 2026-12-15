@@ -74,6 +74,12 @@ export function mergePictures(from: Picture, to: Picture, t: number): Picture {
   if (from.halo || to.halo) {
     merged.halo = Array.from({ length: len }, (_, i) => !!(from.halo?.[i] || to.halo?.[i]));
   }
+  if (from.fadingRings || to.fadingRings) {
+    merged.fadingRings = Array.from(
+      { length: len },
+      (_, i) => !!(from.fadingRings?.[i] || to.fadingRings?.[i]),
+    );
+  }
   return merged;
 }
 
