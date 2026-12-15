@@ -2,7 +2,7 @@
 
 /**
  * The face the map's Hebrew headings are set in. The popup text is a separate
- * stack (see styles/popup.css) — headings and body do not share one.
+ * stack (see the shell's styles/popup.css) — headings and body do not share one.
  *
  * index.html must request this family from Google Fonts, or the labels
  * fall back to a system face and take the correction below anyway. A test in

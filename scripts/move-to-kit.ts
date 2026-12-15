@@ -48,24 +48,26 @@ const ELSEWHERE: Record<string, string> = {
   [`${SHELL}overlays/drawnFor.ts`]: 'apps/tanakh/src/overlays/drawnFor.ts',
 };
 
-/** The shell's tests of moved modules, which move with them. */
-const TESTS = [
-  'credits.test.ts',
-  'mapLabels.test.ts',
-  'overlays.check.ts',
-  'palette.test.ts',
-  'pickQuick.test.ts',
-  'picks.test.ts',
-  'references.test.ts',
-  'rowNumbers.test.ts',
-  'textWords-dom.test.ts',
-  'textWords.test.ts',
-];
+/** The shell's tests of moved modules, which move with them: old name to new. */
+const TESTS: Record<string, string> = {
+  'credits.test.ts': 'credits.test.ts',
+  'mapLabels.test.ts': 'mapLabels.test.ts',
+  'overlays.check.ts': 'overlays.check.ts',
+  'palette.test.ts': 'palette.test.ts',
+  'pickQuick.test.ts': 'finder.test.ts',
+  'picks.test.ts': 'picks.test.ts',
+  'references.test.ts': 'references.test.ts',
+  'rowNumbers.test.ts': 'rowNumbers.test.ts',
+  'textWords-dom.test.ts': 'words-dom.test.ts',
+  'textWords.test.ts': 'words.test.ts',
+};
 
 const where = new Map<string, string>([
   ...Object.entries(MOVES).map(([from, to]) => [SHELL + from, KIT + to] as const),
   ...Object.entries(ELSEWHERE),
-  ...TESTS.map((t) => [`packages/shell/test/${t}`, `packages/kit/test/${t}`] as const),
+  ...Object.entries(TESTS).map(
+    ([from, to]) => [`packages/shell/test/${from}`, `packages/kit/test/${to}`] as const,
+  ),
 ]);
 
 const SPEC =

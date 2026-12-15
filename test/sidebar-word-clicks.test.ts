@@ -140,7 +140,7 @@ describe('words in the popup', () => {
   it('reports the whole word when a click lands inside an overlay mark', () => {
     // Search wraps a match in <mark>, and trop marks a single accent - either
     // way the mark can land inside a word rather than around the whole thing,
-    // same as the interrupted-word case in textWords-dom.test.ts. The word
+    // same as the interrupted-word case in words-dom.test.ts. The word
     // index is shared across the pieces precisely so a click on either half
     // still resolves to the whole word: that's the case this test covers.
     const handler = vi.fn();
