@@ -1,5 +1,7 @@
 // Moves the shell's shared modules into packages/kit and rewrites every import of them.
 // Safe to run again: a branch made before the move can run it after rebasing to fix its imports.
+// It leaves one import to do by hand: DIMMED_GRAY, from the shell's constants.ts, is now in
+// @torahmap/kit/contracts/overlay.ts. The type checker names each one.
 //
 //   node scripts/move-to-kit.ts
 import { execFileSync } from 'node:child_process';
@@ -84,6 +86,10 @@ function resolveRelative(from: string, spec: string): string {
   return where.has(path) || !where.has(`${path}.ts`) ? path : `${path}.ts`;
 }
 
+function exists(path: string): boolean {
+  return existsSync(path) || existsSync(`${path}.ts`);
+}
+
 function specFor(importer: string, target: string, wasRelative: boolean): string {
   const ip = packageOf(importer);
   const tp = packageOf(target);
@@ -101,6 +107,9 @@ function rewrite(text: string, oldPath: string, newPath: string): string {
   return text.replace(SPEC, (whole, lead: string, quote: string, spec: string) => {
     let target: string | null = null;
     const relativeSpec = spec.startsWith('.');
+    // In a moved file, an import that names a file from where it is now is already right; any
+    // other was written where the file was.
+    if (relativeSpec && oldPath !== newPath && exists(resolveRelative(newPath, spec))) return whole;
     if (relativeSpec) target = resolveRelative(oldPath, spec);
     else if (spec.startsWith('@torahmap/shell/')) target = SHELL + spec.slice(16);
     else return whole;
@@ -119,19 +128,18 @@ const tracked = execFileSync('git', ['ls-files', '*.ts', '*.mts', '*.js', '*.mjs
   .split('\n')
   .filter((f) => !f.includes('node_modules') && f !== 'scripts/move-to-kit.ts');
 
-// Where each file moved in this run came from; a file moved by an earlier run is already in place.
-const movedNow = new Map<string, string>();
 for (const [from, to] of where) {
   if (!existsSync(from)) continue;
   mkdirSync(dirname(to), { recursive: true });
   execFileSync('git', ['mv', from, to]);
-  movedNow.set(to, from);
 }
+
+const movedFrom = new Map([...where].map(([from, to]) => [to, from]));
 
 for (const file of tracked) {
   const now = where.get(file) ?? file;
   if (!existsSync(now)) continue;
-  const old = movedNow.get(now) ?? now;
+  const old = movedFrom.get(now) ?? now;
   const text = readFileSync(now, 'utf8');
   const next = rewrite(text, old, now);
   if (next !== text) writeFileSync(now, next);
