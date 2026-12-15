@@ -266,6 +266,42 @@ describe('the page at /', () => {
     }
   });
 
+  it("serves a text's docs at /docs/ on its own subdomain", async () => {
+    const e = env();
+    await worker.fetch(page('https://talmud.torahmap.org/docs/'), e);
+    await worker.fetch(page('https://talmud.torahmap.org/docs/rabbis'), e);
+    await worker.fetch(page('https://talmud.torahmap.org/docs/pictures/a.webp'), e);
+    expect(e.ASSETS.fetch.mock.calls.map(([r]) => new URL(r.url).pathname)).toEqual([
+      '/talmud/docs/',
+      '/talmud/docs/rabbis',
+      '/talmud/docs/pictures/a.webp',
+    ]);
+  });
+
+  it('adds the slash to /docs on a subdomain, so its relative links resolve', async () => {
+    const response = await worker.fetch(page('https://talmud.torahmap.org/docs?x=1'), env());
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe('https://talmud.torahmap.org/docs/?x=1');
+  });
+
+  it("passes the Tanakh's docs and a preview's docs through untouched", async () => {
+    const e = env();
+    await worker.fetch(page('https://torahmap.org/docs/echoes'), e);
+    await worker.fetch(page('https://pr-1-torahmap.example.workers.dev/talmud/docs/'), e);
+    expect(e.ASSETS.fetch.mock.calls.map(([r]) => new URL(r.url).pathname)).toEqual([
+      '/docs/echoes',
+      '/talmud/docs/',
+    ]);
+  });
+
+  it('sends docs on the VIS host to torahmap.org', async () => {
+    for (const host of ['ieeevis.torahmap.org', 'ieeevis.danyelfisher.info']) {
+      const response = await worker.fetch(page(`https://${host}/docs/echoes`), env());
+      expect(response.status).toBe(302);
+      expect(response.headers.get('Location')).toBe('https://torahmap.org/docs/echoes');
+    }
+  });
+
   it("sends the VIS page's old address to its host", async () => {
     for (const from of [
       'https://torahmap.org/ieeevis/?search=x',

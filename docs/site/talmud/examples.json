@@ -1,0 +1,110 @@
+[
+  {
+    "id": "layout-berakhot",
+    "link": "at=Berakhot.2a.1&zoom=1.5",
+    "caption": "Berakhot 2a, the first segment of the Talmud, with its daf numbers",
+    "size": "desktop"
+  },
+  {
+    "id": "search-yafe-word",
+    "link": "search=יפה&mode=w",
+    "caption": "The first hits for יפה as a whole word, among them היפה, with the prefix ה",
+    "size": "desktop",
+    "clip": {
+      "x": 0,
+      "y": 60,
+      "width": 380,
+      "height": 520
+    }
+  },
+  {
+    "id": "search-yafe-substring",
+    "link": "search=יפה&mode=s",
+    "caption": "The first hits for יפה as a substring, which also lights words that merely contain it",
+    "size": "desktop",
+    "clip": {
+      "x": 0,
+      "y": 60,
+      "width": 380,
+      "height": 520
+    }
+  },
+  {
+    "id": "search-rabbi-prefix",
+    "link": "search=רבי&mode=w",
+    "caption": "Whole-word search for רבי, which finds it with prefixes in front",
+    "size": "desktop"
+  },
+  {
+    "id": "search-english-word",
+    "link": "search=shepherd&mode=w",
+    "caption": "Whole-word search for shepherd in the English",
+    "size": "desktop"
+  },
+  {
+    "id": "dating-whole",
+    "link": "overlay=dating",
+    "caption": "Dating across the whole Talmud",
+    "size": "desktop"
+  },
+  {
+    "id": "dating-shabbat",
+    "link": "overlay=dating&at=Shabbat.14b.5&zoom=3",
+    "caption": "Shabbat 14b, a segment that names Hillel and Shammai",
+    "size": "desktop"
+  },
+  {
+    "id": "dating-uncertain",
+    "link": "overlay=dating&at=Berakhot.2a.3&zoom=3",
+    "caption": "Berakhot 2a, a gray segment: its only name, Rabbi Gamliel, could be several people",
+    "size": "desktop"
+  },
+  {
+    "id": "dating-phone",
+    "link": "overlay=dating",
+    "caption": "Dating on a phone",
+    "size": "phone"
+  },
+  {
+    "id": "rabbis-hillel-shammai",
+    "link": "overlay=rabbis&rabbis=hillel,shammai",
+    "caption": "Hillel and Shammai",
+    "size": "desktop"
+  },
+  {
+    "id": "rabbis-abaye-rava",
+    "link": "overlay=rabbis&rabbis=abaye,rava",
+    "caption": "Abaye and Rava",
+    "size": "desktop"
+  },
+  {
+    "id": "rabbis-elazar",
+    "link": "overlay=rabbis&rabbis=rabbi-elazar-b-pedat",
+    "caption": "Rabbi Elazar b. Pedat (b. is ben, son of), whose name is shared with other rabbis, so many passages are faded",
+    "size": "desktop"
+  },
+  {
+    "id": "rabbis-pinned",
+    "link": "overlay=rabbis&rabbis=hillel,shammai&at=Shabbat.14b.5&zoom=3",
+    "caption": "Shabbat 14b, a passage naming both Hillel and Shammai, split between their colors",
+    "size": "desktop"
+  },
+  {
+    "id": "links-berakhot-4a",
+    "link": "at=Berakhot.4a.16&zoom=3",
+    "caption": "Berakhot 4a:16, which quotes Genesis 28:15 and 32:8, each a dotted-underlined link",
+    "size": "desktop"
+  },
+  {
+    "id": "links-berakhot-4b",
+    "link": "at=Berakhot.4b.11&zoom=3",
+    "caption": "Berakhot 4b:11, which quotes Deuteronomy 6:7",
+    "size": "desktop"
+  },
+  {
+    "id": "links-berakhot-7b",
+    "link": "at=Berakhot.7b.1&zoom=3",
+    "caption": "Berakhot 7b:1, which cites Genesis 15:2 in a small label inside the text",
+    "size": "desktop"
+  }
+]

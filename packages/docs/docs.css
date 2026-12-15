@@ -1,0 +1,171 @@
+/* The map's dark frame (packages/shell/src/styles/frame.css), as a page of prose. */
+:root {
+  color-scheme: dark;
+  --bg: #16181d;
+  --text: #ccc;
+  --line: rgba(255, 255, 255, 0.1);
+  --link: #8ec5f7;
+  --link-hover: #b6d9fa;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    17px/1.6 system-ui,
+    sans-serif;
+}
+
+.docs-body {
+  display: flex;
+  gap: 2.5rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  max-width: 44rem;
+  padding: 1rem 0 4rem;
+}
+
+.docs-contents {
+  flex: 0 0 12rem;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: 1.5rem 0;
+  font-size: 15px;
+}
+.docs-contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-contents li {
+  margin: 0.15rem 0;
+}
+.docs-contents a {
+  display: block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+.docs-contents a:hover {
+  color: #fff;
+}
+.docs-contents a[aria-current='page'] {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.docs-contents .docs-group {
+  margin-top: 1rem;
+  padding: 0 0.6rem;
+  color: #888;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.docs-group ul {
+  margin: 0.3rem -0.6rem 0.8rem;
+  font-size: 15px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* A phone has no room beside the text: the contents go above it. */
+@media (max-width: 760px) {
+  .docs-body {
+    display: block;
+  }
+  .docs-contents {
+    position: static;
+    max-height: none;
+    padding: 1rem 0 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+a {
+  color: var(--link);
+}
+a:hover {
+  color: var(--link-hover);
+}
+
+h1,
+h2,
+h3 {
+  color: #eee;
+  line-height: 1.25;
+}
+
+.docs-header {
+  display: flex;
+  justify-content: space-between;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.docs-header a {
+  text-decoration: none;
+}
+.docs-header a:first-child {
+  color: #eee;
+  font-weight: 600;
+}
+
+/* Verse text in SBL Hebrew, labels in David Libre, as on the map. */
+[lang='he'] {
+  font-family: 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
+  font-size: 1.2em;
+}
+.he-label {
+  font-family: 'David Libre', serif;
+  font-weight: 700;
+}
+
+.example {
+  margin: 1.5rem 0;
+}
+.example img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.example figcaption {
+  margin-top: 0.4rem;
+  font-size: 15px;
+}
+.missing-picture {
+  padding: 2rem;
+  border: 1px dashed var(--line);
+  text-align: center;
+}
+
+table {
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 0.3rem 0.75rem 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+/* Text Danyel has not reviewed yet. */
+.ai-draft {
+  background: rgba(255, 196, 0, 0.12);
+  box-shadow: 0 0 0 0.3rem rgba(255, 196, 0, 0.12);
+  border-radius: 2px;
+}

@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@torahmap/engine": "*",
-    "@torahmap/overlay-catalog": "*"
+    "@torahmap/overlay-catalog": "*",
+    "@torahmap/utils": "*"
   }
 }

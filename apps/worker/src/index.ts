@@ -165,6 +165,8 @@ const VIS_HOSTS = [VIS_HOST, 'ieeevis.danyelfisher.info'];
 const SITE_HOST = new URL(ORIGIN).hostname;
 const OTHER_PAGES = ['/talmud', '/euaiact'];
 const VIS_PAGE = '/ieeevis';
+// Each text's docs; the VIS map has none.
+const DOCS = '/docs';
 
 const within = (pathname: string, folder: string) =>
   pathname === folder || pathname.startsWith(`${folder}/`);
@@ -191,24 +193,34 @@ function pageFolder(request: Request, url: URL): string | null {
 function movedTo(url: URL): string | null {
   const { hostname, pathname, search } = url;
   if (VIS_HOSTS.includes(hostname)) {
-    if (OTHER_PAGES.some((folder) => within(pathname, folder)))
+    if ([...OTHER_PAGES, DOCS].some((folder) => within(pathname, folder)))
       return `https://${SITE_HOST}${pathname}${search}`;
     if (within(pathname, VIS_PAGE)) return `https://${hostname}/${search}`;
   }
   if (hostname === SITE_HOST && within(pathname, VIS_PAGE)) return `https://${VIS_HOST}/${search}`;
+  // Without the slash, the docs' relative links would resolve against the host's root.
+  if (subdomainPage(url) && pathname === DOCS) return `https://${hostname}${DOCS}/${search}`;
   return null;
 }
 
 // Each named page is also served at the root of a subdomain of its own name, as
-// talmud.torahmap.org for /talmud/; its other files come from the same paths on
-// every host.
+// talmud.torahmap.org for /talmud/, and its docs at /docs/ there; its other files
+// come from the same paths on every host.
 const SUBDOMAIN_PAGES = ['talmud', 'euaiact'];
 
-/** The page a host serves at its root, or null for any other host. */
-function rootPage(url: URL): string | null {
-  if (VIS_HOSTS.includes(url.hostname)) return `${VIS_PAGE}/`;
+/** The page's folder, as /talmud, if the host is a text's own subdomain. */
+function subdomainPage(url: URL): string | null {
   const name = url.hostname.split('.')[0];
-  return SUBDOMAIN_PAGES.includes(name) ? `/${name}/` : null;
+  return SUBDOMAIN_PAGES.includes(name) ? `/${name}` : null;
+}
+
+/** Where the static files hold what this host serves at the address, or null if at the address. */
+function servedFrom(url: URL): string | null {
+  if (VIS_HOSTS.includes(url.hostname)) return url.pathname === '/' ? `${VIS_PAGE}/` : null;
+  const page = subdomainPage(url);
+  if (!page) return null;
+  if (url.pathname === '/') return `${page}/`;
+  return within(url.pathname, DOCS) ? page + url.pathname : null;
 }
 
 export default {
@@ -218,7 +230,7 @@ export default {
     if (url.pathname === IEEEVIS_TEXTS_PATH) return ieeevisTexts(request, env);
     const moved = movedTo(url);
     if (moved) return Response.redirect(moved, 302);
-    const page = url.pathname === '/' ? rootPage(url) : null;
+    const page = servedFrom(url);
     if (page) return env.ASSETS.fetch(new Request(new URL(page, url), request));
     if (url.pathname === '/' && request.method === 'GET') return linkPage(request, url, env);
     return env.ASSETS.fetch(request);
