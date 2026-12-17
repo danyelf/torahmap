@@ -168,6 +168,12 @@ function readPairings(text: string, keys: string[]): Record<string, Pairing> {
 export const replyFile = (model: string, keys: string[]) =>
   join(RAW, model, `${keys[0].replace(/[ :]/g, '_')}.json`);
 
+/** The reply of the first of `models` that has one for the passage: a later run overrides. */
+export function replyOf(models: string[], keys: string[]): Reply | null {
+  const model = models.find((m) => existsSync(replyFile(m, keys)));
+  return model ? (JSON.parse(readFileSync(replyFile(model, keys), 'utf8')) as Reply) : null;
+}
+
 let failedCalls = 0;
 
 async function align(model: string, keys: string[]): Promise<void> {

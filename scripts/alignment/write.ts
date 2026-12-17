@@ -1,25 +1,26 @@
 /**
- * Writes public/data/search/english-alignment.json from the replies align.ts kept:
+ * Writes public/data/search/english-alignment.json from the replies align.ts kept, each passage
+ * from the first model named that has a reply for it:
  *
- *     node scripts/alignment/write.ts <model>
+ *     node scripts/alignment/write.ts <model>...
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ALIGNMENT_FILE, type Alignment } from '@torahmap/tanakh/alignment.ts';
 import { verseId } from '@torahmap/link/tanakh';
-import { allPassages, placeOf, replyFile, type Reply } from './align.ts';
+import { allPassages, placeOf, replyOf } from './align.ts';
 
-const model = process.argv[2];
+const models = process.argv.slice(2);
 const alignment: Alignment = {};
 const missing: string[] = [];
 for (const keys of allPassages()) {
-  const file = replyFile(model, keys);
-  if (!existsSync(file)) {
+  const reply = replyOf(models, keys);
+  if (!reply) {
     missing.push(keys[0]);
     continue;
   }
-  const { pairings } = JSON.parse(readFileSync(file, 'utf8')) as Reply;
+  const { pairings } = reply;
   for (const key of keys) {
     const { book, chapter, verse } = placeOf(key);
     alignment[verseId(book, Number(chapter), Number(verse))] = pairings[key].map((words) =>

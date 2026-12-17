@@ -2,14 +2,15 @@
  * Checks a finished run on passages the pilot did not use: a judge reads every Hebrew word's
  * content words against the Hebrew, and the report says how many are wrong, by kind of text.
  *
- *     node scripts/alignment/spotcheck.ts <model> [judge]
+ *     node scripts/alignment/spotcheck.ts <judge> <model>...
  *
- * The sample is drawn from a fixed seed into spotcheck-passages.json, and the judge's verdicts are
- * kept in spotcheck-judged.json, so a rerun asks only for passages not judged yet. The judge is not
- * told which model made the alignment. It writes spotcheck-report.md.
+ * Each passage is checked in the reply write.ts would ship from the same models. The sample is
+ * drawn from a fixed seed into spotcheck-passages.json, and the judge's verdicts are kept in
+ * spotcheck/, so a rerun asks only for passages not judged yet, beside the report it writes there.
+ * The judge is not told which model made the alignment.
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   allPassages,
@@ -18,21 +19,19 @@ import {
   hebrewWords,
   numbered,
   placeOf,
-  replyFile,
+  replyOf,
   type Reply,
 } from './align.ts';
 import { contentOf } from './contentWords.ts';
+import { GENRES, genreOf, type Genre } from './kinds.ts';
 
 const HERE = import.meta.dirname;
 const PASSAGES_FILE = join(HERE, 'spotcheck-passages.json');
-const JUDGED_FILE = join(HERE, 'spotcheck-judged.json');
-const REPORT_FILE = join(HERE, 'spotcheck-report.md');
+const RUNS = join(HERE, 'spotcheck');
 const SEED = 1;
 const AT_ONCE = 6;
 const ATTEMPTS = 3;
 
-const GENRES = ['narrative', 'law', 'poetry', 'prophecy', 'Aramaic'] as const;
-type Genre = (typeof GENRES)[number];
 /** Passages of four verses to draw, of a kind and perhaps a book; weighted to poetry and Aramaic. */
 const DRAWN: [Genre, number, string?][] = [
   ['narrative', 4],
@@ -42,34 +41,6 @@ const DRAWN: [Genre, number, string?][] = [
   ['Aramaic', 4, 'Daniel'],
   ['Aramaic', 2, 'Ezra'],
 ];
-
-const LAW = ['Leviticus', 'Deuteronomy'];
-const POETRY = ['Psalms', 'Proverbs', 'Job', 'Song of Songs', 'Lamentations', 'Ecclesiastes'];
-const PROPHECY = [
-  ...['Isaiah', 'Jeremiah', 'Ezekiel', 'Hosea', 'Joel', 'Amos', 'Obadiah', 'Jonah', 'Micah'],
-  ...['Nahum', 'Habakkuk', 'Zephaniah', 'Haggai', 'Zechariah', 'Malachi', 'Daniel'],
-];
-// Daniel 2:4 turns to Aramaic halfway through; the verses after it are wholly Aramaic.
-const ARAMAIC: [string, number, number, number, number][] = [
-  ['Daniel', 2, 5, 7, 28],
-  ['Ezra', 4, 8, 6, 18],
-  ['Ezra', 7, 12, 7, 26],
-];
-
-export function genreOf(key: string): Genre {
-  const { book, chapter, verse } = placeOf(key);
-  const at = Number(chapter) * 1000 + Number(verse);
-  if (
-    ARAMAIC.some(
-      ([b, c1, v1, c2, v2]) => b === book && at >= c1 * 1000 + v1 && at <= c2 * 1000 + v2,
-    )
-  )
-    return 'Aramaic';
-  if (LAW.includes(book)) return 'law';
-  if (POETRY.includes(book)) return 'poetry';
-  if (PROPHECY.includes(book)) return 'prophecy';
-  return 'narrative';
-}
 
 function random(seed: number): () => number {
   let a = seed;
@@ -151,13 +122,19 @@ function readVerdicts(text: string, keys: string[]): Judged {
 
 let cost = 0;
 
-async function judge(judged: Judged, judgeModel: string, keys: string[], reply: Reply) {
+async function judge(
+  judged: Judged,
+  judgedFile: string,
+  judgeModel: string,
+  keys: string[],
+  reply: Reply,
+) {
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     try {
       const { result, total_cost_usd } = await claude(judgeModel, question(keys, reply), SYSTEM);
       cost += total_cost_usd;
       Object.assign(judged, readVerdicts(result, keys));
-      writeFileSync(JUDGED_FILE, JSON.stringify(judged, null, 2));
+      writeFileSync(judgedFile, JSON.stringify(judged, null, 2));
       return;
     } catch (e) {
       console.log(`${keys[0]}, attempt ${attempt}: ${(e as Error).message}`);
@@ -166,12 +143,12 @@ async function judge(judged: Judged, judgeModel: string, keys: string[], reply: 
   process.exitCode = 1;
 }
 
-function report(model: string, judgeModel: string, passages: string[][], judged: Judged): string {
+function report(models: string[], judgeModel: string, passages: string[][], judged: Judged) {
   const words: Record<Genre, number> = Object.fromEntries(GENRES.map((g) => [g, 0])) as never;
   const errors: Record<Genre, string[]> = Object.fromEntries(GENRES.map((g) => [g, []])) as never;
   let verses = 0;
   for (const keys of passages) {
-    const reply = JSON.parse(readFileSync(replyFile(model, keys), 'utf8')) as Reply;
+    const reply = replyOf(models, keys)!;
     for (const key of keys) {
       verses++;
       const genre = genreOf(key);
@@ -192,9 +169,10 @@ function report(model: string, judgeModel: string, passages: string[][], judged:
   const all = GENRES.reduce((n, g) => n + words[g], 0);
   const wrong = GENRES.reduce((n, g) => n + errors[g].length, 0);
   return [
-    '# Spot-check of the full alignment run',
+    `# Spot-check of ${models.join(', then ')}, judged by ${judgeModel}`,
     '',
-    `Generated by \`node scripts/alignment/spotcheck.ts ${model} ${judgeModel}\`. ${verses} verses`,
+    `Generated by \`node scripts/alignment/spotcheck.ts ${judgeModel} ${models.join(' ')}\`.`,
+    `${verses} verses`,
     `in ${passages.length} passages of four, drawn at random (seed ${SEED}) from passages the pilot`,
     `did not use, weighted toward poetry and Aramaic. ${judgeModel} read every Hebrew word's content`,
     'words against the Hebrew, without being told which model aligned them. A word counts as wrong',
@@ -216,24 +194,23 @@ function report(model: string, judgeModel: string, passages: string[][], judged:
 }
 
 if (import.meta.main) {
-  const [model, judgeModel = 'opus@high'] = process.argv.slice(2);
+  const [judgeModel, ...models] = process.argv.slice(2);
   if (!existsSync(PASSAGES_FILE)) writeFileSync(PASSAGES_FILE, JSON.stringify(sample(), null, 2));
   const passages = JSON.parse(readFileSync(PASSAGES_FILE, 'utf8')) as string[][];
-  const judged: Judged = existsSync(JUDGED_FILE)
-    ? JSON.parse(readFileSync(JUDGED_FILE, 'utf8'))
-    : {};
+  mkdirSync(RUNS, { recursive: true });
+  const run = join(RUNS, `${models.join('+')}-judged-by-${judgeModel}`);
+  const judgedFile = `${run}.json`;
+  const judged: Judged = existsSync(judgedFile) ? JSON.parse(readFileSync(judgedFile, 'utf8')) : {};
   const waiting = passages.filter((keys) => keys.some((key) => !judged[key]));
   await Promise.all(
     Array.from({ length: AT_ONCE }, async () => {
-      for (let keys = waiting.shift(); keys; keys = waiting.shift()) {
-        const reply = JSON.parse(readFileSync(replyFile(model, keys), 'utf8')) as Reply;
-        await judge(judged, judgeModel, keys, reply);
-      }
+      for (let keys = waiting.shift(); keys; keys = waiting.shift())
+        await judge(judged, judgedFile, judgeModel, keys, replyOf(models, keys)!);
     }),
   );
   if (cost) console.log(`judge's list price: $${cost.toFixed(2)}`);
   if (passages.every((keys) => keys.every((key) => judged[key]))) {
-    writeFileSync(REPORT_FILE, report(model, judgeModel, passages, judged));
-    console.log(readFileSync(REPORT_FILE, 'utf8').split('\n').slice(0, 20).join('\n'));
+    writeFileSync(`${run}.md`, report(models, judgeModel, passages, judged));
+    console.log(readFileSync(`${run}.md`, 'utf8').split('\n').slice(0, 20).join('\n'));
   }
 }
