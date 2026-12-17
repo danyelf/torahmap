@@ -255,13 +255,15 @@ describe('Echoes overlay', () => {
       });
     });
 
-    it('darkens other verses with echoes, and leaves the rest plain', () => {
+    it('darkens every verse but the focused one and its echoes', () => {
       const echoes = { 0: [1, 5], 2: [3, 5] };
       const resting = paint(echoes);
       const faded = paint(echoes, null, places[0]);
-      expect(light(faded[2] as Color)).toBeLessThan(light(resting[2] as Color));
-      expect(faded[2]).not.toEqual(brighten(getDefaultColor(2), 0.6));
-      expect(faded[4]).toEqual(brighten(getDefaultColor(4), 0.6));
+      // An echo of another verse, and a verse with none.
+      for (const i of [2, 4]) {
+        expect(light(faded[i] as Color)).toBeLessThan(light(resting[i] as Color));
+      }
+      expect(light(faded[1] as Color)).toBeGreaterThanOrEqual(light(resting[1] as Color));
     });
 
     it('fades them the same whether the focused verse is pinned or hovered', () => {

@@ -626,6 +626,12 @@ export const STATES: State[] = [
     shown: [`${stop('days')} .story-swatch[style*="background"]`],
   },
   {
+    // Psalms 14:2 pinned: its lines to Psalms 53 cross verses dimmed around them.
+    name: 'story-echoes-psalm-twice',
+    link: 'story=echoes&stop=psalm_twice',
+    shown: [stop('psalm_twice')],
+  },
+  {
     name: 'about-panel',
     link: 'overlay=references',
     then: (page) => viaMenu(page, 'about'),
