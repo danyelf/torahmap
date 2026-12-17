@@ -255,7 +255,7 @@ describe('Echoes overlay', () => {
       });
     });
 
-    it('darkens every verse that is neither the focused verse nor its echo, and not its echoes', () => {
+    it('darkens every verse but the focused one and its echoes', () => {
       const echoes = { 0: [1, 5], 2: [3, 5] };
       const resting = paint(echoes);
       const faded = paint(echoes, null, places[0]);

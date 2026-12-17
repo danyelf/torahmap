@@ -97,7 +97,7 @@ function outOfFocus(color: Color): Color {
 }
 
 // While a verse is focused, every verse that is neither it nor an echo keeps this share of its
-// brightness, so the grown pointers stand clear of them. Search's non-match dim, by eye.
+// brightness, so the grown pointers stand clear of them. Picked by eye.
 const UNFOCUSED_BRIGHTNESS = 0.45;
 
 // A verse without echoes keeps the map's gray pattern at this share of its brightness, so the
@@ -248,11 +248,11 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     const colors = items.map(({ id }, i) => {
       if (id === focused?.id) return FOCUSED_VERSE;
       const color = farthestEcho(id);
-      const plain = brighten(getDefaultColor(i), PLAIN_BRIGHTNESS);
-      if (!matches) return color ?? plain;
+      const resting = color ?? brighten(getDefaultColor(i), PLAIN_BRIGHTNESS);
+      if (!matches) return resting;
       if (!matches.has(id))
-        return brighten(color ? outOfFocus(color) : plain, UNFOCUSED_BRIGHTNESS);
-      return !focus.compared || id === focus.compared.id ? lit(color!) : color!;
+        return brighten(color ? outOfFocus(color) : resting, UNFOCUSED_BRIGHTNESS);
+      return !focus.compared || id === focus.compared.id ? lit(resting) : resting;
     });
     const standout = items.map(({ id }) => !!matches?.has(id));
     return { colors, standout, halo: standout };
