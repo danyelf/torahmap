@@ -1,5 +1,6 @@
 import { MAP_BACKGROUND, squareCenter } from '@torahmap/engine';
 import { colorToCss, type Color } from '@torahmap/utils';
+import { apart } from '@torahmap/kit/contracts/overlay.ts';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   referencesOverlay as overlay,
@@ -723,7 +724,7 @@ describe('References overlay', () => {
     it('each draw in a color of their own', () => {
       const colors = COMMENTATORS.map((name) => {
         referencesOverlay.restore({ category: name });
-        return String(referencesOverlay.summary().colors);
+        return JSON.stringify(referencesOverlay.summary().swatches);
       });
       expect(new Set(colors).size).toBe(COMMENTATORS.length);
     });
@@ -778,7 +779,7 @@ describe('References overlay', () => {
       expect(legend.querySelectorAll('.legend-row')).toHaveLength(3);
       expect(referencesOverlay.summary()).toEqual({
         detail: 'Rashi',
-        colors: [testVerses[0], testVerses[5]].map((v) => colorToCss(rashiOn(v) as Color)),
+        swatches: apart([testVerses[0], testVerses[5]].map((v) => colorToCss(rashiOn(v) as Color))),
       });
     });
 

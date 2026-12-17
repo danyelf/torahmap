@@ -1,12 +1,15 @@
 // A legend row: the overlay's name and what its own `summary` says it is
 // showing.
 import { escapeHtml } from '@torahmap/utils';
-import type { OverlaySummary } from '@torahmap/kit/contracts/overlay.ts';
-
-const MAX_SWATCHES = 6;
+import type { OverlaySummary, Swatch } from '@torahmap/kit/contracts/overlay.ts';
 
 function swatch(color: string, shape = ''): string {
   return `<i class="summary-swatch${shape}" style="background: ${escapeHtml(color)}"></i>`;
+}
+
+function square({ color, name, showName, glows }: Swatch): string {
+  const drawn = swatch(color, glows ? ' glows' : '');
+  return showName && name ? `<span class="summary-step">${drawn}${escapeHtml(name)}</span>` : drawn;
 }
 
 /** A gradient gets a strip: squeezed into a square it reads as one color. */
@@ -25,19 +28,10 @@ export function summaryHtml(overlayName: string, summary: OverlaySummary): strin
   if (summary.detail) {
     detail += `<span class="summary-detail">${escapeHtml(summary.detail)}</span>`;
   }
-  const steps = (summary.steps ?? []).map(
-    ({ color, label, glows }) =>
-      `<span class="summary-step">${swatch(color, glows ? ' glows' : '')}${escapeHtml(label)}</span>`,
+  const runs = (summary.swatches ?? []).map(
+    (run) => `<span class="summary-group">${run.map(square).join('')}</span>`,
   );
-  const squares = (summary.colors ?? []).slice(0, MAX_SWATCHES).map((color) => swatch(color));
-  const groups = (summary.groups ?? []).map(
-    (group) => `<span class="summary-group">${group.map((color) => swatch(color)).join('')}</span>`,
-  );
-  const swatches =
-    (summary.strip ? strip(summary.strip) : '') +
-    steps.join('') +
-    squares.join('') +
-    groups.join('');
+  const swatches = (summary.strip ? strip(summary.strip) : '') + runs.join('');
   if (swatches) detail += `<span class="summary-swatches">${swatches}</span>`;
 
   return (

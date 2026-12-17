@@ -41,6 +41,5 @@ export const kindsOverlay: Overlay<PieceItem> = {
   renderLegend(container) {
     container.replaceChildren(...swatchList(FAMILIES));
   },
-  // A group is not cut at six swatches, as the plain colors list is.
-  summary: () => ({ groups: [FAMILIES.map(({ color }) => colorToCss(color))] }),
+  summary: () => ({ swatches: [FAMILIES.map(({ color }) => ({ color: colorToCss(color) }))] }),
 };

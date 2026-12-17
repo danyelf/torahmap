@@ -33,6 +33,7 @@ export const sectionsOverlay: Overlay<PieceItem> = {
   renderLegend(container) {
     container.replaceChildren(...swatchList(Object.values(SECTIONS)));
   },
-  // A group is not cut at six swatches, as the plain colors list is.
-  summary: () => ({ groups: [Object.values(SECTIONS).map(({ color }) => colorToCss(color))] }),
+  summary: () => ({
+    swatches: [Object.values(SECTIONS).map(({ color }) => ({ color: colorToCss(color) }))],
+  }),
 };

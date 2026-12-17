@@ -141,17 +141,19 @@ describe('the dating overlay', () => {
       from: 0,
       to: 1,
     }));
-    const { groups } = overlay.summary!(undefined as never, { dating: { ...dating, generations } });
-    expect(groups?.map((g) => g.length)).toEqual([2, 4, 3]);
-    expect(groups?.[1]).toContain(colorToCss(generationColor('TA')));
+    const { swatches } = overlay.summary!(undefined as never, {
+      dating: { ...dating, generations },
+    });
+    expect(swatches?.map((run) => run.length)).toEqual([2, 4, 3]);
+    expect(swatches?.[1].map(({ color }) => color)).toContain(colorToCss(generationColor('TA')));
   });
 
   it('leaves out of its chip an era with no generations', () => {
     const only = dating.generations.filter((g) => g.code !== 'T5');
-    const { groups } = overlay.summary!(undefined as never, {
+    const { swatches } = overlay.summary!(undefined as never, {
       dating: { ...dating, generations: only },
     });
-    expect(groups).toHaveLength(1);
+    expect(swatches).toHaveLength(1);
   });
 
   it('groups its key by era, with no generation codes', () => {

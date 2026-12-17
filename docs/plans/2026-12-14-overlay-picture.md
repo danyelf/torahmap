@@ -2,8 +2,7 @@
 
 **Issue:** #746
 **Date:** 2026-12-14
-**Status:** Approved. Part 1 is built in #748. Part 2, the legend swatches, is #749; checked
-against the code after #747 on 2026-12-16, with the details under "Part 2, as it will be built".
+**Status:** Built. Part 1 in #748, part 2 (the legend swatches) in #749.
 
 ## Why
 
@@ -140,10 +139,9 @@ stop at four, and the longest list is Text Dating's six eras. So the limit cuts 
 
 `summaryHtml` and `swatchColors` (`scrollytelling/swatches.ts`) then each read one list.
 
-### Part 2, as it will be built
+### Part 2, as built
 
-Checked against the code after the kit moved (#747). The plan stands; these are the details it
-left open.
+The details the plan left open.
 
 - **Where.** `OverlaySummary` is now in `packages/kit/src/contracts/overlay.ts`. `Swatch` and
   `apart` go beside it: `apart` is used by four apps, and the file already holds small shared

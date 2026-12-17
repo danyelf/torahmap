@@ -280,20 +280,28 @@ export interface OverlaySummary {
    */
   terms?: { text: string; color: string; shown?: string }[];
   detail?: string;
-  /** Colors shown as squares. */
-  colors?: string[];
-  /** A name for each of `colors`, for a story's squares; the panel shows none of them. */
-  colorNames?: string[];
-  /** Colors shown as squares in groups, a small gap between the groups and none within. */
-  groups?: string[][];
-  /** Colors shown as squares, each labeled. */
-  steps?: { color: string; label: string; glows?: boolean }[];
+  /** Runs of squares: those in a run touch, and a gap parts one run from the next. */
+  swatches?: readonly (readonly Swatch[])[];
   /** A continuous scale: its CSS gradient, between words for its low and high ends, and their colors. */
   strip?: {
     gradient: string;
     ends: [low: string, high: string];
     colors: [low: string, high: string];
   };
+}
+
+export interface Swatch {
+  color: string;
+  /** What a story's square, `{■ name}`, calls it. */
+  name?: string;
+  /** The legend writes the name beside the square. */
+  showName?: boolean;
+  glows?: boolean;
+}
+
+/** A run for each color, so that each square stands apart. */
+export function apart(colors: readonly string[]): Swatch[][] {
+  return colors.map((color) => [{ color }]);
 }
 
 /** A tool on the map, with the settings the app holds for it and its data. */

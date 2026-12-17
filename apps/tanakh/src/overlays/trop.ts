@@ -12,7 +12,13 @@ import {
   oklchToRgb,
 } from '@torahmap/utils';
 import './trop.css';
-import type { Overlay, UrlParamValues, SettingsUpdate } from '@torahmap/kit/contracts/overlay.ts';
+import {
+  apart,
+  type Overlay,
+  type Swatch,
+  type UrlParamValues,
+  type SettingsUpdate,
+} from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { HEBREW, type TextLanguage } from '@torahmap/kit/controls/language.ts';
 import { verseId } from '@torahmap/link/tanakh';
@@ -92,8 +98,7 @@ export const RARE_MATCH_COLOR: Color = COUNT_STEPS[COUNT_STEPS.length - 1].color
 
 /** The key: "contains" and "does not" swatches in colors, or the count steps with CSS colors. */
 type TropLegend =
-  | { kind: 'swatches'; contains: Color; without: Color }
-  | { kind: 'steps'; steps: { color: string; label: string; glows?: boolean }[] };
+  { kind: 'swatches'; contains: Color; without: Color } | { kind: 'steps'; steps: Swatch[] };
 
 /** The most of a mark's verses that glow for an unusually high count, and the least count that can. */
 const GLOW_SHARE = 0.005;
@@ -144,11 +149,18 @@ function deriveTrop(data: TropData, mark: string | null): TropDerivation | null 
     };
   }
   const glowFrom = glowLine(entry.verses.map((loc) => loc.count));
-  const steps: { color: string; label: string; glows?: boolean }[] = COUNT_STEPS.map(
-    ({ label, color }) => ({ label, color: colorToCss(color) }),
-  );
+  const steps: Swatch[] = COUNT_STEPS.map(({ label, color }) => ({
+    color: colorToCss(color),
+    name: label,
+    showName: true,
+  }));
   if (glowFrom < Infinity) {
-    steps.push({ color: steps[steps.length - 1].color, label: `${glowFrom}+`, glows: true });
+    steps.push({
+      color: steps[steps.length - 1].color,
+      name: `${glowFrom}+`,
+      showName: true,
+      glows: true,
+    });
   }
   return {
     entry,
@@ -332,8 +344,8 @@ export const tropOverlay: Overlay<TanakhIdentity, TropSettings, TropData> = {
       container.innerHTML = `
         <div class="trop-steps">${legend.steps
           .map(
-            ({ color, label, glows }) =>
-              `<span class="trop-step"><i class="${glows ? 'glows' : ''}" style="background: ${color}"></i>${label}</span>`,
+            ({ color, name, glows }) =>
+              `<span class="trop-step"><i class="${glows ? 'glows' : ''}" style="background: ${color}"></i>${name}</span>`,
           )
           .join('')}</div>
       `;
@@ -347,8 +359,8 @@ export const tropOverlay: Overlay<TanakhIdentity, TropSettings, TropData> = {
     const detail = shownName(derived, settings);
     const { legend } = derived;
     return legend.kind === 'swatches'
-      ? { detail, colors: [colorToCss(legend.contains)] }
-      : { detail, steps: legend.steps };
+      ? { detail, swatches: apart([colorToCss(legend.contains)]) }
+      : { detail, swatches: legend.steps.map((step) => [step]) };
   },
 
   getHoverInfo(verse, settings, data) {

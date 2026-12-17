@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { summaryHtml } from '../src/panelSummary.ts';
+import { apart } from '@torahmap/kit/contracts/overlay.ts';
 
 function parse(html: string): HTMLDivElement {
   const div = document.createElement('div');
@@ -29,15 +30,33 @@ describe('summaryHtml', () => {
   });
 
   it('shows a detail and colors after the name', () => {
-    const html = summaryHtml('Commentary', { detail: 'midrash', colors: ['red', 'blue'] });
+    const html = summaryHtml('Commentary', {
+      detail: 'midrash',
+      swatches: apart(['red', 'blue']),
+    });
     expect(text(html)).toBe('Commentary·midrash');
     expect(swatches(html).map((el) => el.style.background)).toEqual(['red', 'blue']);
   });
 
-  it('shows colors in groups, each its own run of squares', () => {
-    const html = summaryHtml('Dating', { groups: [['red'], ['orange', 'yellow'], ['blue']] });
+  it('shows each run of squares apart', () => {
+    const html = summaryHtml('Dating', {
+      swatches: [['red'], ['orange', 'yellow'], ['blue']].map((run) =>
+        run.map((color) => ({ color })),
+      ),
+    });
     const groups = [...parse(html).querySelectorAll('.summary-group')];
     expect(groups.map((g) => g.querySelectorAll('.summary-swatch').length)).toEqual([1, 2, 1]);
+  });
+
+  it('writes a square’s name only when it is to be shown, and lights a square that glows', () => {
+    const html = summaryHtml('Trop', {
+      swatches: [
+        [{ color: 'red', name: 'near' }],
+        [{ color: 'blue', name: '4+', showName: true, glows: true }],
+      ],
+    });
+    expect(text(html)).toBe('Trop·4+');
+    expect(swatches(html).map((el) => el.classList.contains('glows'))).toEqual([false, true]);
   });
 
   it('shows the name alone when the overlay has nothing to add', () => {
@@ -59,14 +78,9 @@ describe('summaryHtml', () => {
   });
 
   it('draws colors as squares, with no ends', () => {
-    const html = summaryHtml('Trop', { colors: ['red', 'blue'] });
+    const html = summaryHtml('Trop', { swatches: apart(['red', 'blue']) });
     expect(swatches(html).some((el) => el.classList.contains('strip'))).toBe(false);
     expect(parse(html).querySelector('.summary-end')).toBeNull();
-  });
-
-  it('keeps the line short when there are many colors', () => {
-    const many = Array.from({ length: 10 }, (_, i) => `rgb(${i}, 0, 0)`);
-    expect(swatches(summaryHtml('Text Dating', { colors: many }))).toHaveLength(6);
   });
 
   it('shows a term as its summary says to, in place of its text', () => {
