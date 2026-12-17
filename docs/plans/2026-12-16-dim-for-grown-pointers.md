@@ -1,6 +1,6 @@
 # Dim the other squares while a verse's pointers are grown
 
-**Status: proposed, waiting for Danyel's approval.**
+**Status: approved and built. Cross-references keeps its undimmed commentator lines for now.**
 
 ## The problem
 

@@ -96,6 +96,10 @@ function outOfFocus(color: Color): Color {
   return color.map((c, i) => c + (OUT_OF_FOCUS[i] - c) * OUT_OF_FOCUS_SHARE) as Color;
 }
 
+// While a verse is focused, every verse that is neither it nor an echo keeps this share of its
+// brightness, so the grown pointers stand clear of them. Search's non-match dim, by eye.
+const UNFOCUSED_BRIGHTNESS = 0.45;
+
 // A verse without echoes keeps the map's gray pattern at this share of its brightness, so the
 // palest distance step stands out from it.
 const PLAIN_BRIGHTNESS = 0.6;
@@ -226,8 +230,8 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
   },
 
   // A verse with echoes wears the color of its farthest one; one without keeps the plain gray. With
-  // a verse focused, it is pale gray, its echoes are lit and every other verse goes out of focus;
-  // while it is compared with one echo, only that one is lit.
+  // a verse focused, it is pale gray, its echoes are lit and every other verse goes out of focus
+  // and dims; while it is compared with one echo, only that one is lit.
   // The matches stay visible zoomed out, as search matches do, and ring when zoomed in.
   pictureFor({ items, settings, data, focus }) {
     const { places, positions } = readingOrder();
@@ -244,10 +248,11 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     const colors = items.map(({ id }, i) => {
       if (id === focused?.id) return FOCUSED_VERSE;
       const color = farthestEcho(id);
-      if (!color) return brighten(getDefaultColor(i), PLAIN_BRIGHTNESS);
-      if (!matches) return color;
-      if (!matches.has(id)) return outOfFocus(color);
-      return !focus.compared || id === focus.compared.id ? lit(color) : color;
+      const plain = brighten(getDefaultColor(i), PLAIN_BRIGHTNESS);
+      if (!matches) return color ?? plain;
+      if (!matches.has(id))
+        return brighten(color ? outOfFocus(color) : plain, UNFOCUSED_BRIGHTNESS);
+      return !focus.compared || id === focus.compared.id ? lit(color!) : color!;
     });
     const standout = items.map(({ id }) => !!matches?.has(id));
     return { colors, standout, halo: standout };
