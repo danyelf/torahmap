@@ -107,6 +107,33 @@ of speech shows up here as a share that moved and nowhere else. When the move is
 one you meant, re-record it with `--save` and commit the baseline alongside the
 index.
 
+## English Alignment
+
+`public/data/search/english-alignment.json` says which English words each Hebrew word of a verse
+becomes in the translation shown, so a mark in one language is carried to the other. Claude Haiku
+pairs them, four verses at a time. Run it again when either text changes, or how the app divides a
+verse into words does; a test fails when the file no longer fits the texts.
+
+```bash
+node scripts/alignment/align.ts haiku   # about two hours; a rerun asks only for what is missing
+node scripts/alignment/write.ts haiku
+```
+
+`align.ts` goes through `claude -p`, so it spends the Claude subscription (about $19 at list
+price) and needs `claude` signed in. It keeps every reply in `~/data/torahmap/alignment/haiku/`:
+**move that folder aside first when a text has changed**, or the old replies are used again.
+
+To try another model or prompt, pair the 100 pilot verses and score them against the answers judged
+by hand; `compare.ts` beside it says what each model spent:
+
+```bash
+node scripts/alignment/align.ts sonnet@high scripts/alignment/pilot-passages.json
+node scripts/alignment/score.ts scripts/alignment/pilot-passages.json scripts/alignment/pilot-judged.json sonnet@high
+```
+
+After a full run, `node scripts/alignment/spotcheck.ts haiku` has Opus check 100 other verses and
+writes `spotcheck-report.md`. Delete its `spotcheck-judged.json` first, or the old verdicts are used.
+
 ## Haftarah Readings
 
 Which passage is read on which occasion comes from hebcal's leyning tables,

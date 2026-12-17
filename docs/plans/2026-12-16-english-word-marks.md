@@ -2,8 +2,9 @@
 
 **Issue:** #752
 **Date:** 2026-12-16
-**Status:** Proposed, waiting for Danyel. The defaults below are my picks; the questions are on PR
-Board.
+**Status:** Built. Danyel chose approach 1, with a dimmer mark for a translated word and no legend
+line for it, and asked for a test of Haiku against Sonnet on about 100 verses, on the subscription
+rather than paid quota.
 
 ## The question
 
@@ -80,13 +81,54 @@ is shown, as `verse-morphology.json` is.
 - Which verses are found does not change, nor does anything on the map. Only the verse text in the
   panel gains marks.
 
-**Look.** A translated word gets the same mark as a word that matched (my pick; the question is on
-the board). The reader only needs to see which words correspond; a second style would need a
-legend line.
+**Look.** A translated word gets the matched word's mark at half the strength, in the same color.
+Echoes uses the fainter mark it already had. No legend line: the reader typed the word, and sees
+its color.
 
 **Where it lives.** The alignment is Tanakh data, read by a function in `apps/tanakh` that turns
 Hebrew word indexes into English character ranges and back. Echoes and the Tanakh search's
 `highlightItemText` call it for the other language. The shell does not change.
+
+## The pilot: which model
+
+100 verses (1,284 Hebrew words) over narrative, law, poetry, prophecy and the Aramaic of Daniel and
+Ezra, four verses to a question. Only content words count: whether "of" goes with "land" or with
+"Egypt" is a matter of taste. Where the models gave different content words, an Opus session judged
+each case against the Hebrew without seeing whose answer was whose, accepting more than one where
+more than one is defensible. Where they all agreed, it read about 250 words and found none wrong.
+
+| Model | Wrong or missing | List price, 100 verses |
+| --- | --- | --- |
+| Haiku 5.5 | 14 (1.1%) | $0.08 |
+| Haiku 5.5, high effort | 11 (0.9%) | $0.11 |
+| Sonnet 5.5 | 70 (5.5%) | $0.40 |
+| Sonnet 5.5, high effort | 16 (1.2%) | $0.50 |
+| Opus 5.5, high effort | 0 | $0.92 |
+
+Haiku thinks before it answers by default and Sonnet did not, which is most of the gap between
+them. Haiku at its default effort made the shipped file. Opus's zero flatters it, since the judge
+was also Opus.
+
+## The full run, checked
+
+After the full run, 100 more verses (1,398 Hebrew words) the pilot did not use, drawn at random and
+weighted toward poetry and Aramaic. With only one answer to look at, an Opus session (high effort)
+read every Hebrew word's content words against the Hebrew, without being told which model aligned
+them. The report and every error are in `scripts/alignment/spotcheck-report.md`.
+
+| Kind | Wrong or missing |
+| --- | --- |
+| Narrative | 0 of 260 (0.0%) |
+| Law | 3 of 221 (1.4%) |
+| Poetry | 8 of 199 (4.0%) |
+| Prophecy | 13 of 235 (5.5%) |
+| Aramaic | 17 of 483 (3.5%) |
+| All | 41 of 1,398 (2.9%) |
+
+The errors bunch: Isaiah 18:2 has 6 and Jeremiah 30:13–15 has 8, where the English is so free that
+one misplaced phrase shifts its neighbours. Some are judgments rather than errors ("fall down" for
+יִפֵּל, with "down" left out). This judge read every word where the pilot's read only
+disagreements, so the two rates are not measured the same way.
 
 ## Non-goals
 
@@ -104,10 +146,3 @@ Hebrew word indexes into English character ranges and back. Echoes and the Tanak
   prophecy and the Aramaic of Daniel and Ezra, and reporting the share of Hebrew words aligned
   wrongly, before the full run. The check is a report beside the script, not a test.
 - The exact file layout, chosen for size.
-
-## Questions for Danyel
-
-1. Data source: Claude aligns the RJPS (approach 1), the BSB's alignment, or dictionary matching?
-2. The run costs real money, about $40–80 with Sonnet 5.5 after a Genesis pilot. Is that fine, or
-   should it be Opus (about twice as much) or Haiku (a tenth, likely less accurate)?
-3. Translated words: the same mark as a matched word, or a lighter one?
