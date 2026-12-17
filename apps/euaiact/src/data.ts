@@ -1,9 +1,10 @@
 // The Act's data files in public/data/euaiact/, which scripts/euaiact/bundle.py writes, and their shapes.
 
+import { EUAIACT } from '@torahmap/site';
 import type { Loaded } from '@torahmap/kit/data/files.ts';
 
 /** The Act's folder in public/data/. */
-export const EUAIACT_DATA_DIR = 'euaiact';
+export const EUAIACT_DATA_DIR = EUAIACT.dataDir;
 
 export const STRUCTURE_FILE = `${EUAIACT_DATA_DIR}/structure.json`;
 export const TEXTS_FILE = `${EUAIACT_DATA_DIR}/texts.json`;

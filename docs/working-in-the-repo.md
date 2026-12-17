@@ -103,9 +103,9 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   layout, labels, title, verse texts, search and `overlays/`), `talmud`, `euaiact` and `worker`.
   Each text's `src/main.ts` is its page's entry, and each text exports every module at its own
   path, as `@torahmap/tanakh/layout.ts`, for the tools that use them.
-- `index.html` — the Tanakh's page is at the root, the Talmud's at `/talmud/` and the AI Act's at
-  `/euaiact/`. The live site has only the pages whose flag is on in `build.ts`; the dev server and
-  every branch's preview have them all.
+- `index.html` — every text's page; where each is served, its hosts and whether the live site has it
+  are in `TEXT_PAGES` (`packages/site/src/pages.ts`). The dev server and every branch's preview
+  have every page.
 - `test/` — that each package and app keeps to its imports and each page runs only its own text's
   code, the saved telemetry queries, the shell's tests that need a text's data, and the browser
   suites.
@@ -135,8 +135,9 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
     `LINK_KEYS`: a Tanakh link's.
   - `stories` — how a story is written, and which are listed and opened by default; the Tanakh's
     own, compiled from Markdown by `generate.mjs`, at `@torahmap/stories/tanakh`.
-  - `site` — the address and view titles every text's site shares; at `@torahmap/site/tanakh`,
-    what the Tanakh's site calls things: the site's name and tagline, and how a link is described.
+  - `site` — the address, each text's page (`TEXT_PAGES`) and the view titles every text's site
+    shares; at `@torahmap/site/tanakh`, what the Tanakh's site calls things: the site's name and
+    tagline, and how a link is described.
     Each text's own copy is its `site` slot, `packages/kit/src/contracts/text.ts`.
 
   A package's Tanakh-only code sits behind its `/tanakh` entry, so the app shell can import the
