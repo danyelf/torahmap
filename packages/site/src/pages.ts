@@ -53,6 +53,11 @@ export const IEEEVIS = {
 
 export const TEXT_PAGES = [TANAKH, TALMUD, EUAIACT, IEEEVIS] as const;
 
+/** Every page but the Tanakh's, which is the site's root. */
+export const PAGES_BESIDE_TANAKH: readonly TextPage[] = TEXT_PAGES.filter(
+  (page) => page !== TANAKH,
+);
+
 export type TextName = (typeof TEXT_PAGES)[number]['name'];
 
 /** The page's path without its closing slash, as /talmud; '' for the root's. */

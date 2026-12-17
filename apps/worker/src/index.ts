@@ -18,7 +18,7 @@ import {
 } from '@torahmap/telemetry';
 import { readLink, writeLink, linkKind } from '@torahmap/link';
 import { LINK_KEYS } from '@torahmap/overlay-catalog';
-import { folderOf, ORIGIN, TANAKH_PATH, TEXT_PAGES, type TextPage } from '@torahmap/site';
+import { folderOf, ORIGIN, PAGES_BESIDE_TANAKH } from '@torahmap/site';
 import { describeLink } from '@torahmap/site/tanakh';
 import { rewritePage } from './page.ts';
 import { previewFetcher } from './fetchers.ts';
@@ -127,15 +127,10 @@ async function linkPage(request: Request, url: URL, env: Env): Promise<Response>
   }
 }
 
-// A page with a host of its own (ownHost in @torahmap/site) is served at that host's root, and its
-// address on torahmap.org leads there. The other texts' pages belong to torahmap.org, and each is
-// also served at the root of its own hosts; its other files come from the same paths on every host.
-const PAGES: readonly TextPage[] = TEXT_PAGES;
+// TextPage in @torahmap/site says which host each page belongs to.
 const SITE_HOST = new URL(ORIGIN).hostname;
-const OWN_HOST_PAGES = PAGES.filter((page) => page.ownHost);
-const OTHER_PAGES = PAGES.filter((page) => page.path !== TANAKH_PATH && !page.ownHost).map(
-  folderOf,
-);
+const OWN_HOST_PAGES = PAGES_BESIDE_TANAKH.filter((page) => page.ownHost);
+const OTHER_PAGES = PAGES_BESIDE_TANAKH.filter((page) => !page.ownHost).map(folderOf);
 
 const within = (pathname: string, folder: string) =>
   pathname === folder || pathname.startsWith(`${folder}/`);
@@ -176,7 +171,7 @@ function movedTo(url: URL): string | null {
 
 /** The page a host serves at its root, or null for any other host. */
 function rootPage(url: URL): string | null {
-  const page = PAGES.find((p) => p.path !== TANAKH_PATH && p.hosts.includes(url.hostname));
+  const page = PAGES_BESIDE_TANAKH.find((p) => p.hosts.includes(url.hostname));
   return page?.path ?? null;
 }
 

@@ -1,5 +1,7 @@
 // The IEEE VIS papers' text, which stays out of git, served from an R2 bucket at one path.
 
+import { IEEEVIS } from '@torahmap/site';
+
 /** The part of an R2 object the Worker sends on. */
 interface StoredText {
   body: ReadableStream;
@@ -10,9 +12,9 @@ export interface TextsBucket {
   get(key: string): Promise<StoredText | null>;
 }
 
+const TEXTS_KEY = 'p.bin';
 /** Where the VIS map asks for the papers' text; the bucket holds it under TEXTS_KEY. */
-export const IEEEVIS_TEXTS_PATH = '/data/ieeevis/p.bin';
-const TEXTS_KEY = IEEEVIS_TEXTS_PATH.slice(IEEEVIS_TEXTS_PATH.lastIndexOf('/') + 1);
+export const IEEEVIS_TEXTS_PATH = `/data/${IEEEVIS.dataDir}/${TEXTS_KEY}`;
 
 /** The papers' text from the bucket, revalidated on every use as the static files are. */
 export async function ieeevisTexts(request: Request, bucket: TextsBucket): Promise<Response> {

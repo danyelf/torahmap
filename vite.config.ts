@@ -5,7 +5,7 @@ import { resolve } from 'path';
 import { pathToFileURL } from 'url';
 import { storiesPlugin } from '@torahmap/stories/vite-plugin';
 import { fillPage } from '@torahmap/kit/contracts/page.ts';
-import { TANAKH_PATH, TEXT_PAGES, type TextPage } from '@torahmap/site';
+import { PAGES_BESIDE_TANAKH, TANAKH_PATH, type TextPage } from '@torahmap/site';
 import { builtPages, isLiveBuild, unpublished } from './build.ts';
 
 // Get the current git branch name
@@ -45,7 +45,6 @@ function pagePlugin(): Plugin {
 }
 
 const TEMPLATE = resolve(import.meta.dirname, 'index.html');
-const PAGES_BESIDE_TANAKH = TEXT_PAGES.filter((page) => page.path !== TANAKH_PATH);
 const htmlPath = (page: TextPage) => `${page.path}index.html`;
 // No such file, beside the Tanakh's: pageAddressPlugin gives the build index.html under this name.
 const pageFile = (page: TextPage) =>

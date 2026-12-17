@@ -3,6 +3,7 @@ export {
   EUAIACT,
   folderOf,
   IEEEVIS,
+  PAGES_BESIDE_TANAKH,
   TALMUD,
   TANAKH,
   TEXT_PAGES,

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'jsonc-parser';
 import { describe, expect, it } from 'vitest';
-import { folderOf, TANAKH_PATH, TEXT_PAGES } from '@torahmap/site';
+import { folderOf, PAGES_BESIDE_TANAKH, TANAKH_PATH, TEXT_PAGES } from '@torahmap/site';
 import { IEEEVIS_TEXTS_PATH } from '../apps/worker/src/ieeevisTexts.ts';
 
 interface WranglerConfig {
@@ -28,7 +28,7 @@ describe('wrangler.jsonc', () => {
   });
 
   it('sends the root, the papers’ text and every other page’s paths to the Worker first', () => {
-    const folders = TEXT_PAGES.filter((page) => page.path !== TANAKH_PATH).map(folderOf);
+    const folders = PAGES_BESIDE_TANAKH.map(folderOf);
     expect(sorted(config.assets.run_worker_first)).toEqual(
       sorted([TANAKH_PATH, IEEEVIS_TEXTS_PATH, ...folders.flatMap((f) => [f, `${f}/*`])]),
     );

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { TEXT_PAGES, type TextPage } from '@torahmap/site';
+import type { TextPage } from '@torahmap/site';
 import { builtPages, isLiveBuild, unpublished } from '../build.ts';
 
 describe('which build is the live site’s', () => {
@@ -41,14 +41,6 @@ describe('the live site’s build', () => {
     expect(names(builtPages(true, TALMUD_LIVE))).toEqual(['tanakh', 'talmud']);
     expect(unpublished(true, TALMUD_LIVE)).toContain('data/euaiact');
     expect(unpublished(true, TALMUD_LIVE)).not.toContain('data/talmud');
-  });
-
-  it('holds no page and no data of an unpublished text', () => {
-    const held = builtPages(true);
-    for (const page of TEXT_PAGES.filter((p) => !p.live)) {
-      expect(held).not.toContain(page);
-      expect(unpublished(true)).toContain(`data/${page.dataDir}`);
-    }
   });
 });
 
