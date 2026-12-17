@@ -13,7 +13,13 @@ import { trackSearchExecute } from '@torahmap/kit/data/report.ts';
 import { MEANINGS_KEY, SEARCH_URL_PARAMS } from '@torahmap/overlay-catalog';
 import { translate } from '../alignment.ts';
 import type { TanakhLayout } from '../types.ts';
-import { dictionaryOf, SEARCH_FILES, textIndexOf, type SearchData } from './data.ts';
+import {
+  dictionaryOf,
+  MARK_ONLY_FILES,
+  SEARCH_FILES,
+  textIndexOf,
+  type SearchData,
+} from './data.ts';
 import { spellingFor, versesFor, wordsOfVerse } from './dictionary.ts';
 import type { Dictionary } from './search.ts';
 import {
@@ -38,10 +44,10 @@ import collected from '../collected.json';
 export type SearchSettings = TermSettings;
 export { canAddTerm, isSearching };
 
-/** Whether two sets of search's files differ only in those that mark words, not find verses. */
+/** Whether two sets of search's files differ only in those that mark words. */
 function onlyMarksDiffer(a: SearchData, b: SearchData): boolean {
   const keys = Object.keys(SEARCH_FILES) as (keyof SearchData)[];
-  return keys.every((key) => key === 'parse' || key === 'alignment' || a[key] === b[key]);
+  return keys.every((key) => MARK_ONLY_FILES.includes(key) || a[key] === b[key]);
 }
 
 /** Meanings mode, as the search runs it. */

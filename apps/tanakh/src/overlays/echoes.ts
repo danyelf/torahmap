@@ -482,7 +482,7 @@ function parallelList(
 }
 
 const textOf = (data: EchoesData, verse: TanakhIdentity): string =>
-  data.texts?.[verse.book]?.[verse.chapter]?.[verse.verse]?.he ?? '';
+  (data.texts && getVerseText(data.texts, verse.book, verse.chapter, verse.verse))?.he ?? '';
 
 const MARK = 'shared-run';
 const FAINTER_MARK = `${MARK} fainter`;

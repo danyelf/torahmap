@@ -3,7 +3,7 @@
 
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import type { TextWord } from '@torahmap/hebrew';
-import type { TextRange } from '@torahmap/utils';
+import { overlaps, type TextRange } from '@torahmap/utils';
 import { wordsRead } from './search/dictionary.ts';
 import type { VerseText } from './verseTexts.ts';
 
@@ -38,8 +38,7 @@ export function translate(
   const hebrew = wordsRead(he);
   if (ranges.length === 0 || pairs?.length !== hebrew.length) return [];
   const english = englishWords(en);
-  const touched = (word: TextRange) =>
-    ranges.some((range) => range.start < word.end && word.start < range.end);
+  const touched = (word: TextRange) => ranges.some((range) => overlaps(range, word));
 
   const translations =
     from === HEBREW

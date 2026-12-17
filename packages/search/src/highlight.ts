@@ -4,7 +4,7 @@
 // Everything here takes the terms as an argument, so nothing in this file knows
 // what the search currently holds.
 import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
-import { colorToCssAlpha, joinAdjacent, type TextRange } from '@torahmap/utils';
+import { colorToCssAlpha, joinAdjacent, overlaps, type TextRange } from '@torahmap/utils';
 import type { SearchLanguage } from './language.ts';
 import { matchRanges, type MatchMode } from './matching.ts';
 import { colorIndexAt, type SearchTerm } from './terms.ts';
@@ -176,7 +176,7 @@ function withTranslations(
         (range): Match => ({ ...range, termIndex, translation: true }),
       ),
     )
-    .filter((word) => !matches.some((m) => word.start < m.end && m.start < word.end))
+    .filter((word) => !matches.some((m) => overlaps(word, m)))
     .sort((a, b) => a.start - b.start);
   const joined = joinAdjacent(
     text,

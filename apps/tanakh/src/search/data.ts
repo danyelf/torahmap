@@ -39,6 +39,9 @@ export const SEARCH_FILES = {
   alignment: optional(ALIGNMENT_FILE),
 } as const;
 
+/** The files that only mark words in a verse, not find verses. */
+export const MARK_ONLY_FILES: readonly (keyof SearchData)[] = ['parse', 'alignment'];
+
 export function textIndexOf(data: SearchData): TextIndex {
   return buildTextIndex(data.texts, data.structure);
 }
