@@ -106,29 +106,38 @@ more than one is defensible. Where they all agreed, it read about 250 words and 
 | Opus 5.5, high effort | 0 | $0.92 |
 
 Haiku thinks before it answers by default and Sonnet did not, which is most of the gap between
-them. Haiku at its default effort made the shipped file. Opus's zero flatters it, since the judge
+them. Haiku at its default effort aligned the whole Tanakh first. Opus's zero flatters it, since the judge
 was also Opus.
 
 ## The full run, checked
 
-After the full run, 100 more verses (1,398 Hebrew words) the pilot did not use, drawn at random and
-weighted toward poetry and Aramaic. With only one answer to look at, an Opus session (high effort)
-read every Hebrew word's content words against the Hebrew, without being told which model aligned
-them. The report and every error are in `scripts/alignment/spotcheck-report.md`.
+After the full Haiku run, 100 more verses (1,398 Hebrew words) the pilot did not use, drawn at
+random (seed 1) and weighted toward poetry and the Aramaic of Daniel and Ezra. With only one answer
+to look at, a judge read every Hebrew word's content words against the Hebrew, without being told
+which model aligned them. The reports, with every error, are in `scripts/alignment/spotcheck/`.
 
-| Kind | Wrong or missing |
-| --- | --- |
-| Narrative | 0 of 260 (0.0%) |
-| Law | 3 of 221 (1.4%) |
-| Poetry | 8 of 199 (4.0%) |
-| Prophecy | 13 of 235 (5.5%) |
-| Aramaic | 17 of 483 (3.5%) |
-| All | 41 of 1,398 (2.9%) |
+Haiku did well on narrative and law and worse on poetry, prophecy and Aramaic, its errors bunched
+where the English is freest (Isaiah 18:2 and Jeremiah 30:13–15, where one misplaced phrase shifts
+its neighbours). So Opus at high effort aligned those three kinds again, 2,803 passages for $108 at
+list price, and the shipped file takes Opus's answer where there is one. Kinds go by book
+(`scripts/alignment/kinds.ts`): Deuteronomy 32's poem counts as law, and Daniel's Hebrew chapters
+as prophecy.
 
-The errors bunch: Isaiah 18:2 has 6 and Jeremiah 30:13–15 has 8, where the English is so free that
-one misplaced phrase shifts its neighbours. Some are judgments rather than errors ("fall down" for
-יִפֵּל, with "down" left out). This judge read every word where the pilot's read only
-disagreements, so the two rates are not measured the same way.
+Sonnet at high effort judged both, since Opus judging Opus would flatter it:
+
+| Kind | Haiku | Shipped (Opus for poetry, prophecy, Aramaic) |
+| --- | --- | --- |
+| Narrative | 7 of 260 (2.7%) | 6 of 260 (2.3%) |
+| Law | 5 of 221 (2.3%) | 3 of 221 (1.4%) |
+| Poetry | 10 of 199 (5.0%) | 7 of 199 (3.5%) |
+| Prophecy | 14 of 235 (6.0%) | 0 of 235 (0.0%) |
+| Aramaic | 16 of 483 (3.3%) | 5 of 483 (1.0%) |
+| All | 52 of 1,398 (3.7%) | 21 of 1,398 (1.5%) |
+
+Narrative and law were not aligned again, so their change is the judge disagreeing with itself
+between runs, a measure of its noise. Many remaining errors are idioms rendered by one English word
+("day by day" as "daily", בֶּן אָדָם as "mortals"), where the judge wants the word shared by both
+Hebrew words. An Opus judge on the Haiku answers found 41 (2.9%); its report is beside the others.
 
 ## Non-goals
 
