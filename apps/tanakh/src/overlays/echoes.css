@@ -5,7 +5,8 @@
   padding: 0 1px;
 }
 
-/* What a pinned verse shares with echoes other than the one it is compared with. */
+/* What a pinned verse shares with echoes other than the one it is compared with, and the
+   translation of a shared phrase. */
 .shared-run.fainter {
   background: #5a5320;
   color: inherit;

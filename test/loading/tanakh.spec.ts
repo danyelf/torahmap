@@ -14,6 +14,7 @@ import {
   viaMenu,
 } from '../browser/page.ts';
 import {
+  ALIGNMENT,
   COMMENTARY,
   DICTIONARY,
   EVERYTHING,
@@ -159,9 +160,10 @@ test('a lexicon search cannot build from fails its prebuild alone, and the rest 
 }) => {
   desktopOnly('what loads does not depend on the screen');
   const parseLanded = page.waitForResponse(`**/data/${PARSE}`, { timeout: 120_000 });
-  // The parse is held until the first attempt has failed: landing before the
-  // last required file, it would make that the only attempt.
+  // The parse and the alignment are held until the first attempt has failed:
+  // landing before the last required file, they would make that the only attempt.
   const releaseParse = await hold(page, [PARSE]);
+  const releaseAlignment = await hold(page, [ALIGNMENT]);
   // A lexicon with no lexemes: building the dictionary from it throws.
   const { release, errors } = await open(page, 'overlay=haftarah', [LEXICON], { body: '{}' });
   await recordEvents(page);
@@ -170,14 +172,16 @@ test('a lexicon search cannot build from fails its prebuild alone, and the rest 
   // only search's idle prebuild does, and it throws uncaught, by design.
   await expect.poll(() => errors.length).toBe(1);
   releaseParse();
+  // It builds again as each later file lands, on the same lexicon, so it throws
+  // once per attempt.
+  await expect.poll(() => errors.length).toBe(2);
+  releaseAlignment();
   await allLoaded(page);
-  // The per-word parse is the last stage.
+  // The per-word parse and the alignment are the last stage.
   expect((await parseLanded).ok()).toBe(true);
   await expect.poll(() => sentLoadTiming(page)).toHaveLength(1);
   expect((await sentLoadTiming(page))[0].search_ready).toBe(0);
-  // It builds again when the parse lands, on the same lexicon, so it throws
-  // once per attempt.
-  await expect.poll(() => errors.length).toBe(2);
+  await expect.poll(() => errors.length).toBe(3);
   for (const error of errors) {
     expect(error).not.toMatch(/^console:/);
     // The built page's stack names no function; its message names the missing field.

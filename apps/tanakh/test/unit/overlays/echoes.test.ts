@@ -22,6 +22,7 @@ const data: EchoesData = {
   },
   parse: null,
   lexicon: null,
+  alignment: null,
 };
 
 const verse = (n: number) => createVerse({ book: 'Genesis', chapter: 1, verse: n });
@@ -391,6 +392,21 @@ describe('Echoes overlay', () => {
       expect(
         marked(echoesOverlay.highlightItemText!(verse(1), text, HEBREW, { words: 6 }, marking)),
       ).toEqual([]);
+    });
+
+    it('marks the English that translates the shared run, across the spaces and commas in it', () => {
+      const en = 'So one two, three; and four five.';
+      const { he: hebrew } = marking.texts!.Genesis['1'][1];
+      const translated: EchoesData = {
+        ...marking,
+        texts: {
+          Genesis: { '1': { ...marking.texts!.Genesis['1'], 1: { he: hebrew, en } } },
+        },
+        alignment: { [verse(1).id]: [[0], [], [1], [2], [3], [5], [6]] },
+      };
+      expect(
+        marked(echoesOverlay.highlightItemText!(verse(1), en, ENGLISH, echoSettings, translated)),
+      ).toEqual(['one two, three', 'four five']);
     });
 
     it('marks the run each parallel in the list shares with the focused verse', () => {

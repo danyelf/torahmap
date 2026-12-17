@@ -4,7 +4,7 @@
 // Everything here takes the terms as an argument, so nothing in this file knows
 // what the search currently holds.
 import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
-import { colorToCssAlpha, type TextRange } from '@torahmap/utils';
+import { colorToCssAlpha, joinAdjacent, type TextRange } from '@torahmap/utils';
 import type { SearchLanguage } from './language.ts';
 import { matchRanges, type MatchMode } from './matching.ts';
 import { colorIndexAt, type SearchTerm } from './terms.ts';
@@ -18,11 +18,12 @@ export interface TermMatcher {
 }
 
 const MARK_ALPHA = 0.4;
+const TRANSLATION_ALPHA = 0.2;
 
 /** A term's mark, in the term's color. Both highlighters in this file go through here. */
-export function mark(text: string, colorIndex: number): HTMLElement {
+export function mark(text: string, colorIndex: number, alpha = MARK_ALPHA): HTMLElement {
   const element = document.createElement('mark');
-  element.style.background = colorToCssAlpha(TERM_PALETTE[colorIndex], MARK_ALPHA);
+  element.style.background = colorToCssAlpha(TERM_PALETTE[colorIndex], alpha);
   element.style.color = '#fff';
   element.textContent = text;
   return element;
@@ -90,6 +91,8 @@ export function quoteTerm(
 
 interface Match extends TextRange {
   termIndex: number;
+  /** The words translate what the term matches in another language, and are marked dimmer. */
+  translation?: boolean;
 }
 
 /** Assumes matches are already sorted by position. */
@@ -116,7 +119,8 @@ function buildHighlightedDomFragment(
       fragment.appendChild(document.createTextNode(text.slice(pos, m.start)));
     }
 
-    fragment.appendChild(mark(text.slice(m.start, m.end), colorIndexAt(terms, m.termIndex)));
+    const alpha = m.translation ? TRANSLATION_ALPHA : MARK_ALPHA;
+    fragment.appendChild(mark(text.slice(m.start, m.end), colorIndexAt(terms, m.termIndex), alpha));
 
     pos = m.end;
   }
@@ -153,6 +157,35 @@ export function termMatches(
   return removeOverlappingMatches(matches);
 }
 
+/** What one term claims in the same item's other texts, as stretches of the text being marked. */
+export type TranslationsOf = (
+  claimed: (text: string, language: SearchLanguage) => TextRange[],
+) => TextRange[];
+
+/** `matches`, and between them the words that translate what each term claims elsewhere. */
+function withTranslations(
+  text: string,
+  matches: Match[],
+  terms: SearchTerm[],
+  matcher: TermMatcher,
+  translationsOf: TranslationsOf,
+): Match[] {
+  const free = terms
+    .flatMap((term, termIndex) =>
+      translationsOf((other, language) => termRanges(other, language, term, matcher)).map(
+        (range): Match => ({ ...range, termIndex, translation: true }),
+      ),
+    )
+    .filter((word) => !matches.some((m) => word.start < m.end && m.start < word.end))
+    .sort((a, b) => a.start - b.start);
+  const joined = joinAdjacent(
+    text,
+    removeOverlappingMatches(free),
+    (a, b) => a.termIndex === b.termIndex,
+  );
+  return [...matches, ...joined].sort((a, b) => a.start - b.start);
+}
+
 /** Marks the matches, building the DOM directly rather than through innerHTML. */
 export function highlightTerms(
   text: string,
@@ -160,10 +193,12 @@ export function highlightTerms(
   terms: SearchTerm[],
   matcher: TermMatcher,
   within?: readonly TextRange[],
+  translationsOf?: TranslationsOf,
 ): DocumentFragment {
+  const matches = termMatches(text, language, terms, matcher, within);
   return buildHighlightedDomFragment(
     text,
-    termMatches(text, language, terms, matcher, within),
+    translationsOf ? withTranslations(text, matches, terms, matcher, translationsOf) : matches,
     terms,
   );
 }

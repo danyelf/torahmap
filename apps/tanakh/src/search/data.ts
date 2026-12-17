@@ -1,6 +1,7 @@
 // Search's files, and the text index and dictionary it builds from them.
 import type { TextIndex } from '@torahmap/search';
 import { optional } from '@torahmap/kit/data/files.ts';
+import { ALIGNMENT_FILE, type Alignment } from '../alignment.ts';
 import { STRUCTURE_FILE, TEXTS_FILE, type VerseTexts } from '../verseTexts.ts';
 import type { Parse } from './dictionary.ts';
 import {
@@ -13,11 +14,15 @@ import {
 
 export type { DictionaryFiles };
 
-/** What search reads: the book order, the verse texts, the three lexeme files, and the per-word parse. */
+/**
+ * What search reads: the book order, the verse texts, the three lexeme files, the per-word parse,
+ * and which English words translate which Hebrew.
+ */
 export interface SearchData extends DictionaryFiles {
   structure: BookOrder;
   texts: VerseTexts;
   parse: Parse | null;
+  alignment: Alignment | null;
 }
 
 export const DICTIONARY_FILES = {
@@ -31,6 +36,7 @@ export const SEARCH_FILES = {
   texts: TEXTS_FILE,
   ...DICTIONARY_FILES,
   parse: optional('search/verse-morphology.json'),
+  alignment: optional(ALIGNMENT_FILE),
 } as const;
 
 export function textIndexOf(data: SearchData): TextIndex {

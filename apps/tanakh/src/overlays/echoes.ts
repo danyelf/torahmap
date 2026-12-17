@@ -1,6 +1,14 @@
 // Echoes: each verse colored by how far away the verses that share a phrase with it are.
 
-import { type Color, brighten, colorToCss, memoByValue, memoByValueAndKey } from '@torahmap/utils';
+import {
+  type Color,
+  type TextRange,
+  brighten,
+  colorToCss,
+  joinAdjacent,
+  memoByValue,
+  memoByValueAndKey,
+} from '@torahmap/utils';
 import { rowFor } from '@torahmap/kit/controls/keys.ts';
 import { type GrownPointer, type Pointer, squareCenter } from '@torahmap/engine';
 import './echoes.css';
@@ -17,7 +25,8 @@ import { verseRef } from '@torahmap/link/tanakh';
 import { ECHO_WORDS, ECHOES } from '@torahmap/overlay-catalog';
 import { ECHOES_FILE, echoRun, echoesAt, type EchoesFile } from './echoes/data.ts';
 import { DISTANCE_STEPS, distanceStep } from './echoes/distance.ts';
-import { TEXTS_FILE, type VerseTexts } from '../verseTexts.ts';
+import { type Alignment, translate } from '../alignment.ts';
+import { getVerseText, TEXTS_FILE, type VerseTexts } from '../verseTexts.ts';
 import { type Parse, wordsRead } from '../search/dictionary.ts';
 import { SEARCH_FILES } from '../search/data.ts';
 import type { LexiconFile } from '../search/search.ts';
@@ -36,6 +45,8 @@ export interface EchoesData {
   // land, they fall on words spelled alike.
   parse: Parse | null;
   lexicon: LexiconFile | null;
+  // Marks the translation of what the Hebrew shares.
+  alignment: Alignment | null;
 }
 
 /** A verse's echoes, and the ids of it and them, by verse id; null for a verse with none. */
@@ -204,6 +215,7 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     texts: optional(TEXTS_FILE),
     parse: SEARCH_FILES.parse,
     lexicon: optional(SEARCH_FILES.lexicon),
+    alignment: SEARCH_FILES.alignment,
   },
 
   settingsFromUrl(params: UrlParamValues<typeof ECHOES.urlParams>): EchoesSettings {
@@ -350,11 +362,18 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     return `Shares a phrase with ${count} other ${count === 1 ? 'verse' : 'verses'}`;
   },
 
-  // One color for every shared word; the stretch is marked whole, spaces and all.
+  // One color for every shared word; the stretch is marked whole, spaces and all. The English is
+  // marked where it translates one, in the fainter mark.
   highlightItemText(verse, text: string, language: TextLanguage, settings, data): DocumentFragment {
-    return markStretches(
+    if (language === HEBREW)
+      return markStretches(text, sharedWithEchoes(verse, text, settings, data));
+    const both = data.texts && getVerseText(data.texts, verse.book, verse.chapter, verse.verse);
+    if (!both) return markRanges(text, []);
+    const shared = stretchRanges(both.he, sharedWithEchoes(verse, both.he, settings, data));
+    const words = translate(data.alignment, verse.id, both, HEBREW, shared);
+    return markRanges(
       text,
-      language === HEBREW ? sharedWithEchoes(verse, text, settings, data) : [],
+      joinAdjacent(text, words).map((range) => ({ ...range, mark: FAINTER_MARK })),
     );
   },
 
@@ -477,7 +496,6 @@ function markStretches(
   stretches: readonly number[],
   fainter: readonly number[] = [],
 ): DocumentFragment {
-  const fragment = document.createDocumentFragment();
   const read = stretches.length || fainter.length ? wordsRead(text) : [];
   const marks: (string | null)[] = read.map(() => null);
   for (const [list, mark] of [
@@ -486,18 +504,39 @@ function markStretches(
   ] as const) {
     for (let i = 0; i < list.length; i += 2) marks.fill(mark, list[i], list[i + 1]);
   }
-  let at = 0;
+  const ranges: MarkedRange[] = [];
   for (let first = 0, end; first < marks.length; first = end) {
     end = first + 1;
     while (marks[end] === marks[first]) end++;
-    if (!marks[first]) continue;
-    fragment.appendChild(document.createTextNode(text.slice(at, read[first].start)));
-    const mark = document.createElement('mark');
-    mark.className = marks[first]!;
-    mark.textContent = text.slice(read[first].start, read[end - 1].end);
-    fragment.appendChild(mark);
-    at = read[end - 1].end;
+    const mark = marks[first];
+    if (mark) ranges.push({ start: read[first].start, end: read[end - 1].end, mark });
   }
-  fragment.appendChild(document.createTextNode(text.slice(at)));
+  return markRanges(text, ranges);
+}
+
+interface MarkedRange extends TextRange {
+  mark: string;
+}
+
+/** Where stretches, as start, end pairs of word numbers, fall in the Hebrew. */
+function stretchRanges(hebrew: string, stretches: readonly number[]): TextRange[] {
+  const read = stretches.length ? wordsRead(hebrew) : [];
+  return stretches.flatMap((first, i) =>
+    i % 2 ? [] : [{ start: read[first].start, end: read[stretches[i + 1] - 1].end }],
+  );
+}
+
+/** The text with each range, in order, in its mark. */
+function markRanges(text: string, ranges: readonly MarkedRange[]): DocumentFragment {
+  const fragment = document.createDocumentFragment();
+  let at = 0;
+  for (const { start, end, mark: className } of ranges) {
+    const mark = document.createElement('mark');
+    mark.className = className;
+    mark.textContent = text.slice(start, end);
+    fragment.append(text.slice(at, start), mark);
+    at = end;
+  }
+  fragment.append(text.slice(at));
   return fragment;
 }

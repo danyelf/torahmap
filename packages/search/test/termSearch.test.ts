@@ -151,6 +151,66 @@ describe('where a term falls in a text', () => {
   });
 });
 
+describe('the words that translate a match', () => {
+  const lines = { a: { en: 'two red houses', fr: 'deux maisons rouges' } };
+  const french = { ...english, id: 'fr', claims: () => false };
+  const pairs = [
+    ['two', 'deux'],
+    ['red', 'rouges'],
+    ['houses', 'maisons'],
+  ];
+  const bilingual = createTermSearch<{ id: string }, Data>({
+    languages: [french, english],
+    data: { lines: 'lines.json' },
+    index: () => buildTextIndex([{ id: 'a', ref: 'a', text: lines.a }], [french, english]),
+    noun: { one: 'line', many: 'lines' },
+    placeholder: 'Search…',
+    description: 'Any word.',
+    urlParams: TERM_SEARCH_PARAMS,
+    translate: (_data, _id, from, ranges) =>
+      pairs.flatMap(([en, fr]) => {
+        const [source, target] = from === 'en' ? [en, fr] : [fr, en];
+        const at = lines.a[from as 'en' | 'fr'].indexOf(source);
+        const start = lines.a[from === 'en' ? 'fr' : 'en'].indexOf(target);
+        return ranges.some((r) => r.start < at + source.length && at < r.end)
+          ? [{ start, end: start + target.length }]
+          : [];
+      }),
+  });
+  const marks = (term: string, language: 'en' | 'fr') => {
+    const settings = bilingual.tool.settingsFromUrl!({ search: term });
+    const shown = bilingual.tool.highlightItemText!(
+      items[0],
+      lines.a[language],
+      language as 'en',
+      settings,
+      data,
+    )!;
+    expect(shown.textContent).toBe(lines.a[language]);
+    return [...shown.querySelectorAll('mark')];
+  };
+  const alpha = (mark: HTMLElement) => Number(/([\d.]+)\)$/.exec(mark.style.background)![1]);
+
+  it('are marked in the other text, dimmer than the match', () => {
+    const [match] = marks('red', 'en');
+    const [translation, ...rest] = marks('red', 'fr');
+    expect(translation.textContent).toBe('rouges');
+    expect(rest).toEqual([]);
+    expect(alpha(translation)).toBeLessThan(alpha(match));
+  });
+
+  it('are one mark where one term claims neighbors, and one each for two terms', () => {
+    expect(marks('red houses', 'fr').map((m) => m.textContent)).toEqual(['maisons rouges']);
+    expect(marks('red,houses', 'fr').map((m) => m.textContent)).toEqual(['maisons', 'rouges']);
+  });
+
+  it('give way to a word another term matches there', () => {
+    const [, rouges] = marks('red,houses,rouges', 'fr');
+    expect(rouges.textContent).toBe('rouges');
+    expect(alpha(rouges)).toBe(alpha(marks('red', 'en')[0]));
+  });
+});
+
 describe("a term search's summary", () => {
   let builds = 0;
   const narrowing = createTermSearch<{ id: string }, Data, string>({
