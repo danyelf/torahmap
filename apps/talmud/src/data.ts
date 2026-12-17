@@ -1,11 +1,11 @@
 // The shapes of the Talmud data files in public/data/talmud/, and how to read them.
 
-import { textPage } from '@torahmap/site';
+import { TALMUD } from '@torahmap/site';
 import type { Loaded } from '@torahmap/kit/data/files.ts';
 import type { TextRange } from '@torahmap/utils';
 
 /** The Talmud's folder in public/data/. */
-export const TALMUD_DATA_DIR = textPage('talmud').dataDir;
+export const TALMUD_DATA_DIR = TALMUD.dataDir;
 
 export const STRUCTURE_FILE = `${TALMUD_DATA_DIR}/structure.json`;
 

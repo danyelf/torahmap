@@ -69,6 +69,10 @@ export const TEXT_PAGES: readonly TextPage[] = [
 ];
 ```
 
+As built, each entry is a named constant (`TANAKH`, `TALMUD`, `EUAIACT`, `IEEEVIS`) and
+`TEXT_PAGES` is the list of the four, so an app imports its own entry instead of looking it up by
+name.
+
 This covers both shapes the issue asks about: the Talmud and the AI Act are at a path and at a
 subdomain's root; the VIS map lives at its own hosts and its path elsewhere redirects.
 

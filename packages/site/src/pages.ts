@@ -17,43 +17,43 @@ export interface TextPage {
   ownHost?: true;
 }
 
-export const TEXT_PAGES = [
-  { name: 'tanakh', path: '/', dataDir: null, live: true, hosts: ['torahmap.org'] },
-  {
-    name: 'talmud',
-    path: '/talmud/',
-    dataDir: 'talmud',
-    live: true,
-    hosts: ['talmud.torahmap.org'],
-  },
-  {
-    name: 'euaiact',
-    path: '/euaiact/',
-    dataDir: 'euaiact',
-    live: true,
-    hosts: ['euaiact.torahmap.org'],
-  },
-  {
-    name: 'ieeevis',
-    path: '/ieeevis/',
-    dataDir: 'ieeevis',
-    live: true,
-    // Its first host, under danyelfisher.info, still serves it, so links to it keep working.
-    hosts: ['ieeevis.torahmap.org', 'ieeevis.danyelfisher.info'],
-    ownHost: true,
-  },
-] as const satisfies readonly TextPage[];
+export const TANAKH = {
+  name: 'tanakh',
+  path: '/',
+  dataDir: null,
+  live: true,
+  hosts: ['torahmap.org'],
+} as const satisfies TextPage;
+
+export const TALMUD = {
+  name: 'talmud',
+  path: '/talmud/',
+  dataDir: 'talmud',
+  live: true,
+  hosts: ['talmud.torahmap.org'],
+} as const satisfies TextPage;
+
+export const EUAIACT = {
+  name: 'euaiact',
+  path: '/euaiact/',
+  dataDir: 'euaiact',
+  live: true,
+  hosts: ['euaiact.torahmap.org'],
+} as const satisfies TextPage;
+
+export const IEEEVIS = {
+  name: 'ieeevis',
+  path: '/ieeevis/',
+  dataDir: 'ieeevis',
+  live: true,
+  // Its first host, under danyelfisher.info, still serves it, so links to it keep working.
+  hosts: ['ieeevis.torahmap.org', 'ieeevis.danyelfisher.info'],
+  ownHost: true,
+} as const satisfies TextPage;
+
+export const TEXT_PAGES = [TANAKH, TALMUD, EUAIACT, IEEEVIS] as const;
 
 export type TextName = (typeof TEXT_PAGES)[number]['name'];
-
-export function textPage<N extends TextName>(
-  name: N,
-): Extract<(typeof TEXT_PAGES)[number], { name: N }> {
-  return TEXT_PAGES.find((page) => page.name === name) as Extract<
-    (typeof TEXT_PAGES)[number],
-    { name: N }
-  >;
-}
 
 /** The page's path without its closing slash, as /talmud; '' for the root's. */
 export const folderOf = (page: TextPage): string => page.path.slice(0, -1);

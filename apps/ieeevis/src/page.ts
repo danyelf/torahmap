@@ -1,13 +1,13 @@
 // What the IEEE VIS map's page says before the map runs. Imported by the Vite config, so it imports no app code.
 
-import { textPage } from '@torahmap/site';
+import { IEEEVIS } from '@torahmap/site';
 import type { PageCopy } from '@torahmap/kit/contracts/page.ts';
 
 /** Where the VIS page is served, under the site's address. */
-export const IEEEVIS_PATH = textPage('ieeevis').path;
+export const IEEEVIS_PATH = IEEEVIS.path;
 
 /** Where the VIS map lives, at the root; its link preview's picture is served from here. */
-export const IEEEVIS_ORIGIN = `https://${textPage('ieeevis').hosts[0]}`;
+export const IEEEVIS_ORIGIN = `https://${IEEEVIS.hosts[0]}`;
 
 /** IEEE VIS's own icon, in the tab and beside the map's title. */
 export const IEEEVIS_ICON = '/ieeevis-icon.svg';

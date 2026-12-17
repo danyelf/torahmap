@@ -1,10 +1,10 @@
 // What the AI Act's page says before the map runs. Imported by the Vite config, so it imports no app code.
 
-import { ORIGIN, textPage } from '@torahmap/site';
+import { ORIGIN, EUAIACT } from '@torahmap/site';
 import type { PageCopy } from '@torahmap/kit/contracts/page.ts';
 
 /** Where the Act's page is served, under the site's address. */
-export const EUAIACT_PATH = textPage('euaiact').path;
+export const EUAIACT_PATH = EUAIACT.path;
 
 /** The Act on EUR-Lex, where each square's source lives. */
 export const EUR_LEX = 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng';
