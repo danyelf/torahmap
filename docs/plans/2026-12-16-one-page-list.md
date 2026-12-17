@@ -2,7 +2,7 @@
 
 **Issue:** #745
 **Date:** 2026-12-16
-**Status:** Design, waiting for approval.
+**Status:** Built.
 
 ## Why
 

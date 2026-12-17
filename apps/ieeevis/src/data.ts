@@ -1,10 +1,11 @@
 // The program's data files in public/data/ieeevis/, which the ieeevis-scrape project's build.py
 // writes, and their shapes.
 
+import { textPage } from '@torahmap/site';
 import type { Loaded } from '@torahmap/kit/data/files.ts';
 
 /** The program's folder in public/data/. */
-export const IEEEVIS_DATA_DIR = 'ieeevis';
+export const IEEEVIS_DATA_DIR = textPage('ieeevis').dataDir;
 
 export const STRUCTURE_FILE = `${IEEEVIS_DATA_DIR}/structure.json`;
 /** The papers' text by square id, packed (utils/packed.ts). Not in git. */

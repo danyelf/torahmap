@@ -5,10 +5,8 @@ import { resolve } from 'path';
 import { pathToFileURL } from 'url';
 import { storiesPlugin } from '@torahmap/stories/vite-plugin';
 import { fillPage } from '@torahmap/kit/contracts/page.ts';
-import { TALMUD_PATH } from '@torahmap/talmud/page.ts';
-import { EUAIACT_PATH } from '@torahmap/euaiact/page.ts';
-import { IEEEVIS_PATH } from '@torahmap/ieeevis/page.ts';
-import { builtPages, isLiveBuild, unpublished, type BuiltPage } from './build.ts';
+import { TANAKH_PATH, TEXT_PAGES, type TextPage } from '@torahmap/site';
+import { builtPages, isLiveBuild, unpublished } from './build.ts';
 
 // Get the current git branch name
 function getGitBranch(): string {
@@ -47,29 +45,19 @@ function pagePlugin(): Plugin {
 }
 
 const TEMPLATE = resolve(import.meta.dirname, 'index.html');
-type ExtraPage = Exclude<BuiltPage, 'main'>;
-const PAGE_PATHS: Record<ExtraPage, string> = {
-  talmud: TALMUD_PATH,
-  euaiact: EUAIACT_PATH,
-  ieeevis: IEEEVIS_PATH,
-};
-const htmlPath = (page: ExtraPage) => `${PAGE_PATHS[page]}index.html`;
-// No such file: pageAddressPlugin gives the build index.html under this name.
-const htmlFile = (page: ExtraPage) => resolve(import.meta.dirname, `.${htmlPath(page)}`);
-const PAGE_FILES: Record<BuiltPage, string> = {
-  main: TEMPLATE,
-  talmud: htmlFile('talmud'),
-  euaiact: htmlFile('euaiact'),
-  ieeevis: htmlFile('ieeevis'),
-};
+const PAGES_BESIDE_TANAKH = TEXT_PAGES.filter((page) => page.path !== TANAKH_PATH);
+const htmlPath = (page: TextPage) => `${page.path}index.html`;
+// No such file, beside the Tanakh's: pageAddressPlugin gives the build index.html under this name.
+const pageFile = (page: TextPage) =>
+  page.path === TANAKH_PATH ? TEMPLATE : resolve(import.meta.dirname, `.${htmlPath(page)}`);
 
 // A page beside the Tanakh's is index.html at its own address: the dev server
 // serves it, sending the address without its slash there too, and a build reads it.
-function pageAddressPlugin(page: ExtraPage): Plugin {
-  const address = PAGE_PATHS[page];
-  const file = htmlFile(page);
+function pageAddressPlugin(page: TextPage): Plugin {
+  const address = page.path;
+  const file = pageFile(page);
   return {
-    name: `${page}-address`,
+    name: `${page.name}-address`,
     resolveId: (id) => (id === file ? id : null),
     load: (id) => (id === file ? readFile(TEMPLATE, 'utf8') : null),
     configureServer(server) {
@@ -118,9 +106,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       storiesPlugin(),
       pagePlugin(),
-      pageAddressPlugin('talmud'),
-      pageAddressPlugin('euaiact'),
-      pageAddressPlugin('ieeevis'),
+      ...PAGES_BESIDE_TANAKH.map(pageAddressPlugin),
       assetsIgnorePlugin(live),
     ],
     // Declared in packages/shell/src/env.d.ts.
@@ -132,7 +118,7 @@ export default defineConfig(({ command, mode }) => {
       // The dev server also serves the test harness, since it serves any HTML
       // file it is asked for.
       rollupOptions: {
-        input: Object.fromEntries(builtPages(live).map((page) => [page, PAGE_FILES[page]])),
+        input: Object.fromEntries(builtPages(live).map((page) => [page.name, pageFile(page)])),
       },
     },
   };
