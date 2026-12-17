@@ -99,8 +99,9 @@ export async function expectPlainMap(page: Page): Promise<void> {
 
 /** The canvas once two shots in a row agree: an ease or a glide in progress has finished. */
 export async function stillShot(page: Page, timeout = 30_000): Promise<Buffer> {
-  const deadline = Date.now() + timeout;
   let last = await canvasShot(page);
+  // On CI the first shot alone can take longer than the timeout.
+  const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
     await page.waitForTimeout(250);
     const next = await canvasShot(page);
