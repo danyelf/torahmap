@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: '.',
   outputDir: '../../test-results/loading',
   fullyParallel: true,
-  workers: 8,
+  // At 8 on CI the first screenshot often takes over 30 s; at 4, rarely.
+  workers: process.env.CI ? 4 : 8,
   // Every data file crosses a throttled connection once a case lets it through.
   timeout: 180_000,
   expect: { timeout: 60_000 },
