@@ -1,6 +1,6 @@
 import { type Color, colorToCss } from '@torahmap/utils';
 import './text-dating.css';
-import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
+import { apart, type Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity } from '../types.ts';
 import { legendCaption } from './legend.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
@@ -149,7 +149,7 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
   },
 
   summary() {
-    return { colors: ERAS.map((era) => colorToCss(era.baseColor)) };
+    return { swatches: apart(ERAS.map((era) => colorToCss(era.baseColor))) };
   },
 
   getHoverInfo(verse: TanakhIdentity, _settings, data): string | null {

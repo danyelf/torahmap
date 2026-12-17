@@ -2,7 +2,7 @@
 
 **Issue:** #746
 **Date:** 2026-12-14
-**Status:** Approved. Part 1 is built in #748; part 2, the legend swatches, is next.
+**Status:** Built. Part 1 in #748, part 2 (the legend swatches) in #749.
 
 ## Why
 
@@ -138,6 +138,28 @@ sections use a single group only to avoid the cut. No overlay's `colors` is long
 stop at four, and the longest list is Text Dating's six eras. So the limit cuts nothing today.
 
 `summaryHtml` and `swatchColors` (`scrollytelling/swatches.ts`) then each read one list.
+
+### Part 2, as built
+
+The details the plan left open.
+
+- **Where.** `OverlaySummary` is now in `packages/kit/src/contracts/overlay.ts`. `Swatch` and
+  `apart` go beside it: `apart` is used by four apps, and the file already holds small shared
+  values (`DIMMED_GRAY`, `NO_OVERLAY`).
+- **Markup.** Each run is a `.summary-group`, as a group is today; a swatch with `showName` is a
+  `.summary-step` inside it, as a step is today. Both are `inline-flex` with no padding, so a run
+  of one should take the same space as today's bare square or step. The layout screenshots,
+  compared by pixel before and after, are the check. Markup that would come out byte-identical
+  (a lone square left bare) is the fallback if the pixels differ.
+- **Order.** The strip, then the runs. No overlay gives both today, nor steps and colors together,
+  so the order of the old fields does not matter.
+- **Trop** keeps its own legend kinds, but its `steps` become `Swatch[]` with `name`, `showName`
+  and, on the last, `glows`, so the step type is said once.
+- **`swatchColors`** reads `name` from every swatch in place of `steps` labels and `colorNames`.
+  Search terms and the strip's ends stay as they are.
+- **Tests.** `panelSummary.test.ts` and `swatches.test.ts` move to the new field, as do the
+  overlay tests that read `groups` or `steps` (`ieeevis/foldedLegend`, `talmud/dating`,
+  `tanakh/trop`), keeping the values they expect.
 
 ## Not in this change
 

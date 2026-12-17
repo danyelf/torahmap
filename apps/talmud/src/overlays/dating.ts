@@ -230,13 +230,15 @@ export function datingOverlay(
 
     // One square for each color band that occurs, in a group for each era.
     summary: (_settings, { dating }) => ({
-      groups: ERAS.map(({ name }) => [
-        ...new Set(
-          dating.generations
-            .filter((g) => eraOf(g.code) === name)
-            .map((g) => colorToCss(generationColor(g.code))),
-        ),
-      ]).filter((group) => group.length > 0),
+      swatches: ERAS.map(({ name }) =>
+        [
+          ...new Set(
+            dating.generations
+              .filter((g) => eraOf(g.code) === name)
+              .map((g) => colorToCss(generationColor(g.code))),
+          ),
+        ].map((color) => ({ color })),
+      ).filter((run) => run.length > 0),
     }),
 
     getHoverInfo(item, _settings, { dating }) {

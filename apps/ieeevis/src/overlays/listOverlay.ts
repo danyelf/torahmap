@@ -1,6 +1,7 @@
 // An overlay that lights the papers listed under the authors, keywords, cited people or cited works a reader picks,
 // each pick in a color of its own.
 
+import { apart } from '@torahmap/kit/contracts/overlay.ts';
 import type { FileNames, Overlay, SettingsUpdate } from '@torahmap/kit/contracts/overlay.ts';
 import {
   addPick,
@@ -309,7 +310,7 @@ export function listOverlay<D extends ListData>(
       if (!picked.length) return { detail: `pick ${aNoun}` };
       return {
         detail: picked.length === 1 ? short(picked[0].label) : `${picked.length} ${noun.many}`,
-        colors: colorsOf(picked).map(colorToCss),
+        swatches: apart(colorsOf(picked).map(colorToCss)),
       };
     },
 

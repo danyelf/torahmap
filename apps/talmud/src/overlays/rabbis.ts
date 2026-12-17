@@ -1,6 +1,7 @@
 // Lights every passage that names the rabbis a reader picks, each rabbi in a color of his own.
 
 import './rabbis.css';
+import { apart } from '@torahmap/kit/contracts/overlay.ts';
 import type { Overlay, SettingsUpdate, UrlParamSpec } from '@torahmap/kit/contracts/overlay.ts';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import { CONTROL } from '@torahmap/kit/controls/controls.ts';
@@ -339,7 +340,7 @@ export function rabbisOverlay(
       return {
         detail:
           places.length === 1 ? data.dating.rabbis[places[0]].en : count(places.length, 'rabbi'),
-        colors: colors.map(colorToCss),
+        swatches: apart(colors.map(colorToCss)),
       };
     },
 

@@ -20,7 +20,9 @@ describe('the folded legend line', () => {
       const listed = [...legend.querySelectorAll<HTMLElement>('.swatch')].map(
         (swatch) => swatch.style.background,
       );
-      const folded = (overlay.summary!(undefined, undefined).groups ?? []).flat().map(asDrawn);
+      const folded = (overlay.summary!(undefined, undefined).swatches ?? [])
+        .flat()
+        .map(({ color }) => asDrawn(color));
       expect(folded).toEqual(listed);
     },
   );

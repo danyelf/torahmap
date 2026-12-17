@@ -461,8 +461,9 @@ describe('Trop Overlay', () => {
 
   describe('Legend card', () => {
     it('shows the count steps of a common mark, labeled', () => {
-      const { steps, strip } = hostShowingCommonMark().summary();
-      expect(steps?.map((step) => step.label)).toEqual(['1', '2', '3', '4+']);
+      const { swatches, strip } = hostShowingCommonMark().summary();
+      const shown = swatches?.flat().filter((s) => s.showName);
+      expect(shown?.map((s) => s.name)).toEqual(['1', '2', '3', '4+']);
       expect(strip).toBeUndefined();
     });
 
@@ -470,7 +471,8 @@ describe('Trop Overlay', () => {
       const host = makeHost();
       const rare = host.renderControls().querySelector<HTMLButtonElement>('[data-slug="tipcha"]')!;
       rare.click();
-      const { colors, strip } = host.summary();
+      const { swatches, strip } = host.summary();
+      const colors = swatches?.flat().map((s) => s.color);
       expect(colors).toContain(colorToCss(RARE_MATCH_COLOR));
       expect(colors).not.toContain(colorToCss(NO_MATCH_COLOR));
       expect(strip).toBeUndefined();

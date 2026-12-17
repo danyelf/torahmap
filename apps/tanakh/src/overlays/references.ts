@@ -10,7 +10,12 @@ import {
   memoByValue,
   memoByValueAndKey,
 } from '@torahmap/utils';
-import type { Focus, Overlay, UrlParamValues } from '@torahmap/kit/contracts/overlay.ts';
+import {
+  apart,
+  type Focus,
+  type Overlay,
+  type UrlParamValues,
+} from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { type Row, citationsOf, rowsOf } from './references/citations.ts';
 import type { ReferencesData, VerseReferences } from './references/data.ts';
@@ -442,7 +447,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
       const colors = COMMENTATOR_COLORS[settings.category];
       return {
         detail: settings.category,
-        colors: [colorToCss(colors.comments), colorToCss(colors.cites)],
+        swatches: apart([colorToCss(colors.comments), colorToCss(colors.cites)]),
       };
     }
     return {

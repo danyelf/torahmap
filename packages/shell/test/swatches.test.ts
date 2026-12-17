@@ -15,11 +15,11 @@ const tool = (summary: OverlaySummary): ToolOnMap<unknown> => ({
 });
 
 describe('swatchColors', () => {
-  it('names each term, step and strip end with its color', () => {
+  it('names each term, named square and strip end with its color', () => {
     const colors = swatchColors({
       search: tool({ terms: [{ text: 'אברם', color: 'red' }] }),
       overlay: tool({
-        steps: [{ label: 'once', color: 'green' }],
+        swatches: [[{ color: 'green', name: 'once', showName: true }], [{ color: 'gray' }]],
         strip: { gradient: '', ends: ['short', 'long'], colors: ['purple', 'yellow'] },
       }),
     });
@@ -29,14 +29,6 @@ describe('swatchColors', () => {
       short: 'purple',
       long: 'yellow',
     });
-  });
-
-  it('names each named color', () => {
-    const colors = swatchColors({
-      search: null,
-      overlay: tool({ colors: ['red', 'blue'], colorNames: ['near', 'far'] }),
-    });
-    expect(Object.fromEntries(colors)).toEqual({ near: 'red', far: 'blue' });
   });
 
   it('names nothing while the tools are off or waiting for their files', () => {
