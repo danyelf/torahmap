@@ -189,14 +189,19 @@ describe('the words that translate a match', () => {
     expect(shown.textContent).toBe(lines.a[language]);
     return [...shown.querySelectorAll('mark')];
   };
-  const alpha = (mark: HTMLElement) => Number(/([\d.]+)\)$/.exec(mark.style.background)![1]);
+  const isTranslation = (mark: HTMLElement) => mark.classList.contains('translation');
 
-  it('are marked in the other text, dimmer than the match', () => {
+  it('are marked in the other text as a translation, in the color of the match', () => {
     const [match] = marks('red', 'en');
     const [translation, ...rest] = marks('red', 'fr');
     expect(translation.textContent).toBe('rouges');
     expect(rest).toEqual([]);
-    expect(alpha(translation)).toBeLessThan(alpha(match));
+    expect(isTranslation(match)).toBe(false);
+    expect(isTranslation(translation)).toBe(true);
+    const rgb = (css: string) => css.match(/\d+/g)!.slice(0, 3);
+    expect(rgb(translation.style.getPropertyValue('--mark-color'))).toEqual(
+      rgb(match.style.background),
+    );
   });
 
   it('are one mark where one term claims neighbors, and one each for two terms', () => {
@@ -207,7 +212,7 @@ describe('the words that translate a match', () => {
   it('give way to a word another term matches there', () => {
     const [, rouges] = marks('red,houses,rouges', 'fr');
     expect(rouges.textContent).toBe('rouges');
-    expect(alpha(rouges)).toBe(alpha(marks('red', 'en')[0]));
+    expect(isTranslation(rouges)).toBe(false);
   });
 });
 

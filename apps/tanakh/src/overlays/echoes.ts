@@ -363,7 +363,7 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
   },
 
   // One color for every shared word; the stretch is marked whole, spaces and all. The English is
-  // marked where it translates one, in the fainter mark.
+  // marked where it translates one, as a translation.
   highlightItemText(verse, text: string, language: TextLanguage, settings, data): DocumentFragment {
     if (language === HEBREW)
       return markStretches(text, sharedWithEchoes(verse, text, settings, data));
@@ -373,7 +373,7 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     const words = translate(data.alignment, verse.id, both, HEBREW, shared);
     return markRanges(
       text,
-      joinAdjacent(text, words).map((range) => ({ ...range, mark: FAINTER_MARK })),
+      joinAdjacent(text, words).map((range) => ({ ...range, mark: TRANSLATION_MARK })),
     );
   },
 
@@ -486,6 +486,7 @@ const textOf = (data: EchoesData, verse: TanakhIdentity): string =>
 
 const MARK = 'shared-run';
 const FAINTER_MARK = `${MARK} fainter`;
+const TRANSLATION_MARK = 'translation echoes-translation';
 
 /**
  * The text with each stretch, as start, end pairs of word numbers, marked whole; the `fainter`

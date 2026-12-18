@@ -1,15 +1,22 @@
+:root {
+  --echoes-color: #ffea46;
+}
+
 .shared-run {
-  background: #ffea46;
+  background: var(--echoes-color);
   color: #1a1a1a;
   border-radius: 2px;
   padding: 0 1px;
 }
 
-/* What a pinned verse shares with echoes other than the one it is compared with, and the
-   translation of a shared phrase. */
+/* What a pinned verse shares with echoes other than the one it is compared with. */
 .shared-run.fainter {
   background: #5a5320;
   color: inherit;
+}
+
+.echoes-translation {
+  --mark-color: var(--echoes-color);
 }
 
 .parallel-list button.parallel-compared {
