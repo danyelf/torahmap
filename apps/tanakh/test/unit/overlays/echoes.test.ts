@@ -404,9 +404,15 @@ describe('Echoes overlay', () => {
         },
         alignment: { [verse(1).id]: [[0], [], [1], [2], [3], [5], [6]] },
       };
-      expect(
-        marked(echoesOverlay.highlightItemText!(verse(1), en, ENGLISH, echoSettings, translated)),
-      ).toEqual(['one two, three', 'four five']);
+      const shown = echoesOverlay.highlightItemText!(
+        verse(1),
+        en,
+        ENGLISH,
+        echoSettings,
+        translated,
+      );
+      expect(marked(shown)).toEqual(['one two, three', 'four five']);
+      expect(shown.querySelectorAll('mark:not(.translation)')).toHaveLength(0);
     });
 
     it('marks the run each parallel in the list shares with the focused verse', () => {

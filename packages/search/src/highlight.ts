@@ -4,7 +4,13 @@
 // Everything here takes the terms as an argument, so nothing in this file knows
 // what the search currently holds.
 import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
-import { colorToCssAlpha, joinAdjacent, overlaps, type TextRange } from '@torahmap/utils';
+import {
+  colorToCss,
+  colorToCssAlpha,
+  joinAdjacent,
+  overlaps,
+  type TextRange,
+} from '@torahmap/utils';
 import type { SearchLanguage } from './language.ts';
 import { matchRanges, type MatchMode } from './matching.ts';
 import { colorIndexAt, type SearchTerm } from './terms.ts';
@@ -18,12 +24,20 @@ export interface TermMatcher {
 }
 
 const MARK_ALPHA = 0.4;
-const TRANSLATION_ALPHA = 0.2;
 
-/** A term's mark, in the term's color. Both highlighters in this file go through here. */
-export function mark(text: string, colorIndex: number, alpha = MARK_ALPHA): HTMLElement {
+/**
+ * A term's mark, in the term's color. Both highlighters in this file go through here. A
+ * translation's look is the `mark.translation` rule, in the color it is given here.
+ */
+export function mark(text: string, colorIndex: number, translation = false): HTMLElement {
   const element = document.createElement('mark');
-  element.style.background = colorToCssAlpha(TERM_PALETTE[colorIndex], alpha);
+  const color = TERM_PALETTE[colorIndex];
+  if (translation) {
+    element.className = 'translation';
+    element.style.setProperty('--mark-color', colorToCss(color));
+  } else {
+    element.style.background = colorToCssAlpha(color, MARK_ALPHA);
+  }
   element.style.color = '#fff';
   element.textContent = text;
   return element;
@@ -91,7 +105,7 @@ export function quoteTerm(
 
 interface Match extends TextRange {
   termIndex: number;
-  /** The words translate what the term matches in another language, and are marked dimmer. */
+  /** The words translate what the term matches in another language, and are marked as such. */
   translation?: boolean;
 }
 
@@ -119,8 +133,9 @@ function buildHighlightedDomFragment(
       fragment.appendChild(document.createTextNode(text.slice(pos, m.start)));
     }
 
-    const alpha = m.translation ? TRANSLATION_ALPHA : MARK_ALPHA;
-    fragment.appendChild(mark(text.slice(m.start, m.end), colorIndexAt(terms, m.termIndex), alpha));
+    fragment.appendChild(
+      mark(text.slice(m.start, m.end), colorIndexAt(terms, m.termIndex), m.translation),
+    );
 
     pos = m.end;
   }

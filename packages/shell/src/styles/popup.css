@@ -141,6 +141,16 @@
   color: #fff;
 }
 
+/* The words a match becomes in the other language: a dotted outline in the match's color, over a
+   faint fill of it. A faint fill alone sinks into the background in blue and violet. */
+mark.translation {
+  background: color-mix(in srgb, var(--mark-color) 15%, transparent);
+  outline: 1.5px dotted var(--mark-color);
+  outline-offset: -1px;
+  border-radius: 2px;
+  color: inherit;
+}
+
 /* The letters stay capitals in the page, so a copied verse still reads "GOD". */
 #popup .popup-english .small-caps {
   font-variant-caps: all-small-caps;
