@@ -22,6 +22,7 @@ const COUNTS = referencesOverlay.data.counts;
 const HAFTARAH = HAFTARAH_FILES.mappings;
 const LEXICON = DICTIONARY_FILES.lexicon;
 const PARSE = SEARCH_FILES.parse.optional;
+const ALIGNMENT = SEARCH_FILES.alignment.optional;
 
 const without = (...paths: string[]): Loaded =>
   new Map([...SAMPLE_LOADED].filter(([path]) => !paths.includes(path)));
@@ -81,7 +82,7 @@ describe('downloadStages', () => {
     expect(stages[1]).toEqual(expect.arrayContaining([TEXTS_FILE, LEXICON]));
     expect(stages[1]).not.toContain(COUNTS);
     expect(stages[1]).not.toContain(STRUCTURE_FILE);
-    expect(stages[2]).toEqual([PARSE]);
+    expect(stages[2]).toEqual([PARSE, ALIGNMENT]);
     expect(stages).toHaveLength(3);
   });
 

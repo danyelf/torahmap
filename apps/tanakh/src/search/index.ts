@@ -11,8 +11,15 @@ import {
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import { trackSearchExecute } from '@torahmap/kit/data/report.ts';
 import { MEANINGS_KEY, SEARCH_URL_PARAMS } from '@torahmap/overlay-catalog';
+import { translate } from '../alignment.ts';
 import type { TanakhLayout } from '../types.ts';
-import { dictionaryOf, SEARCH_FILES, textIndexOf, type SearchData } from './data.ts';
+import {
+  dictionaryOf,
+  MARK_ONLY_FILES,
+  SEARCH_FILES,
+  textIndexOf,
+  type SearchData,
+} from './data.ts';
 import { spellingFor, versesFor, wordsOfVerse } from './dictionary.ts';
 import type { Dictionary } from './search.ts';
 import {
@@ -37,10 +44,10 @@ import collected from '../collected.json';
 export type SearchSettings = TermSettings;
 export { canAddTerm, isSearching };
 
-/** Whether two sets of search's files differ only in the per-word parse. */
-function onlyParseDiffers(a: SearchData, b: SearchData): boolean {
+/** Whether two sets of search's files differ only in those that mark words. */
+function onlyMarksDiffer(a: SearchData, b: SearchData): boolean {
   const keys = Object.keys(SEARCH_FILES) as (keyof SearchData)[];
-  return keys.every((key) => key === 'parse' || a[key] === b[key]);
+  return keys.every((key) => MARK_ONLY_FILES.includes(key) || a[key] === b[key]);
 }
 
 /** Meanings mode, as the search runs it. */
@@ -104,9 +111,13 @@ export const tanakhSearch = createTermSearch<TanakhLayout, SearchData, MeaningsD
   ],
   urlParams: SEARCH_URL_PARAMS,
   // The parse marks a word better than its spelling: the list is quoted again in place.
-  onlyQuotesChange: onlyParseDiffers,
+  onlyQuotesChange: onlyMarksDiffer,
   telemetry: searchTelemetry({ delayMs: SEARCH_RECORD_DELAY_MS, send: trackSearchExecute }),
   extra: meanings,
+  translate(data, id, from, ranges) {
+    const { he, en } = textIndexOf(data).byId.get(id)!.text;
+    return translate(data.alignment, id, { he, en }, from, ranges);
+  },
 });
 
 export const searchTool = tanakhSearch.tool;

@@ -43,6 +43,7 @@ export function searchDataFor(texts: VerseTexts, files: Partial<SearchData> = {}
     texts,
     ...EMPTY_DICTIONARY_FILES,
     parse: null,
+    alignment: null,
     ...files,
   };
 }
@@ -66,6 +67,7 @@ export function realSearchData(): RealSearchData {
         Object.entries(DICTIONARY_FILES).map(([name, path]) => [name, read(path)]),
       ) as DictionaryFiles),
       parse: read(SEARCH_FILES.parse.optional),
+      alignment: null,
     };
     real = {
       files,

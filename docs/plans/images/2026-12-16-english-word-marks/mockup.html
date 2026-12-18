@@ -1,0 +1,109 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- Mockup only: the verse panel with the proposed English marks. Rendered to mockup.png. -->
+<style>
+  body {
+    background: #14161b;
+    color: #e6e6e6;
+    font:
+      15px/1.5 system-ui,
+      sans-serif;
+    margin: 0;
+    padding: 20px;
+    width: 1040px;
+  }
+  .row {
+    display: flex;
+    gap: 20px;
+  }
+  .card {
+    flex: 1;
+    background: #1e2128;
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .cap {
+    font-size: 13px;
+    color: #a9b0bd;
+    margin-bottom: 10px;
+  }
+  .cap b {
+    color: #e6e6e6;
+  }
+  .ref {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .he {
+    direction: rtl;
+    font-size: 20px;
+    font-family: 'SBL Hebrew', 'Times New Roman', serif;
+    margin-bottom: 8px;
+  }
+  .en {
+    color: #d4d4d4;
+  }
+  mark {
+    color: #fff;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+  .t0 {
+    background: oklch(0.65 0.17 30 / 0.4);
+  }
+  .t1 {
+    background: oklch(0.65 0.17 315 / 0.4);
+  }
+  .echo {
+    background: oklch(0.7 0.12 200 / 0.4);
+  }
+  .sc {
+    font-variant: small-caps;
+  }
+  .now {
+    opacity: 0.55;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+</style>
+<div class="row">
+  <div class="card">
+    <div class="cap">
+      <b>1. English search “Adam”.</b> The Hebrew word it translates is marked too.
+    </div>
+    <div class="ref">Genesis 5:1</div>
+    <div class="he">
+      זֶ֣ה סֵ֔פֶר תּוֹלְדֹ֖ת <mark class="t0">אָדָ֑ם</mark> בְּי֗וֹם בְּרֹ֤א אֱלֹהִים֙ אָדָ֔ם
+      בִּדְמ֥וּת אֱלֹהִ֖ים עָשָׂ֥ה אֹתֽוֹ׃
+    </div>
+    <div class="en">
+      This is the record of <mark class="t0">Adam’s</mark> line.—When God created humankind, it was
+      made in the likeness of God;
+    </div>
+    <div class="now">Today: only “Adam’s” is marked.</div>
+  </div>
+  <div class="card">
+    <div class="cap">
+      <b>2. Hebrew search אדם, all its forms.</b> Each English word it is translated by is marked.
+    </div>
+    <div class="ref">Genesis 5:1</div>
+    <div class="he">
+      זֶ֣ה סֵ֔פֶר תּוֹלְדֹ֖ת <mark class="t1">אָדָ֑ם</mark> בְּי֗וֹם בְּרֹ֤א אֱלֹהִים֙
+      <mark class="t1">אָדָ֔ם</mark> בִּדְמ֥וּת אֱלֹהִ֖ים עָשָׂ֥ה אֹתֽוֹ׃
+    </div>
+    <div class="en">
+      This is the record of <mark class="t1">Adam’s</mark> line.—When God created
+      <mark class="t1">humankind</mark>, it was made in the likeness of God;
+    </div>
+    <div class="now">Today: the English is not marked.</div>
+  </div>
+  <div class="card">
+    <div class="cap"><b>3. Echoes.</b> The shared phrase is marked in the English as well.</div>
+    <div class="ref">Exodus 6:10</div>
+    <div class="he"><mark class="echo">וַיְדַבֵּ֥ר יְהֹוָ֖ה אֶל־מֹשֶׁ֥ה לֵּאמֹֽר</mark>׃</div>
+    <div class="en">
+      <mark class="echo"><span class="sc">God</span> spoke to Moses, saying</mark>,
+    </div>
+    <div class="now">Today: the English is not marked.</div>
+  </div>
+</div>

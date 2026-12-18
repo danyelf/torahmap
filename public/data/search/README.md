@@ -1,8 +1,10 @@
 # Search data
 
-These four files are the Hebrew dictionary behind meanings-mode search — the mode
+Four of these files are the Hebrew dictionary behind meanings-mode search — the mode
 where typing מלך finds every inflected form of the word, not just that spelling.
-All four are generated. Do not hand-edit them.
+The fifth, `english-alignment.json`, pairs the Hebrew words with the English; it is described in
+[DATA_REGENERATION.md](../../../DATA_REGENERATION.md#english-alignment), and the rest of this page
+is about the four. All are generated. Do not hand-edit them.
 
 ## Where they come from
 

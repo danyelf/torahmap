@@ -4,7 +4,13 @@
 // The term list is the search's settings, and the app holds it: every member
 // here is handed the list and none keeps one. Which row the reader is working
 // in is presentation, not a setting, so each search holds its own.
-import { colorToCss, isSearchableWord, memoByValue, type Color } from '@torahmap/utils';
+import {
+  colorToCss,
+  isSearchableWord,
+  memoByValue,
+  type Color,
+  type TextRange,
+} from '@torahmap/utils';
 import type { SearchTelemetry, SearchTool } from '@torahmap/kit/contracts/search.ts';
 import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
 import type {
@@ -17,7 +23,7 @@ import type {
 import type { TextLanguage } from '@torahmap/kit/controls/language.ts';
 import type { ExtraMode } from './extraMode.ts';
 import './search.css';
-import { highlightTerms, termMatches, type TermMatcher } from './highlight.ts';
+import { highlightTerms, termMatches, type TermMatcher, type TranslationsOf } from './highlight.ts';
 import type { SearchLanguage } from './language.ts';
 import { createResultsList, searchRow, type ResultsView } from './resultsList.ts';
 import { mountTermRows, type TermRows } from './termRows.ts';
@@ -42,7 +48,13 @@ import {
   setTermText,
   type SearchTerm,
 } from './terms.ts';
-import { matchingTermsOf, type SearchResult, type Snippet, type TextIndex } from './textIndex.ts';
+import {
+  displayedText,
+  matchingTermsOf,
+  type SearchResult,
+  type Snippet,
+  type TextIndex,
+} from './textIndex.ts';
 import type { MatchMode } from './matching.ts';
 
 /**
@@ -74,6 +86,12 @@ export interface TermSearchSpec<D, X> {
   /** Every link key the search reads: TERM_SEARCH_PARAMS, plus the extra mode's. */
   urlParams: readonly UrlParamSpec[];
   extra?: ExtraMode<X, D>;
+  /**
+   * The words of an item's other text that translate `ranges` of its text in the language whose
+   * id is `from`, a range to a word. With it, what a term matches in one language is marked,
+   * dimmer, in the other.
+   */
+  translate?(data: D, itemId: string, from: string, ranges: readonly TextRange[]): TextRange[];
   /** How a term is matched while the reader has not said and the extra mode does not claim it: substring unless given. */
   defaultMode?: MatchMode;
   /** As SearchTool's `filesNow`. */
@@ -258,6 +276,19 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   ): [SearchLanguage, SearchTerm[], TermMatcher] {
     const textLanguage = languages.find((l) => l.id === language) ?? languages[0];
     return [textLanguage, searchFor(data, settings).active, matcherOf(contextFor(data), item.id)];
+  }
+
+  /** What the active terms claim in the item's other languages, carried into `language`. */
+  function translationsInto(item: I, language: TextLanguage, data: D): TranslationsOf | undefined {
+    const { translate } = spec;
+    if (!translate) return undefined;
+    return (claimed) =>
+      languages
+        .filter((other) => other.id !== language)
+        .flatMap((other) => {
+          const text = displayedText(spec.index(data), item.id, other);
+          return text ? translate(data, item.id, other.id, claimed(text, other)) : [];
+        });
   }
 
   // The same items, each matched by the same terms.
@@ -721,7 +752,12 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     },
 
     highlightItemText(item, text, language: TextLanguage, settings, data, within) {
-      return highlightTerms(text, ...searched(item, language, settings, data), within);
+      return highlightTerms(
+        text,
+        ...searched(item, language, settings, data),
+        within,
+        translationsInto(item, language, data),
+      );
     },
   };
 

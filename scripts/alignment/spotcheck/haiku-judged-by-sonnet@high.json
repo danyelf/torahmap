@@ -1,0 +1,341 @@
+{
+  "Deuteronomy 32:37": {},
+  "Deuteronomy 32:38": {},
+  "Deuteronomy 32:39": {},
+  "Deuteronomy 32:40": {},
+  "I Kings 2:17": {},
+  "I Kings 2:18": {},
+  "I Kings 2:19": {},
+  "I Kings 2:20": {},
+  "Genesis 2:1": {},
+  "Genesis 2:2": {},
+  "Genesis 2:3": {},
+  "Genesis 2:4": {},
+  "II Chronicles 29:17": {},
+  "II Chronicles 29:18": {},
+  "II Chronicles 29:19": {
+    "11": {
+      "english": [21, 22, 23],
+      "why": "וְהִנָּם is rendered by the whole clause 'They are standing'. 'standing' translates its presentative sense and no other Hebrew word, but the proposal leaves it out."
+    }
+  },
+  "II Chronicles 29:20": {},
+  "Leviticus 17:13": {},
+  "Leviticus 17:14": {
+    "8": {
+      "english": [14, 15, 17],
+      "why": "לִבְנֵי is the construct 'to the sons/people of', so 'people' translates it, not יִשְׂרָאֵל."
+    },
+    "9": {
+      "english": [16],
+      "why": "יִשְׂרָאֵל corresponds to 'Israelite' only; 'people' renders בְּנֵי."
+    }
+  },
+  "Leviticus 17:15": {},
+  "Leviticus 17:16": {},
+  "Psalms 119:117": {},
+  "Psalms 119:118": {},
+  "Psalms 119:119": {},
+  "Psalms 119:120": {},
+  "I Samuel 18:25": {
+    "18": {
+      "english": [29, 30, 31, 33],
+      "why": "לְהַפִּיל, 'to cause to fall', is rendered by 'to bring about ... death', so 'death' belongs here."
+    },
+    "20": {
+      "english": [32],
+      "why": "דָּוִד is only 'David's'. 'death' translates לְהַפִּיל."
+    }
+  },
+  "I Samuel 18:26": {
+    "10": {
+      "english": [13, 14, 17, 18, 19],
+      "why": "לְהִתְחַתֵּן means 'to become a son-in-law', so 'son in law' belongs with 'becoming'."
+    },
+    "11": {
+      "english": [15, 16],
+      "why": "בַּמֶּלֶךְ is only 'the king’s'. 'son in law' translates לְהִתְחַתֵּן."
+    }
+  },
+  "I Samuel 18:27": {
+    "15": {
+      "english": [23, 24, 25, 26, 29, 30, 31],
+      "why": "לְהִתְחַתֵּן means 'to become a son-in-law', so 'son in law' belongs with 'become'."
+    },
+    "16": {
+      "english": [27, 28],
+      "why": "בַּמֶּלֶךְ is only 'the king’s'. 'son in law' translates לְהִתְחַתֵּן."
+    }
+  },
+  "I Samuel 18:28": {},
+  "Deuteronomy 16:5": {},
+  "Deuteronomy 16:6": {},
+  "Deuteronomy 16:7": {
+    "10": {
+      "english": [24, 26],
+      "why": "וְהָלַכְתָּ (\"and go\") is rendered by \"on ... journey\". The proposal gives it only the preposition \"on\" and puts \"journey\" under לְאֹהָלֶיךָ."
+    },
+    "11": {
+      "english": [25, 27],
+      "why": "לְאֹהָלֶיךָ (\"to your tents\") corresponds to \"your ... home\". \"journey\" translates the verb וְהָלַכְתָּ."
+    }
+  },
+  "Deuteronomy 16:8": {},
+  "Psalms 146:1": {},
+  "Psalms 146:2": {},
+  "Psalms 146:3": {
+    "3": {
+      "english": [7, 8],
+      "why": "בֶן אָדָם is an idiom rendered by \"mortals\", so בְּבֶן shares that content word with אָדָם. The proposal gives it only the preposition \"in\"."
+    }
+  },
+  "Psalms 146:4": {},
+  "Psalms 132:13": {},
+  "Psalms 132:14": {},
+  "Psalms 132:15": {
+    "1": {
+      "english": [2],
+      "why": "The infinitive absolute בָּרֵךְ only intensifies the verb, which is rendered \"amply\"; \"bless\" translates אֲבָרֵךְ."
+    },
+    "2": {
+      "english": [0, 1, 3],
+      "why": "The finite verb אֲבָרֵךְ is \"I will bless\", so it needs \"bless\"."
+    }
+  },
+  "Psalms 132:16": {},
+  "Ecclesiastes 10:17": {
+    "3": {
+      "english": [8, 9],
+      "why": "בֶּן חוֹרִים is an idiom that \"a master\" translates as a whole, so בֶּן should share \"master\" rather than have only the article."
+    }
+  },
+  "Ecclesiastes 10:18": {},
+  "Ecclesiastes 10:19": {},
+  "Ecclesiastes 10:20": {
+    "5": {
+      "english": [15, 17],
+      "why": "חַדְרֵי (chambers) is rendered by the \"chamber\" in \"bedchamber\", but it has only the preposition."
+    },
+    "16": {
+      "english": [28, 29, 31],
+      "why": "בַעַל (possessor, one who has) is rendered by \"creature\" in \"winged creature\"."
+    },
+    "17": {
+      "english": [30],
+      "why": "כְּנָפַיִם (wings) corresponds to \"winged\" only; \"creature\" translates בַעַל."
+    }
+  },
+  "Deuteronomy 8:13": {},
+  "Deuteronomy 8:14": {
+    "0": {
+      "english": [4, 5],
+      "why": "וְרָם is only 'grow haughty'. 'Beware' does not translate it: it is carried over from the warning earlier in the passage (הִשָּׁמֶר, v. 11) and has no Hebrew word in this verse."
+    }
+  },
+  "Deuteronomy 8:15": {},
+  "Deuteronomy 8:16": {},
+  "Psalms 119:13": {},
+  "Psalms 119:14": {},
+  "Psalms 119:15": {},
+  "Psalms 119:16": {},
+  "Psalms 48:1": {},
+  "Psalms 48:2": {},
+  "Psalms 48:3": {},
+  "Psalms 48:4": {},
+  "Isaiah 40:21": {},
+  "Isaiah 40:22": {},
+  "Isaiah 40:23": {},
+  "Isaiah 40:24": {},
+  "Jeremiah 49:29": {},
+  "Jeremiah 49:30": {},
+  "Jeremiah 49:31": {},
+  "Jeremiah 49:32": {},
+  "Psalms 78:33": {},
+  "Psalms 78:34": {
+    "2": {
+      "english": [5],
+      "why": "\"God\" translates אֵל (word 5). The object suffix of וּדְרָשׁוּהוּ does not account for it."
+    }
+  },
+  "Psalms 78:35": {},
+  "Psalms 78:36": {
+    "0": {
+      "english": [2, 3],
+      "why": "\"God\" renders the object suffix of וַיְפַתּוּהוּ (\"deceived Him\")."
+    },
+    "4": {
+      "english": [],
+      "why": "\"God\" is the object of \"deceived\" and belongs to word 0. לוֹ has no content word of its own in \"lied with their words\"."
+    }
+  },
+  "Jeremiah 30:13": {
+    "3": {
+      "english": [5, 8],
+      "why": "לְמָזוֹר covers \"the healing of your sickness\" (מָזוֹר, sore or healing), so \"sickness\" belongs here."
+    },
+    "4": {
+      "english": [12],
+      "why": "רְפֻאוֹת (remedies) is \"remedy\", not \"sickness\"."
+    },
+    "5": {
+      "english": [14],
+      "why": "תְּעָלָה is \"recovery\"; \"remedy\" translates רְפֻאוֹת."
+    }
+  },
+  "Jeremiah 30:14": {
+    "15": {
+      "english": [33, 34],
+      "why": "עָצְמוּ (were numerous) is \"so many\"."
+    },
+    "16": {
+      "english": [31, 32],
+      "why": "חַטֹּאתָיִךְ is only \"your sins\"; \"so many\" translates עָצְמוּ."
+    }
+  },
+  "Jeremiah 30:15": {
+    "9": {
+      "english": [26, 27],
+      "why": "עָצְמוּ (were numerous) is \"so many\"."
+    },
+    "10": {
+      "english": [24, 25],
+      "why": "חַטֹּאתַיִךְ is only \"your sins\"; \"so many\" translates עָצְמוּ."
+    }
+  },
+  "Jeremiah 30:16": {},
+  "Daniel 3:9": {},
+  "Daniel 3:10": {},
+  "Daniel 3:11": {},
+  "Daniel 3:12": {
+    "0": {
+      "english": [0, 1],
+      "why": "אִיתַי is the existential 'there are'; 'certain' renders גֻּבְרִין."
+    },
+    "1": {
+      "english": [2],
+      "why": "גֻּבְרִין ('men') with יְהוּדָאיִן is rendered 'certain (Jews)', so 'certain' belongs to it."
+    }
+  },
+  "Isaiah 18:1": {},
+  "Isaiah 18:2": {
+    "13": {
+      "english": [6],
+      "why": "מְמֻשָּׁךְ is only \"far\" in \"far and remote\". \"Thrust forth\" belongs to the second description, of the people (נוֹרָא)."
+    },
+    "14": {
+      "english": [8],
+      "why": "וּמוֹרָט is \"remote\". \"Away\" renders וָהָלְאָה."
+    },
+    "17": {
+      "english": [12, 13],
+      "why": "נוֹרָא, describing עַם, corresponds to \"thrust forth\". \"Gibber and chatter\" translates קַו־קָו וּמְבוּסָה."
+    },
+    "20": {
+      "english": [15],
+      "why": "וָהָלְאָה (\"and onward\") is \"away\"."
+    },
+    "22": {
+      "english": [19],
+      "why": "קַו is part of the reduplicated קַו־קָו, rendered \"gibber\"."
+    },
+    "23": {
+      "english": [19],
+      "why": "קָו is the second half of קַו־קָו, rendered \"gibber\"."
+    },
+    "24": {
+      "english": [21],
+      "why": "וּמְבוּסָה corresponds to \"chatter\" in \"gibber and chatter\"."
+    }
+  },
+  "Isaiah 18:3": {},
+  "Isaiah 18:4": {},
+  "Daniel 2:37": {},
+  "Daniel 2:38": {},
+  "Daniel 2:39": {
+    "6": {
+      "english": [14],
+      "why": "וּמַלְכוּ is 'and a kingdom'; 'yet' does not translate it, but renders אָחֳרִי (word 8)."
+    },
+    "8": {
+      "english": [11],
+      "why": "אָחֳרִי ('another') is rendered by 'yet' in 'yet a third kingdom'."
+    }
+  },
+  "Daniel 2:40": {},
+  "Daniel 2:9": {},
+  "Daniel 2:10": {},
+  "Daniel 2:11": {
+    "5": {
+      "english": [11],
+      "why": "וְאׇחֳרָן ('and another') is rendered by 'one' in 'no one'. It is a content word and was left unpaired."
+    }
+  },
+  "Daniel 2:12": {},
+  "Daniel 6:13": {
+    "6": {
+      "english": [9, 11],
+      "why": "אֱסָר is 'ban'; 'royal' translates מַלְכָּא (word 7)."
+    },
+    "28": {
+      "english": [44],
+      "why": "אַרְיָוָתָא is 'lions'; 'den' translates לְגוֹב (word 27)."
+    }
+  },
+  "Daniel 6:14": {},
+  "Daniel 6:15": {
+    "7": {
+      "english": [],
+      "why": "עֲלוֹהִי is 'upon him'; 'disturbed' translates בְּאֵשׁ (word 6)."
+    }
+  },
+  "Daniel 6:16": {
+    "17": {
+      "english": [35, 37],
+      "why": "'Under sanction of oath' renders וּקְיָם, so 'oath' belongs with 'sanction'."
+    }
+  },
+  "Ezra 5:5": {
+    "0": {
+      "english": [0, 2],
+      "why": "עֵין (\"eye\") is the source of the idea \"watched\" (\"the eye of their God was over\" became \"God watched over\"). The proposal gives it only the conjunction \"But\"."
+    }
+  },
+  "Ezra 5:6": {},
+  "Ezra 5:7": {},
+  "Ezra 5:8": {},
+  "Ezra 6:9": {
+    "2": {
+      "english": [12],
+      "why": "בְנֵי is rendered by 'young' (young bulls, literally 'sons of bulls'); 'of' is only a preposition."
+    },
+    "3": {
+      "english": [13],
+      "why": "תוֹרִין is 'bulls' only; 'young' translates בְנֵי."
+    },
+    "20": {
+      "english": [5],
+      "why": "יוֹם בְּיוֹם together mean 'daily', so יוֹם shares it."
+    }
+  },
+  "Ezra 6:10": {},
+  "Ezra 6:11": {
+    "14": {
+      "english": [18, 22],
+      "why": "זְקִיף ('raised up') is part of 'impaled', together with יִתְמְחֵא."
+    },
+    "19": {
+      "english": [28],
+      "why": "נְוָלוּ יִתְעֲבֵד ('be made a ruin') is jointly rendered 'confiscated'."
+    }
+  },
+  "Ezra 6:12": {
+    "5": {
+      "english": [1, 9, 11],
+      "why": "יְמַגַּר means 'overthrow', rendered 'cause the downfall', so it needs 'downfall'."
+    },
+    "11": {
+      "english": [18],
+      "why": "יִשְׁלַח יְדֵהּ ('puts out his hand') is the idiom rendered 'undertakes', so יְדֵהּ shares it."
+    }
+  }
+}

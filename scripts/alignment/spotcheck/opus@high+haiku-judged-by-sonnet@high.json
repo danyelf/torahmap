@@ -1,0 +1,199 @@
+{
+  "Genesis 2:1": {},
+  "Genesis 2:2": {},
+  "Genesis 2:3": {},
+  "Genesis 2:4": {},
+  "I Kings 2:17": {},
+  "I Kings 2:18": {},
+  "I Kings 2:19": {},
+  "I Kings 2:20": {},
+  "Deuteronomy 32:37": {},
+  "Deuteronomy 32:38": {},
+  "Deuteronomy 32:39": {},
+  "Deuteronomy 32:40": {},
+  "II Chronicles 29:17": {},
+  "II Chronicles 29:18": {},
+  "II Chronicles 29:19": {},
+  "II Chronicles 29:20": {},
+  "Leviticus 17:13": {},
+  "Leviticus 17:14": {},
+  "Leviticus 17:15": {},
+  "Leviticus 17:16": {},
+  "Psalms 119:117": {},
+  "Psalms 119:118": {},
+  "Psalms 119:119": {},
+  "Psalms 119:120": {},
+  "I Samuel 18:25": {
+    "18": {
+      "english": [29, 30, 31, 33],
+      "why": "לְהַפִּיל, 'to cause to fall', is rendered 'to bring about ... death', so 'death' belongs here."
+    },
+    "20": {
+      "english": [32],
+      "why": "דָּוִד is only 'David’s'. 'death' translates לְהַפִּיל."
+    }
+  },
+  "I Samuel 18:26": {
+    "10": {
+      "english": [13, 14, 17, 18, 19],
+      "why": "לְהִתְחַתֵּן means to become a son-in-law, so 'son in law' belongs with 'becoming'."
+    },
+    "11": {
+      "english": [15, 16],
+      "why": "בַּמֶּלֶךְ is only 'the king’s'. 'son in law' translates לְהִתְחַתֵּן."
+    }
+  },
+  "I Samuel 18:27": {
+    "15": {
+      "english": [23, 24, 25, 26, 29, 30, 31],
+      "why": "לְהִתְחַתֵּן means to become a son-in-law, so 'son in law' belongs here."
+    },
+    "16": {
+      "english": [27, 28],
+      "why": "בַּמֶּלֶךְ is only 'the king’s'. 'son in law' translates לְהִתְחַתֵּן."
+    }
+  },
+  "I Samuel 18:28": {},
+  "Ecclesiastes 10:17": {
+    "3": {
+      "english": [8, 9],
+      "why": "בֶּן חוֹרִים is one idiom rendered \"a master\", so בֶּן should share \"master\" rather than have only the article."
+    }
+  },
+  "Ecclesiastes 10:18": {},
+  "Ecclesiastes 10:19": {},
+  "Ecclesiastes 10:20": {
+    "5": {
+      "english": [14, 15, 17],
+      "why": "חַדְרֵי (chambers) is part of \"bedchamber\", which it should share with מִשְׁכָּבְךָ. As proposed it has no content word."
+    }
+  },
+  "Psalms 132:13": {},
+  "Psalms 132:14": {},
+  "Psalms 132:15": {},
+  "Psalms 132:16": {},
+  "Psalms 146:1": {},
+  "Psalms 146:2": {},
+  "Psalms 146:3": {
+    "3": {
+      "english": [7, 8],
+      "why": "בֶּן אָדָם is an idiom rendered jointly as \"mortals\", so בְּבֶן should share \"mortals\" (8) with אָדָם, not have only the preposition."
+    }
+  },
+  "Psalms 146:4": {},
+  "Deuteronomy 8:13": {},
+  "Deuteronomy 8:14": {},
+  "Deuteronomy 8:15": {},
+  "Deuteronomy 8:16": {},
+  "Psalms 119:13": {},
+  "Psalms 119:14": {},
+  "Psalms 119:15": {},
+  "Psalms 119:16": {},
+  "Psalms 48:1": {},
+  "Psalms 48:2": {
+    "2": {
+      "english": [3, 5],
+      "why": "\"much\" (4) translates מְאֹד, so וּמְהֻלָּל should take only \"and acclaimed\"."
+    }
+  },
+  "Psalms 48:3": {},
+  "Psalms 48:4": {},
+  "Deuteronomy 16:5": {},
+  "Deuteronomy 16:6": {
+    "15": {
+      "english": [27, 28],
+      "why": "כְּבוֹא is the setting of the sun, so \"sundown\" translates it together with הַשֶּׁמֶשׁ. As proposed, it gets only the preposition \"at\"."
+    }
+  },
+  "Deuteronomy 16:7": {
+    "10": {
+      "english": [24, 26],
+      "why": "וְהָלַכְתָּ (\"and go\") is rendered by \"on ... journey\". As proposed, it has no content word."
+    },
+    "11": {
+      "english": [25, 27],
+      "why": "לְאֹהָלֶיךָ (\"to your tents\") corresponds to \"home\" with \"your\". \"journey\" translates וְהָלַכְתָּ."
+    }
+  },
+  "Deuteronomy 16:8": {},
+  "Isaiah 40:21": {},
+  "Isaiah 40:22": {},
+  "Isaiah 40:23": {},
+  "Isaiah 40:24": {},
+  "Jeremiah 49:29": {},
+  "Jeremiah 49:30": {},
+  "Jeremiah 49:31": {},
+  "Jeremiah 49:32": {},
+  "Daniel 3:9": {},
+  "Daniel 3:10": {},
+  "Daniel 3:11": {},
+  "Daniel 3:12": {},
+  "Psalms 78:33": {},
+  "Psalms 78:34": {
+    "2": {
+      "english": [3],
+      "why": "\"sought\" (5) translates וְשִׁחֲרוּ. וּדְרָשׁוּהוּ, turning to Him, is what \"returned\" renders here."
+    },
+    "3": {
+      "english": [7, 8],
+      "why": "וְשָׁבוּ before another verb means doing it again, so it is \"once again\"."
+    },
+    "4": {
+      "english": [5],
+      "why": "וְשִׁחֲרוּ means \"and sought\". It is the verb that governs אֵל (\"God\"), and \"once again\" belongs to וְשָׁבוּ."
+    }
+  },
+  "Psalms 78:35": {},
+  "Psalms 78:36": {},
+  "Isaiah 18:1": {},
+  "Isaiah 18:2": {},
+  "Isaiah 18:3": {},
+  "Isaiah 18:4": {},
+  "Daniel 6:13": {},
+  "Daniel 6:14": {},
+  "Daniel 6:15": {},
+  "Daniel 6:16": {},
+  "Daniel 2:37": {},
+  "Daniel 2:38": {},
+  "Daniel 2:39": {},
+  "Daniel 2:40": {},
+  "Jeremiah 30:13": {},
+  "Jeremiah 30:14": {},
+  "Jeremiah 30:15": {},
+  "Jeremiah 30:16": {},
+  "Daniel 2:9": {},
+  "Daniel 2:10": {},
+  "Daniel 2:11": {},
+  "Daniel 2:12": {},
+  "Ezra 5:5": {},
+  "Ezra 5:6": {},
+  "Ezra 5:7": {},
+  "Ezra 5:8": {},
+  "Ezra 6:9": {
+    "21": {
+      "english": [5],
+      "why": "יוֹם בְּיוֹם is one idiom, 'day by day', rendered 'daily', so בְּיוֹם shares that word with יוֹם."
+    }
+  },
+  "Ezra 6:10": {},
+  "Ezra 6:11": {
+    "5": {
+      "english": [6],
+      "why": "כׇּל אֱנָשׁ, 'any person', is rendered 'whoever', so אֱנָשׁ shares that word with כׇּל."
+    },
+    "14": {
+      "english": [18, 22],
+      "why": "וּזְקִיף, 'and raised up', combines with יִתְמְחֵא to give 'impaled', so it needs that content word and not only 'and'."
+    },
+    "19": {
+      "english": [28],
+      "why": "נְוָלוּ יִתְעֲבֵד, 'shall be made a ruin', is rendered 'confiscated', so יִתְעֲבֵד shares that word."
+    }
+  },
+  "Ezra 6:12": {
+    "11": {
+      "english": [18],
+      "why": "יִשְׁלַח יְדֵהּ, 'sends his hand', is an idiom rendered 'undertakes', so יְדֵהּ shares that word."
+    }
+  }
+}

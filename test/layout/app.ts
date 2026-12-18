@@ -350,6 +350,12 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    // The phrase the verse shares is marked in both languages.
+    name: 'explore-echoes-english',
+    link: 'overlay=echoes&verse=Exodus.6.10',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     name: 'explore-echoes-legend',
     link: 'overlay=echoes',
     shown: ['#map-legend'],
@@ -537,6 +543,12 @@ export const STATES: State[] = [
     // A search for the divine name, beside a verse whose English sets it in small caps.
     name: 'explore-search-divine-name-pinned',
     link: `search=${encodeURIComponent('יהוה')}&verse=Genesis.12.1`,
+    shown: ['#popup', '#map-legend'],
+  },
+  {
+    // An English word, and dimmer the one אדם of the verse's two that it translates.
+    name: 'explore-search-english-pinned',
+    link: 'search=Adam&verse=Genesis.5.1',
     shown: ['#popup', '#map-legend'],
   },
   {

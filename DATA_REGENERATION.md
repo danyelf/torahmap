@@ -107,6 +107,39 @@ of speech shows up here as a share that moved and nowhere else. When the move is
 one you meant, re-record it with `--save` and commit the baseline alongside the
 index.
 
+## English Alignment
+
+`public/data/search/english-alignment.json` says which English words each Hebrew word of a verse
+becomes in the translation shown, so a mark in one language is carried to the other. Claude pairs
+them, four verses at a time: Opus 5.5 at high effort for poetry, prophecy and the Aramaic of Daniel
+and Ezra, Haiku 5.5 for the rest. Which books are which kind is in `scripts/alignment/kinds.ts`.
+Run it again when either text changes, or how the app divides a verse into words does; a test
+fails when the file no longer fits the texts.
+
+```bash
+node scripts/alignment/align.ts haiku   # about two hours; a rerun asks only for what is missing
+node scripts/alignment/kinds.ts poetry prophecy Aramaic > hard.json
+node scripts/alignment/align.ts opus@high hard.json
+node scripts/alignment/write.ts opus@high haiku   # each passage from the first model with a reply
+```
+
+`align.ts` goes through `claude -p`, so it spends the Claude subscription (about $20 for Haiku and
+about $108 for Opus at list price) and needs `claude` signed in. It keeps every reply in
+`~/data/torahmap/alignment/<model>/`: **move those folders aside first when a text has changed**, or
+the old replies are used again.
+
+To try another model or prompt, pair the 100 pilot verses and score them against the answers judged
+by hand; `compare.ts` beside it says what each model spent:
+
+```bash
+node scripts/alignment/align.ts sonnet@high scripts/alignment/pilot-passages.json
+node scripts/alignment/score.ts scripts/alignment/pilot-passages.json scripts/alignment/pilot-judged.json sonnet@high
+```
+
+After a full run, `node scripts/alignment/spotcheck.ts sonnet@high opus@high haiku` has Sonnet check
+100 other verses, as `write.ts` would ship them, and writes its report to
+`scripts/alignment/spotcheck/`. Delete that run's `.json` there first, or the old verdicts are used.
+
 ## Haftarah Readings
 
 Which passage is read on which occasion comes from hebcal's leyning tables,
