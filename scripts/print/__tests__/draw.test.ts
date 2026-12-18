@@ -22,7 +22,7 @@ function input(over: Partial<SheetInput> = {}): SheetInput {
       { he: 'בראשית', en: 'Genesis', minX: 0, maxX: 300, minY: 0, maxY: 200 },
       { he: 'עובדיה', en: 'Obadiah', minX: 400, maxX: 412, minY: 0, maxY: 40 },
     ],
-    sections: [{ he: 'תורה', en: 'Five Books', maxX: 3006, minY: 0 }],
+    sections: [{ he: 'תורה', en: 'Five Books', minX: 0, maxX: 3006, minY: 0, maxY: 200 }],
     torahMinX: 0,
     torahTopY: 0,
     logoSvg: LOGO,

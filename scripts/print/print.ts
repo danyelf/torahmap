@@ -4,9 +4,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
-import { chromium, type Page } from 'playwright';
+import type { Page } from 'playwright';
 import { draw } from './draw.ts';
-import { FACES, FONT_HEAD, unloadedFaces } from './fonts.ts';
+import { openPage } from './fonts.ts';
 import type { DrawResult, ProofInput, SheetInput } from './types.ts';
 import { haftarahSheet, loadStructure, proofInput, searchSheet } from './views.ts';
 
@@ -25,31 +25,6 @@ globalThis.fetch = (async (input: RequestInfo | URL): Promise<Response> => {
   }
   return new Response(readFileSync(path, 'utf8'), { status: 200 });
 }) as typeof fetch;
-
-async function openPage(): Promise<Page> {
-  const browser = await chromium.launch();
-  const page = await browser.newPage();
-  page.on('pageerror', (e) => console.error(`page error: ${e.message}`));
-  await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
-    ${FONT_HEAD}<style>@page { margin: 0 } body { margin: 0 }</style>
-    </head><body></body></html>`);
-  const loaded = await page.evaluate(async (faces) => {
-    await Promise.all(
-      faces.map((f) => document.fonts.load(`${f.weight} 20px "${f.family}"`, 'אבג abc')),
-    );
-    return [...document.fonts].map((f) => ({
-      family: f.family,
-      weight: f.weight,
-      status: f.status,
-    }));
-  }, FACES);
-  const missing = unloadedFaces(FACES, loaded);
-  if (missing.length) {
-    const names = missing.map((f) => `${f.family} ${f.weight}`).join(', ');
-    throw new Error(`These fonts did not load: ${names}`);
-  }
-  return page;
-}
 
 async function write(
   page: Page,

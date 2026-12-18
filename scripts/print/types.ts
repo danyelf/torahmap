@@ -22,8 +22,10 @@ export interface BookTitle {
 export interface SectionTitle {
   he: string;
   en: string;
+  minX: number;
   maxX: number;
   minY: number;
+  maxY: number;
 }
 
 export interface KeyRow {
