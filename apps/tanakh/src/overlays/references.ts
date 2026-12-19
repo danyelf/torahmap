@@ -175,12 +175,14 @@ const BUSY_LINES = 10;
  * The pointers between each cited verse and every verse it is cited on, shown only while grown,
  * and where each sits in the list by the focused end, then the far one. Every one grows from the
  * comment into the verse it cites, whichever end is focused, since the commentator pulls the cited
- * verse into his comment; it bows left as it goes. Grown from a busy comment, it fades toward it.
+ * verse into his comment; it bows left as it goes. Each end has its own, in the color of the far
+ * end, so lines in and out of the focused verse differ. Grown from a busy comment, it fades toward it.
  */
 const citationPointers = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: ReferencesData, name: Commentator) => {
     const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
-    const shown = { color: COMMENTATOR_COLORS[name].cites, reach: 1, bow: 1 } as const;
+    const { comments, cites } = COMMENTATOR_COLORS[name];
+    const shown = { reach: 1, bow: 1 } as const;
     const pairs: [cited: string, comment: string][] = [];
     for (const [cited, citations] of citationsOf(data, name).byCited) {
       for (const verse of new Set(citations.map(({ comment }) => comment.verse))) {
@@ -196,14 +198,10 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
       const to = centers.get(cited);
       if (!from || !to) continue;
       at.set(pairKey(cited, comment), pointers.length);
-      if (lines.get(comment)! > BUSY_LINES) {
-        pointers.push({ ...shown, from, to });
-        at.set(pairKey(comment, cited), pointers.length);
-        pointers.push({ ...shown, from, to, fadesAtStart: true });
-      } else {
-        at.set(pairKey(comment, cited), pointers.length);
-        pointers.push({ ...shown, from, to });
-      }
+      pointers.push({ ...shown, from, to, color: comments });
+      at.set(pairKey(comment, cited), pointers.length);
+      const busy = lines.get(comment)! > BUSY_LINES;
+      pointers.push({ ...shown, from, to, color: cites, ...(busy && { fadesAtStart: true }) });
     }
     return { pointers, at };
   }),

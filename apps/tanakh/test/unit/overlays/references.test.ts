@@ -870,6 +870,9 @@ describe('References overlay', () => {
       );
     };
 
+    const lineFrom = (focused: TanakhLayout, other: TanakhLayout) =>
+      grownFor(focused).find((p) => [p.from.x, p.to.x].includes(squareCenter(other).x));
+
     it('draws no line at rest', () => {
       const { settings, data } = referencesOverlay;
       expect(overlay.pointersFor!({ items, settings, data }).every((p) => !p.length)).toBe(true);
@@ -882,7 +885,16 @@ describe('References overlay', () => {
       expect(line.from).toEqual(squareCenter(isaiah1));
       expect(line.to).toEqual(squareCenter(genesis1));
       expect(line.reach).toBe(1);
-      expect(grownFor(genesis1)).toContainEqual(line);
+      expect(lineFrom(genesis1, isaiah1)).toMatchObject({ from: line.from, to: line.to });
+    });
+
+    it('colors a grown line as the verse at its far end', () => {
+      testData.Isaiah['1']['1'].commentators = ['Rashi'];
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const incoming = lineFrom(genesis1, isaiah1)!;
+      const [outgoing] = grownFor(isaiah1);
+      expect(incoming.color).toEqual(referencesOverlay.getItemColor(isaiah1));
+      expect(outgoing.color).not.toEqual(incoming.color);
     });
 
     it('draws a line to a comment in the same chapter', () => {
@@ -905,8 +917,7 @@ describe('References overlay', () => {
         Rashi: { text: 'Rashi on Isaiah', from: ['Rashi on Isaiah 1:1:1'] },
       };
       referencesOverlay.setData({ counts: structuredClone(testData) });
-      const fades = (from: TanakhLayout, to: TanakhLayout) =>
-        grownFor(from).find((p) => [p.from.x, p.to.x].includes(squareCenter(to).x))?.fadesAtStart;
+      const fades = (from: TanakhLayout, to: TanakhLayout) => lineFrom(from, to)?.fadesAtStart;
       expect(fades(exodus1, exodus21)).toBe(true);
       expect(fades(exodus1, isaiah1)).toBeFalsy();
       expect(fades(exodus21, exodus1)).toBeFalsy();
