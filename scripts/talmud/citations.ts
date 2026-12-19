@@ -223,7 +223,9 @@ const NEAR = 2;
  * the reference points at that share an uncommon word of it and hold no other verse of its book
  * better; else the reference is shown.
  */
-export function quoteFinder(tanakh: Tanakh): (text: string, cited: readonly Cited[]) => Placed[] {
+export function quoteFinder(
+  tanakh: Tanakh,
+): (text: string, cited: readonly Cited[], continues?: boolean) => Placed[] {
   const wordsOf = verseWords(tanakh);
   const versesWith = new Map<string, number>();
   for (const book of tanakh.books) {
@@ -235,8 +237,8 @@ export function quoteFinder(tanakh: Tanakh): (text: string, cited: readonly Cite
       }
     });
   }
-  return (text, cited) => {
-    const quotes = quotesIn(text);
+  return (text, cited, continues = false) => {
+    const { quotes } = quotesIn(text, continues);
     const words = wordsIn(text, quotes);
     const counted = (from: number, to: number) =>
       words
@@ -521,10 +523,14 @@ function referencePlace(
 const OPENS = /[א-ת֑-ׇ([]/;
 
 /**
- * The stretches of `text` inside ״…״, trimmed. A quote can run on from the segment before, or into
- * the next.
+ * The stretches of `text` inside ״…״, trimmed, and whether `text` ends inside a quote. A closing
+ * mark with no opening one runs a quote on from the segment before only when `continues`; otherwise
+ * it is a stray.
  */
-function quotesIn(text: string): { start: number; end: number }[] {
+function quotesIn(
+  text: string,
+  continues: boolean,
+): { quotes: { start: number; end: number }[]; open: boolean } {
   const quotes: { start: number; end: number }[] = [];
   const add = (from: number, to: number) => {
     const stretch = text.slice(from, to);
@@ -537,14 +543,14 @@ function quotesIn(text: string): { start: number; end: number }[] {
   for (let i = 0; i < text.length; i++) {
     if (text[i] !== '״') continue;
     if (OPENS.test(text[i + 1] ?? '')) from = i + 1;
-    else if (from !== null || first) {
+    else if (from !== null || (first && continues)) {
       add(from ?? 0, i);
       from = null;
     }
     first = false;
   }
   if (from !== null) add(from, text.length);
-  return quotes;
+  return { quotes, open: first ? continues : from !== null };
 }
 
 /** The words of `text` that have letters, each with the quote it is in. */
@@ -665,6 +671,7 @@ export function citationsByPlace(
   const missed: string[] = [];
   const segments: { ai: number; si: number; placed: Placed[] }[] = [];
   let previous: Placed[] = [];
+  let inQuote = false;
   text.forEach((amud, ai) =>
     amud.forEach((segment, si) => {
       const names = naming[ai]?.[si] ?? '';
@@ -679,7 +686,8 @@ export function citationsByPlace(
       // A reference that ends a segment, or for a word, may name a verse the next one opens on.
       const ending = (p: Placed) => p.placing === 'reference' && p.cited.after.length < RUN;
       const carried = previous.filter(ending).map((p) => ({ ...p.cited, carried: true }));
-      const placed = place(segment, [...carried, ...cited]);
+      const placed = place(segment, [...carried, ...cited], inQuote);
+      inQuote = quotesIn(segment, inQuote).open;
       // `previous` is the list `segments` holds for the segment before, so taking the reference out
       // of it takes it out of what is shipped; the counting waits until every segment is placed.
       for (const { cited: moved } of placed.filter((p) => p.placing === 'next')) {

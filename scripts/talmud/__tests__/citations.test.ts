@@ -341,6 +341,19 @@ describe('citationsByPlace', () => {
     expect(placings).toEqual({ quote: 1, reference: 3 });
   });
 
+  it('runs a quote on from the segment start only after a segment that ended inside one', () => {
+    const naming = [['', '(שמות כ, יד) וסמך ידו']];
+    const linked = (before: string) => {
+      const text = [[before, 'אמר רב וְסָמַךְ יָדוֹ עַל רֹאשׁ״ ועוד']];
+      const { citations } = citationsByPlace(text, naming, findCitations, quoteFinder(TANAKH), {});
+      const [{ start, end }] = citations[0][1];
+      return text[0][1].slice(start, end);
+    };
+    expect(linked('אמר: ״כתיב')).toBe('אמר רב וְסָמַךְ יָדוֹ עַל רֹאשׁ');
+    expect(linked('אמר: ״כתיב״.')).toBe('וְסָמַךְ יָדוֹ עַל רֹאשׁ');
+    expect(linked('אמר להם.')).toBe('וְסָמַךְ יָדוֹ עַל רֹאשׁ');
+  });
+
   it('links a reference that ends a segment on the quote that opens the next', () => {
     const naming = [['כדכתיב (שמות כ, יג)', 'ועוד']];
     const text = [['כדכתיב', '״וְהָיָה לְךָ לְאוֹת״ ועוד']];

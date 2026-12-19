@@ -1,0 +1,284 @@
+[
+  {
+    "segment": "Ketubot 8b:10",
+    "verse": "Genesis 18:19",
+    "words": "כי ידעתיו למען אשר יצוה את בניו וגו׳"
+  },
+  {
+    "segment": "Bava Batra 73a:10",
+    "verse": "Jeremiah 5:22",
+    "words": "האותי לא תיראו נאם ה׳ אם מפני לא תחילו אשר שמתי חול גבול לים חק עולם ולא יעברנהו"
+  },
+  {
+    "segment": "Shabbat 137b:8",
+    "verse": "Jeremiah 33:25",
+    "words": "אם לא בריתי יומם ולילה חוקות שמים וארץ לא שמתי"
+  },
+  {
+    "segment": "Makkot 10a:17",
+    "verse": "Psalms 106:2",
+    "words": "מי ימלל גבורות ה׳ ישמיע כל תהלתו"
+  },
+  { "segment": "Kiddushin 6a:4", "verse": "Deuteronomy 24:1", "words": "כי יקח איש אשה" },
+  { "segment": "Keritot 19b:13", "verse": "Leviticus 4:23", "words": "אשר חטא בה" },
+  {
+    "segment": "Nedarim 65a:1",
+    "verse": "Exodus 4:19",
+    "words": "ויאמר ה׳ אל משה במדין לך שב מצרים כי מתו כל האנשים"
+  },
+  { "segment": "Nedarim 65a:1", "verse": "Exodus 2:21", "words": "ויואל משה" },
+  {
+    "segment": "Niddah 31a:23",
+    "verse": "Leviticus 13:29",
+    "meant": "Leviticus 12:2",
+    "words": "אשה כי תזריע וילדה זכר"
+  },
+  {
+    "segment": "Sanhedrin 51b:10",
+    "verse": "Leviticus 21:18",
+    "meant": "Leviticus 20:10",
+    "words": "איש אשר ינאף את אשת רעהו מות יומת הנאף והנאפת"
+  },
+  {
+    "segment": "Chullin 70b:9",
+    "verse": "Leviticus 5:1",
+    "meant": "Leviticus 5:2",
+    "words": "נפש כי תגע בכל טמא או בנבלת חיה טמאה או בנבלת בהמה טמאה או בנבלת שרץ טמא"
+  },
+  {
+    "segment": "Horayot 10b:11",
+    "verse": "Genesis 34:4",
+    "meant": "Judges 14:3",
+    "words": "ויאמר שמשון וגו׳ אותה קח לי כי היא ישרה בעיני"
+  },
+  {
+    "segment": "Bava Batra 120b:9",
+    "verse": "Leviticus 16:1",
+    "meant": "Leviticus 23:44",
+    "words": "וידבר משה את מעדי ה׳ אל בני ישראל"
+  },
+  {
+    "segment": "Arakhin 21a:1",
+    "verse": "Leviticus 27:2",
+    "meant": "Leviticus 27:14",
+    "words": "איש כי יקדיש ביתו קדש"
+  },
+  { "segment": "Nazir 66a:10", "verse": "I Samuel 1:11", "words": "ומורה לא יעלה על ראשו" },
+  { "segment": "Nazir 66a:10", "verse": "Judges 13:5", "words": "ומורה", "occurrence": 2 },
+  { "segment": "Shevuot 18b:9", "verse": "Leviticus 11:47", "words": "להבדיל בין הטמא ובין הטהר" },
+  { "segment": "Shevuot 18b:9", "verse": "Leviticus 10:10", "words": "להבדיל ולהורות" },
+  { "segment": "Zevachim 58b:16", "verse": "Exodus 40:7", "words": "ונתת את הכיור בין אהל מועד" },
+  { "segment": "Zevachim 58b:16", "verse": "Exodus 40:6", "words": "ואת" },
+  {
+    "segment": "Sanhedrin 100b:10",
+    "verse": "Jeremiah 5:27",
+    "words": "ככלוב מלא עוף כן בתיהם מלאים מרמה"
+  },
+  { "segment": "Sanhedrin 100b:10", "verse": "Proverbs 27:1", "words": "כי לא תדע מה ילד יום" },
+  { "segment": "Chagigah 17b:9", "verse": "Leviticus 23:21", "words": "וקראתם" },
+  { "segment": "Chagigah 17b:9", "verse": "Leviticus 23:22", "words": "ובקצרכם" },
+  {
+    "segment": "Bekhorot 53b:7",
+    "verse": "Leviticus 27:7",
+    "meant": "Leviticus 5:21",
+    "words": "ומעלה מעל בה׳"
+  },
+  {
+    "segment": "Keritot 27b:1",
+    "verse": "Leviticus 4:23",
+    "meant": "Leviticus 4:28",
+    "words": "קרבנו על חטאתו"
+  },
+  {
+    "segment": "Nazir 28a:2",
+    "verse": "Leviticus 4:23",
+    "meant": "Leviticus 4:28",
+    "words": "קרבנו על חטאתו"
+  },
+  {
+    "segment": "Pesachim 37a:18",
+    "verse": "Leviticus 7:12",
+    "meant": "Leviticus 7:14",
+    "words": "והקריב ממנו"
+  },
+
+  {
+    "segment": "Bava Metzia 5b:19",
+    "verse": "Exodus 20:13",
+    "meant": "Exodus 20:14",
+    "words": "לא תחמד"
+  },
+  {
+    "segment": "Bava Metzia 61b:2",
+    "verse": "Exodus 20:12",
+    "meant": "Exodus 20:13",
+    "words": "לא תגנב",
+    "occurrence": 1
+  },
+  { "segment": "Berakhot 20b:10", "verse": "Exodus 20:7", "meant": "Exodus 20:8", "words": "זכור" },
+  {
+    "segment": "Berakhot 20b:10",
+    "verse": "Deuteronomy 5:11",
+    "meant": "Deuteronomy 5:12",
+    "words": "ושמור"
+  },
+  {
+    "segment": "Berakhot 33a:35",
+    "verse": "Exodus 20:6",
+    "meant": "Exodus 20:7",
+    "words": "לא תשא"
+  },
+  {
+    "segment": "Makkot 2b:7",
+    "verse": "Exodus 20:12",
+    "meant": "Exodus 20:13",
+    "words": "לא תענה"
+  },
+  {
+    "segment": "Pesachim 47b:10",
+    "verse": "Exodus 20:9",
+    "meant": "Exodus 20:10",
+    "words": "לא תעשה כל מלאכה"
+  },
+  {
+    "segment": "Rosh Hashanah 24b:6",
+    "verse": "Exodus 20:3",
+    "meant": "Exodus 20:4",
+    "words": "אשר בשמים"
+  },
+  {
+    "segment": "Rosh Hashanah 24b:7",
+    "verse": "Exodus 20:3",
+    "meant": "Exodus 20:4",
+    "words": "אשר בארץ"
+  },
+  {
+    "segment": "Sanhedrin 10a:10",
+    "verse": "Exodus 20:12",
+    "meant": "Exodus 20:13",
+    "words": "לא תענה"
+  },
+  {
+    "segment": "Sanhedrin 61b:20",
+    "verse": "Exodus 20:4",
+    "meant": "Exodus 20:5",
+    "words": "ולא תעבדם"
+  },
+  {
+    "segment": "Sanhedrin 86a:15",
+    "verse": "Exodus 20:12",
+    "meant": "Exodus 20:13",
+    "words": "לא תגנב"
+  },
+  {
+    "segment": "Sanhedrin 86a:16",
+    "verse": "Exodus 20:12",
+    "meant": "Exodus 20:13",
+    "words": "לא תגנב"
+  },
+  { "segment": "Shabbat 33b:8", "verse": "Exodus 20:7", "meant": "Exodus 20:8", "words": "זכור" },
+  {
+    "segment": "Shabbat 33b:8",
+    "verse": "Deuteronomy 5:11",
+    "meant": "Deuteronomy 5:12",
+    "words": "שמור"
+  },
+  {
+    "segment": "Shabbat 120b:11",
+    "verse": "Exodus 20:3",
+    "meant": "Exodus 20:10",
+    "words": "לא תעשה כל מלאכה"
+  },
+  {
+    "segment": "Shevuot 20b:9",
+    "verse": "Deuteronomy 5:11",
+    "meant": "Deuteronomy 5:12",
+    "words": "שמור"
+  },
+  {
+    "segment": "Yoma 86a:1",
+    "verse": "Exodus 20:6",
+    "meant": "Exodus 20:7",
+    "words": "לא תשא",
+    "occurrence": 1
+  },
+
+  {
+    "segment": "Berakhot 7b:1",
+    "verse": "Genesis 15:2",
+    "meant": "Genesis 15:8",
+    "words": "ויאמר אדני אלהים במה אדע כי אירשנה"
+  },
+  {
+    "segment": "Megillah 31b:4",
+    "verse": "Genesis 15:2",
+    "meant": "Genesis 15:8",
+    "words": "ויאמר ה׳ אלהים במה אדע כי אירשנה"
+  },
+  {
+    "segment": "Taanit 27b:3",
+    "verse": "Genesis 15:2",
+    "meant": "Genesis 15:8",
+    "words": "ויאמר ה׳ אלהים במה אדע כי אירשנה"
+  },
+  {
+    "segment": "Shabbat 28a:2",
+    "verse": "Exodus 26:4",
+    "meant": "Exodus 26:15",
+    "words": "ועשית קרשים למשכן"
+  },
+  {
+    "segment": "Menachot 96a:6",
+    "verse": "Exodus 25:12",
+    "meant": "Exodus 25:30",
+    "words": "ונתת על השלחן לחם פנים לפני תמיד"
+  },
+  {
+    "segment": "Menachot 9b:3",
+    "verse": "Leviticus 6:3",
+    "meant": "Leviticus 2:9",
+    "words": "והרים הכהן מן המנחה את אזכרתה והקטיר המזבחה"
+  },
+  {
+    "segment": "Nedarim 35b:5",
+    "verse": "Leviticus 13:12",
+    "meant": "Leviticus 12:7",
+    "words": "זאת תורת הילדת"
+  },
+  {
+    "segment": "Sanhedrin 64a:2",
+    "verse": "Leviticus 26:4",
+    "meant": "Leviticus 26:30",
+    "words": "ונתתי את פגריכם על פגרי גלוליכם"
+  },
+  {
+    "segment": "Menachot 6a:16",
+    "verse": "Leviticus 27:28",
+    "meant": "Leviticus 27:32",
+    "words": "כל אשר יעבור תחת השבט"
+  },
+  {
+    "segment": "Menachot 77b:21",
+    "verse": "Numbers 15:20",
+    "meant": "Numbers 18:26",
+    "words": "ממנו תרומת ה׳"
+  },
+  {
+    "segment": "Sotah 13b:9",
+    "verse": "Genesis 44:24",
+    "meant": "Genesis 44:31",
+    "words": "עבדך אבינו"
+  },
+  {
+    "segment": "Sanhedrin 109a:15",
+    "verse": "Job 24:10",
+    "meant": "Job 24:7",
+    "words": "ערום ילינו מבלי לבוש ואין כסות בקרה"
+  },
+  {
+    "segment": "Taanit 24b:9",
+    "verse": "Psalms 47:2",
+    "meant": "Psalms 44:2",
+    "words": "אלהים באזנינו שמענו אבותינו ספרו לנו פעל פעלת בימיהם בימי קדם"
+  }
+]
