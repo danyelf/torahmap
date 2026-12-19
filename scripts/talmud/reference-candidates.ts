@@ -7,7 +7,7 @@
  * Usage: npx tsx scripts/talmud/reference-candidates.ts
  */
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { textWords } from '@torahmap/kit/text/words.ts';
 import {
@@ -16,22 +16,20 @@ import {
   getVerseText,
   type VerseTexts,
 } from '@torahmap/tanakh/verseTexts.ts';
+import { verseId } from '@torahmap/link/tanakh';
+import {
+  STRUCTURE_FILE as TALMUD_STRUCTURE_FILE,
+  textsFile,
+  type TalmudStructure,
+  type TalmudTractateText,
+} from '@torahmap/talmud/data.ts';
 import { compared, type TanakhBook } from './citations.ts';
-
-interface Citation {
-  start?: number;
-  verse: string;
-  reference?: string;
-}
-interface Tractate {
-  name: string;
-  amudim: string[][];
-  citations: Record<string, Record<string, Citation[]>>;
-}
+import { segmentName } from './corrections.ts';
 
 const DATA_DIR = 'public/data';
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
+const { tractates } = read<TalmudStructure>(join(DATA_DIR, TALMUD_STRUCTURE_FILE));
 const { books } = read<{ books: TanakhBook[] }>(join(DATA_DIR, STRUCTURE_FILE));
 const texts = read<VerseTexts>(join(DATA_DIR, TEXTS_FILE));
 
@@ -46,7 +44,7 @@ for (const book of books) {
   book.chapters.forEach((count, ci) => {
     for (let v = 1; v <= count; v++) {
       const he = getVerseText(texts, book.name, ci + 1, v)?.he ?? '';
-      verses.push({ verse: `${book.name}.${ci + 1}.${v}`, words: wordsOf(he) });
+      verses.push({ verse: verseId(book.name, ci + 1, v), words: wordsOf(he) });
     }
   });
   versesOf.set(book.name.replaceAll(' ', '.'), verses);
@@ -55,11 +53,9 @@ for (const book of books) {
 const holds = (verse: readonly string[], quoted: readonly string[]) =>
   verse.some((_, i) => quoted.every((w, j) => verse[i + j] === w));
 
-const dir = join(DATA_DIR, 'talmud/texts');
-for (const file of readdirSync(dir).sort()) {
-  const t = read<Tractate>(join(dir, file));
+for (const tractate of tractates) {
+  const t = read<TalmudTractateText>(join(DATA_DIR, textsFile(tractate.name)));
   for (const [amud, segments] of Object.entries(t.citations)) {
-    const daf = `${Math.floor(Number(amud) / 2) + 2}${Number(amud) % 2 ? 'b' : 'a'}`;
     for (const [segment, citations] of Object.entries(segments)) {
       const text = t.amudim[Number(amud)][Number(segment)];
       const quotes = [...text.matchAll(/״([^״]+)״/g)];
@@ -77,7 +73,7 @@ for (const file of readdirSync(dir).sort()) {
         const meant = verses.filter((v) => holds(v.words, quoted)).map((v) => v.verse);
         if (!meant.length || meant.length > 3) continue;
         console.log(
-          `${t.name} ${daf}:${Number(segment) + 1}\t${c.verse}\t${meant.join(' ')}\t${nearest[1]}`,
+          `${segmentName(tractate, Number(amud), Number(segment))}\t${c.verse}\t${meant.join(' ')}\t${nearest[1]}`,
         );
       }
     }

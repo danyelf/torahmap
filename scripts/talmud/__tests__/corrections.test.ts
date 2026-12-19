@@ -7,7 +7,14 @@ import {
   type TalmudStructure,
   type TalmudTractateText,
 } from '@torahmap/talmud/data.ts';
-import { CORRECTIONS_FILE, corrected, place, wordsAt, type Correction } from '../corrections.ts';
+import {
+  CORRECTIONS_FILE,
+  corrected,
+  place,
+  verseOf,
+  wordsAt,
+  type Correction,
+} from '../corrections.ts';
 
 const shown = (text: string, words: string) =>
   wordsAt(text, words).map(({ start, end }) => text.slice(start, end));
@@ -113,7 +120,7 @@ describe('the shipped corrections', () => {
       const t = read<TalmudTractateText>(`public/data/${textsFile(p.tractate)}`);
       const text = t.amudim[ai][p.segment];
       const at = wordsAt(text, e.words)[(e.occurrence ?? 1) - 1];
-      const verse = (e.meant ?? e.verse).replace(/ (\d+):(\d+)$/, '.$1.$2').replaceAll(' ', '.');
+      const verse = verseOf(e.meant ?? e.verse);
       expect(t.citations[ai][p.segment], e.segment).toContainEqual({ ...at, verse });
     }
   });

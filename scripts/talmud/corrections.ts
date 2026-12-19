@@ -1,9 +1,15 @@
 // Hand-written corrections to the Tanakh links the bundle places: the words a link sits on, and the
-// verse where Wikisource names the wrong one. Each is a reader's judgement no rule makes.
+// verse where Wikisource names the wrong one.
 
 import { verseId } from '@torahmap/link/tanakh';
-import type { Citation, TalmudAmud, TalmudTractateText } from '@torahmap/talmud/data.ts';
+import type {
+  Citation,
+  TalmudAmud,
+  TalmudTractate,
+  TalmudTractateText,
+} from '@torahmap/talmud/data.ts';
 import { amudIndex } from '@torahmap/talmud/data.ts';
+import { amudName } from '@torahmap/talmud/layout.ts';
 
 export const CORRECTIONS_FILE = 'scripts/talmud/citation-corrections.json';
 
@@ -37,8 +43,13 @@ export function place(name: string): {
   };
 }
 
+/** The name `place` reads, of a tractate's `segment` of its amud at `ai`. */
+export function segmentName(tractate: TalmudTractate, ai: number, segment: number): string {
+  return `${tractate.name} ${amudName(tractate.amudim[ai])}:${segment + 1}`;
+}
+
 /** A verse as readers write it, as a verse id: "I Kings 7:40" is "I.Kings.7.40". */
-function verseOf(ref: string): string {
+export function verseOf(ref: string): string {
   const match = /^(.+) (\d+):(\d+)$/.exec(ref);
   if (!match) throw new Error(`Not a verse: ${ref}`);
   return verseId(match[1], Number(match[2]), Number(match[3]));

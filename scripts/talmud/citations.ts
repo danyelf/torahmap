@@ -523,9 +523,9 @@ function referencePlace(
 const OPENS = /[א-ת֑-ׇ([]/;
 
 /**
- * The stretches of `text` inside ״…״, trimmed, and whether `text` ends inside a quote. A quote runs
- * on from the segment before only when that one ended inside a quote, as `continues` says; a closing
- * mark with no opening one is otherwise a stray. A quote can also run into the next segment.
+ * The stretches of `text` inside ״…״, trimmed, and whether `text` ends inside a quote. A closing
+ * mark with no opening one runs a quote on from the segment before only when `continues`; otherwise
+ * it is a stray.
  */
 function quotesIn(
   text: string,

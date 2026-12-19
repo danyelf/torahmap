@@ -7,12 +7,18 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
-import type { Citation, TalmudTractateText } from '@torahmap/talmud/data.ts';
+import { readFileSync } from 'node:fs';
+import {
+  STRUCTURE_FILE,
+  textsFile,
+  type Citation,
+  type TalmudStructure,
+  type TalmudTractateText,
+} from '@torahmap/talmud/data.ts';
+import { segmentName } from './corrections.ts';
 
 type Tractate = Pick<TalmudTractateText, 'amudim' | 'citations'>;
 
-const dir = 'public/data/talmud/texts';
 const rev = process.argv[2] ?? 'HEAD';
 
 const show = (c: Citation, text: string) =>
@@ -20,20 +26,22 @@ const show = (c: Citation, text: string) =>
     ? `${c.verse} (reference ${c.reference})`
     : `${c.verse} "${text.slice(c.start, c.end)}"`;
 
-const amudName = (i: number) => `${Math.floor(i / 2) + 2}${i % 2 ? 'b' : 'a'}`;
+const { tractates }: TalmudStructure = JSON.parse(
+  readFileSync(`public/data/${STRUCTURE_FILE}`, 'utf8'),
+);
 
-for (const file of readdirSync(dir).sort()) {
-  const now: Tractate = JSON.parse(readFileSync(`${dir}/${file}`, 'utf8'));
+for (const tractate of tractates) {
+  const file = `public/data/${textsFile(tractate.name)}`;
+  const now: Tractate = JSON.parse(readFileSync(file, 'utf8'));
   const before: Tractate = JSON.parse(
-    execFileSync('git', ['show', `${rev}:${dir}/${file}`], {
+    execFileSync('git', ['show', `${rev}:${file}`], {
       encoding: 'utf8',
       maxBuffer: 1 << 28,
     }),
   );
-  const name = file.replace('.json', '');
   now.amudim.forEach((segs, a) =>
     segs.forEach((seg, s) => {
-      const place = `${name} ${amudName(a)}:${s + 1}`;
+      const place = segmentName(tractate, a, s);
       const old = before.amudim[a]?.[s];
       if (old !== seg) console.log(`TEXT ${place}\n  - ${old}\n  + ${seg}`);
       const was = (before.citations[a]?.[s] ?? []).map((c) => show(c, old ?? ''));
