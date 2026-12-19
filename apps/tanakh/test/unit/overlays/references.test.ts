@@ -876,14 +876,13 @@ describe('References overlay', () => {
       expect(grownFor(null)).toEqual([]);
     });
 
-    it('grows one whole line from the focused verse, on the same curve from either end', () => {
-      const cited = grownFor(genesis1).find((p) => p.to.x === squareCenter(isaiah1).x)!;
-      const [comment] = grownFor(isaiah1);
+    it('grows each line whole from the comment into the verse it cites, whichever end is focused', () => {
+      const [line] = grownFor(isaiah1);
       expect(grownFor(isaiah1)).toHaveLength(1);
-      expect(cited.from).toEqual(comment.to);
-      expect(cited.to).toEqual(comment.from);
-      expect(cited.reach).toBe(1);
-      expect(cited.bow).toBe(-(comment.bow ?? 0));
+      expect(line.from).toEqual(squareCenter(isaiah1));
+      expect(line.to).toEqual(squareCenter(genesis1));
+      expect(line.reach).toBe(1);
+      expect(grownFor(genesis1)).toContainEqual(line);
     });
 
     it('draws a line to a comment in the same chapter', () => {
@@ -907,7 +906,7 @@ describe('References overlay', () => {
       };
       referencesOverlay.setData({ counts: structuredClone(testData) });
       const fades = (from: TanakhLayout, to: TanakhLayout) =>
-        grownFor(from).find((p) => p.to.x === squareCenter(to).x)?.fadesAtStart;
+        grownFor(from).find((p) => [p.from.x, p.to.x].includes(squareCenter(to).x))?.fadesAtStart;
       expect(fades(exodus1, exodus21)).toBe(true);
       expect(fades(exodus1, isaiah1)).toBeFalsy();
       expect(fades(exodus21, exodus1)).toBeFalsy();

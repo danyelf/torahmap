@@ -172,15 +172,15 @@ const pairKey = (from: string, to: string) => `${from} ${to}`;
 const BUSY_LINES = 10;
 
 /**
- * A pointer each way between a cited verse and every verse it is cited on, shown only while grown,
- * and where each sits in the list. Every one reaches the far verse in the color of a cited verse,
- * and bows left going from the comment to the verse it cites, so a pair draws one curve from either
- * end.
+ * The pointers between each cited verse and every verse it is cited on, shown only while grown,
+ * and where each sits in the list by the focused end, then the far one. Every one grows from the
+ * comment into the verse it cites, whichever end is focused, since the commentator pulls the cited
+ * verse into his comment; it bows left as it goes. Grown from a busy comment, it fades toward it.
  */
 const citationPointers = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: ReferencesData, name: Commentator) => {
     const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
-    const shown = { color: COMMENTATOR_COLORS[name].cites, reach: 1 };
+    const shown = { color: COMMENTATOR_COLORS[name].cites, reach: 1, bow: 1 } as const;
     const pairs: [cited: string, comment: string][] = [];
     for (const [cited, citations] of citationsOf(data, name).byCited) {
       for (const verse of new Set(citations.map(({ comment }) => comment.verse))) {
@@ -192,13 +192,18 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
     const pointers: Pointer[] = [];
     const at = new Map<string, number>();
     for (const [cited, comment] of pairs) {
-      const ends = [centers.get(cited), centers.get(comment)];
-      if (!ends[0] || !ends[1]) continue;
+      const from = centers.get(comment);
+      const to = centers.get(cited);
+      if (!from || !to) continue;
       at.set(pairKey(cited, comment), pointers.length);
-      pointers.push({ ...shown, from: ends[0], to: ends[1], bow: -1 });
-      at.set(pairKey(comment, cited), pointers.length);
-      const fadesAtStart = lines.get(comment)! > BUSY_LINES;
-      pointers.push({ ...shown, from: ends[1], to: ends[0], bow: 1, fadesAtStart });
+      if (lines.get(comment)! > BUSY_LINES) {
+        pointers.push({ ...shown, from, to });
+        at.set(pairKey(comment, cited), pointers.length);
+        pointers.push({ ...shown, from, to, fadesAtStart: true });
+      } else {
+        at.set(pairKey(comment, cited), pointers.length);
+        pointers.push({ ...shown, from, to });
+      }
     }
     return { pointers, at };
   }),
