@@ -1,7 +1,12 @@
 // Color computation for spatial items
 
-import { type SpatialItem, type ItemColor, type Picture, sameItem } from '@torahmap/engine';
-import { type Color, brighten } from '@torahmap/utils';
+import {
+  type SpatialItem,
+  type ItemColor,
+  type Picture,
+  brightenBands,
+  sameItem,
+} from '@torahmap/engine';
 import {
   DIMMED_GRAY,
   type Focus,
@@ -11,11 +16,6 @@ import {
 } from '@torahmap/kit/contracts/overlay.ts';
 import type { ColorSource } from './scrollytelling/driver';
 import { SEARCH_NON_MATCH_DIM } from './constants';
-
-function brightenBands(color: ItemColor, factor: number): ItemColor {
-  const one = (c: Color): Color => brighten(c, factor);
-  return Array.isArray(color[0]) ? (color as Color[]).map(one) : one(color as Color);
-}
 
 /**
  * The map's colors from its two layers, search over overlay. `search` is null

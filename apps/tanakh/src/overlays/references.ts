@@ -1,8 +1,13 @@
-import { type GrownPointer, MAP_BACKGROUND, type Pointer, squareCenter } from '@torahmap/engine';
+import {
+  type GrownPointer,
+  MAP_BACKGROUND,
+  type Pointer,
+  brightenBands,
+  squareCenter,
+} from '@torahmap/engine';
 import {
   type Color,
   type ColorStop,
-  brighten,
   colorToCss,
   hex,
   interpolateGradient,
@@ -18,7 +23,7 @@ import {
   type UrlParamValues,
 } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
-import { type Row, citationsOf, rowsOf } from './references/citations.ts';
+import { type Row, citationsOf, hasLines, rowsOf } from './references/citations.ts';
 import type { ReferencesData, VerseReferences } from './references/data.ts';
 import './references.css';
 import { axisStrip, legendCaption, renderAxis, renderAxisWithZero } from './legend.ts';
@@ -136,10 +141,9 @@ function citedOn(rows: Row[]): string {
 
 /** The comments citing a verse, and the verses a comment on it cites, of the hovered else the pinned one. */
 function focusedCitations(data: ReferencesData, name: Commentator, focus: Focus<TanakhIdentity>) {
-  const { byCited, byComment } = citationsOf(data, name);
-  const verse = [focus.hovered, focus.pinned].find(
-    (v) => v && (byCited.has(v.id) || byComment.has(v.id)),
-  );
+  const citations = citationsOf(data, name);
+  const { byCited, byComment } = citations;
+  const verse = [focus.hovered, focus.pinned].find((v) => v && hasLines(citations, v.id));
   if (!verse) return null;
   return {
     verse,
@@ -156,9 +160,8 @@ function citationsDiffer(
   data: ReferencesData,
 ): boolean {
   if (!isCommentator(category)) return false;
-  const { byCited, byComment } = citationsOf(data, category);
-  const linked = (v: TanakhLayout | null) =>
-    v && (byCited.has(v.id) || byComment.has(v.id)) ? v.id : null;
+  const citations = citationsOf(data, category);
+  const linked = (v: TanakhLayout | null) => (v && hasLines(citations, v.id) ? v.id : null);
   return linked(before) !== linked(after);
 }
 
@@ -338,19 +341,18 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
   ],
   data: { counts: 'overlays/commentary/counts.json' },
 
-  // While a verse's commentator lines are grown, every verse but it and the lines' far ends dims.
   pictureFor({ items, settings, data, focus }) {
     const name = settings.category;
     const found = isCommentator(name) && focusedCitations(data, name, focus);
     const lit =
       found &&
       new Set([found.verse.id, ...[...found.sources, ...found.cited].map(({ verse }) => verse)]);
-    const dim = (color: Color) => brighten(color, UNFOCUSED_BRIGHTNESS);
     return {
       colors: items.map((item) => {
         const color = referencesColorAt(data, item, name);
-        if (!lit || !color || lit.has(item.id)) return color;
-        return Array.isArray(color[0]) ? (color as Color[]).map(dim) : dim(color as Color);
+        return !lit || !color || lit.has(item.id)
+          ? color
+          : brightenBands(color, UNFOCUSED_BRIGHTNESS);
       }),
     };
   },

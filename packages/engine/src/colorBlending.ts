@@ -1,5 +1,6 @@
-import type { Color } from '@torahmap/utils';
+import { type Color, brighten } from '@torahmap/utils';
 import type { Picture } from './geometry.ts';
+import type { ItemColor } from './types.ts';
 import { lerpColor } from './interpolation.ts';
 
 /** What the map shows: one picture, `t` of the way to fading into another. */
@@ -7,6 +8,12 @@ export interface ColorLayer<C = Color | Color[]> {
   from: Picture<C>;
   to?: Picture<C>;
   t: number;
+}
+
+/** Each band of the color brightened by `factor`. */
+export function brightenBands(color: ItemColor, factor: number): ItemColor {
+  const one = (c: Color): Color => brighten(c, factor);
+  return Array.isArray(color[0]) ? (color as Color[]).map(one) : one(color as Color);
 }
 
 export function still<C>(picture: Picture<C>): ColorLayer<C> {
