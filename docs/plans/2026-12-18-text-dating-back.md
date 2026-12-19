@@ -1,6 +1,6 @@
 # Text Dating back on the Tanakh map
 
-Status: approved and built (issue #764): approach A, placed last on the menu, after Echoes. After review, each era has one colour: an orange ramp before the exile and a blue one from it on, light to dark in time. The legend names its source.
+Status: approved and built (issue #764): approach A, placed last on the menu, after Echoes. After review, each era has one colour: an orange ramp before the exile and a blue one from it on, dark to light in time. The legend names its source.
 
 ## The problem
 

@@ -26,17 +26,17 @@ interface EraInfo {
 }
 
 /**
- * Two ramps from ColorBrewer, light to dark in time: oranges before the exile, blues from it on.
- * The hue break marks the exile; within each ramp, darker is later. The darkest steps stop short of
+ * Two ramps from ColorBrewer, dark to light in time: oranges before the exile, blues from it on.
+ * The hue break marks the exile; within each ramp, lighter is later. The darkest steps stop short of
  * ColorBrewer's own, which vanish against the map's black.
  */
 const ERAS: EraInfo[] = [
-  { name: 'Pre-Monarchic', dateRange: [1400, 1000], color: hex('#fdae6b') },
+  { name: 'Pre-Monarchic', dateRange: [1400, 1000], color: hex('#d94801') },
   { name: 'Early Monarchic', dateRange: [1000, 722], color: hex('#fd8d3c') },
-  { name: 'Late Monarchic', dateRange: [722, 586], color: hex('#d94801') },
-  { name: 'Exilic', dateRange: [586, 538], color: hex('#9ecae1') },
+  { name: 'Late Monarchic', dateRange: [722, 586], color: hex('#fdae6b') },
+  { name: 'Exilic', dateRange: [586, 538], color: hex('#2171b5') },
   { name: 'Persian Period', dateRange: [538, 331], color: hex('#6baed6') },
-  { name: 'Hellenistic', dateRange: [331, 164], color: hex('#2171b5') },
+  { name: 'Hellenistic', dateRange: [331, 164], color: hex('#9ecae1') },
 ];
 
 function getEra(dateBCE: number): EraInfo | null {
