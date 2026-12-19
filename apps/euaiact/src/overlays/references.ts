@@ -6,7 +6,8 @@ import type { UrlParamSpec } from '@torahmap/link';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import type { Focus, Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { optional } from '@torahmap/kit/data/files.ts';
-import { needsDrawing, placeList } from '@torahmap/kit/panel/placeList.ts';
+import { needsDrawing } from '@torahmap/kit/panel/needsDrawing.ts';
+import { placeList } from '@torahmap/kit/panel/placeList.ts';
 import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { hex, memoByValue, type Color } from '@torahmap/utils';
 import { REFS_FILE, TEXTS_FILE, type ActRef, type ActTexts } from '../data.ts';
@@ -39,6 +40,9 @@ const inside = (unit: string, target: string): boolean =>
 const targetOf = (item: ActItem | null): string | null =>
   item && layerOf(item.id) !== 'recital' ? ownerOf(item.id) : null;
 
+const targetChanged = (before: ActItem | null, after: ActItem | null): boolean =>
+  targetOf(before) !== targetOf(after);
+
 const focusedOn = ({ pinned, hovered }: Focus<ActItem>, { article }: ReferenceSettings): string =>
   targetOf(pinned) ?? targetOf(hovered) ?? article;
 
@@ -55,8 +59,8 @@ export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceDat
   pictureFor: ({ items, settings, data, focus }) => ({
     colors: colorsOf(items, focusedOn(focus, settings), data),
   }),
-  hoverChangesPicture: (before, after) => targetOf(before) !== targetOf(after),
-  pinChangesPicture: (before, after) => targetOf(before) !== targetOf(after),
+  hoverChangesPicture: targetChanged,
+  pinChangesPicture: targetChanged,
   settingsOnPin: (item, settings) => ({ article: targetOf(item) ?? settings.article }),
 
   pointersFor: ({ items, data }) => referencePointers(items)(data).pointers,

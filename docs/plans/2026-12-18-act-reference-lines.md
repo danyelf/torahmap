@@ -28,11 +28,13 @@ unit that cites it.
   annex ("6", "Annex III"): 90 of the 603 units named are whole ones. A whole one's line ends at
   its first square, where its number is written.
 - **Color: the far end's.** Green to what it cites, magenta to what cites it, the legend's colors.
-- **Direction.** A line into the focused article ends in an arrowhead at the square it cites, as
-  does an arc inside it. A line out of it starts wide at the square that cites.
-- **A busy article's incoming lines fade toward it,** past 10 lines (Article 6 has 28), so their
-  arrowheads are what shows there. Outgoing lines never fade, so you can see which square they
-  leave from.
+- **Direction.** A line into the focused article ends in an arrowhead pointing at the square it
+  cites, as does an arc inside it. A line out of it starts wide at the square that cites.
+- **Near the article, lines keep clear of it,** so they do not crowd there: a line into it stops
+  about 100 screen pixels short, in its arrowhead, and a line out of it fades in over its first
+  100 pixels. A line shorter than 200 pixels does so over half its length. The arcs inside the
+  article do neither. This is the rule for directed lines; undirected ones, like Echoes', may
+  differ.
 - **Bowed** as in #728: to the left going from the citing square to the cited one, so a pair
   draws the same curve whichever end is focused.
 - **No line at rest.** Lines show only while grown, as the commentator lines do (a pointer with
@@ -74,10 +76,10 @@ Article 6 on a phone:
 ## Answered
 
 1. A whole article's or annex's line ends at its first square.
-2. Only incoming lines fade toward a busy article; outgoing lines keep their tails.
+2. Directed lines end about 100 pixels from the square they point at, whatever their length;
+   outgoing lines fade in over their first 100 pixels.
 3. Lines inside the article are drawn row to row, as arcs on its left.
-4. Incoming lines carry arrowheads. On a line that fades, the arrowhead sits where the line is
-   half faded, not at its faded end.
+4. Incoming lines carry arrowheads, where they stop.
 5. The panel lists what cites the focused article, as Echoes lists a verse's parallels; a row
    goes to its square.
 6. The pinned article wins over the one under the pointer, as in Echoes, so the arrow keys move

@@ -10,11 +10,11 @@ import { compileProgram } from './webgl.ts';
 
 /**
  * A tapered line from one map point toward another, `length` map units long at rest; with no
- * `length`, it shows only while grown. Grown, it reaches `reach` of the way, halfway if unsaid. Going from its start to its
- * end, it bows to the left by `bow` times a slight bow, to the right when `bow` is negative, and
- * runs straight when unsaid. With `fadesAtStart`, a grown one fades out toward its start. Near its
- * start, within a fixed distance on screen, it `'fades'` in or `'stops'`, drawing nothing there.
- * With `arrowAtStart`, it ends in an arrowhead pointing into its start, where it stops.
+ * `length`, it shows only while grown. Grown, it reaches `reach` of the way, halfway if unsaid.
+ * Going from its start to its end, it bows to the left by `bow` times a slight bow, to the right
+ * when `bow` is negative, and runs straight when unsaid. With `fadesAtStart`, a grown one fades out
+ * over most of its length toward its start; with `nearStart`, it fades in or stops a fixed distance
+ * on screen from its start. With `arrowAtStart`, it ends in an arrowhead pointing into its start.
  */
 export interface Pointer {
   from: { x: number; y: number };
@@ -61,7 +61,8 @@ const FADE_MS = 150;
 const REST_OPACITY = 0.5;
 const REST_OPACITY_MIN = 0.08;
 
-const FLOATS_PER_POINTER = 13; // from, to, length, color, reach, bow, fadesAtStart, arrowAtStart, nearStart
+// from, to, length, color, reach, bow, fadesAtStart, arrowAtStart, nearStart
+const FLOATS_PER_POINTER = 13;
 const NEAR_START_CODES = { fades: 1, stops: 2 } as const;
 const FLOATS_PER_STATE = 4; // grown and opacity, then the same for the copy fading out
 
