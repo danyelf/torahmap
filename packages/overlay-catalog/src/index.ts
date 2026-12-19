@@ -102,6 +102,22 @@ export const TEXT_DATING = {
 
 /** Every overlay the menu offers, in the order it offers them. */
 export const OVERLAYS = [REFERENCES, TROP, HAFTARAH, VERSE_LENGTH, ECHOES, TEXT_DATING] as const;
+/** How the colors of the Liturgy overlay change within each part of the service. */
+export const LITURGY_SHADES = ['hue', 'light', 'both'] as const;
+
+const LITURGY_PARAMS = [
+  { key: 'shade', kind: 'token', allowed: LITURGY_SHADES, default: 'both' },
+] as const satisfies readonly UrlParamSpec[];
+
+export const LITURGY = {
+  id: 'liturgy',
+  name: 'Liturgy',
+  description: 'The verses the Shabbat morning service quotes, colored by where in the service.',
+  urlParams: LITURGY_PARAMS,
+} as const satisfies OverlayEntry;
+
+/** Every overlay the menu offers, in the order it offers them. */
+export const OVERLAYS = [REFERENCES, TROP, HAFTARAH, VERSE_LENGTH, ECHOES, TEXT_DATING, LITURGY] as const;
 
 export type OverlayId = (typeof OVERLAYS)[number]['id'];
 

@@ -401,6 +401,37 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    name: 'explore-liturgy',
+    link: 'overlay=liturgy&zoom=0.3&x=1900&y=900',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select'],
+  },
+  {
+    // Psalms, where Pesukei Dezimra quotes whole psalms.
+    name: 'explore-liturgy-psalms',
+    link: 'overlay=liturgy&zoom=1.1&x=3150&y=1480',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select'],
+  },
+  {
+    name: 'explore-liturgy-psalms-hue',
+    link: 'overlay=liturgy&shade=hue&zoom=1.1&x=3150&y=1480',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select'],
+  },
+  {
+    name: 'explore-liturgy-psalms-light',
+    link: 'overlay=liturgy&shade=light&zoom=1.1&x=3150&y=1480',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select'],
+  },
+  {
+    // The second line of Ma Tovu: pointers in from Numbers 24:5 and on to Psalm 26:8.
+    name: 'explore-liturgy-pinned',
+    link: 'overlay=liturgy&zoom=0.3&x=1900&y=900&verse=Psalms.5.8',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     // Kings: most echoes lie in the same book or the same section.
     name: 'explore-echoes-kings-pinned',
     link: 'overlay=echoes&zoom=0.6&verse=I.Kings.16.27',

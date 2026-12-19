@@ -311,15 +311,16 @@ function referencesColorAt(
   return scaleFor(data, category).scale.colorOf(count);
 }
 
+/** Sefaria's links export, which References counts and Liturgy follows. */
+export const SEFARIA_LINKS_CREDIT = {
+  source: 'Sefaria link exports',
+  url: 'https://github.com/Sefaria/Sefaria-Export',
+  collected: collectedMonth(collected['sefaria-links']),
+};
+
 export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, ReferencesData> = {
   ...REFERENCES,
-  credits: [
-    {
-      source: 'Sefaria link exports',
-      url: 'https://github.com/Sefaria/Sefaria-Export',
-      collected: collectedMonth(collected['sefaria-links']),
-    },
-  ],
+  credits: [SEFARIA_LINKS_CREDIT],
   data: { counts: 'overlays/commentary/counts.json' },
 
   pictureFor({ items, settings, data }) {

@@ -7,6 +7,7 @@ import { HAFTARAH_FILES, type HaftarahMappings } from '../../src/overlays/haftar
 import { referencesOverlay } from '../../src/overlays/references.ts';
 import { echoesOverlay } from '../../src/overlays/echoes.ts';
 import { textDatingOverlay } from '../../src/overlays/text-dating.ts';
+import { LITURGY_FILE } from '../../src/overlays/liturgy/data.ts';
 import type { Loaded } from '@torahmap/kit/data/files.ts';
 import { STRUCTURE_FILE, TEXTS_FILE } from '../../src/verseTexts.ts';
 import { DICTIONARY_FILES, type DictionaryFiles } from '../../src/search/data.ts';
@@ -254,6 +255,7 @@ export const SAMPLE_LOADED: Loaded = new Map<string, unknown>([
   [HAFTARAH_FILES.mappings, SAMPLE_HAFTARAH_MAPPINGS],
   [echoesOverlay.data.echoes, {}],
   [textDatingOverlay.data.dates, { notes: [], books: {} }],
+  [LITURGY_FILE, { parts: [], lines: [] }],
   [STRUCTURE_FILE, SAMPLE_STRUCTURE],
   ...(Object.keys(DICTIONARY_FILES) as (keyof DictionaryFiles)[]).map(
     (name) => [DICTIONARY_FILES[name], EMPTY_DICTIONARY_FILES[name]] as const,

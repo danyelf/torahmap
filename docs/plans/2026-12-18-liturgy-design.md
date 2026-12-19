@@ -2,8 +2,8 @@
 
 **Issue:** #762
 **Date:** 2026-12-18
-**Status:** Design, for review. Written without Danyel; each choice marked "my pick" is also a
-question on the board.
+**Status:** Approved, with Danyel's answers below. Prototype built (overlay colors and pointers);
+the story and *heard up to* wait for his look at it.
 
 ## Why
 
@@ -33,7 +33,7 @@ order. Two pictures from the issue:
 
 ## Approaches
 
-1. **A Liturgy overlay, and a story that walks through it (my pick).** The overlay colors every
+1. **A Liturgy overlay, and a story that walks through it.** The overlay colors every
    verse the service quotes and draws a pointer from each quote to the next. The story pins
    quotes in order, so the pointers bounce, and a setting grays out everything after the stop,
    so the lit verses build up. Both pictures from the issue, from existing machinery: overlay
@@ -57,20 +57,22 @@ lines in order, each with its part of the service, its section name, its opening
 and English, and the verses it quotes.
 
 - **Which sections:** Shacharit and Musaf LeShabbat, as said on an ordinary Shabbat. Left out:
-  the Rosh Chodesh versions, Birkat Hachodesh, the Mi Sheberachs for births and bar mitzvahs, and
-  the prayers for the State of Israel, its soldiers and captives (my pick; they vary by shul).
+  the Rosh Chodesh versions, Birkat Hachodesh, the Mi Sheberachs and Birkat Hagomel, and
+  the prayers for the State of Israel, its soldiers and captives.
 - **Which links:** every link from a kept line to a Tanakh verse, whatever its type: hand-made,
   Sefaria's automatic quotations, and the untyped ones the whole psalms carry. Whole ranges count;
   here a range means the whole psalm is said.
-- **Not included:** the week's Torah reading and haftarah (my pick). A portion is a hundred verses
-  or more and would swamp the picture; the Haftarah overlay shows them already.
+- **Not included:** the week's Torah reading and haftarah, Hallel, and every addition for a festival,
+  Rosh Chodesh or a season (Psalm 130 between Rosh Hashanah and Yom Kippur, Psalm 27 in Elul).
+  `scripts/overlays/liturgy/sections.txt` lists every section and marks those left out.
 
 ### The overlay
 
-- **Colors:** each quoted verse in the color of the part of the service where it is first heard.
-  Six parts, from Sefaria's own sections: Morning blessings, Pesukei Dezimra, Shema and its
-  blessings, Amidah, Torah service, Musaf. Verses not in the service are gray. The legend lists
-  the six parts.
+- **Colors:** each quoted verse in the color of the part of the service where it is first heard,
+  and within the part a little further along a short hue and lightness ramp the later its first
+  line, so each part reads from here to there. Six parts, from Sefaria's own sections: Morning
+  blessings, Pesukei Dezimra, Shema and its blessings, Amidah, Torah service, Musaf. Verses not in
+  the service are gray. The legend lists the six parts.
 - **Pointers:** from the last verse of each line to the first verse of the next line that quotes
   something, so a whole psalm is one hop, not a hop per verse. Pinning a verse grows its pointers
   in and out: where the service came from and where it goes next.
@@ -100,16 +102,15 @@ Each stop sets *heard up to* to its own part, so the colors fill in as the story
   the order they hear them.
 - Not now: other services (weekday, Friday night, festivals) and other customs (Sefard, Edot
   HaMizrach). The data file is one service, so each is another file from the same generator.
-- Not now: the weekly Torah reading and haftarah; the service as its own map.
+- Not now: the service as its own map.
 - Not the aim: checking Sefaria's automatic quotations line by line. Good enough is the bar; the
   builder spot-checks ten sections against a printed siddur and drops what is plainly wrong.
 
 ## Left to the builder
 
-- The six colors, from the existing categorical palette.
 - How the generator maps Sefaria's section names onto the six parts; it prints any section it
   could not place.
 - Exact cameras, zooms and wording of the story stops, within the text rules in AGENTS.md.
-- Where Liturgy sits in the overlay menu (my pick: last) and in the story menu (after Echoes).
+- Where Liturgy sits in the overlay menu (last) and in the story menu (after Echoes).
 - Tests: the data is valid (every verse exists, lines are in order); the pointers join
   consecutive lines; *heard up to* grays out later verses. A layout state for one pinned stop.
