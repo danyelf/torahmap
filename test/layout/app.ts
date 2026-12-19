@@ -716,6 +716,7 @@ export const ACT_STATES: State[] = [
     link: 'overlay=references&article=6&zoom=0.6',
     shown: ['#map-legend'],
   },
+  { name: 'act-references-inside', link: 'overlay=references&article=5&zoom=4&x=105&y=203' },
   { name: 'act-recital-pinned', link: 'at=Recital.12', shown: ['#popup.visible'] },
   { name: 'act-search', link: 'search=deployer&zoom=0.6', shown: ['#map-legend'] },
   {
