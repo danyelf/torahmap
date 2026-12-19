@@ -29,8 +29,29 @@ citations, else the pinned one), so the dimming moves exactly when the lines do.
 `pictureFor` reads `focus`, and it declares `hoverChangesPicture` and `pinChangesPicture`, true when
 the focused verse changes, so the change goes through the map's picture cross-fade as Echoes' does.
 
+A verse at a far end whose square is split between "comments" and "cites" keeps bright only the
+half for why it is there: a verse the focused comment cites keeps its "cites" half, a comment
+citing the focused verse its "comments" half.
+
 The 45% is the value Echoes uses. The two dim for the same reason, so they read one constant,
 `UNFOCUSED_BRIGHTNESS` in `apps/tanakh/src/overlays/unfocused.ts`.
+
+## The lines
+
+One rule for every directed line, on both maps (Danyel on #765, 2026-12-19), shared with the EU AI
+Act's lines ([2026-12-18-act-reference-lines.md](2026-12-18-act-reference-lines.md)):
+
+- **Tail to head.** A line grows from the comment, where it is wide, to the verse it cites, where
+  it ends in an arrowhead, whichever end is focused. Growth and arrowhead say the direction twice.
+- **The far end's color.** A line in from a comment citing the focused verse is the commentator's
+  "comments" color, a line out to a verse its comment cites is the "cites" color.
+- **Stubs at both ends.** At rest, a comment shows a stub toward each verse it cites, in the
+  "cites" color, and a cited verse a stub toward each comment citing it, in the "comments" color,
+  so how each commentator works shows on the whole map, as Echoes' fans do. A verse with many
+  stubs draws them shorter, by the rule Echoes uses (`apps/tanakh/src/overlays/stubs.ts`).
+- **While a verse's lines are grown,** the stubs of the verses at their far ends stay at full
+  brightness and every other stub dims to 15% (`brightPointersFor`). At Echoes' 50%, the
+  overlapping fans read as bright as the lit ones; at 5% they vanish.
 
 ## Approaches considered
 
