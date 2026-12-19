@@ -13,6 +13,7 @@ coverage
 # main checkout, rather than 650MB of CSVs downloaded a second time.
 data/overlays/commentary/sefaria-links
 data/overlays/commentary/sefaria-index.json
+data/overlays/liturgy/siddur-daat.json
 .DS_Store
 .claude/worktrees
 __pycache__/

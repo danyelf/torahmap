@@ -5,6 +5,7 @@ import {
   type Color,
   brighten,
   colorToCss,
+  escapeHtml,
   maxChroma,
   memoByValue,
   memoByValueAndKey,
@@ -12,49 +13,42 @@ import {
 } from '@torahmap/utils';
 import { type GrownPointer, type Pointer, squareCenter } from '@torahmap/engine';
 import type { Overlay, UrlParamValues } from '@torahmap/kit/contracts/overlay.ts';
+import { needsDrawing, placeList } from '@torahmap/kit/panel/placeList.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { legendCaption } from './legend.ts';
 import { getDefaultColor } from '../baseColor.ts';
-import { LITURGY, LITURGY_SHADES } from '@torahmap/overlay-catalog';
-import { rowFor } from '@torahmap/kit/controls/keys.ts';
-import { optional } from '@torahmap/kit/data/files.ts';
+import { LITURGY, LITURGY_HEARD_UP_TO } from '@torahmap/overlay-catalog';
 import { parseVerseId, passageRef } from '@torahmap/link/tanakh';
 import { LITURGY_FILE, type LiturgyFile } from './liturgy/data.ts';
 import { SEFARIA_LINKS_CREDIT } from './references.ts';
-import { needsDrawing } from './drawnFor.ts';
-import { getVerseText, TEXTS_FILE, type VerseTexts } from '../verseTexts.ts';
-// The list of lines takes Echoes' list of parallel verses as it is.
-import './echoes.css';
+import collected from '../collected.json';
+import { CONTROL } from '@torahmap/kit/controls/controls.ts';
+import { collectedMonth } from '@torahmap/kit/text/credits.ts';
+import './liturgy.css';
 
-type Shade = (typeof LITURGY_SHADES)[number];
+type HeardUpTo = (typeof LITURGY_HEARD_UP_TO)[number];
 
 export interface LiturgySettings {
-  shade: Shade;
+  upto: HeardUpTo;
 }
 
 export interface LiturgyData {
   liturgy: LiturgyFile;
-  texts: VerseTexts | null;
 }
 
 // OKLCH hues of the six parts, once round the wheel in the order of the service: gold, green, cyan,
 // blue, magenta, coral.
 const PART_HUES = [85, 145, 205, 262, 320, 25];
-
-// How each part's color moves from its first line to its last: hues this many degrees apart, and
+// Within a part, from its first line to its last, the hue moves this many degrees and the
 // lightness between these two.
-const SHADES: Record<Shade, { hueSpan: number; light: [number, number] }> = {
-  hue: { hueSpan: 40, light: [0.74, 0.74] },
-  light: { hueSpan: 0, light: [0.6, 0.88] },
-  both: { hueSpan: 26, light: [0.64, 0.84] },
-};
+const HUE_SPAN = 26;
+const LIGHTNESS = [0.64, 0.84];
 const CHROMA_CAP = 0.17;
 
 /** The color of part `part` at `t`, 0 for its first line and 1 for its last. */
-function partColor(shade: Shade, part: number, t: number): Color {
-  const { hueSpan, light } = SHADES[shade];
-  const hue = PART_HUES[part] + hueSpan * (t - 0.5);
-  const lightness = light[0] + (light[1] - light[0]) * t;
+function partColor(part: number, t: number): Color {
+  const hue = PART_HUES[part] + HUE_SPAN * (t - 0.5);
+  const lightness = LIGHTNESS[0] + (LIGHTNESS[1] - LIGHTNESS[0]) * t;
   return oklchToRgb(lightness, Math.min(0.92 * maxChroma(lightness, hue), CHROMA_CAP), hue);
 }
 
@@ -93,8 +87,21 @@ const heardOf = memoByValue((file: LiturgyFile) => {
   return { heard, placeInPart };
 });
 
-const lineColor = (file: LiturgyFile, shade: Shade, line: number): Color =>
-  partColor(shade, file.lines[line].part, heardOf(file).placeInPart[line]);
+const lineColor = (file: LiturgyFile, line: number): Color =>
+  partColor(file.lines[line].part, heardOf(file).placeInPart[line]);
+
+/** How many of the file's lines are said through the part `upto` names. */
+function linesHeard(file: LiturgyFile, upto: HeardUpTo): number {
+  const last = upto === 'all' ? Infinity : LITURGY_HEARD_UP_TO.indexOf(upto);
+  const after = file.lines.findIndex(({ part }) => part > last);
+  return after === -1 ? file.lines.length : after;
+}
+
+/** The lines heard through `upto` that quote `id`. */
+function linesQuoting(file: LiturgyFile, upto: HeardUpTo, id: string): number[] {
+  const heard = linesHeard(file, upto);
+  return (heardOf(file).heard.get(id)?.lines ?? []).filter((line) => line < heard);
+}
 
 /**
  * A line's verses in runs of consecutive verses of one chapter, so a psalm said whole is one run.
@@ -118,115 +125,127 @@ const runsByLine = memoByValue((file: LiturgyFile) =>
 );
 
 /**
- * The pointers: one at rest from the last run of each line to the first run of the next, and,
- * shown only when grown, one into and one out of each other run, so a focused verse's pointers
- * start or end at the first verse of its run.
+ * The pointers among the first `heard` lines: at rest, a stub from the last run of each line
+ * toward the first run of the next; grown, from each run, one in from the line before, arrowhead
+ * at the run, and one on to the line after. A pair bows to the left going from the earlier line to
+ * the later, so it draws one curve whichever end is focused.
  */
 const pointerList = memoByValue((items: TanakhLayout[]) =>
-  memoByValueAndKey((file: LiturgyFile, shade: Shade) => {
+  memoByValueAndKey((file: LiturgyFile, heard: number) => {
     const byId = new Map(items.map((item) => [item.id, item]));
     const pointers: Pointer[] = [];
-    const through = new Map<string, number[]>();
-    const add = (from: string[], to: string[], color: Color, length?: number) => {
-      const [a, b] = [byId.get(from[0]), byId.get(to[0])];
+    const from = new Map<string, number[]>();
+    const add = (start: string[], end: string[], pointer: Omit<Pointer, 'from' | 'to'>) => {
+      const [a, b] = [byId.get(start[0]), byId.get(end[0])];
       if (!a || !b || a === b) return;
-      pointers.push({ from: squareCenter(a), to: squareCenter(b), length, color, reach: 1 });
-      for (const id of [...from, ...to])
-        through.set(id, [...(through.get(id) ?? []), pointers.length - 1]);
+      pointers.push({ from: squareCenter(a), to: squareCenter(b), ...pointer });
+      if (pointer.length) return;
+      for (const id of start) from.set(id, [...(from.get(id) ?? []), pointers.length - 1]);
     };
-    const runs = runsByLine(file);
+    const runs = runsByLine(file).slice(0, heard);
     runs.forEach((line, i) => {
       const [before, after] = [runs[i - 1], runs[i + 1]];
-      if (after) add(line.at(-1)!, after[0], lineColor(file, shade, i + 1), STUB_LENGTH);
-      for (const [r, run] of line.entries()) {
-        if (before && r > 0) add(before.at(-1)!, run, lineColor(file, shade, i));
-        if (after && r < line.length - 1) add(run, after[0], lineColor(file, shade, i + 1));
+      if (after)
+        add(line.at(-1)!, after[0], { color: lineColor(file, i + 1), length: STUB_LENGTH });
+      for (const run of line) {
+        if (before) {
+          const color = lineColor(file, i);
+          add(run, before.at(-1)!, { color, reach: 1, bow: -1, arrowAtStart: true });
+        }
+        if (after) add(run, after[0], { color: lineColor(file, i + 1), reach: 1, bow: 1 });
       }
     });
-    return { pointers, through };
+    return { pointers, from };
   }),
 );
 
-function gradientCss(shade: Shade, part: number): string {
-  const stops = [0, 0.5, 1].map((t) => colorToCss(partColor(shade, part, t)));
+function gradientCss(part: number): string {
+  const stops = [0, 0.5, 1].map((t) => colorToCss(partColor(part, t)));
   return `linear-gradient(to right, ${stops.join(', ')})`;
 }
 
+const swatch = (color: Color) =>
+  `<span class="liturgy-swatch" style="background:${colorToCss(color)}"></span>`;
+
+const SIDDUR_CREDIT = {
+  source: 'Daat Siddur Ashkenaz, from Sefaria',
+  url: 'https://www.sefaria.org/Siddur_Ashkenaz',
+  collected: collectedMonth(collected.siddur),
+};
+
 export const liturgyOverlay: Overlay<TanakhIdentity, LiturgySettings, LiturgyData> = {
   ...LITURGY,
-  data: { liturgy: LITURGY_FILE, texts: optional(TEXTS_FILE) },
-  credits: [SEFARIA_LINKS_CREDIT],
+  data: { liturgy: LITURGY_FILE },
+  credits: [SEFARIA_LINKS_CREDIT, SIDDUR_CREDIT],
 
   settingsFromUrl(params: UrlParamValues<typeof LITURGY.urlParams>): LiturgySettings {
-    return { shade: params.shade as Shade };
+    return { upto: params.upto as HeardUpTo };
   },
 
   settingsToUrl(settings: LiturgySettings) {
-    return { shade: settings.shade };
+    return { upto: settings.upto };
   },
 
-  renderControls(container, settings, onChange) {
-    const menus = [
-      { key: 'shade', label: 'Shade within a part', options: LITURGY_SHADES },
-    ] as const;
+  renderControls(container, settings, onChange, data) {
+    if (!data) return;
     if (!container.querySelector('select')) {
-      container.innerHTML = menus
-        .map(
-          ({ key, label, options }) =>
-            `<label style="display:block">${label} <select data-key="${key}" style="min-height: 28px">` +
-            options.map((o) => `<option value="${o}">${o}</option>`).join('') +
-            `</select></label>`,
-        )
-        .join('');
-      container
-        .querySelectorAll('select')
-        .forEach((select) =>
-          select.addEventListener('change', () =>
-            onChange((current) => ({ ...current, [select.dataset.key!]: select.value })),
-          ),
-        );
+      const options: [HeardUpTo, string][] = [
+        ...data.liturgy.parts.map((name, i): [HeardUpTo, string] => [LITURGY_HEARD_UP_TO[i], name]),
+        ['all', 'The whole service'],
+      ];
+      container.innerHTML =
+        `<div class="liturgy-controls"><label for="liturgy-upto">Heard up to</label><select id="liturgy-upto" class="${CONTROL.select}">` +
+        options
+          .map(([upto, name]) => `<option value="${upto}">${escapeHtml(name)}</option>`)
+          .join('') +
+        `</select></div>`;
+      const select = container.querySelector('select')!;
+      select.addEventListener('change', () =>
+        onChange((current) => ({ ...current, upto: select.value as HeardUpTo })),
+      );
     }
-    for (const { key } of menus)
-      container.querySelector<HTMLSelectElement>(`select[data-key="${key}"]`)!.value =
-        settings[key];
+    container.querySelector('select')!.value = settings.upto;
   },
 
   pictureFor({ items, settings, data }) {
     const { heard } = heardOf(data.liturgy);
+    const said = linesHeard(data.liturgy, settings.upto);
     return {
       colors: items.map(({ id }, i) => {
-        const at = heard.get(id);
-        return at
-          ? lineColor(data.liturgy, settings.shade, at.first)
+        const first = heard.get(id)?.first;
+        return first !== undefined && first < said
+          ? lineColor(data.liturgy, first)
           : brighten(getDefaultColor(i), PLAIN_BRIGHTNESS);
       }),
     };
   },
 
   pointersFor({ items, settings, data }) {
-    return pointerList(items)(data.liturgy, settings.shade).pointers;
+    return pointerList(items)(data.liturgy, linesHeard(data.liturgy, settings.upto)).pointers;
   },
 
   grownPointersFor({ items, settings, data, focus }) {
     const verse = focus.pinned ?? focus.hovered;
     if (!verse) return [];
-    const { through } = pointerList(items)(data.liturgy, settings.shade);
-    return [...new Set(through.get(verse.id))].map(
+    const { from } = pointerList(items)(data.liturgy, linesHeard(data.liturgy, settings.upto));
+    return (from.get(verse.id) ?? []).map(
       (index) => ({ index, opacity: 1 }) satisfies GrownPointer,
     );
   },
 
   renderFocus(container, hovered, pinned, settings, data, travelTo) {
-    const verse = [pinned, hovered].find((v) => v && heardOf(data.liturgy).heard.has(v.id));
+    const verse = [pinned, hovered].find(
+      (v) => v && linesQuoting(data.liturgy, settings.upto, v.id).length > 0,
+    );
     if (!verse) {
       container.replaceChildren();
       return;
     }
-    if (needsDrawing(container, [verse.id, settings.shade, data, travelTo]))
-      container.replaceChildren(lineList(verse, settings.shade, data, travelTo));
+    if (needsDrawing(container, [verse.id, settings.upto, data, travelTo]))
+      container.replaceChildren(...lineLists(verse, settings.upto, data.liturgy, travelTo));
   },
 
-  renderLegend(container, settings, data) {
+  renderLegend(container, _settings, data) {
     if (!data) {
       container.innerHTML = '';
       return;
@@ -236,17 +255,31 @@ export const liturgyOverlay: Overlay<TanakhIdentity, LiturgySettings, LiturgyDat
         .map(
           (name, part) =>
             `<div style="display:flex;align-items:center;gap:8px;margin:3px 0">` +
-            `<span style="width:56px;height:12px;border-radius:2px;background:${gradientCss(settings.shade, part)}"></span>` +
+            `<span style="width:56px;height:12px;border-radius:2px;background:${gradientCss(part)}"></span>` +
             `<span>${name}</span></div>`,
         )
         .join('') + legendCaption('Gray: not in the service');
   },
 
-  getHoverInfo(verse, _settings, data) {
-    const at = heardOf(data.liturgy).heard.get(verse.id);
-    if (!at) return null;
-    const names = [...new Set(at.lines.map((line) => data.liturgy.lines[line].section))];
-    return names.join(', ');
+  renderSidebarInfo(verse, _isPinned, settings, data) {
+    const lines = linesQuoting(data.liturgy, settings.upto, verse.id);
+    if (lines.length === 0) return null;
+    const info = document.createElement('div');
+    for (const line of lines) {
+      const { section, opening } = data.liturgy.lines[line];
+      const said = document.createElement('div');
+      said.innerHTML = swatch(lineColor(data.liturgy, line));
+      said.append(section);
+      if (opening) {
+        const words = document.createElement('span');
+        words.dir = 'rtl';
+        words.lang = 'he';
+        words.textContent = opening;
+        said.append(' ', words);
+      }
+      info.append(said);
+    }
+    return info;
   },
 };
 
@@ -257,59 +290,41 @@ function runRef(run: string[]): string {
 }
 
 /**
- * For each line that quotes the verse, the line before it, the line itself and the line after,
- * each by the run its pointer starts or ends at. A click on a row travels to that run.
+ * For each line heard through `upto` that quotes the verse, a list of the line before it, the line
+ * itself and the line after, each by the run its pointer starts or ends at and the line's opening
+ * words. A click on a row travels to that run.
  */
-function lineList(
+function lineLists(
   verse: TanakhLayout,
-  shade: Shade,
-  data: LiturgyData,
+  upto: HeardUpTo,
+  file: LiturgyFile,
   travelTo: (id: string) => void,
-): HTMLElement {
-  const file = data.liturgy;
-  const runs = runsByLine(file);
-  const lines = new Set(heardOf(file).heard.get(verse.id)!.lines);
-  const note = document.createElement('div');
-  note.className = 'parallel-verses';
-  const row = (label: string, line: number, run: string[], here = false) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.verse = run[0];
-    button.classList.toggle('parallel-source', here);
-    const ref = document.createElement('span');
-    ref.className = 'parallel-ref';
-    const swatch = colorToCss(lineColor(file, shade, line));
-    ref.innerHTML = `<span style="display:inline-block;width:9px;height:9px;margin-inline-end:6px;border-radius:2px;background:${swatch}"></span>`;
-    ref.append(`${label}${runRef(run)}`);
-    const quote = document.createElement('span');
-    quote.className = 'parallel-quote';
-    quote.dir = 'auto';
-    const first = parseVerseId(run[0])!;
-    quote.textContent =
-      (data.texts && getVerseText(data.texts, first.book, first.chapter, first.verse))?.he ?? '';
-    button.append(ref, quote);
-    button.addEventListener('click', () => travelTo(run[0]));
-    return button;
-  };
-  for (const line of lines) {
-    const heading = document.createElement('p');
-    heading.textContent = `${file.lines[line].section} · ${file.parts[file.lines[line].part]}`;
-    const list = document.createElement('div');
-    list.className = 'parallel-list';
-    const own = runs[line].find((run) => run.includes(verse.id))!;
-    const [before, after] = [runs[line - 1], runs[line + 1]];
+): HTMLElement[] {
+  const runs = runsByLine(file).slice(0, linesHeard(file, upto));
+  return linesQuoting(file, upto, verse.id).map((line) => {
     const said = (n: number) =>
       file.lines[n].section === file.lines[line].section ? '' : `${file.lines[n].section}: `;
-    if (before) list.append(row(`Before · ${said(line - 1)}`, line - 1, before.at(-1)!));
-    list.append(row('', line, own, true));
-    if (after) list.append(row(`After · ${said(line + 1)}`, line + 1, after[0]));
-    list.addEventListener('keydown', (e) => {
-      const next = rowFor(e.key, e.target as Element);
-      if (!(next instanceof HTMLElement)) return;
-      e.preventDefault();
-      next.focus();
+    const row = (n: number, run: string[], label: string) => ({
+      line: n,
+      place: { id: run[0], ref: `${label}${runRef(run)}`, quote: file.lines[n].opening },
     });
-    note.append(heading, list);
-  }
-  return note;
+    const own = runs[line].find((run) => run.includes(verse.id))!;
+    const rows = [
+      runs[line - 1] && row(line - 1, runs[line - 1].at(-1)!, `Before · ${said(line - 1)}`),
+      row(line, own, ''),
+      runs[line + 1] && row(line + 1, runs[line + 1][0], `After · ${said(line + 1)}`),
+    ].filter((r) => r !== undefined);
+    const list = placeList(
+      `${file.lines[line].section} · ${file.parts[file.lines[line].part]}`,
+      rows.map((r) => r.place),
+      travelTo,
+    );
+    list.querySelectorAll('button').forEach((button, i) => {
+      button.classList.toggle('place-here', rows[i].line === line);
+      button
+        .querySelector('.place-ref')!
+        .insertAdjacentHTML('afterbegin', swatch(lineColor(file, rows[i].line)));
+    });
+    return list;
+  });
 }

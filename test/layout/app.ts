@@ -344,7 +344,7 @@ export const STATES: State[] = [
     link: 'overlay=echoes&zoom=0.8&x=2304&y=11&verse=Numbers.1.29',
     then: async (page) => {
       await viaMenu(page, 'overlay');
-      await page.locator('.place-list button:not(.parallel-source)').first().click();
+      await page.locator('.place-list button:not(.place-here)').first().click();
       await expect(page.locator('#popup')).toContainText('Numbers 2:6');
     },
     shown: ['#popup', '#map-legend'],
@@ -414,14 +414,9 @@ export const STATES: State[] = [
     shown: ['#overlay-select'],
   },
   {
-    name: 'explore-liturgy-psalms-hue',
-    link: 'overlay=liturgy&shade=hue&zoom=1.1&x=3150&y=1480',
-    then: (page) => viaMenu(page, 'overlay'),
-    shown: ['#overlay-select'],
-  },
-  {
-    name: 'explore-liturgy-psalms-light',
-    link: 'overlay=liturgy&shade=light&zoom=1.1&x=3150&y=1480',
+    // Heard up to Pesukei Dezimra: the Shema, the Amidah, the Torah service and Musaf are gray.
+    name: 'explore-liturgy-up-to',
+    link: 'overlay=liturgy&upto=pesukei&zoom=0.3&x=1900&y=900',
     then: (page) => viaMenu(page, 'overlay'),
     shown: ['#overlay-select'],
   },
@@ -436,6 +431,23 @@ export const STATES: State[] = [
     name: 'explore-liturgy-146-pinned',
     link: 'overlay=liturgy&zoom=0.3&x=1900&y=900&verse=Psalms.146.10',
     shown: ['#popup', '#map-legend'],
+  },
+  {
+    // Psalm 34, said whole: one line, Psalm 19 before it and Psalm 90 after.
+    name: 'explore-liturgy-34-pinned',
+    link: 'overlay=liturgy&verse=Psalms.34.2&zoom=2.5',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
+    // The Shabbat morning story at Ma Tovu's last line, heard up to the morning blessings.
+    name: 'story-shabbat-morning',
+    link: 'story=shabbat-morning&stop=ma_tovu_5',
+    shown: ['#map-legend', stop('ma_tovu_5')],
+  },
+  {
+    name: 'story-shabbat-morning-kedushah',
+    link: 'story=shabbat-morning&stop=kedushah',
+    shown: ['#map-legend', stop('kedushah')],
   },
   {
     // Kings: most echoes lie in the same book or the same section.

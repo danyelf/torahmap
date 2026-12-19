@@ -9,6 +9,8 @@ export interface LiturgyLine {
   section: string;
   /** Its number within the section, as Sefaria numbers it. */
   line: number;
+  /** Its first words in Hebrew, "" where the siddur text lacks the line. */
+  opening: string;
   /** The verse ids it quotes, in the Tanakh's order. */
   verses: string[];
 }

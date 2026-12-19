@@ -4,7 +4,8 @@
  *
  * Reads the links export References already downloads (scripts/overlays/commentary/refresh.sh) and
  * sections.txt beside this file, which orders the sections, sorts them into the six parts of the
- * service and marks those left out. Every link from a kept line to the Tanakh counts, whatever its
+ * service and marks those left out, and the Hebrew of Siddur Ashkenaz (download.sh beside this
+ * file), for the opening words of each line. Every link from a kept line to the Tanakh counts, whatever its
  * type; a range counts every verse in it.
  *
  * Run with: npx tsx scripts/overlays/liturgy/generate.ts
@@ -25,7 +26,10 @@ const ROOT = new URL('../../../', import.meta.url);
 const LINKS_DIR = new URL('data/overlays/commentary/sefaria-links/', ROOT);
 const STRUCTURE = new URL('public/data/tanakh-structure.json', ROOT);
 const SECTIONS = new URL('sections.txt', import.meta.url);
+const SIDDUR_TEXT = new URL('data/overlays/liturgy/siddur-daat.json', ROOT);
 const OUT = new URL(`public/data/${LITURGY_FILE}`, ROOT);
+// How many words of each line the file keeps.
+const OPENING_WORDS = 6;
 
 interface Section {
   name: string;
@@ -33,18 +37,29 @@ interface Section {
   kept: boolean;
 }
 
-function readSections(text: string): { parts: string[]; sections: Section[] } {
+/** The parts, the sections, and the single lines left out, as "<section> <line>". */
+function readSections(text: string): {
+  parts: string[];
+  sections: Section[];
+  leftOut: Set<string>;
+} {
   const parts: string[] = [];
   const sections: Section[] = [];
+  const leftOut = new Set<string>();
   for (const raw of text.split('\n')) {
     const line = raw.replace(/\s+#.*$/, '').trim();
+    const single = /^- (.+), line (\d+)$/.exec(line);
     if (line.startsWith('## ')) parts.push(line.slice(3));
-    else if (line && !line.startsWith('#')) {
+    else if (single) {
+      if (!sections.some((s) => s.name === single[1]))
+        throw new Error(`sections.txt leaves out a line of "${single[1]}", which it does not list`);
+      leftOut.add(`${single[1]} ${single[2]}`);
+    } else if (line && !line.startsWith('#')) {
       const kept = !line.startsWith('- ');
       sections.push({ name: kept ? line : line.slice(2), part: parts.length - 1, kept });
     }
   }
-  return { parts, sections };
+  return { parts, sections, leftOut };
 }
 
 /** The fields of one line of the export; no field in it spans lines. */
@@ -109,9 +124,29 @@ function wholeChapters(verses: string[], chapters: Chapters): string[] {
     .map(([chapter]) => chapter);
 }
 
+/**
+ * The first words of a line of the siddur, without its markup or the instruction some lines open
+ * with ("קודם פתיחת הארון אומרים:", "ג"פ -", "קו"ח"), which is unpointed and ends in a colon, a dash
+ * or an abbreviation; '' for a line it lacks.
+ */
+function openingOf(text: unknown, words: number): string {
+  if (typeof text !== 'string') return '';
+  let all = text
+    .replace(/<[^>]*>/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  const said = all.findIndex((word) => /[\u05B0-\u05BC]/.test(word));
+  const instruction = all.slice(0, Math.max(said, 0)).findLastIndex((word) => /[:-]$|"/.test(word));
+  all = all.slice(instruction + 1);
+  return all.slice(0, words).join(' ') + (all.length > words ? ' …' : '');
+}
+
 async function main(): Promise<void> {
-  const { parts, sections } = readSections(await readFile(SECTIONS, 'utf-8'));
+  const { parts, sections, leftOut } = readSections(await readFile(SECTIONS, 'utf-8'));
   const sectionAt = new Map(sections.map((s, i) => [s.name, i]));
+  const siddur = JSON.parse(await readFile(SIDDUR_TEXT, 'utf-8')).text.Shabbat;
+  const lineText = (section: string, line: number): unknown =>
+    section.split(', ').reduce((node, key) => node?.[key], siddur)?.[line - 1];
   const structure = JSON.parse(await readFile(STRUCTURE, 'utf-8')) as {
     books: { name: string; chapters: number[] }[];
   };
@@ -147,7 +182,7 @@ async function main(): Promise<void> {
         if (/^(Shacharit|Musaf LeShabbat),/.test(m[1])) unplaced.add(m[1]);
         continue;
       }
-      if (!sections[at].kept) continue;
+      if (!sections[at].kept || leftOut.has(`${m[1]} ${m[2]}`)) continue;
       const bySection = quoted.get(at) ?? new Map<number, Set<string>>();
       quoted.set(at, bySection);
       const verses = bySection.get(Number(m[2])) ?? new Set<string>();
@@ -186,6 +221,7 @@ async function main(): Promise<void> {
           part: sections[at].part,
           section: sections[at].name.split(', ').slice(-1)[0],
           line,
+          opening: openingOf(lineText(sections[at].name, line), OPENING_WORDS),
           verses: [...verses].sort((a, b) => order.get(a)! - order.get(b)!),
         })),
     );

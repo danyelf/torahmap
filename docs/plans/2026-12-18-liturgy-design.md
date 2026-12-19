@@ -2,8 +2,8 @@
 
 **Issue:** #762
 **Date:** 2026-12-18
-**Status:** Approved, with Danyel's answers below. Prototype built (overlay colors, pointers and the panel's
-list of lines before and after); the story and *heard up to* wait for his look at it.
+**Status:** Approved and built: the overlay, *heard up to*, the popup's lines and the story. Built on
+#766's curved lines and arrowheads.
 
 ## Why
 
@@ -51,10 +51,15 @@ order. Two pictures from the issue:
 ### Data
 
 A generator, `scripts/overlays/liturgy/`, reads the links export already downloaded and Sefaria's
-*Siddur Ashkenaz* text from the same export bucket (for the order of the sections and the opening
-words of each line). It writes `public/data/overlays/liturgy/shabbat-morning.json`: the service's
-lines in order, each with its part of the service, its section name, its opening words in Hebrew
-and English, and the verses it quotes.
+*Siddur Ashkenaz* text from the same export bucket (for the opening words of each line). It writes
+`public/data/overlays/liturgy/shabbat-morning.json`: the service's lines in order, each with its
+part of the service, its section name, its opening words in Hebrew, and the verses it quotes.
+
+- **Hebrew only.** Daat's Hebrew is the one edition in the export with the whole Shabbat service;
+  every English edition there leaves the Shabbat sections empty.
+- **A psalm said whole is one line.** Where a section links one line to a whole chapter, its other
+  links into that chapter are dropped: Sefaria links Psalm 34's first line to the whole psalm and
+  its next eleven lines to single verses again.
 
 - **Which sections:** Shacharit and Musaf LeShabbat, as said on an ordinary Shabbat. Left out:
   the Rosh Chodesh versions, Birkat Hachodesh, the Mi Sheberachs and Birkat Hagomel, and
@@ -64,7 +69,8 @@ and English, and the verses it quotes.
   here a range means the whole psalm is said.
 - **Not included:** the week's Torah reading and haftarah, Hallel, and every addition for a festival,
   Rosh Chodesh or a season (Psalm 130 between Rosh Hashanah and Yom Kippur, Psalm 27 in Elul).
-  `scripts/overlays/liturgy/sections.txt` lists every section and marks those left out.
+  `scripts/overlays/liturgy/sections.txt` lists every section and marks those left out, and the
+  single lines left out of a kept section (Yaaleh Veyavo, the festival lines of the Torah service).
 
 ### The overlay
 
@@ -76,13 +82,14 @@ and English, and the verses it quotes.
 - **Pointers:** from the last verse of each line to the first verse of the next line that quotes
   something, so a whole psalm is one hop, not a hop per verse. Pinning a verse grows its pointers
   in and out: where the service came from and where it goes next. At rest they are short stubs;
-  whole lines at rest cross the map in a tangle. The pointers are straight for now; the final
-  build should bring back curves, taking the arrows the EU AI Act map is getting (#766).
+  whole lines at rest cross the map in a tangle. Grown, they curve as #766's do: the one in from
+  the line before ends in an arrowhead at the focused verse, the one on to the next starts wide
+  there.
 - **Panel:** like Echoes' list of parallel verses, for each line that quotes the focused verse,
   the line before, the line itself and the line after; a click travels there, so the reader can
   walk the service line by line.
 - **Hover:** the popup lists where in the service the verse is heard, by section and opening
-  words.
+  words in Hebrew.
 - **Setting, *heard up to*:** one of the six parts, or the whole service (the default). Verses
   first heard after it are gray. The story uses it to build up; a reader can use it too.
 

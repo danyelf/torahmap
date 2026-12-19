@@ -108,7 +108,7 @@ describe('Echoes overlay', () => {
   it('keeps a pinned verse in focus under the pointer, and compares it with its echo alone', () => {
     const panel = document.createElement('div');
     echoesOverlay.renderFocus!(panel, verse(4), verse(1), echoSettings, data, () => {});
-    expect(panel.querySelector('.parallel-source .place-ref')!.textContent).toBe('Genesis 1:1');
+    expect(panel.querySelector('.place-here .place-ref')!.textContent).toBe('Genesis 1:1');
     const { comparesWith } = echoesOverlay;
     expect(comparesWith!(verse(1), verse(4), echoSettings, data)).toBe(true);
     expect(comparesWith!(verse(1), verse(2), echoSettings, data)).toBe(false);

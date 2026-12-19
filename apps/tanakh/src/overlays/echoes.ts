@@ -458,7 +458,7 @@ function parallelList(
     }),
     click,
   );
-  list.querySelector(`[data-place="${focus.id}"]`)!.classList.add('parallel-source');
+  list.querySelector(`[data-place="${focus.id}"]`)!.classList.add('place-here');
   return list;
 }
 

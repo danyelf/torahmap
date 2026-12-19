@@ -33,6 +33,11 @@
   background: #2a2a2a;
 }
 
+/* The focused square's own row. */
+.place-rows button.place-here {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
 .place-ref {
   color: var(--accent);
   font-size: 14px;

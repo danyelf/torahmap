@@ -100,13 +100,22 @@ export const TEXT_DATING = {
     'Hellenistic era. Pin a verse to see the date and why.',
 } as const satisfies OverlayEntry;
 
-/** Every overlay the menu offers, in the order it offers them. */
-export const OVERLAYS = [REFERENCES, TROP, HAFTARAH, VERSE_LENGTH, ECHOES, TEXT_DATING] as const;
-/** How the colors of the Liturgy overlay change within each part of the service. */
-export const LITURGY_SHADES = ['hue', 'light', 'both'] as const;
+/**
+ * How far into the service the Liturgy overlay colors: through one of its parts, in the order of
+ * the parts in its data file, or the whole service.
+ */
+export const LITURGY_HEARD_UP_TO = [
+  'blessings',
+  'pesukei',
+  'shema',
+  'amidah',
+  'torah',
+  'musaf',
+  'all',
+] as const;
 
 const LITURGY_PARAMS = [
-  { key: 'shade', kind: 'token', allowed: LITURGY_SHADES, default: 'both' },
+  { key: 'upto', kind: 'token', allowed: LITURGY_HEARD_UP_TO, default: 'all' },
 ] as const satisfies readonly UrlParamSpec[];
 
 export const LITURGY = {

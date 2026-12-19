@@ -1,5 +1,6 @@
 # The sections of Siddur Ashkenaz's Shabbat Shacharit and Musaf, in Sefaria's order (its index of
-# the book), under the part of the service each belongs to. A section marked '-' is left out.
+# the book), under the part of the service each belongs to. A section marked '-' is left out, and
+# so is a single line marked '-' and given as "<section>, line <n>".
 
 ## Morning blessings
 Shacharit, Preparatory Prayers, Modeh Ani
@@ -12,6 +13,7 @@ Shacharit, Preparatory Prayers, Ma Tovu
 Shacharit, Preparatory Prayers, Adon Olam
 Shacharit, Preparatory Prayers, Yigdal
 Shacharit, Preparatory Prayers, Morning Blessings
+- Shacharit, Preparatory Prayers, Morning Blessings, line 16  # an instruction, not said
 Shacharit, Preparatory Prayers, Akedah
 Shacharit, Preparatory Prayers, Sovereignty of Heaven
 Shacharit, Preparatory Prayers, Korbanot, Kiyor
@@ -19,6 +21,7 @@ Shacharit, Preparatory Prayers, Korbanot, Terumat HaDeshen
 Shacharit, Preparatory Prayers, Korbanot, Korban HaTamid
 Shacharit, Preparatory Prayers, Korbanot, Ketoret
 Shacharit, Preparatory Prayers, Korbanot, Order of the Temple Service
+- Shacharit, Preparatory Prayers, Korbanot, Order of the Temple Service, line 14  # Rosh Chodesh only
 Shacharit, Preparatory Prayers, Korbanot, Laws of Sacrifices
 Shacharit, Preparatory Prayers, Korbanot, Baraita of Rabbi Yishmael
 Shacharit, Preparatory Prayers, Korbanot, Kaddish DeRabbanan
@@ -50,6 +53,7 @@ Shacharit, Pesukei Dezimra, Vayevarech David
 Shacharit, Pesukei Dezimra, Shirat HaYam
 Shacharit, Pesukei Dezimra, Nishmat Kol Chai
 Shacharit, Pesukei Dezimra, Shochen Ad
+- Shacharit, Pesukei Dezimra, Shochen Ad, line 1  # festivals only
 Shacharit, Pesukei Dezimra, Yishtabach
 - Shacharit, Pesukei Dezimra, Psalm 130  # said only between Rosh Hashanah and Yom Kippur
 Shacharit, Pesukei Dezimra, Half Kaddish
@@ -68,6 +72,7 @@ Shacharit, Amidah, Kedushah
 Shacharit, Amidah, Holiness of God
 Shacharit, Amidah, Sanctity of the Day
 Shacharit, Amidah, Temple Service
+- Shacharit, Amidah, Temple Service, line 2  # Rosh Chodesh and Chol Hamoed only
 Shacharit, Amidah, Thanksgiving
 Shacharit, Amidah, Birkat Kohanim
 Shacharit, Amidah, Peace
@@ -77,6 +82,8 @@ Shacharit, Amidah, Kaddish Shalem
 ## Torah service
 Shacharit, Torah Reading, Removing the Torah from the Ark, Ein Kamocha
 Shacharit, Torah Reading, Removing the Torah from the Ark, Vayehi Binsoa
+- Shacharit, Torah Reading, Removing the Torah from the Ark, Vayehi Binsoa, line 2  # festivals on a weekday only
+- Shacharit, Torah Reading, Removing the Torah from the Ark, Vayehi Binsoa, line 3  # festivals only
 Shacharit, Torah Reading, Removing the Torah from the Ark, Berich Shmei
 Shacharit, Torah Reading, Removing the Torah from the Ark, Shema Yisrael (Gadlu)
 Shacharit, Torah Reading, Removing the Torah from the Ark, Lecha Hashem
@@ -92,6 +99,8 @@ Shacharit, Torah Reading, Reading from Sefer, Birkat HaTorah
 Shacharit, Torah Reading, Reading from Sefer, Half Kaddish
 Shacharit, Torah Reading, Reading from Sefer, Raising the Torah
 Shacharit, Torah Reading, Reading from Sefer, Haftarah
+- Shacharit, Torah Reading, Reading from Sefer, Haftarah, line 8  # festivals only
+- Shacharit, Torah Reading, Reading from Sefer, Haftarah, line 9  # Rosh Hashanah only
 Shacharit, Communal Prayers, Yekum Purkan
 - Shacharit, Communal Prayers, Prayer of the State of Israel  # said in some congregations only
 - Shacharit, Communal Prayers, Prayer for Israeli Soldiers  # said in some congregations only
@@ -100,6 +109,7 @@ Shacharit, Communal Prayers, Yekum Purkan
 Shacharit, Communal Prayers, Av HaRachamim
 Shacharit, Ashrei
 Shacharit, Returning Sefer to Aron
+- Shacharit, Returning Sefer to Aron, line 5  # festivals on a weekday only
 Shacharit, Half Kaddish
 
 ## Musaf
