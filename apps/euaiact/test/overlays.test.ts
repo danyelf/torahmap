@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Pointer, squareCenter } from '@torahmap/engine';
+import { pointAlong, type Pointer, squareCenter } from '@torahmap/engine';
 import type { ActRef } from '../src/data.ts';
 import type { ActItem } from '../src/layout.ts';
 import { amendmentOverlay } from '../src/overlays/amendment.ts';
@@ -103,7 +103,7 @@ describe('the what-points-here overlay', () => {
       expect(shown).toEqual([FOCUS, CITES, QUIET]);
     });
 
-    it('shows them over the article typed in the box', () => {
+    it('shows them over the article in the link', () => {
       expect(hover([item('5(1)')], item('9(3)'), '6')).toEqual([QUIET]);
     });
 
@@ -199,6 +199,16 @@ describe('the what-points-here overlay', () => {
       );
     });
 
+    it('stop lines into the article measured from where they leave its box', () => {
+      const into = grown('6').filter((p) => p.color === CITED_BY);
+      // Article 6's box: 6(1) and 6(2) side by side.
+      const inBox = ({ x, y }: { x: number; y: number }) => x >= 10 && x <= 24 && y >= 0 && y <= 4;
+      for (const p of into) {
+        expect(inBox(pointAlong(p, p.leavesStartAt! - 0.01))).toBe(true);
+        expect(inBox(pointAlong(p, p.leavesStartAt! + 0.01))).toBe(false);
+      }
+    });
+
     it('join two rows of one article that cite each other with an arc on its left', () => {
       const rows = [
         item('9(1)', { x: 20 }),
@@ -237,7 +247,7 @@ describe('the what-points-here overlay', () => {
     });
   });
 
-  it('takes the pinned square’s article into the box, and keeps it for a recital', () => {
+  it('takes the pinned square’s article into the link, and keeps it for a recital', () => {
     const pin = (on: ActItem) =>
       referencesOverlay.settingsOnPin!(on, { article: '6' }, { refs, texts: null });
     expect(pin(item('9(3)'))).toEqual({ article: '9' });
@@ -245,39 +255,48 @@ describe('the what-points-here overlay', () => {
   });
 
   describe('its panel', () => {
+    const texts = {
+      '9(2)': 'As referred to in Article 6(1).',
+      'Annex.III.2': 'Critical infrastructure.',
+      'Annex.III.1': 'Biometrics.',
+    };
     const panel = (pinned: ActItem | null, article = '6') => {
       const container = document.createElement('div');
       const travelled: string[] = [];
-      referencesOverlay.renderFocus!(
-        container,
-        null,
-        pinned,
-        { article },
-        { refs, texts: { '9(2)': 'As referred to in Article 6(1).' } },
-        (id) => travelled.push(id),
+      referencesOverlay.renderFocus!(container, null, pinned, { article }, { refs, texts }, (id) =>
+        travelled.push(id),
       );
-      const rows = [...container.querySelectorAll<HTMLButtonElement>('.place-rows button')];
-      return { rows, travelled };
+      const lists = [...container.querySelectorAll('.place-list')].map((list) => [
+        ...list.querySelectorAll<HTMLButtonElement>('button'),
+      ]);
+      return { lists, travelled };
     };
+    const places = (lists: HTMLButtonElement[][]) =>
+      lists.map((rows) => rows.map((row) => row.dataset.place));
 
-    it('lists each square outside the article that cites it, with its text', () => {
-      const { rows } = panel(null);
-      expect(rows.map((row) => row.dataset.place)).toEqual(['9(2)', '40']);
-      expect(rows[0].textContent).toContain('As referred to in Article 6(1).');
+    it('lists what the article cites, a whole annex at its first square, then what cites it', () => {
+      expect(places(panel(null).lists)).toEqual([
+        ['5(1)', 'Annex.III.1'],
+        ['9(2)', '40'],
+      ]);
+    });
+
+    it('quotes each square’s text', () => {
+      expect(panel(null).lists[1][0].textContent).toContain('As referred to in Article 6(1).');
     });
 
     it('goes to a square when its row is clicked', () => {
-      const { rows, travelled } = panel(null);
-      rows[1].click();
+      const { lists, travelled } = panel(null);
+      lists[1][1].click();
       expect(travelled).toEqual(['40']);
     });
 
-    it('lists what cites the pinned article', () => {
-      expect(panel(item('5(1)')).rows.map((row) => row.dataset.place)).toEqual(['6(1)']);
+    it('lists only what cites the pinned article when it cites nothing', () => {
+      expect(places(panel(item('5(1)')).lists)).toEqual([['6(1)']]);
     });
   });
 
-  it('marks nothing with the box empty and nothing under the pointer', () => {
+  it('marks nothing with no article in the link and nothing under the pointer', () => {
     const squares = [item('6(1)'), item('5(1)'), item('Annex.III.2', { layer: 'annex' })];
     expect(colors(squares, '')).toEqual([QUIET, QUIET, QUIET]);
   });

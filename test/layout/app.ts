@@ -718,16 +718,21 @@ export const ACT_STATES: State[] = [
   },
   { name: 'act-references-inside', link: 'overlay=references&article=5&zoom=4&x=105&y=203' },
   {
-    // Stepping the pin into the next article moves the lines, the list and the box to it.
+    // Lines into a pinned article stop clear of its box on every side.
+    name: 'act-references-pinned',
+    link: `overlay=references&article=9&zoom=3.15&at=${encodeURIComponent('9(1)')}`,
+  },
+  {
+    // Stepping the pin into the next article moves the lines and the list to it.
     name: 'act-references-stepped',
     link: 'overlay=references&article=52&at=52(6)',
     then: async (page) => {
       await viaMenu(page, 'overlay');
       await page.keyboard.press('ArrowRight');
-      await expect(page.locator('#overlay-controls input')).toHaveValue('53');
-      await page.locator('.place-list').scrollIntoViewIfNeeded();
+      await expect(page).toHaveURL(/article=53/);
+      await page.locator('.place-list:last-child').scrollIntoViewIfNeeded();
     },
-    shown: ['.place-list'],
+    shown: ['.place-list:last-child'],
   },
   { name: 'act-recital-pinned', link: 'at=Recital.12', shown: ['#popup.visible'] },
   { name: 'act-search', link: 'search=deployer&zoom=0.6', shown: ['#map-legend'] },

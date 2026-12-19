@@ -1,14 +1,13 @@
 // What one article cites, and what cites it: the article pinned, else the one under the pointer, else
-// the one typed.
+// the one in the link.
 
-import { type Pointer, squareCenter } from '@torahmap/engine';
+import { leavesBox, type Pointer, SQUARE_GAP, squareCenter } from '@torahmap/engine';
 import type { UrlParamSpec } from '@torahmap/link';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import type { Focus, Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { optional } from '@torahmap/kit/data/files.ts';
 import { needsDrawing } from '@torahmap/kit/panel/needsDrawing.ts';
 import { placeList } from '@torahmap/kit/panel/placeList.ts';
-import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { hex, memoByValue, type Color } from '@torahmap/utils';
 import { REFS_FILE, TEXTS_FILE, type ActRef, type ActTexts } from '../data.ts';
 import { actRef, layerOf, ownerOf } from '../ids.ts';
@@ -50,7 +49,7 @@ export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceDat
   id: 'references',
   name: 'What points here',
   description:
-    'Point at an article, or type one: it shows white, what it cites in green, and what cites it in magenta.',
+    'Point at or click an article: it shows white, what it cites in green, and what cites it in magenta.',
   data: { refs: REFS_FILE, texts: optional(TEXTS_FILE) },
   urlParams: REFERENCE_PARAMS,
   settingsFromUrl: (params) => ({ article: params.article ?? '6' }),
@@ -75,28 +74,28 @@ export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceDat
   renderFocus(container, hovered, pinned, settings, data, travelTo) {
     const target = focusedOn({ hovered, pinned }, settings);
     if (!needsDrawing(container, [target, data, travelTo])) return;
-    const citing = citingUnits(target, data.refs);
-    container.replaceChildren(
-      ...(citing.length
+    const name = unitName(target);
+    // Until the texts land, a whole article or annex has no square to go to.
+    const first = firstSquares(Object.keys(data.texts ?? {}).sort(actOrder));
+    const list = (heading: string, units: string[]) =>
+      units.length
         ? [
             placeList(
-              `What cites ${target.startsWith('Annex') ? target : `Article ${target}`} (${citing.length})`,
-              citing.map((id) => ({ id, ref: actRef(id), quote: data.texts?.[id] ?? '' })),
+              `${heading} (${units.length})`,
+              units.map((unit) => ({
+                id: first.get(unit) ?? unit,
+                ref: unitName(unit),
+                quote: data.texts?.[unit] ?? '',
+              })),
               travelTo,
             ),
           ]
-        : []),
+        : [];
+    const { cites, citedBy } = referencesOf(target, data.refs);
+    container.replaceChildren(
+      ...list(`What ${name} cites`, cites),
+      ...list(`What cites ${name}`, citedBy),
     );
-  },
-
-  renderControls(container, settings, onChange) {
-    let box = container.querySelector<HTMLInputElement>('input');
-    if (!box) {
-      container.innerHTML = `<label>Article <input class="${CONTROL.input}" type="text" size="6"></label>`;
-      box = container.querySelector('input')!;
-      box.addEventListener('input', () => onChange(() => ({ article: box!.value.trim() })));
-    }
-    if (box.value !== settings.article) box.value = settings.article;
   },
 
   renderLegend(container) {
@@ -110,17 +109,23 @@ export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceDat
   },
 };
 
+/** A unit as readers cite it: "Annex III", "Article 6", "Article 5(1)(h)". */
+const unitName = (unit: string): string => (unit.startsWith('Annex') ? unit : actRef(unit));
+
+const actOrder = (a: string, b: string): number => a.localeCompare(b, 'en', { numeric: true });
+
 /**
- * The square a reference to each unit ends at: the unit's first, so a whole article's or annex's
- * line ends where its number is written. "5(1)(h)" is a square of "5(1)(h)", "5(1)" and "5".
+ * The square a reference to each unit ends at, from square ids in the Act's order: the unit's
+ * first, so a whole article's or annex's line ends where its number is written. "5(1)(h)" is a
+ * square of "5(1)(h)", "5(1)" and "5".
  */
-function firstSquares(items: ActItem[]): Map<string, ActItem> {
-  const first = new Map<string, ActItem>();
-  for (const item of items) {
-    if (item.layer === 'recital') continue;
-    const parts = [...item.id.matchAll(/\(/g)].map((m) => item.id.slice(0, m.index));
-    for (const unit of [ownerOf(item.id), ...parts, item.id]) {
-      if (!first.has(unit)) first.set(unit, item);
+function firstSquares(ids: readonly string[]): Map<string, string> {
+  const first = new Map<string, string>();
+  for (const id of ids) {
+    if (layerOf(id) === 'recital') continue;
+    const parts = [...id.matchAll(/\(/g)].map((m) => id.slice(0, m.index));
+    for (const unit of [ownerOf(id), ...parts, id]) {
+      if (!first.has(unit)) first.set(unit, id);
     }
   }
   return first;
@@ -132,17 +137,42 @@ const ROW_ARC_BOW = 3;
 // Map units left of an article's squares that its arcs start and end.
 const ROW_ARC_INSET = 1;
 
+type Box = { left: number; top: number; right: number; bottom: number };
+
+/** The box around each article's and annex's squares, in map units. */
+function boxes(items: ActItem[]): Map<string, Box> {
+  const all = new Map<string, Box>();
+  for (const item of items) {
+    if (item.layer === 'recital') continue;
+    const owner = ownerOf(item.id);
+    const [right, bottom] = [
+      item.x + (item.width ?? item.size) - SQUARE_GAP,
+      item.y + item.size - SQUARE_GAP,
+    ];
+    const box = all.get(owner) ?? { left: item.x, top: item.y, right, bottom };
+    all.set(owner, {
+      left: Math.min(box.left, item.x),
+      top: Math.min(box.top, item.y),
+      right: Math.max(box.right, right),
+      bottom: Math.max(box.bottom, bottom),
+    });
+  }
+  return all;
+}
+
 /**
  * The lines from every article and annex, each shown only while grown, and which of them start at
  * each. A reference to another article draws a line each way, reaching the far end in that end's
  * legend color and bowing left going from the citing square to the cited one, so it draws one
  * curve from either end. Near the article, where they would crowd, a line out of it fades in and a
- * line into it stops, in an arrowhead. References inside
+ * line into it stops short of the article's box, in an arrowhead. References inside
  * one article draw a white arc on its left from row to row, arrowhead at the cited row.
  */
 const referencePointers = memoByValue((items: ActItem[]) =>
   memoByValue(({ refs }: ReferenceData) => {
-    const first = firstSquares(items);
+    const first = firstSquares(items.map(({ id }) => id));
+    const byId = new Map(items.map((item) => [item.id, item]));
+    const square = (unit: string) => byId.get(first.get(unit)!)!;
     const known = refs.filter(([f, t]) => first.has(f) && first.has(t));
     const between = known.filter(([f, t]) => ownerOf(f) !== ownerOf(t));
     const pointers: Pointer[] = [];
@@ -151,32 +181,27 @@ const referencePointers = memoByValue((items: ActItem[]) =>
       from.set(owner, [...(from.get(owner) ?? []), pointers.length]);
       pointers.push({ ...pointer, reach: 1 });
     };
-    const center = (unit: string) => squareCenter(first.get(unit)!);
+    const center = (unit: string) => squareCenter(square(unit));
+    const box = boxes(items);
     for (const [citing, cited] of between) {
       const ends = { from: center(citing), to: center(cited) };
       add(ownerOf(citing), { ...ends, color: CITES, bow: 1, nearStart: 'fades' });
+      const back: Pointer = { from: ends.to, to: ends.from, color: CITED_BY, bow: -1 };
       add(ownerOf(cited), {
-        from: ends.to,
-        to: ends.from,
-        color: CITED_BY,
-        bow: -1,
+        ...back,
         nearStart: 'stops',
+        leavesStartAt: leavesBox(back, box.get(ownerOf(cited))!),
         arrowAtStart: true,
       });
-    }
-    const left = new Map<string, number>();
-    for (const item of items) {
-      const owner = ownerOf(item.id);
-      left.set(owner, Math.min(left.get(owner) ?? Infinity, item.x));
     }
     const arcs = new Set<string>();
     for (const [citing, cited] of known) {
       const owner = ownerOf(citing);
       if (owner !== ownerOf(cited)) continue;
-      const [to, at] = [first.get(citing)!.y, first.get(cited)!.y];
+      const [to, at] = [square(citing).y, square(cited).y];
       if (to === at || arcs.has(`${owner} ${at} ${to}`)) continue;
       arcs.add(`${owner} ${at} ${to}`);
-      const x = left.get(owner)! - ROW_ARC_INSET;
+      const x = box.get(owner)!.left - ROW_ARC_INSET;
       add(owner, {
         from: { x, y: center(cited).y },
         to: { x, y: center(citing).y },
@@ -189,12 +214,14 @@ const referencePointers = memoByValue((items: ActItem[]) =>
   }),
 );
 
-/** The squares outside `target` that cite it, in the Act's order. */
-function citingUnits(target: string, refs: readonly ActRef[]): string[] {
-  const from = refs.filter(([f, t]) => ownerOf(t) === target && ownerOf(f) !== target);
-  return [...new Set(from.map(([f]) => f))].sort((a, b) =>
-    a.localeCompare(b, 'en', { numeric: true }),
-  );
+/** What `target` cites outside itself, and the squares outside it that cite it, in the Act's order. */
+function referencesOf(target: string, refs: readonly ActRef[]) {
+  const sorted = (units: string[]) => [...new Set(units)].sort(actOrder);
+  const across = refs.filter(([f, t]) => (ownerOf(f) === target) !== (ownerOf(t) === target));
+  return {
+    cites: sorted(across.filter(([f]) => ownerOf(f) === target).map(([, t]) => t)),
+    citedBy: sorted(across.filter(([, t]) => ownerOf(t) === target).map(([f]) => f)),
+  };
 }
 
 function colorsOf(items: ActItem[], focus: string, { refs }: ReferenceData): Color[] {

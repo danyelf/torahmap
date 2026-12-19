@@ -12,8 +12,8 @@ The issue asks for the same lines here.
 
 ## The design
 
-While an article or annex is focused (the one under the pointer, or else the one typed in the
-box, as the colors already decide), a line grows from it to each unit it cites and from it to each
+While an article or annex is focused (the one pinned, else the one under the pointer, else the one
+in the link, as the colors already decide), a line grows from it to each unit it cites and from it to each
 unit that cites it.
 
 - **One line per reference to another article or annex**, from the square that cites to the
@@ -31,15 +31,16 @@ unit that cites it.
 - **Direction.** A line into the focused article ends in an arrowhead pointing at the square it
   cites, as does an arc inside it. A line out of it starts wide at the square that cites.
 - **Near the article, lines keep clear of it,** so they do not crowd there: a line into it stops
-  about 100 screen pixels short, in its arrowhead, and a line out of it fades in over its first
-  100 pixels. A line shorter than 200 pixels does so over half its length. The arcs inside the
+  about 50 screen pixels outside the article's box, in its arrowhead, and a line out of it fades in
+  over its first 100 pixels. A line whose far end is less than twice that from the article does so
+  halfway. The arcs inside the
   article do neither. This is the rule for directed lines; undirected ones, like Echoes', may
   differ.
 - **Bowed** as in #728: to the left going from the citing square to the cited one, so a pair
   draws the same curve whichever end is focused.
 - **No line at rest.** Lines show only while grown, as the commentator lines do (a pointer with
-  no `length`). The typed article's lines are grown whenever nothing is hovered, so the default
-  view, Article 6, shows its lines.
+  no `length`). The link's article's lines are grown whenever nothing is hovered or pinned, so the
+  default view, Article 6, shows its lines.
 - Nothing else dims: the picture already turns every square the article does not touch to
   `QUIET`.
 
@@ -76,14 +77,15 @@ Article 6 on a phone:
 ## Answered
 
 1. A whole article's or annex's line ends at its first square.
-2. Directed lines end about 100 pixels from the square they point at, whatever their length;
-   outgoing lines fade in over their first 100 pixels.
+2. Directed lines end about 50 pixels outside the box of the article they point into, whatever
+   their length; outgoing lines fade in over their first 100 pixels.
 3. Lines inside the article are drawn row to row, as arcs on its left.
 4. Incoming lines carry arrowheads, where they stop.
-5. The panel lists what cites the focused article, as Echoes lists a verse's parallels; a row
-   goes to its square.
+5. The panel lists what the focused article cites and what cites it, as Echoes lists a verse's
+   parallels; a row goes to its square, a whole article's or annex's to its first.
 6. The pinned article wins over the one under the pointer, as in Echoes, so the arrow keys move
-   the lines with the pin; pinning puts its article in the box.
+   the lines with the pin; pinning puts its article in the link.
+7. No box to type an article in: pointing and clicking choose it.
 
 ## Not yet looked at
 
