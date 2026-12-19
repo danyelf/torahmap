@@ -8,6 +8,8 @@
  * file), for the opening words of each line. Every link from a kept line to the Tanakh counts, whatever its
  * type; a range counts every verse in it.
  *
+ * Also writes the Shabbat Morning story, a stop for each line of the service.
+ *
  * Run with: npx tsx scripts/overlays/liturgy/generate.ts
  */
 
@@ -15,10 +17,13 @@ import { createReadStream } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import { verseId } from '@torahmap/link/tanakh';
+import { LITURGY_HEARD_UP_TO } from '@torahmap/overlay-catalog';
 import {
   LITURGY_FILE,
   type LiturgyFile,
   type LiturgyLine,
+  runRef,
+  runsOf,
 } from '@torahmap/tanakh/overlays/liturgy/data.ts';
 
 const SIDDUR = 'Siddur Ashkenaz, Shabbat, ';
@@ -28,8 +33,10 @@ const STRUCTURE = new URL('public/data/tanakh-structure.json', ROOT);
 const SECTIONS = new URL('sections.txt', import.meta.url);
 const SIDDUR_TEXT = new URL('data/overlays/liturgy/siddur-daat.json', ROOT);
 const OUT = new URL(`public/data/${LITURGY_FILE}`, ROOT);
-// How many words of each line the file keeps.
+const STORY = new URL('packages/stories/markdown/shabbat-morning.md', ROOT);
+// How many words of each line the file keeps, and the story.
 const OPENING_WORDS = 6;
+const STORY_WORDS = 20;
 
 interface Section {
   name: string;
@@ -141,6 +148,45 @@ function openingOf(text: unknown, words: number): string {
   return all.slice(0, words).join(' ') + (all.length > words ? ' …' : '');
 }
 
+/**
+ * The story: a stop for each line of the service, in order, naming its part and its section, with
+ * its words in Hebrew and the verses it quotes. The camera holds the whole map, so the only motion
+ * is the pointers moving from line to line and the colors filling in part by part.
+ */
+function storyOf(parts: string[], lines: (LiturgyLine & { said: string })[]): string {
+  const ids = new Set<string>();
+  const stops = lines.map(({ part, section, line, said, verses }) => {
+    const slug = section
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '');
+    // A section said twice, such as Kaddish, counts its second saying on.
+    let id = `${slug}_${line}`;
+    for (let n = 2; ids.has(id); n++) id = `${slug}_${line}_${n}`;
+    ids.add(id);
+    const settings = `camera: everything | pin: ${verses[0]} | overlay: liturgy | upto: ${LITURGY_HEARD_UP_TO[part]}`;
+    const hebrew = said ? `\n\n<span lang="he" dir="rtl">${said}</span>` : '';
+    return (
+      `<!-- stop: ${id} | ${settings} -->\n\n# ${section}\n\n` +
+      `${parts[part]} · ${runsOf(verses).map(runRef).join(', ')}${hebrew}\n`
+    );
+  });
+  return [
+    '---',
+    'title: Shabbat Morning',
+    'description: The verses of the Tanakh heard in one Shabbat morning service.',
+    '---',
+    '',
+    '<!-- Written by scripts/overlays/liturgy/generate.ts. Do not edit. -->',
+    '',
+    stops.join('\n'),
+    '<!-- stop: whole | camera: everything | overlay: liturgy | upto: all -->',
+    '',
+    'Everything one Shabbat morning brings you to.',
+    '',
+  ].join('\n');
+}
+
 async function main(): Promise<void> {
   const { parts, sections, leftOut } = readSections(await readFile(SECTIONS, 'utf-8'));
   const sectionAt = new Map(sections.map((s, i) => [s.name, i]));
@@ -223,12 +269,14 @@ async function main(): Promise<void> {
           line,
           opening: openingOf(lineText(sections[at].name, line), OPENING_WORDS),
           verses: [...verses].sort((a, b) => order.get(a)! - order.get(b)!),
+          said: openingOf(lineText(sections[at].name, line), STORY_WORDS),
         })),
     );
 
-  const data: LiturgyFile = { parts, lines };
+  const data: LiturgyFile = { parts, lines: lines.map(({ said: _, ...line }) => line) };
   await mkdir(new URL('.', OUT), { recursive: true });
   await writeFile(OUT, JSON.stringify(data) + '\n');
+  await writeFile(STORY, storyOf(parts, lines));
   const verses = new Set(lines.flatMap((l) => l.verses));
   console.log(`${lines.length} lines quoting ${verses.size} verses`);
   for (const [i, name] of parts.entries()) {

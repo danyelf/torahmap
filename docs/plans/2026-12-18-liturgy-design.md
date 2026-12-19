@@ -95,18 +95,16 @@ part of the service, its section name, its opening words in Hebrew, and the vers
 
 ### The story
 
-`packages/stories/markdown/shabbat-morning.md`, in the existing format, over the Liturgy overlay:
+`packages/stories/markdown/shabbat-morning.md`, written by the generator: the service played
+through, a stop for each line that quotes the Tanakh, as TextArc plays a text through. Each stop
+names the part of the service and the prayer, gives the verses the line quotes and its first
+twenty words in Hebrew, and pins its first verse, so its pointers grow from the line before and on
+to the line after. The camera holds the whole map throughout: the pointers move from line to line
+and nothing else does. Each stop sets *heard up to* to its own part, so the colors fill in as the
+service goes. The last stop is the whole service.
 
-1. The whole map, whole service: what one Shabbat morning quotes.
-2. Ma Tovu, a stop per line: Numbers 24:5, Psalms 5:8, 26:8, 95:6, 69:14. The pointer bounces.
-3. Pesukei Dezimra: the whole psalms, Shirat HaYam (Exodus 15).
-4. The Shema: Deuteronomy 6, 11, Numbers 15.
-5. The Amidah: Psalm 51:17, the Kedushah (Isaiah 6:3, Ezekiel 3:12, Psalm 146:10).
-6. The Torah service: Numbers 10:35, Isaiah 2:3.
-7. Musaf: Numbers 28:9-10; Aleinu, Deuteronomy 4:39.
-8. The whole map again: everything heard.
-
-Each stop sets *heard up to* to its own part, so the colors fill in as the story goes.
+An earlier version picked out a dozen moments, each with its own camera and words; it jumped about
+too much, and read as an overview rather than the service.
 
 ## Goals and non-goals
 
@@ -122,7 +120,6 @@ Each stop sets *heard up to* to its own part, so the colors fill in as the story
 
 - How the generator maps Sefaria's section names onto the six parts; it prints any section it
   could not place.
-- Exact cameras, zooms and wording of the story stops, within the text rules in AGENTS.md.
 - Where Liturgy sits in the overlay menu (last) and in the story menu (after Echoes).
 - Tests: the data is valid (every verse exists, lines are in order); the pointers join
   consecutive lines; *heard up to* grays out later verses. A layout state for one pinned stop.

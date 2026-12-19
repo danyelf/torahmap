@@ -446,8 +446,8 @@ export const STATES: State[] = [
   },
   {
     name: 'story-shabbat-morning-kedushah',
-    link: 'story=shabbat-morning&stop=kedushah',
-    shown: ['#map-legend', stop('kedushah')],
+    link: 'story=shabbat-morning&stop=kedushah_2',
+    shown: ['#map-legend', stop('kedushah_2')],
   },
   {
     // Kings: most echoes lie in the same book or the same section.

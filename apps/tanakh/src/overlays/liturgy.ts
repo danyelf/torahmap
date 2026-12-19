@@ -18,8 +18,7 @@ import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { legendCaption } from './legend.ts';
 import { getDefaultColor } from '../baseColor.ts';
 import { LITURGY, LITURGY_HEARD_UP_TO } from '@torahmap/overlay-catalog';
-import { parseVerseId, passageRef } from '@torahmap/link/tanakh';
-import { LITURGY_FILE, type LiturgyFile } from './liturgy/data.ts';
+import { LITURGY_FILE, type LiturgyFile, runRef, runsOf } from './liturgy/data.ts';
 import { SEFARIA_LINKS_CREDIT } from './references.ts';
 import collected from '../collected.json';
 import { CONTROL } from '@torahmap/kit/controls/controls.ts';
@@ -101,22 +100,6 @@ function linesHeard(file: LiturgyFile, upto: HeardUpTo): number {
 function linesQuoting(file: LiturgyFile, upto: HeardUpTo, id: string): number[] {
   const heard = linesHeard(file, upto);
   return (heardOf(file).heard.get(id)?.lines ?? []).filter((line) => line < heard);
-}
-
-/**
- * A line's verses in runs of consecutive verses of one chapter, so a psalm said whole is one run.
- * Its pointers start and end at its first verse.
- */
-function runsOf(verses: string[]): string[][] {
-  const runs: string[][] = [];
-  for (const id of verses) {
-    const run = runs.at(-1);
-    const [last, item] = [run && parseVerseId(run.at(-1)!), parseVerseId(id)];
-    const follows = last && item && last.book === item.book && last.chapter === item.chapter;
-    if (run && follows && item.verse === last.verse + 1) run.push(id);
-    else runs.push([id]);
-  }
-  return runs;
 }
 
 /** Each line's runs. */
@@ -282,12 +265,6 @@ export const liturgyOverlay: Overlay<TanakhIdentity, LiturgySettings, LiturgyDat
     return info;
   },
 };
-
-/** A run as readers write it: "Psalms 145:1-21". */
-function runRef(run: string[]): string {
-  const [first, last] = [parseVerseId(run[0])!, parseVerseId(run.at(-1)!)!];
-  return passageRef(first.book, first, last);
-}
 
 /**
  * For each line heard through `upto` that quotes the verse, a list of the line before it, the line

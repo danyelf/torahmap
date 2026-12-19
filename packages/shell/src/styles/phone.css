@@ -151,6 +151,11 @@
     scroll-snap-align: center;
   }
 
+  .story-stop span[lang='he'][dir='rtl'] {
+    font-size: 1em;
+    margin-top: 4px;
+  }
+
   #story-cue {
     left: auto;
     right: 6px;
