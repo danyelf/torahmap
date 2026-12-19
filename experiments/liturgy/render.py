@@ -1,6 +1,6 @@
 """Draw days of the Koren siddur as maps of squares, one per sentence.
 
-    python3 -I experiments/liturgy/render.py <koren.he.json> <koren.en.json> <out-dir>
+    python3 -I experiments/liturgy/render.py <koren.he.json> <koren.en.json> <out-dir> [paragraph|piece|header]
 
 Each day runs evening to afternoon, one band of services per day, a weekday above Shabbat.
 Writes repeats.svg (how often the day says a sentence) and shared.svg (whether the other day
@@ -75,6 +75,10 @@ DAYS = [
         ],
     ),
 ]
+# Where a prayer starts a new row: at each of Koren's pieces ('piece'), at a piece of at least
+# PARAGRAPH sentences or the one after it ('paragraph'), or only at Koren's headers ('header').
+ROWS = 'paragraph'
+PARAGRAPH = 4
 OTHER_WEEKDAYS = ('Sunday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday')
 
 S, GAP = 6, 1
@@ -146,12 +150,12 @@ def aligned(he_pieces, en_pieces):
 
 
 def prayers(he_pieces, en_pieces, kaddish):
-    """A section's prayers under Koren's headers: [(name, [(text, sometimes)])].
+    """A section's prayers under Koren's headers: [(name, [(text, sometimes, new_row)])].
 
     Keeps only Monday's daily psalm, and writes out the Mourner's Kaddish where the book only
     points to it.
     """
-    out, skipping = [('', [])], False
+    out, skipping, previous = [('', [])], False, 0
     for he, en in aligned(he_pieces, en_pieces):
         r = rubric(en) if not normal(he) else None
         kaddish_here = bool(r and KADDISH_REFERENCE.match(r))
@@ -167,7 +171,12 @@ def prayers(he_pieces, en_pieces, kaddish):
             out.append((title(TAG.sub('', m.group(1)) if m else TAG.sub('', he)), []))
         else:
             sometimes = he.lstrip().startswith('<small>')
-            out[-1][1].extend((s, sometimes) for s in sentences(he))
+            said = list(sentences(he))
+            new_row = ROWS == 'piece' or (
+                ROWS == 'paragraph' and max(len(said), previous) >= PARAGRAPH
+            )
+            out[-1][1].extend((s, sometimes, new_row and i == 0) for i, s in enumerate(said))
+            previous = len(said)
     return [p for p in out if p[1]]
 
 
@@ -189,6 +198,17 @@ def day(he, en, part, services, kaddish):
     ]
 
 
+def cells_of(said):
+    """Each sentence's cell in a prayer WIDTH wide, starting a row where a sentence asks."""
+    cells, i = [], 0
+    for _, _, new_row in said:
+        if new_row and i % WIDTH:
+            i += WIDTH - i % WIDTH
+        cells.append(i)
+        i += 1
+    return cells
+
+
 def place(services, top):
     """Each sentence's square, (x, y, text, sometimes), and the labels, (x, y, text, size).
 
@@ -204,7 +224,8 @@ def place(services, top):
             if row:
                 row += 1
             for n, (prayer, said) in enumerate(ps):
-                rows = -(-len(said) // WIDTH)
+                cells = cells_of(said)
+                rows = cells[-1] // WIDTH + 1
                 if row and row + rows > HEIGHT:
                     x += WIDTH * STEP + COLUMN_GAP
                     row = 0
@@ -213,7 +234,7 @@ def place(services, top):
                     labels.append((x, y, section, 7))
                 elif len(sections) == 1 and prayer and rows > 1:
                     labels.append((x, y, prayer, 7))
-                for i, (text, sometimes) in enumerate(said):
+                for i, (text, sometimes, _) in zip(cells, said):
                     squares.append(
                         (x + (i % WIDTH) * STEP, y + (i // WIDTH) * STEP, text, sometimes)
                     )
@@ -262,6 +283,8 @@ def key(text):
 
 
 def main():
+    global ROWS
+    ROWS = sys.argv[4] if len(sys.argv) > 4 else ROWS
     he = json.loads(Path(sys.argv[1]).read_text())
     en = json.loads(Path(sys.argv[2]).read_text())
     out = Path(sys.argv[3])
