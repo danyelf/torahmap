@@ -1,4 +1,4 @@
-import { type Color, colorToCss } from '@torahmap/utils';
+import { type Color, colorToCss, hex } from '@torahmap/utils';
 import './text-dating.css';
 import { apart, type Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity } from '../types.ts';
@@ -25,14 +25,18 @@ interface EraInfo {
   color: Color;
 }
 
-/** Warm to cool, oldest to newest: neighbouring eras differ in hue, so a passage of one era stands out among another's. */
+/**
+ * Two ramps from ColorBrewer, light to dark in time: oranges before the exile, blues from it on.
+ * The hue break marks the exile; within each ramp, darker is later. The darkest steps stop short of
+ * ColorBrewer's own, which vanish against the map's black.
+ */
 const ERAS: EraInfo[] = [
-  { name: 'Pre-Monarchic', dateRange: [1400, 1000], color: [0.9, 0.26, 0.2] },
-  { name: 'Early Monarchic', dateRange: [1000, 722], color: [0.96, 0.56, 0.18] },
-  { name: 'Late Monarchic', dateRange: [722, 586], color: [0.93, 0.82, 0.26] },
-  { name: 'Exilic', dateRange: [586, 538], color: [0.45, 0.77, 0.36] },
-  { name: 'Persian Period', dateRange: [538, 331], color: [0.32, 0.62, 0.88] },
-  { name: 'Hellenistic', dateRange: [331, 164], color: [0.68, 0.52, 0.92] },
+  { name: 'Pre-Monarchic', dateRange: [1400, 1000], color: hex('#fdae6b') },
+  { name: 'Early Monarchic', dateRange: [1000, 722], color: hex('#fd8d3c') },
+  { name: 'Late Monarchic', dateRange: [722, 586], color: hex('#d94801') },
+  { name: 'Exilic', dateRange: [586, 538], color: hex('#9ecae1') },
+  { name: 'Persian Period', dateRange: [538, 331], color: hex('#6baed6') },
+  { name: 'Hellenistic', dateRange: [331, 164], color: hex('#2171b5') },
 ];
 
 function getEra(dateBCE: number): EraInfo | null {
