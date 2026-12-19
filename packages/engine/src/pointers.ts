@@ -133,11 +133,9 @@ const VERTEX_SHADER = `#version 300 es
   in float a_stopsShort;
   in float a_entersEndAt;
   in float a_arrowAtEnd;
-  // How far it has grown, 0 at rest and 1 at its reach.
-  in float a_grown;
-  in float a_opacity;
-  in float a_fadeGrown;
-  in float a_fadeOpacity;
+  // How far it has grown, 0 at rest and 1 at its reach, and its opacity; then the same for the copy
+  // fading out. One attribute for four, since WebGL allows only 16.
+  in vec4 a_state;
   // 1 for a pointer at rest that stays undimmed while others grow.
   in float a_bright;
 
@@ -166,9 +164,9 @@ const VERTEX_SHADER = `#version 300 es
     vec2 to = (a_to + u_pan) * u_zoom;
     float d = length(to - from);
     bool fading = u_pass == 1;
-    float grown = fading ? a_fadeGrown : a_grown;
-    float opacity = fading ? a_fadeOpacity : u_pass == 0 ? mix(u_restOpacity, 1.0, a_bright) : a_opacity;
-    bool drawn = fading ? a_fadeOpacity > 0.0 : (a_grown > 0.0) == (u_pass == 2);
+    float grown = fading ? a_state.z : a_state.x;
+    float opacity = fading ? a_state.w : u_pass == 0 ? mix(u_restOpacity, 1.0, a_bright) : a_state.y;
+    bool drawn = fading ? a_state.w > 0.0 : (a_state.x > 0.0) == (u_pass == 2);
     if (d == 0.0 || !drawn) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
@@ -292,10 +290,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
     attribute(name, size, FLOATS_PER_POINTER, offset);
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, stateBuffer);
-  attribute('a_grown', 1, FLOATS_PER_STATE, 0);
-  attribute('a_opacity', 1, FLOATS_PER_STATE, 1);
-  attribute('a_fadeGrown', 1, FLOATS_PER_STATE, 2);
-  attribute('a_fadeOpacity', 1, FLOATS_PER_STATE, 3);
+  attribute('a_state', 4, FLOATS_PER_STATE, 0);
   attribute('a_bright', 1, FLOATS_PER_STATE, 4);
   gl.bindVertexArray(null);
 
