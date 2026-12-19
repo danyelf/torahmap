@@ -4,6 +4,7 @@ import { DICTIONARY_FILES, SEARCH_FILES } from '@torahmap/tanakh/search/data.ts'
 import { HAFTARAH_FILES } from '@torahmap/tanakh/overlays/haftarah/readings.ts';
 import { ECHOES_FILE } from '@torahmap/tanakh/overlays/echoes/data.ts';
 import { TEXT_DATING_FILE } from '@torahmap/tanakh/overlays/text-dating/data.ts';
+import { LITURGY_FILE } from '@torahmap/tanakh/overlays/liturgy/data.ts';
 
 export { TEXTS_FILE };
 export const DICTIONARY = Object.values(DICTIONARY_FILES);
@@ -28,4 +29,5 @@ export const EVERYTHING = [
   HAFTARAH,
   ECHOES_FILE,
   TEXT_DATING_FILE,
+  LITURGY_FILE,
 ];

@@ -6,6 +6,7 @@ import { haftarahOverlay } from './haftarah.ts';
 import { verseLengthOverlay } from './verse-length.ts';
 import { echoesOverlay } from './echoes.ts';
 import { textDatingOverlay } from './text-dating.ts';
+import { liturgyOverlay } from './liturgy.ts';
 import { OVERLAYS, type OverlayId } from '@torahmap/overlay-catalog';
 
 export type { TanakhOverlay, TanakhTool } from './tanakhTypes.ts';
@@ -20,6 +21,7 @@ const IMPLEMENTATIONS: Record<OverlayId, TanakhOverlay> = {
   'verse-length': verseLengthOverlay,
   echoes: echoesOverlay,
   'text-dating': textDatingOverlay,
+  liturgy: liturgyOverlay,
 };
 
 // Lives here rather than in the Tanakh's text so a test can put the app's real

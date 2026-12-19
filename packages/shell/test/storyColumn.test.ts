@@ -6,13 +6,14 @@ import { createStoryColumn, placeIn, type StoryColumn } from '../src/scrollytell
 
 const PAGE = 100;
 
-function story(id: string, stops: string[]): Story {
+function story(id: string, stops: string[], play?: number): Story {
   return {
     id,
     data: {
       title: id,
       description: '',
       draft: false,
+      play,
       stops: stops.map((stop): StoryStop => ({
         id: stop,
         text: stop,
@@ -23,11 +24,16 @@ function story(id: string, stops: string[]): Story {
   } as Story;
 }
 
-const STORIES = [story('torah', ['t1', 't2', 't3']), story('psalms', ['p1', 'p2'])];
+const STORIES = [
+  story('torah', ['t1', 't2', 't3']),
+  story('psalms', ['p1', 'p2']),
+  story('played', ['s1', 's2', 's3'], 2),
+];
 
 let content: HTMLElement;
 let column: StoryColumn;
 let progress: HTMLElement;
+let play: HTMLButtonElement;
 
 /** The reader swipes to page `index`. */
 function swipeTo(index: number): void {
@@ -42,6 +48,7 @@ beforeEach(() => {
   Object.defineProperty(content, 'clientWidth', { value: PAGE });
   document.body.append(content);
   progress = document.createElement('div');
+  play = document.createElement('button');
   // A stop brought into view puts its page in the column.
   vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (
     this: HTMLElement,
@@ -49,7 +56,12 @@ beforeEach(() => {
     content.scrollLeft = [...content.children].indexOf(this) * PAGE;
   });
   column = createStoryColumn(
-    { content, progress, title: document.createElement('div') },
+    {
+      content,
+      progress,
+      title: document.createElement('div'),
+      play,
+    },
     STORIES,
     null,
     (stops) => stops.map((stop) => ({ ...stop, camera: { x: 0, y: 0, zoom: 1 } })),
@@ -126,5 +138,44 @@ describe("a stop's place", () => {
   it('is zero for a place not in the story', () => {
     expect(placeIn(stops, -1)).toEqual({ number: 0, total: 3 });
     expect(placeIn(stops, 3)).toEqual({ number: 0, total: 3 });
+  });
+});
+
+describe('the Play button', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('shows only for a story that says how long to hold a stop', () => {
+    expect(play.hidden).toBe(true);
+    column.open('played');
+    expect(play.hidden).toBe(false);
+  });
+
+  it('moves the story on a stop each time, and stops at the end', () => {
+    column.open('played');
+    play.click();
+    vi.advanceTimersByTime(2000);
+    expect(column.where().stop.id).toBe('s2');
+    vi.advanceTimersByTime(2000);
+    expect(column.where().stop.id).toBe('s3');
+    expect(play.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('starts again from the start at the end', () => {
+    column.open('played', 's3');
+    play.click();
+    expect(column.where().stop.id).toBe('s1');
+  });
+
+  it('stops when pressed again, or when the reader moves the story', () => {
+    column.open('played');
+    play.click();
+    play.click();
+    vi.advanceTimersByTime(2000);
+    expect(column.where().stop.id).toBe('s1');
+    play.click();
+    content.dispatchEvent(new Event('touchstart'));
+    vi.advanceTimersByTime(2000);
+    expect(column.where().stop.id).toBe('s1');
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createPointerRenderer, type Pointer } from '../src/pointers.ts';
+import { createPointerRenderer, entersBox, pointAlong, type Pointer } from '../src/pointers.ts';
 import { createMockWebGL2Context } from './mocks.ts';
 
 const color = [0.5, 0.5, 0.5] as Pointer['color'];
@@ -25,10 +25,37 @@ describe('pointer renderer', () => {
   it('keeps each pointer’s state beside its own ends', () => {
     const { renderer, uploads } = setUp();
     const [ends] = uploads();
-    const at = [onlyGrown, atRest].map(({ from }) => ends.indexOf(from.x) / 11);
+    const at = [onlyGrown, atRest].map(({ from }) => ends.indexOf(from.x) / (ends.length / 2));
     renderer.grow([{ index: 0, opacity: 1 }], true);
     const state = uploads().at(-1)!;
     expect(state[at[0] * 4]).toBe(1);
     expect(state[at[1] * 4]).toBe(0);
+  });
+
+  it('keeps a pointer grown when it is grown again at another opacity, and eases to that opacity', () => {
+    const { renderer, uploads } = setUp();
+    const at = uploads()[0].indexOf(onlyGrown.from.x) / (uploads()[0].length / 2);
+    renderer.grow([{ index: 0, opacity: 1 }], true);
+    renderer.grow([{ index: 0, opacity: 0.4 }], false);
+    renderer.draw({ x: 0, y: 0 }, 1, 1);
+    const state = uploads().at(-1)!;
+    expect(state[at * 4]).toBe(1);
+    expect(state[at * 4 + 1]).toBeGreaterThan(0.4);
+    expect(state[at * 4 + 3]).toBe(0);
+  });
+});
+
+describe('where a pointer enters a box', () => {
+  const box = { left: 8, top: -5, right: 12, bottom: 5 };
+
+  it('is where its curve crosses the box’s edge', () => {
+    for (const bow of [0, 1, -1]) {
+      const pointer = { from: { x: 0, y: 0 }, to: { x: 10, y: 0 }, color, bow };
+      expect(pointAlong(pointer, entersBox(pointer, box)).x).toBeCloseTo(8, 2);
+    }
+  });
+
+  it('is its end when it ends outside', () => {
+    expect(entersBox({ from: { x: 0, y: 0 }, to: { x: 6, y: 0 }, color }, box)).toBe(1);
   });
 });

@@ -26,7 +26,7 @@ export const CHROME: Chrome = {
   map: '#canvas',
   panel: '#panel',
   interactive:
-    '#panel button:not(.parallel-verses button), #panel select, #panel input, ' +
+    '#panel button:not(.place-list button), #panel select, #panel input, ' +
     '#panel a:not(.story-stop a):not(.credits-list a):not(.byline a), ' +
     '#menu-toggle, #menu button, #map-legend button, ' +
     '#popup button, #popup a, #zoom-controls button',
@@ -344,7 +344,7 @@ export const STATES: State[] = [
     link: 'overlay=echoes&zoom=0.8&x=2304&y=11&verse=Numbers.1.29',
     then: async (page) => {
       await viaMenu(page, 'overlay');
-      await page.locator('.parallel-verses button:not(.parallel-source)').first().click();
+      await page.locator('.place-list button:not(.place-here)').first().click();
       await expect(page.locator('#popup')).toContainText('Numbers 2:6');
     },
     shown: ['#popup', '#map-legend'],
@@ -401,6 +401,61 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    name: 'explore-liturgy',
+    link: 'overlay=liturgy&zoom=0.3&x=1900&y=900',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select'],
+  },
+  {
+    // Psalms, where Pesukei Dezimra quotes whole psalms.
+    name: 'explore-liturgy-psalms',
+    link: 'overlay=liturgy&zoom=1.1&x=3150&y=1480',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select'],
+  },
+  {
+    // Heard up to Pesukei Dezimra: the Shema, the Amidah, the Torah service and Musaf are gray.
+    name: 'explore-liturgy-up-to',
+    link: 'overlay=liturgy&upto=pesukei&zoom=0.3&x=1900&y=900',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select'],
+  },
+  {
+    // The second line of Ma Tovu: pointers in from Numbers 24:5 and on to Psalm 26:8.
+    name: 'explore-liturgy-pinned',
+    link: 'overlay=liturgy&zoom=0.3&x=1900&y=900&verse=Psalms.5.8',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
+    // Heard in Psalm 146, the Kedushah and Musaf's Kedushah: three pairs of pointers.
+    name: 'explore-liturgy-146-pinned',
+    link: 'overlay=liturgy&zoom=0.3&x=1900&y=900&verse=Psalms.146.10',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
+    // Psalm 34, said whole: one line, Psalm 19 before it and Psalm 90 after.
+    name: 'explore-liturgy-34-pinned',
+    link: 'overlay=liturgy&verse=Psalms.34.2&zoom=2.5',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
+    // The Shabbat morning story at Ma Tovu's last line, heard up to the morning blessings.
+    name: 'story-shabbat-morning',
+    link: 'story=shabbat-morning&stop=ma_tovu_5',
+    shown: ['#map-legend', stop('ma_tovu_5')],
+  },
+  {
+    name: 'story-shabbat-morning-kedushah',
+    link: 'story=shabbat-morning&stop=kedushah_2',
+    shown: ['#map-legend', stop('kedushah_2')],
+  },
+  {
+    // A line that quotes its verse after twenty words of its own, with the Play button.
+    name: 'story-shabbat-morning-ketoret',
+    link: 'story=shabbat-morning&stop=ketoret_27',
+    shown: ['#map-legend', '#story-play', stop('ketoret_27')],
+  },
+  {
     // Kings: most echoes lie in the same book or the same section.
     name: 'explore-echoes-kings-pinned',
     link: 'overlay=echoes&zoom=0.6&verse=I.Kings.16.27',
@@ -424,7 +479,7 @@ export const STATES: State[] = [
     link: 'overlay=echoes&zoom=1.2&verse=I.Kings.22.42',
     then: async (page) => {
       await viaMenu(page, 'overlay');
-      await page.locator('.parallel-list button', { hasText: 'II Kings 12:2' }).hover();
+      await page.locator('.place-rows button', { hasText: 'II Kings 12:2' }).hover();
       await expect(page.locator('#popup .compared-hebrew')).toBeVisible();
     },
     shown: ['#popup', '#map-legend'],
@@ -435,7 +490,7 @@ export const STATES: State[] = [
     link: 'overlay=echoes&zoom=1.2&verse=I.Kings.22.42',
     then: async (page) => {
       await viaMenu(page, 'overlay');
-      await page.locator('.parallel-list button', { hasText: 'II Kings 12:2' }).click();
+      await page.locator('.place-rows button', { hasText: 'II Kings 12:2' }).click();
       await page.locator('#overlay-select').hover();
       await expect(page.locator('#popup .compared-actions')).toBeVisible();
     },
@@ -715,6 +770,24 @@ export const ACT_STATES: State[] = [
     name: 'act-references',
     link: 'overlay=references&article=6&zoom=0.6',
     shown: ['#map-legend'],
+  },
+  { name: 'act-references-inside', link: 'overlay=references&article=5&zoom=4&x=105&y=203' },
+  {
+    // Lines into a pinned article stop clear of its box on every side.
+    name: 'act-references-pinned',
+    link: `overlay=references&article=9&zoom=3.15&at=${encodeURIComponent('9(1)')}`,
+  },
+  {
+    // Stepping the pin into the next article moves the lines and the list to it.
+    name: 'act-references-stepped',
+    link: 'overlay=references&article=52&at=52(6)',
+    then: async (page) => {
+      await viaMenu(page, 'overlay');
+      await page.keyboard.press('ArrowRight');
+      await expect(page).toHaveURL(/article=53/);
+      await page.locator('.place-list:last-child').scrollIntoViewIfNeeded();
+    },
+    shown: ['.place-list:last-child'],
   },
   { name: 'act-recital-pinned', link: 'at=Recital.12', shown: ['#popup.visible'] },
   { name: 'act-search', link: 'search=deployer&zoom=0.6', shown: ['#map-legend'] },

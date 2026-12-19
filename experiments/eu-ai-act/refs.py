@@ -20,7 +20,9 @@ EXTERNAL = re.compile(r'\s*(?:,\s*(?:first|second|third|fourth|fifth)\s+subparag
                       r'|\s*(?:TFEU|TEU)\b')
 NUM = r'\d+[a-z]?'
 PARA = r'\((\d+[a-z]?)\)'
-POINT = r'points?\s+\(([a-z]+|\d+)\)'
+# "point (a)" or "points (a), (b) and (c)": the group holds the whole list.
+LABEL = r'\((?:[a-z]+|\d+)\)'
+POINT = rf'points?\s+({LABEL}(?:\s*(?:,|and|or)\s*{LABEL})*)'
 SUBPARA = r'(?:,?\s*(?:first|second|third|fourth|fifth)\s+subparagraph)?'
 
 # "Article 5(1), first subparagraph, point (h)" / "Article 6(2)" / "Article 3, point (14)"
@@ -71,25 +73,29 @@ def find(text, art, order):
     for m in OF_ARTICLE.finditer(text):
         if not external(m):
             point, para, a = m.groups()
-            add(m, [f'{a}({para})' + (f'({point})' if point else '')])
+            add(m, [f'{a}({para})' + p for p in points(point)])
     for m in ARTICLES.finditer(text):
         if free(m) and not external(m):
             add(m, expand(m.group(1), order))
     for m in ARTICLE.finditer(text):
         if free(m) and not external(m):
             a, para, point = m.groups()
-            add(m, [a + (f'({para})' if para else '') + (f'({point})' if point else '')])
+            add(m, [a + (f'({para})' if para else '') + p for p in points(point)])
     for m in PARAGRAPH.finditer(text):
         if free(m) and art and not external(m):
             nums = re.findall(NUM, m.group(1))
             if ' to ' in m.group(1) and len(nums) == 2:
                 nums = [str(n) for n in range(int(nums[0]), int(nums[1]) + 1)]
-            point = m.group(2)
-            add(m, [f'{art}({n})' + (f'({point})' if point else '') for n in nums])
+            add(m, [f'{art}({n})' + p for n in nums for p in points(m.group(2))])
     for m in ANNEX.finditer(text):
         if free(m) and not external(m):
             add(m, [f'Annex {n}' for n in [m.group(1), *re.findall(r'[IVX]+', m.group(2))]])
     return hits
+
+
+def points(listing):
+    """'(a) and (b)' → ['(a)', '(b)']; no listing → [''], the paragraph or article itself."""
+    return re.findall(LABEL, listing) if listing else ['']
 
 
 def expand(listing, order):

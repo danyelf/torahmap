@@ -1,0 +1,57 @@
+.place-list {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.place-list p {
+  margin: 0 0 4px;
+  color: #aaa;
+}
+
+/* About six rows show; a longer list scrolls. */
+.place-rows {
+  display: flex;
+  flex-direction: column;
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.place-rows button {
+  display: grid;
+  gap: 1px;
+  min-height: var(--tap);
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.place-rows button:hover {
+  background: #2a2a2a;
+}
+
+/* The focused square's own row. */
+.place-rows button.place-here {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.place-ref {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.place-quote {
+  overflow: hidden;
+  color: #aaa;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.place-quote:empty {
+  display: none;
+}

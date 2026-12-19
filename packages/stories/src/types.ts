@@ -17,6 +17,7 @@ export interface StoryStop {
   pin?: string; // the id of the square this stop pins
   easing?: EasingName;
   zoom?: number; // zoom for a camera on one square, or instead of fitting places
+  wash?: string; // a CSS color the stop's text sits on
 }
 
 export interface StoryData {
@@ -30,6 +31,10 @@ export interface StoryData {
   draft: boolean;
   /** How the camera moves between stops, unless a stop says otherwise. */
   easing?: EasingName;
+  /** Seconds a Play button holds each stop; without one, the story has no Play button. */
+  play?: number;
+  /** Stops sit close together, the one the map shows brighter than the rest. */
+  compact?: boolean;
 }
 
 /** A story and the file name, without `.md`, that the URL calls it by. */

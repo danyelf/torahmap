@@ -9,7 +9,6 @@ import {
   memoByValue,
   memoByValueAndKey,
 } from '@torahmap/utils';
-import { rowFor } from '@torahmap/kit/controls/keys.ts';
 import { type GrownPointer, type Pointer, squareCenter } from '@torahmap/engine';
 import './echoes.css';
 import type { Focus, Overlay, UrlParamValues } from '@torahmap/kit/contracts/overlay.ts';
@@ -18,7 +17,8 @@ import { optional } from '@torahmap/kit/data/files.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { legendCaption } from './legend.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
-import { needsDrawing } from './drawnFor.ts';
+import { needsDrawing } from '@torahmap/kit/panel/needsDrawing.ts';
+import { placeList, placeRows } from '@torahmap/kit/panel/placeList.ts';
 import { getDefaultColor } from '../baseColor.ts';
 import { readingOrder, type Place } from '../books.ts';
 import { verseRef } from '@torahmap/link/tanakh';
@@ -296,9 +296,10 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     ];
     if (needsDrawing(container, drawnFor)) {
       const focused = document.activeElement as HTMLElement | null;
-      const focusedVerse = container.contains(focused) ? focused?.dataset.verse : undefined;
+      const focusedVerse = container.contains(focused) ? focused?.dataset.place : undefined;
       container.replaceChildren(
-        parallelList(focus, settings, data, (id, held) => {
+        parallelList(focus, settings, data, (id, row) => {
+          const held = row.classList.contains(HELD_ROW);
           if (compares && id !== focus.id && !held) return compare.hold(id);
           // Traveling redraws the list, and the row under the pointer never sees it leave.
           if (compares) compare.hover(null);
@@ -306,9 +307,9 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
         }),
       );
       if (compares) {
-        for (const row of parallelRows(container)) {
-          if (row.dataset.verse === focus.id) continue;
-          const over = () => compare.hover(row.dataset.verse!);
+        for (const row of placeRows(container)) {
+          if (row.dataset.place === focus.id) continue;
+          const over = () => compare.hover(row.dataset.place!);
           const off = () => compare.hover(null);
           row.addEventListener('mouseenter', over);
           row.addEventListener('focus', over);
@@ -319,13 +320,13 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
       // Focus stays on its verse's row, else the list's own verse; a parallel gone to heads the new list.
       if (focusedVerse) {
         const row = (verse: string) =>
-          container.querySelector<HTMLElement>(`.parallel-list [data-verse="${verse}"]`);
+          container.querySelector<HTMLElement>(`.place-rows [data-place="${verse}"]`);
         (row(focusedVerse) ?? row(focus.id))?.focus();
       }
     }
-    for (const row of parallelRows(container)) {
+    for (const row of placeRows(container)) {
       const names = (verse: TanakhLayout | null | undefined) =>
-        !!compares && row.dataset.verse === verse?.id;
+        !!compares && row.dataset.place === verse?.id;
       row.classList.toggle(COMPARED_ROW, names(compare?.compared));
       row.classList.toggle(HELD_ROW, names(compare?.held));
     }
@@ -431,54 +432,34 @@ const sharedWithEchoes = (
 const COMPARED_ROW = 'parallel-compared';
 const HELD_ROW = 'parallel-held';
 
-const parallelRows = (container: HTMLElement) =>
-  container.querySelectorAll<HTMLButtonElement>('.parallel-list button');
-
-/** The focused verse among its parallels, in reading order; `click` is told whether the row is held. */
+/** The focused verse among its parallels, in reading order. */
 function parallelList(
   focus: TanakhLayout,
   settings: EchoesSettings,
   data: EchoesData,
-  click: (id: string, held: boolean) => void,
+  click: (id: string, row: HTMLButtonElement) => void,
 ): HTMLElement {
   const found = echoesOf(data, settings, focus)!;
-  const note = document.createElement('div');
-  note.className = 'parallel-verses';
-  const heading = document.createElement('p');
-  heading.textContent = `Parallel verses (${found.places.length})`;
-  const list = document.createElement('div');
-  list.className = 'parallel-list';
   const { positions } = readingOrder();
   const inOrder = [...found.places, focus].sort(
     (a, b) => positions.get(a.id)! - positions.get(b.id)!,
   );
-  for (const place of inOrder) {
-    const row = document.createElement('button');
-    row.type = 'button';
-    row.dataset.verse = place.id;
-    const ref = document.createElement('span');
-    ref.className = 'parallel-ref';
-    ref.textContent = verseRef(place);
-    const quote = document.createElement('span');
-    quote.className = 'parallel-quote';
-    quote.dir = 'auto';
-    const he = textOf(data, place);
-    // A parallel is marked against the focused verse, the focused verse against its parallels.
-    const partners = place.id === focus.id ? found.places : [focus];
-    quote.append(markStretches(he, sharedWith(data, place, he, partners, settings)));
-    row.append(ref, quote);
-    row.classList.toggle('parallel-source', place.id === focus.id);
-    row.addEventListener('click', () => click(place.id, row.classList.contains(HELD_ROW)));
-    list.appendChild(row);
-  }
-  list.addEventListener('keydown', (e) => {
-    const next = rowFor(e.key, e.target as Element);
-    if (!(next instanceof HTMLElement)) return;
-    e.preventDefault();
-    next.focus();
-  });
-  note.append(heading, list);
-  return note;
+  const list = placeList(
+    `Parallel verses (${found.places.length})`,
+    inOrder.map((place) => {
+      const he = textOf(data, place);
+      // A parallel is marked against the focused verse, the focused verse against its parallels.
+      const partners = place.id === focus.id ? found.places : [focus];
+      return {
+        id: place.id,
+        ref: verseRef(place),
+        quote: markStretches(he, sharedWith(data, place, he, partners, settings)),
+      };
+    }),
+    click,
+  );
+  list.querySelector(`[data-place="${focus.id}"]`)!.classList.add('place-here');
+  return list;
 }
 
 const textOf = (data: EchoesData, verse: TanakhIdentity): string =>

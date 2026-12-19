@@ -151,6 +151,35 @@
     scroll-snap-align: center;
   }
 
+  .story-stop span[lang='he'][dir='rtl'] {
+    font-size: 1em;
+    margin-top: 4px;
+  }
+
+  /* A page a stop: none are dimmed, and no space is kept before the first or after the last. */
+  .story-compact::before,
+  .story-compact::after {
+    display: none;
+  }
+
+  .story-compact .story-stop,
+  .story-compact .story-stop:first-child,
+  .story-compact .story-stop:last-child {
+    padding: 4px 24px 8px;
+    opacity: 1;
+  }
+
+  /* At the sheet's top right, clear of the text. */
+  #story-play {
+    top: 4px;
+    right: 4px;
+    bottom: auto;
+  }
+
+  #story:has(#story-play:not([hidden])) .story-stop {
+    padding-right: calc(var(--tap) + 12px);
+  }
+
   #story-cue {
     left: auto;
     right: 6px;

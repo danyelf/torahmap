@@ -90,7 +90,7 @@ describe('Echoes overlay', () => {
     const refs = (focus: number) => {
       const panel = document.createElement('div');
       echoesOverlay.renderFocus!(panel, verse(focus), null, echoSettings, data, () => {});
-      return [...panel.querySelectorAll('.parallel-ref')].map((ref) => ref.textContent);
+      return [...panel.querySelectorAll('.place-ref')].map((ref) => ref.textContent);
     };
     expect(refs(1)).toEqual(['Genesis 1:1', 'Genesis 1:4']);
     expect(refs(4)).toEqual(['Genesis 1:1', 'Genesis 1:4']);
@@ -108,7 +108,7 @@ describe('Echoes overlay', () => {
   it('keeps a pinned verse in focus under the pointer, and compares it with its echo alone', () => {
     const panel = document.createElement('div');
     echoesOverlay.renderFocus!(panel, verse(4), verse(1), echoSettings, data, () => {});
-    expect(panel.querySelector('.parallel-source .parallel-ref')!.textContent).toBe('Genesis 1:1');
+    expect(panel.querySelector('.place-here .place-ref')!.textContent).toBe('Genesis 1:1');
     const { comparesWith } = echoesOverlay;
     expect(comparesWith!(verse(1), verse(4), echoSettings, data)).toBe(true);
     expect(comparesWith!(verse(1), verse(2), echoSettings, data)).toBe(false);
@@ -581,14 +581,14 @@ describe('Echoes overlay', () => {
         document.body.replaceChildren(panel);
         draw(panel, null);
         // Verse 1's row, which verse 4's list holds too, but not at its head.
-        panel.querySelector<HTMLElement>(`[data-verse="${verse(1).id}"]`)!.focus();
+        panel.querySelector<HTMLElement>(`[data-place="${verse(1).id}"]`)!.focus();
         echoesOverlay.renderFocus!(panel, null, verse(4), echoSettings, marking, travel, {
           compared: null,
           held: null,
           hover,
           hold,
         });
-        expect((document.activeElement as HTMLElement).dataset.verse).toBe(verse(1).id);
+        expect((document.activeElement as HTMLElement).dataset.place).toBe(verse(1).id);
       });
 
       it('keeps its rows when only the comparison changes, so a scrolled list stays put', () => {

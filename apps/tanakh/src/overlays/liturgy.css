@@ -1,0 +1,23 @@
+.liturgy-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.liturgy-controls label {
+  font-size: 12px;
+  color: #aaa;
+}
+
+.liturgy-controls select {
+  flex: 1;
+}
+
+.liturgy-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-inline-end: 6px;
+  border-radius: 2px;
+}

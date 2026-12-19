@@ -202,6 +202,23 @@ describe('story frontmatter', () => {
     expect(story.draft).toBe(false);
   });
 
+  it('reads how long Play holds a stop, and whether the stops sit close', () => {
+    const story = parse('---\nplay: 2.5\ncompact: true\n---\n');
+    expect(story.play).toBe(2.5);
+    expect(story.compact).toBe(true);
+    const plain = parse('---\nplay: soon\n---\n');
+    expect(plain.play).toBeUndefined();
+    expect(plain.compact).toBeFalsy();
+  });
+
+  it('gives a stop the color it is washed in, and not to the overlay', () => {
+    const [stop] = parse(
+      '<!-- stop: a | overlay: liturgy | wash: rgb(1, 2, 3) | line: 4 -->\nText.',
+    ).stops;
+    expect(stop.wash).toBe('rgb(1, 2, 3)');
+    expect(stop.overlayParams).toEqual({ line: '4' });
+  });
+
   it('leaves them empty when the story has no frontmatter', () => {
     const story = parse('<!-- stop: a | camera: Job -->\nText.');
     expect(story.title).toBe('');
