@@ -1,86 +1,98 @@
-"""Draw a weekday of the Koren siddur as a map of squares, one per sentence.
+"""Draw days of the Koren siddur as maps of squares, one per sentence.
 
-    python3 -I experiments/liturgy/render.py <koren.he.json> <out-dir>
+    python3 -I experiments/liturgy/render.py <koren.he.json> <koren.en.json> <out-dir>
 
-Writes kinds.svg (said every day, or only sometimes) and repeats.svg (how often the day says
-the same sentence). The day runs evening to afternoon: Ma'ariv, Shacharit, Minha. Each of
-Koren's sections is a column; each prayer (a bold header in Koren) starts a new row.
+Each day runs evening to afternoon, one band of services per day, a weekday above Shabbat.
+Writes repeats.svg (how often the day says a sentence) and shared.svg (whether the other day
+says it too). The English edition is read alongside the Hebrew, piece for piece: it names each
+prayer and carries the rubrics.
 """
 
 import json
 import re
 import sys
 from collections import Counter
+from difflib import SequenceMatcher
 from pathlib import Path
 
-DAY = [
-    ("Ma'ariv", ["Ma'ariv for Weekdays"]),
+DAYS = [
     (
-        'Shacharit',
+        'Weekday (Monday)',
+        'Weekdays',
         [
-            'On Waking',
-            'Blessings Over the Torah',
-            'Tallit',
-            'Tefillin',
-            'Preparation for Prayer',
-            'Morning Blessings',
-            'The Binding of Isaac',
-            'Accepting the Sovereignty of Heaven',
-            'Offerings',
-            'The Interpretive Principles of Rabbi Yishmael',
-            "The Rabbis' Kaddish",
-            'A Psalm Before Verses of Praise',
-            'Pesukei DeZimra',
-            'Blessings of the Shema',
-            'The Amida',
-            'Viduy',
-            'Avinu Malkenu',
-            'Tahanun',
-            'Reading of the Torah',
-            'Conclusion of the Service',
-            'The Daily Psalm',
-            'Readings after the Service',
+            ("Ma'ariv", ["Ma'ariv for Weekdays"]),
+            (
+                'Shacharit',
+                [
+                    'On Waking',
+                    'Blessings Over the Torah',
+                    'Tallit',
+                    'Tefillin',
+                    'Preparation for Prayer',
+                    'Morning Blessings',
+                    'The Binding of Isaac',
+                    'Accepting the Sovereignty of Heaven',
+                    'Offerings',
+                    'The Interpretive Principles of Rabbi Yishmael',
+                    "The Rabbis' Kaddish",
+                    'A Psalm Before Verses of Praise',
+                    'Pesukei DeZimra',
+                    'Blessings of the Shema',
+                    'The Amida',
+                    'Viduy',
+                    'Avinu Malkenu',
+                    'Tahanun',
+                    'Reading of the Torah',
+                    'Conclusion of the Service',
+                    'The Daily Psalm',
+                    'Readings after the Service',
+                ],
+            ),
+            ('Minha', ['Minha for Weekdays']),
         ],
     ),
-    ('Minha', ['Minha for Weekdays']),
+    (
+        'Shabbat',
+        'Shabbat',
+        [
+            ('Friday night', ['Kabbalat Shabbat', "Ma'ariv for Shabbat and Yom Tov"]),
+            (
+                'Shacharit',
+                [
+                    'Shaharit for Shabbat and Yom Tov',
+                    'Pesukei DeZimra',
+                    'Nishmat',
+                    'Blessings of the Shema',
+                    'The Amida for Shabbat',
+                    'Reading of the Torah',
+                    'Prayer for the Welfare of the Government',
+                    'Prayer for the State of Israel',
+                    "Prayer for Israel's Defense Forces",
+                ],
+            ),
+            ('Musaf', ['Musaf for Shabbat']),
+            ('Minha', ['Minha for Shabbat and Yom Tov']),
+        ],
+    ),
 ]
+OTHER_WEEKDAYS = ('Sunday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday')
 
 S, GAP = 6, 1
 STEP = S + GAP
 WIDTH = 12
 HEIGHT = 48
-COLUMN_GAP = 14 * STEP
-SERVICE_GAP = 22 * STEP
-TOP = 30
+COLUMN_GAP = 16 * STEP
+SERVICE_GAP = 8 * STEP
+DAY_GAP = 60
 
-AMIDAH_BLESSINGS = {
-    'אבות',
-    'גבורות',
-    'קדושה',
-    'קדושת השם',
-    'דעת',
-    'תשובה',
-    'סליחה',
-    'גאולה',
-    'רפואה',
-    'ברכת השנים',
-    'קבוץ גלויות',
-    'השבת המשפט',
-    'ברכת המינים',
-    'על הצדיקים',
-    'בניין ירושלים',
-    'מלכות בית דוד',
-    'שומע תפילה',
-    'עבודה',
-    'הודאה',
-    'ברכת שלום',
-}
-HEADER = re.compile(r'^<b>([^<]*)</b>$')
-INSTRUCTION = re.compile(r'<i class="instruction">.*?</i>')
+HEADER = re.compile(r'<b>(.*?)</b>')
+INSTRUCTION = re.compile(r'<i class="instruction">(.*?)</i>')
 TAG = re.compile(r'<[^>]+>')
 SENTENCE_END = re.compile(r'[\u05c3.:]')
 MARKS = re.compile(r'[\u0591-\u05c7\u25b8\u25be\u25c2]')
 NOT_LETTER = re.compile(r'[^\u05d0-\u05ea ]+')
+KADDISH_REFERENCE = re.compile(r"^Mourner[’']s Kaddish \(\s*(page \d+|(on )?previous page)\)$")
+MOURNERS_KADDISH = "Mourner's Kaddish"
 
 
 def normal(text):
@@ -94,35 +106,99 @@ def sentences(piece):
             yield s.strip()
 
 
-def prayers(pieces):
-    """Group a section's pieces under Koren's bold headers: [(name, [(text, sometimes)])]."""
-    out = [('', [])]
-    for piece in pieces:
-        m = HEADER.match(piece.strip())
-        if m:
-            out.append((m.group(1), []))
+def rubric(en):
+    """The English instruction a piece is made of, or None."""
+    m = INSTRUCTION.match(en.strip())
+    return TAG.sub('', m.group(1)).strip() if m else None
+
+
+def is_header(he):
+    return bool(re.fullmatch(r'\s*<b>[^<]*</b>\s*', he))
+
+
+def title(name):
+    return ' '.join(w.capitalize() for w in name.split())
+
+
+def shape(piece, english):
+    """H a header, R an instruction alone (or no Hebrew), T text."""
+    if english:
+        if re.fullmatch(r'\s*(<small>)?<b>.*?</b>(</small>)?\s*', piece):
+            return 'H'
+        return 'R' if rubric(piece) is not None and not normal(piece) else 'T'
+    if is_header(piece):
+        return 'H'
+    return 'T' if normal(piece) else 'R'
+
+
+def aligned(he_pieces, en_pieces):
+    """Pair each Hebrew piece with its English one. The two editions differ by a piece or two
+    in some sections, so they are matched by shape, not position; a Hebrew piece with no match
+    gets ''."""
+    a = ''.join(shape(p, False) for p in he_pieces)
+    b = ''.join(shape(p, True) for p in en_pieces)
+    pairs = []
+    for op, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        for k in range(i2 - i1):
+            same = op == 'equal' or (op == 'replace' and i2 - i1 == j2 - j1)
+            pairs.append((he_pieces[i1 + k], en_pieces[j1 + k] if same else ''))
+    return pairs
+
+
+def prayers(he_pieces, en_pieces, kaddish):
+    """A section's prayers under Koren's headers: [(name, [(text, sometimes)])].
+
+    Keeps only Monday's daily psalm, and writes out the Mourner's Kaddish where the book only
+    points to it.
+    """
+    out, skipping = [('', [])], False
+    for he, en in aligned(he_pieces, en_pieces):
+        r = rubric(en) if not normal(he) else None
+        kaddish_here = bool(r and KADDISH_REFERENCE.match(r))
+        if r and r.split(':')[0] in OTHER_WEEKDAYS:
+            skipping = True
+        if skipping:
+            skipping = not kaddish_here
             continue
-        sometimes = piece.lstrip().startswith('<small>')
-        out[-1][1].extend((s, sometimes) for s in sentences(piece))
+        if kaddish_here:
+            out += [(MOURNERS_KADDISH, list(kaddish)), ('', [])]
+        elif is_header(he):
+            m = HEADER.search(en)
+            out.append((title(TAG.sub('', m.group(1)) if m else TAG.sub('', he)), []))
+        else:
+            sometimes = he.lstrip().startswith('<small>')
+            out[-1][1].extend((s, sometimes) for s in sentences(he))
     return [p for p in out if p[1]]
 
 
-def day(koren):
-    weekdays = koren['text']['Weekdays']
+def mourners_kaddish(he, en):
+    for section, pieces in he['text']['Weekdays'].items():
+        for name, said in prayers(pieces, en['text']['Weekdays'][section], []):
+            if name == 'קדיש יתום' or name.lower().replace('’', "'") == MOURNERS_KADDISH.lower():
+                return said
+    raise SystemExit("no Mourner's Kaddish printed")
+
+
+def day(he, en, part, services, kaddish):
     return [
-        (service, [(name, prayers(weekdays[name])) for name in sections]) for service, sections in DAY
+        (
+            service,
+            [(s, prayers(he['text'][part][s], en['text'][part][s], kaddish)) for s in sections],
+        )
+        for service, sections in services
     ]
 
 
-def place(services):
-    """Each sentence's square: [(x, y, text, sometimes, service, section, prayer)].
+def place(services, top):
+    """Each sentence's square, (x, y, text, sometimes), and the labels, (x, y, text, size).
 
     A service flows down columns of at most HEIGHT rows, breaking only between prayers; a
-    section starts after a one-row gap, with its name beside it.
+    section starts after a one-row gap. Labels name the sections, or the prayers when a service
+    is a single section.
     """
     squares, labels, x = [], [], 0
     for service, sections in services:
-        labels.append((x, 14, service, True))
+        labels.append((x, top - 8, service, 13))
         row = 0
         for section, ps in sections:
             if row:
@@ -132,87 +208,94 @@ def place(services):
                 if row and row + rows > HEIGHT:
                     x += WIDTH * STEP + COLUMN_GAP
                     row = 0
+                y = top + row * STEP
                 if n == 0 and len(sections) > 1:
-                    labels.append((x, TOP + row * STEP, section, False))
-                elif len(sections) == 1 and prayer and prayer not in AMIDAH_BLESSINGS:
-                    labels.append((x, TOP + row * STEP, prayer, False))
+                    labels.append((x, y, section, 7))
+                elif len(sections) == 1 and prayer and rows > 1:
+                    labels.append((x, y, prayer, 7))
                 for i, (text, sometimes) in enumerate(said):
                     squares.append(
-                        (
-                            x + (i % WIDTH) * STEP,
-                            TOP + (row + i // WIDTH) * STEP,
-                            text,
-                            sometimes,
-                            service,
-                            section,
-                            prayer,
-                        )
+                        (x + (i % WIDTH) * STEP, y + (i // WIDTH) * STEP, text, sometimes)
                     )
                 row += rows
-        x += WIDTH * STEP + SERVICE_GAP
+        x += WIDTH * STEP + COLUMN_GAP + SERVICE_GAP
     return squares, labels
+
+
+def svg(days, color, legend):
+    """days: [(title, squares, labels)], drawn one above the other."""
+    w = max(x for _, sq, _ in days for x, *_ in sq) + 140
+    h = max(y for _, sq, _ in days for _, y, *_ in sq) + 50
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+        f'font-family="Helvetica"><rect width="100%" height="100%" fill="white"/>'
+    ]
+    for name, squares, labels in days:
+        top = min(y for _, y, *_ in squares)
+        out.append(f'<text x="0" y="{top - 30}" font-size="18" font-weight="bold">{name}</text>')
+        for x, y, label, size in labels:
+            if size > 10:
+                out.append(f'<text x="{x}" y="{y}" font-size="{size}">{label}</text>')
+            else:
+                out.append(
+                    f'<text x="{x + WIDTH * STEP + 3}" y="{y + 6}" font-size="{size}" '
+                    f'fill="#555">{label}</text>'
+                )
+        for sq in squares:
+            out.append(
+                f'<rect x="{sq[0]}" y="{sq[1]}" width="{S}" height="{S}" fill="{color(sq)}"/>'
+            )
+    for i, (label, c) in enumerate(legend):
+        out.append(f'<rect x="{i * 190}" y="{h - 22}" width="9" height="9" fill="{c}"/>')
+        out.append(f'<text x="{i * 190 + 13}" y="{h - 14}" font-size="11">{label}</text>')
+    out.append('</svg>')
+    return '\n'.join(out)
 
 
 REPEAT_COLORS = ['#c9ced4', '#e6c229', '#e8833a', '#c2257a', '#5b2a86']
 
 
-def repeat_color(n):
-    return REPEAT_COLORS[min(n, len(REPEAT_COLORS)) - 1]
-
-
-def svg(squares, columns, color, legend):
-    w = max(x for x, *_ in squares) + 40
-    h = max(y for _, y, *_ in squares) + 40
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
-        f'font-family="Helvetica" font-size="9"><rect width="100%" height="100%" fill="white"/>'
-    ]
-    for x, y, label, big in columns:
-        if big:
-            out.append(f'<text x="{x}" y="{y}" font-size="14" font-weight="bold">{label}</text>')
-        else:
-            lx = x + WIDTH * STEP + 3
-            out.append(f'<text x="{lx}" y="{y + 7}" font-size="7" fill="#555">{label}</text>')
-    for sq in squares:
-        x, y, text = sq[:3]
-        out.append(
-            f'<rect x="{x}" y="{y}" width="{S}" height="{S}" fill="{color(sq)}">'
-            f'<title>{sq[6]}: {text}</title></rect>'
-        )
-    for i, (label, c) in enumerate(legend):
-        lx = i * 170
-        out.append(f'<rect x="{lx}" y="{h - 22}" width="8" height="8" fill="{c}"/>')
-        out.append(f'<text x="{lx + 12}" y="{h - 15}">{label}</text>')
-    out.append('</svg>')
-    return '\n'.join(out)
+def key(text):
+    """A sentence's text for matching, or None when it is too short to count as a repeat."""
+    k = normal(text)
+    return k if len(k.split()) >= 3 else None
 
 
 def main():
-    koren = json.loads(Path(sys.argv[1]).read_text())
-    out = Path(sys.argv[2])
+    he = json.loads(Path(sys.argv[1]).read_text())
+    en = json.loads(Path(sys.argv[2]).read_text())
+    out = Path(sys.argv[3])
     out.mkdir(parents=True, exist_ok=True)
-    squares, columns = place(day(koren))
-    counts = Counter(normal(sq[2]) for sq in squares)
+    kaddish = mourners_kaddish(he, en)
 
-    def times(sq):
-        key = normal(sq[2])
-        return 1 if len(key.split()) < 3 else counts[key]
+    placed, top = [], 60
+    for name, part, services in DAYS:
+        squares, labels = place(day(he, en, part, services, kaddish), top)
+        counts = Counter(key(sq[2]) for sq in squares)
+        placed.append((name, squares, labels, counts))
+        top = max(y for _, y, *_ in squares) + DAY_GAP + 40
 
-    (out / 'kinds.svg').write_text(
-        svg(
-            squares,
-            columns,
-            lambda sq: '#e8833a' if sq[3] else '#9aa3ad',
-            [('every weekday', '#9aa3ad'), ('only sometimes (small type)', '#e8833a')],
-        )
-    )
+    said_in = [set(c) for *_, c in placed]
+    colored = [(name, squares, labels) for name, squares, labels, _ in placed]
+
+    def repeats(counts):
+        def color(sq):
+            k = key(sq[2])
+            return REPEAT_COLORS[min(counts[k] if k else 1, 5) - 1]
+
+        return color
+
+    def both(sq):
+        k = key(sq[2])
+        return k is not None and all(k in s for s in said_in)
+
+    by_day = {id(sq): repeats(c) for _, squares, _, c in placed for sq in squares}
     (out / 'repeats.svg').write_text(
         svg(
-            squares,
-            columns,
-            lambda sq: repeat_color(times(sq)),
+            colored,
+            lambda sq: by_day[id(sq)](sq),
             [
-                ('said once', REPEAT_COLORS[0]),
+                ('said once that day', REPEAT_COLORS[0]),
                 ('twice', REPEAT_COLORS[1]),
                 ('3 times', REPEAT_COLORS[2]),
                 ('4 times', REPEAT_COLORS[3]),
@@ -220,13 +303,20 @@ def main():
             ],
         )
     )
-    lengths = sorted(len(normal(sq[2]).split()) for sq in squares)
-    print(
-        f'{len(squares)} squares, words per square: median {lengths[len(lengths) // 2]}, '
-        f'p90 {lengths[len(lengths) * 9 // 10]}, max {lengths[-1]}'
+    (out / 'shared.svg').write_text(
+        svg(
+            colored,
+            lambda sq: '#1b9e77' if both(sq) else '#c9ced4',
+            [('said on both days', '#1b9e77'), ('only on this day', '#c9ced4')],
+        )
     )
-    for key, n in counts.most_common(12):
-        print(n, key[:60])
+    for name, squares, _, counts in placed:
+        words = sum(len(normal(sq[2]).split()) for sq in squares)
+        shared = sum(1 for sq in squares if both(sq))
+        print(f'{name}: {len(squares)} squares, {words} words, {shared} also said the other day')
+        for k, n in counts.most_common(7):
+            if k:
+                print(f'  {n}x {k[:50]}')
 
 
 if __name__ == '__main__':
