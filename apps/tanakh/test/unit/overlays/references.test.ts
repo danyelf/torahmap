@@ -873,9 +873,14 @@ describe('References overlay', () => {
     const lineFrom = (focused: TanakhLayout, other: TanakhLayout) =>
       grownFor(focused).find((p) => [p.from.x, p.to.x].includes(squareCenter(other).x));
 
-    it('draws no line at rest', () => {
+    it('draws a stub at rest from each comment toward each verse it cites, and none back', () => {
       const { settings, data } = referencesOverlay;
-      expect(overlay.pointersFor!({ items, settings, data }).every((p) => !p.length)).toBe(true);
+      const stubs = overlay.pointersFor!({ items, settings, data }).filter((p) => p.length);
+      expect(stubs.map((p) => p.from)).toEqual(
+        expect.arrayContaining([squareCenter(isaiah1), squareCenter(genesis2)]),
+      );
+      expect(stubs).toHaveLength(2);
+      expect(stubs.every((p) => p.to.x === squareCenter(genesis1).x)).toBe(true);
       expect(grownFor(null)).toEqual([]);
     });
 

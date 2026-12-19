@@ -31,6 +31,7 @@ import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { needsDrawing } from './drawnFor.ts';
 import { UNFOCUSED_BRIGHTNESS } from './unfocused.ts';
+import { STUB_LENGTH, stubShare } from './stubs.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
 import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
@@ -172,11 +173,13 @@ const pairKey = (from: string, to: string) => `${from} ${to}`;
 const BUSY_LINES = 10;
 
 /**
- * The pointers between each cited verse and every verse it is cited on, shown only while grown,
- * and where each sits in the list by the focused end, then the far one. Every one grows from the
+ * The pointers between each cited verse and every verse it is cited on, and where each sits in
+ * the list by the focused end, then the far one. Every one grows from the
  * comment into the verse it cites, whichever end is focused, since the commentator pulls the cited
  * verse into his comment; it bows left as it goes. Each end has its own, in the color of the far
  * end, so lines in and out of the focused verse differ. Grown from a busy comment, it fades toward it.
+ * At rest, a comment shows a stub toward each verse it cites, in the color of its line out, so a
+ * comment that cites many verses reads busy; the line in has no stub, or the two would overlap.
  */
 const citationPointers = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: ReferencesData, name: Commentator) => {
@@ -191,6 +194,8 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
     }
     const lines = new Map<string, number>();
     for (const ends of pairs) for (const id of ends) lines.set(id, (lines.get(id) ?? 0) + 1);
+    const fans = new Map<string, number>();
+    for (const [, comment] of pairs) fans.set(comment, (fans.get(comment) ?? 0) + 1);
     const pointers: Pointer[] = [];
     const at = new Map<string, number>();
     for (const [cited, comment] of pairs) {
@@ -201,7 +206,15 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
       pointers.push({ ...shown, from, to, color: comments });
       at.set(pairKey(comment, cited), pointers.length);
       const busy = lines.get(comment)! > BUSY_LINES;
-      pointers.push({ ...shown, from, to, color: cites, ...(busy && { fadesAtStart: true }) });
+      const length = STUB_LENGTH * stubShare(fans.get(comment)!);
+      pointers.push({
+        ...shown,
+        from,
+        to,
+        length,
+        color: cites,
+        ...(busy && { fadesAtStart: true }),
+      });
     }
     return { pointers, at };
   }),
