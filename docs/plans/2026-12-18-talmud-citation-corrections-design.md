@@ -73,8 +73,10 @@ Makkot 19a:6 then links "אשר נשבע ה׳ לאבתינו" as three or more o
 The entries are the 11 one-off cases, the three nested quotes and the two with prose in the quote
 marks. Two of the "two common words" cases turn out to be Wikisource naming the wrong verse:
 Arakhin 21a:1 (27:14) and Bava Batra 120b:9 (Leviticus 23:44, not 16:1). Danyel agreed to include
-the six links already known to name the wrong verse (Bekhorot 53b:7, Keritot 27b:1, Nazir 28a:2, Pesachim 37a:18, Gittin 57a:13, Chagigah
-17b:9). I choose the words for each. The PR lists every entry with its before and after so that
+the links already known to name the wrong verse (Bekhorot 53b:7, Keritot 27b:1, Nazir 28a:2,
+Pesachim 37a:18, Chagigah 17b:9). Gittin 57a:13 stays on Jeremiah 3:19: its "אֶרֶץ צְבִי" is
+closer to Daniel 11:41's "אֶרֶץ הַצְּבִי", but Jeremiah speaks of the land's beauty, as the
+Gemara does, and Daniel of its destruction. I choose the words for each. The PR lists every entry with its before and after so that
 someone who reads Hebrew can check them.
 
 **Tests** (`scripts/talmud/__tests__/citations.test.ts`): a leading closing mark runs a quote on
@@ -91,8 +93,11 @@ entry's segment and verse exist.
 
 ## Left to the builder
 
-- Rebuilding needs the Sefaria export files under `~/data/torahmap/talmud/raw/`. That folder is
-  empty on this Mac, so `verify-coverage.ts` has to download them again first: 37 tractates, four
-  files each, from Sefaria's bulk export.
-- After the rebuild, diff the shipped citations before and after. Every changed link should be one
-  of the listed cases. Menachot 86b:7 should keep its link on the same words.
+- The Sefaria export files are downloaded again (`verify-coverage.ts`, 37 of 37 tractates pass).
+  Sefaria has corrected spelling since the last build: rebuilt with today's code, 308 segments
+  change, 260 of them in one word (כְּווֹתֵיהּ becomes כְּוָותֵיהּ, for example), and one link
+  changes (Chullin 49a:18, the same words with a stray dagesh gone). The fix ships on the new text,
+  and the PR says so.
+- `scripts/talmud/diff-shipped.ts` lists every segment and link that differs from a git revision.
+  After the rebuild, every changed link other than Sefaria's own should be one of the listed cases.
+  Menachot 86b:7 should keep its link on the same words.
