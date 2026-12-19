@@ -13,8 +13,8 @@ The issue asks for the same lines here.
 ## The design
 
 While an article or annex is focused (the one pinned, else the one under the pointer, else the one
-in the link, as the colors already decide), a line grows from it to each unit it cites and from it to each
-unit that cites it.
+in the link, as the colors already decide), lines grow between it and each unit it cites or that
+cites it.
 
 - **One line per reference to another article or annex**, from the square that cites to the
   square cited, so a reader sees which paragraph of the article does the citing.
@@ -28,8 +28,9 @@ unit that cites it.
   annex ("6", "Annex III"): 90 of the 603 units named are whole ones. A whole one's line ends at
   its first square, where its number is written.
 - **Color: the far end's.** Green to what it cites, magenta to what cites it, the legend's colors.
-- **Direction.** A line into the focused article ends in an arrowhead pointing at the square it
-  cites, as does an arc inside it. A line out of it starts wide at the square that cites.
+- **Direction.** Every line grows from tail to head: from the square that cites, where it is wide,
+  to the square cited, so the growth says the direction as well as the shape. A line into the
+  focused article ends in an arrowhead, as does an arc inside it.
 - **Near the article, lines keep clear of it,** so they do not crowd there: a line into it stops
   about 50 screen pixels outside the article's box, in its arrowhead, and a line out of it fades in
   over its first 100 pixels. A line whose far end is less than twice that from the article does so
@@ -45,7 +46,7 @@ unit that cites it.
   `QUIET`.
 
 It is `pointersFor` and `grownPointersFor` on the Act's references overlay. The engine's lines
-(`packages/engine/src/pointers.ts`) gain an arrowhead at their start and a bow of any depth; the
+(`packages/engine/src/pointers.ts`) gain an arrowhead at their end and a bow of any depth; the
 Tanakh's lines use neither. A throwaway build drew the pictures below, before the arrowheads and
 the arcs; the PR has the current ones.
 
@@ -86,6 +87,7 @@ Article 6 on a phone:
 6. The pinned article wins over the one under the pointer, as in Echoes, so the arrow keys move
    the lines with the pin; pinning puts its article in the link.
 7. No box to type an article in: pointing and clicking choose it.
+8. Every line grows from tail to head, as the Tanakh's commentator lines do.
 
 ## Not yet looked at
 

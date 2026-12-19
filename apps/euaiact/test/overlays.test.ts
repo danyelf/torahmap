@@ -152,13 +152,13 @@ describe('the what-points-here overlay', () => {
       expect(pointers.every((p) => p.length === undefined)).toBe(true);
     });
 
-    it('run from the article to each square it cites and each that cites it, none inside it', () => {
+    it('run from each square that cites to the square it cites, to and from the article only', () => {
       expect(ends(grown('6'))).toEqual(
         expect.arrayContaining([
           [center('6(1)'), center('5(1)'), CITES],
           [center('6(2)'), center('Annex.III.1.1'), CITES],
-          [center('6(1)'), center('9(2)'), CITED_BY],
-          [center('6(1)'), center('40'), CITED_BY],
+          [center('9(2)'), center('6(1)'), CITED_BY],
+          [center('40'), center('6(1)'), CITED_BY],
         ]),
       );
       expect(grown('6')).toHaveLength(4);
@@ -166,7 +166,7 @@ describe('the what-points-here overlay', () => {
 
     it('end at the first square of a whole article or annex', () => {
       expect(ends(grown('Annex III'))).toEqual([
-        [center('Annex.III.1.1'), center('6(2)'), CITED_BY],
+        [center('6(2)'), center('Annex.III.1.1'), CITED_BY],
       ]);
     });
 
@@ -184,28 +184,24 @@ describe('the what-points-here overlay', () => {
       expect(ends(pinned)).toEqual([[center('9(2)'), center('6(1)'), CITES]]);
     });
 
-    it('point an arrowhead at the cited end only on lines into the article', () => {
+    it('end in an arrowhead only on lines into the article', () => {
       const shown = grown('6');
-      expect(shown.filter((p) => p.arrowAtStart).map((p) => p.color)).toEqual([CITED_BY, CITED_BY]);
+      expect(shown.filter((p) => p.arrowAtEnd).map((p) => p.color)).toEqual([CITED_BY, CITED_BY]);
     });
 
     it('stop lines into the article short of it, and fade lines out of it in', () => {
       const shown = grown('6');
-      expect(shown.filter((p) => p.color === CITED_BY).every((p) => p.nearStart === 'stops')).toBe(
-        true,
-      );
-      expect(shown.filter((p) => p.color === CITES).every((p) => p.nearStart === 'fades')).toBe(
-        true,
-      );
+      expect(shown.filter((p) => p.color === CITED_BY).every((p) => p.stopsShort)).toBe(true);
+      expect(shown.filter((p) => p.color === CITES).every((p) => p.fadesIn)).toBe(true);
     });
 
-    it('stop lines into the article measured from where they leave its box', () => {
+    it('stop lines into the article measured from where they enter its box', () => {
       const into = grown('6').filter((p) => p.color === CITED_BY);
       // Article 6's box: 6(1) and 6(2) side by side.
       const inBox = ({ x, y }: { x: number; y: number }) => x >= 10 && x <= 24 && y >= 0 && y <= 4;
       for (const p of into) {
-        expect(inBox(pointAlong(p, p.leavesStartAt! - 0.01))).toBe(true);
-        expect(inBox(pointAlong(p, p.leavesStartAt! + 0.01))).toBe(false);
+        expect(inBox(pointAlong(p, p.entersEndAt! - 0.01))).toBe(false);
+        expect(inBox(pointAlong(p, p.entersEndAt! + 0.01))).toBe(true);
       }
     });
 
@@ -232,18 +228,18 @@ describe('the what-points-here overlay', () => {
       }).map(({ index }) => all[index]);
       const y = (id: string) => squareCenter(rows.find((r) => r.id === id)!).y;
       expect(arcs.map((p) => [p.from.y, p.to.y])).toEqual([
-        [y('9(1)'), y('9(3)')],
-        [y('9(2)'), y('9(3)')],
-        [y('9(1)'), y('9(2)')],
+        [y('9(3)'), y('9(1)')],
+        [y('9(3)'), y('9(2)')],
+        [y('9(2)'), y('9(1)')],
       ]);
       expect(arcs.every((p) => p.from.x < 20 && p.to.x < 20 && p.color === FOCUS)).toBe(true);
-      expect(arcs.every((p) => p.arrowAtStart)).toBe(true);
+      expect(arcs.every((p) => p.arrowAtEnd)).toBe(true);
     });
 
-    it('bow the same way from either end', () => {
+    it('draw the same curve from either end', () => {
       const [there] = grown('9');
-      const back = grown('6').find((p) => p.to.x === there.from.x)!;
-      expect(back.bow).toBe(-there.bow!);
+      const back = grown('6').find((p) => p.from.x === there.from.x)!;
+      expect([back.to, back.bow]).toEqual([there.to, there.bow]);
     });
   });
 
