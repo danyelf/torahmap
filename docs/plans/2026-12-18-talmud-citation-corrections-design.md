@@ -2,7 +2,8 @@
 
 **Issue:** #452
 **Date:** 2026-12-18
-**Status:** Proposed.
+**Status:** Built. The build changed two things: `occurrence` in place of `first`, and a geresh
+at the end of `words` (see below).
 
 ## The problem
 
@@ -66,13 +67,16 @@ Makkot 19a:6 then links "אשר נשבע ה׳ לאבתינו" as three or more o
 - When the words quoted are in no verse, the entry shows the reference in place of a link (Danyel's
   choice). None of the cases checked so far needs this, so the format gains it (`"words": null`)
   only when one does.
-- `first` (optional, `true`) links the first of several places the words appear. Without it,
-  words that appear more than once fail. Two entries need it: the segment repeats the quote.
-- `words` is matched as letters, with vowels and quote marks ignored, so "לא תשא" matches
-  "מִ״לֹּא תִשָּׂא״" and the link covers the quote, not the prefix.
-- The bundle applies the file after placement, in `citationsByPlace`. It fails, naming the entry,
-  when the segment has no citation of that verse, when the words are not in the segment, or when
-  they appear more than once without `first`. A stale entry fails and is not silently ignored.
+- `occurrence` (optional, a number from 1) says which of several places the words appear the link
+  goes on. Without it, words that appear more than once fail. Nazir 66a:10 needs the second
+  ״וּמוֹרָה״ for Judges 13:5, which a `first` flag could not say.
+- `words` is matched as whole words, by letter, with vowels and quote marks ignored, so "לא תשא"
+  matches "מִ״לֹּא תִשָּׂא״" and the link covers the quote, not the prefix. The link ends on a
+  geresh only where `words` does (ה׳, וגו׳): after other words it closes a quote in ׳…׳.
+- The bundle applies the file after placement (`scripts/talmud/corrections.ts`). It fails, naming
+  the entry, when the segment has no citation of that verse or two, when the words are not in the
+  segment, or when they appear more than once without `occurrence`; and, naming the segment, when
+  links overlap once every entry is made. A stale entry fails and is not silently ignored.
 
 The entries are the 11 one-off cases, the three nested quotes and the two with prose in the quote
 marks. Two of the "two common words" cases turn out to be Wikisource naming the wrong verse:
@@ -83,11 +87,17 @@ closer to Daniel 11:41's "אֶרֶץ הַצְּבִי", but Jeremiah speaks of t
 Gemara does, and Daniel of its destruction. I choose the words for each. The PR lists every entry with its before and after so that
 someone who reads Hebrew can check them.
 
-**Tests** (`scripts/talmud/__tests__/citations.test.ts`): a leading closing mark runs a quote on
-only after a segment that ended inside a quote. A correction moves a link or changes its verse.
-A correction whose segment, verse or words are missing fails, and so does one whose words appear
-twice without `first`. A test also checks that the shipped file is valid: every entry's segment
-and verse exist.
+Choosing the words changed three of the cases: Chullin 70b:9 is Leviticus 5:2, not 7:21 (5:2
+holds twelve of the quote's words in a row, 7:21 five); Chagigah 17b:9 names the right verses and
+needs a split, ״וּקְרָאתֶם״ for 23:21 and ״וּבְקֻצְרְכֶם״ for 23:22; and Zevachim 58b:16 links
+Exodus 40:6 on the ״וְאֶת״ that opens its quote at the segment's end. Keritot 19b:13, fixed by the
+code, also gets an entry, so its link takes in the quote's last word, בָּהּ.
+
+**Tests** (`scripts/talmud/__tests__/citations.test.ts`, `corrections.test.ts`): a leading
+closing mark runs a quote on only after a segment that ended inside a quote. A correction moves a
+link or changes its verse. A correction whose segment, verse or words are missing fails, and so
+does one whose words appear twice without `occurrence`. A test also checks the shipped data: each
+entry's verse is linked on its words.
 
 ### References that name the wrong verse
 
@@ -104,7 +114,7 @@ than our Tanakh.
 | Segment | Named | Meant | Words |
 |---|---|---|---|
 | Bava Metzia 5b:19 | Exodus 20:13 | Exodus 20:14 | לא תחמד |
-| Bava Metzia 61b:2 | Exodus 20:12 | Exodus 20:13 | לא תגנב (first) |
+| Bava Metzia 61b:2 | Exodus 20:12 | Exodus 20:13 | לא תגנב (occurrence 1) |
 | Berakhot 20b:10 | Exodus 20:7 | Exodus 20:8 | זכור |
 | Berakhot 20b:10 | Deuteronomy 5:11 | Deuteronomy 5:12 | ושמור |
 | Berakhot 33a:35 | Exodus 20:6 | Exodus 20:7 | לא תשא |
@@ -120,7 +130,7 @@ than our Tanakh.
 | Shabbat 33b:8 | Deuteronomy 5:11 | Deuteronomy 5:12 | שמור |
 | Shabbat 120b:11 | Exodus 20:3 | Exodus 20:10 | לא תעשה כל מלאכה |
 | Shevuot 20b:9 | Deuteronomy 5:11 | Deuteronomy 5:12 | שמור |
-| Yoma 86a:1 | Exodus 20:6 | Exodus 20:7 | לא תשא (first) |
+| Yoma 86a:1 | Exodus 20:6 | Exodus 20:7 | לא תשא (occurrence 1) |
 
 Zevachim 61b:4 is left as it is: Exodus 20:22 is meant, but the quote is the one word ״אֲבָנִים״,
 said three times to compare it with other verses, so it belongs with the common words below.
@@ -148,8 +158,8 @@ Gemara says, so they stay: Keritot 28b:7 and Pesachim 57b:2 (״אִם כֶּבֶ
 verse's כשב), Sotah 9b:22 (״פַּעֲמֹן וְרִמֹּן״, Exodus 28:34 has פעמן זהב ורמון), Bava Kamma
 26a:10 (״אִישׁ בַּעֲמִיתוֹ״, on damages, as Leviticus 24:19 is), and one-word quotes.
 
-Every entry's words were checked against the shipped segment: each appears once, or is marked
-`first`. The PR shows each before and after.
+Every entry's words were checked against the shipped segment: each appears once, or has an
+`occurrence`. The PR shows each before and after.
 
 ## Not in scope
 

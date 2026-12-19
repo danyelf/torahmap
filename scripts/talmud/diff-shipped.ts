@@ -8,23 +8,15 @@
 
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
+import type { Citation, TalmudTractateText } from '@torahmap/talmud/data.ts';
 
-interface Citation {
-  start?: number;
-  end?: number;
-  verse: string;
-  reference?: string;
-}
-interface Tractate {
-  amudim: string[][];
-  citations: Record<string, Record<string, Citation[]>>;
-}
+type Tractate = Pick<TalmudTractateText, 'amudim' | 'citations'>;
 
 const dir = 'public/data/talmud/texts';
 const rev = process.argv[2] ?? 'HEAD';
 
 const show = (c: Citation, text: string) =>
-  c.start === undefined
+  c.reference !== undefined
     ? `${c.verse} (reference ${c.reference})`
     : `${c.verse} "${text.slice(c.start, c.end)}"`;
 

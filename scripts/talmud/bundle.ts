@@ -40,6 +40,12 @@ import {
   type Tanakh,
   type TanakhBook,
 } from './citations.ts';
+import {
+  CORRECTIONS_FILE,
+  corrected,
+  place as segmentPlace,
+  type Correction,
+} from './corrections.ts';
 import { englishMarkers } from './english.ts';
 import { englishCitationFinder, englishCitationsByPlace } from './englishCitations.ts';
 import { englishSearchText } from '@torahmap/talmud/english.ts';
@@ -312,6 +318,12 @@ async function main(): Promise<void> {
   const unlinked: string[] = [];
   const placings: Partial<Record<Placing, number>> = {};
   const missed: string[] = [];
+  const corrections = await readJson<Correction[]>(CORRECTIONS_FILE);
+  for (const { segment } of corrections) {
+    if (!passed.some((t) => t.tractate === segmentPlace(segment).tractate)) {
+      throw new Error(`${CORRECTIONS_FILE}: ${segment} is in no tractate bundled`);
+    }
+  }
 
   for (const ref of passed) {
     process.stdout.write(`  ${ref.tractate.padEnd(20)} ... `);
@@ -343,7 +355,13 @@ async function main(): Promise<void> {
       unlinked.push(...referenced.unlinked.map((reference) => `${ref.tractate}: ${reference}`));
       const shipped: TalmudTractateText = {
         ...tractateText,
-        citations: cited.citations,
+        citations: corrected(
+          ref.tractate,
+          tractateStructure.amudim[0],
+          tractateText.amudim,
+          cited.citations,
+          corrections,
+        ),
         englishCitations: referenced.citations,
       };
       await writeData(textsFile(ref.tractate), shipped);
