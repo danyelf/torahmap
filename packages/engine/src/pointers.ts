@@ -12,9 +12,9 @@ import { compileProgram } from './webgl.ts';
  * A tapered line from one map point toward another, `length` map units long at rest; with no
  * `length`, it shows only while grown. Grown, it reaches `reach` of the way, halfway if unsaid. Going from its start to its
  * end, it bows to the left by `bow` times a slight bow, to the right when `bow` is negative, and
- * runs straight when unsaid. With `fadesAtStart`, a grown one fades out toward its start; with
- * `arrowAtStart`, it ends in an arrowhead pointing into its start, at its start or, when it fades,
- * where it is half faded.
+ * runs straight when unsaid. With `fadesAtStart`, a grown one fades out toward its start. Near its
+ * start, within a fixed distance on screen, it `'fades'` in or `'stops'`, drawing nothing there.
+ * With `arrowAtStart`, it ends in an arrowhead pointing into its start, where it stops.
  */
 export interface Pointer {
   from: { x: number; y: number };
@@ -25,6 +25,7 @@ export interface Pointer {
   bow?: number;
   fadesAtStart?: boolean;
   arrowAtStart?: boolean;
+  nearStart?: 'fades' | 'stops';
 }
 
 /** A pointer grown, by its place in the list of pointers, drawn at `opacity`. */
@@ -47,6 +48,8 @@ const BOW = 0.1;
 const PIECES = 16;
 // A pointer that fades at its start is clear from this share of the distance on.
 const FADE_TO = 0.7;
+// How far from its start, in CSS pixels, a pointer fades in or stops; at most half its length.
+const NEAR_START = 100;
 // How far along a grown pointer reaches the hairline: a quarter of its length, at most so many
 // CSS pixels.
 const FLARE_MAX = 40;
@@ -58,7 +61,8 @@ const FADE_MS = 150;
 const REST_OPACITY = 0.5;
 const REST_OPACITY_MIN = 0.08;
 
-const FLOATS_PER_POINTER = 12; // from, to, length, color, reach, bow, fadesAtStart, arrowAtStart
+const FLOATS_PER_POINTER = 13; // from, to, length, color, reach, bow, fadesAtStart, arrowAtStart, nearStart
+const NEAR_START_CODES = { fades: 1, stops: 2 } as const;
 const FLOATS_PER_STATE = 4; // grown and opacity, then the same for the copy fading out
 
 const VERTEX_SHADER = `#version 300 es
@@ -69,6 +73,7 @@ const VERTEX_SHADER = `#version 300 es
   uniform vec4 u_widths;
   // An arrowhead's length and half width in device pixels.
   uniform vec2 u_arrow;
+  uniform float u_nearStart;
   // Which pass this is: 0 the pointers at rest, 1 the copies fading out over them, 2 the grown.
   uniform int u_pass;
   uniform float u_restOpacity;
@@ -81,6 +86,7 @@ const VERTEX_SHADER = `#version 300 es
   in float a_bow;
   in float a_fadesAtStart;
   in float a_arrowAtStart;
+  in float a_nearStart;
   // How far it has grown, 0 at rest and 1 at its reach.
   in float a_grown;
   in float a_opacity;
@@ -102,6 +108,8 @@ const VERTEX_SHADER = `#version 300 es
   flat out float v_distance;
   flat out float v_fadesAtStart;
   flat out float v_arrowAtStart;
+  flat out float v_nearStart;
+  flat out float v_near;
 
   void main() {
     vec2 from = (a_from + u_pan) * u_zoom;
@@ -126,6 +134,8 @@ const VERTEX_SHADER = `#version 300 es
     v_distance = d;
     v_fadesAtStart = a_fadesAtStart;
     v_arrowAtStart = a_arrowAtStart;
+    v_nearStart = a_nearStart;
+    v_near = min(u_nearStart, d * 0.5);
     // A pixel past each end and each side, to hold the antialiasing.
     vec2 corner = CORNERS[gl_VertexID % 6];
     float piece = float(gl_VertexID / 6) + corner.x;
@@ -151,6 +161,8 @@ const FRAGMENT_SHADER = `#version 300 es
   flat in float v_distance;
   flat in float v_fadesAtStart;
   flat in float v_arrowAtStart;
+  flat in float v_nearStart;
+  flat in float v_near;
   out vec4 fragColor;
 
   // How much of the span from a to b a pixel centered on p covers.
@@ -159,10 +171,8 @@ const FRAGMENT_SHADER = `#version 300 es
   }
 
   void main() {
-    // An arrowhead ends the line and points into its start; on a line that fades at its start, the
-    // line stops where it is half faded, in the arrowhead, and nothing is drawn between it and the start.
     float arrow = v_arrowAtStart * u_arrow.x;
-    float tip = v_arrowAtStart * v_fadesAtStart * v_distance * ${FADE_TO} * 0.5;
+    float tip = v_nearStart == ${NEAR_START_CODES.stops}.0 ? v_near : 0.0;
     if (v_place.x < tip - 1.0) discard;
     float s = v_place.x - tip - arrow;
     bool inArrow = arrow > 0.0 && v_place.x < tip + arrow;
@@ -178,7 +188,8 @@ const FRAGMENT_SHADER = `#version 300 es
     float halfWidth = mix(wedge, grown, smoothstep(0.0, 0.3, v_grown));
     if (inArrow) halfWidth = u_arrow.y * (v_place.x - tip) / arrow * smoothstep(0.0, 0.3, v_grown);
     float alpha = covered(v_place.y, -halfWidth, halfWidth) * covered(v_place.x, 0.0, v_reach);
-    if (v_fadesAtStart > 0.0) alpha *= clamp(max(v_place.x, tip + arrow) / (v_distance * ${FADE_TO}), 0.0, 1.0);
+    if (v_fadesAtStart > 0.0) alpha *= clamp(v_place.x / (v_distance * ${FADE_TO}), 0.0, 1.0);
+    if (v_nearStart == ${NEAR_START_CODES.fades}.0) alpha *= clamp(v_place.x / v_near, 0.0, 1.0);
     if (alpha <= 0.0) discard;
     fragColor = vec4(v_color.rgb, v_color.a * alpha);
   }
@@ -193,6 +204,7 @@ const ATTRIBUTES = {
   a_bow: { size: 1, offset: 9 },
   a_fadesAtStart: { size: 1, offset: 10 },
   a_arrowAtStart: { size: 1, offset: 11 },
+  a_nearStart: { size: 1, offset: 12 },
 } as const;
 
 /**
@@ -210,6 +222,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
     pass: uniform('u_pass'),
     restOpacity: uniform('u_restOpacity'),
     arrow: uniform('u_arrow'),
+    nearStart: uniform('u_nearStart'),
   };
   const pointerBuffer = gl.createBuffer();
   const stateBuffer = gl.createBuffer();
@@ -279,7 +292,11 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       pointers.forEach((pointer, i) => {
         const { from, to, length = 0, color, reach = 0.5, bow = 0 } = pointer;
         slot[i] = next[length ? 0 : 1]++;
-        const flags = [pointer.fadesAtStart ? 1 : 0, pointer.arrowAtStart ? 1 : 0];
+        const flags = [
+          pointer.fadesAtStart ? 1 : 0,
+          pointer.arrowAtStart ? 1 : 0,
+          pointer.nearStart ? NEAR_START_CODES[pointer.nearStart] : 0,
+        ];
         const values = [from.x, from.y, to.x, to.y, length, ...color, reach, bow, ...flags];
         data.set(values, slot[i] * FLOATS_PER_POINTER);
       });
@@ -367,6 +384,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
         FLARE_MAX * dpr,
       );
       gl.uniform2f(uniforms.arrow, ARROW_LENGTH * dpr, ARROW_HALF_WIDTH * dpr);
+      gl.uniform1f(uniforms.nearStart, NEAR_START * dpr);
       gl.bindVertexArray(vertexArray);
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);

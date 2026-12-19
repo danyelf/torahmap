@@ -122,9 +122,6 @@ function firstSquares(items: ActItem[]): Map<string, ActItem> {
   return first;
 }
 
-// An article with more lines than this is busy: the lines into it fade out toward it, where they
-// pile up.
-const BUSY_LINES = 10;
 // How deep an arc between two rows of one article bows, against the usual slight bow: deep enough
 // that a short one shows as a loop beside the article.
 const ROW_ARC_BOW = 3;
@@ -135,7 +132,8 @@ const ROW_ARC_INSET = 1;
  * The lines from every article and annex, each shown only while grown, and which of them start at
  * each. A reference to another article draws a line each way, reaching the far end in that end's
  * legend color and bowing left going from the citing square to the cited one, so it draws one
- * curve from either end; the line into the cited article ends in an arrowhead. References inside
+ * curve from either end. Near the article, where they would crowd, a line out of it fades in and a
+ * line into it stops, in an arrowhead. References inside
  * one article draw a white arc on its left from row to row, arrowhead at the cited row.
  */
 const referencePointers = memoByValue((items: ActItem[]) =>
@@ -143,10 +141,6 @@ const referencePointers = memoByValue((items: ActItem[]) =>
     const first = firstSquares(items);
     const known = refs.filter(([f, t]) => first.has(f) && first.has(t));
     const between = known.filter(([f, t]) => ownerOf(f) !== ownerOf(t));
-    const lines = new Map<string, number>();
-    for (const ends of between) {
-      for (const unit of ends) lines.set(ownerOf(unit), (lines.get(ownerOf(unit)) ?? 0) + 1);
-    }
     const pointers: Pointer[] = [];
     const from = new Map<string, number[]>();
     const add = (owner: string, pointer: Pointer) => {
@@ -156,13 +150,13 @@ const referencePointers = memoByValue((items: ActItem[]) =>
     const center = (unit: string) => squareCenter(first.get(unit)!);
     for (const [citing, cited] of between) {
       const ends = { from: center(citing), to: center(cited) };
-      add(ownerOf(citing), { ...ends, color: CITES, bow: 1 });
+      add(ownerOf(citing), { ...ends, color: CITES, bow: 1, nearStart: 'fades' });
       add(ownerOf(cited), {
         from: ends.to,
         to: ends.from,
         color: CITED_BY,
         bow: -1,
-        fadesAtStart: lines.get(ownerOf(cited))! > BUSY_LINES,
+        nearStart: 'stops',
         arrowAtStart: true,
       });
     }

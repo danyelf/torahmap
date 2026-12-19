@@ -187,7 +187,16 @@ describe('the what-points-here overlay', () => {
     it('point an arrowhead at the cited end only on lines into the article', () => {
       const shown = grown('6');
       expect(shown.filter((p) => p.arrowAtStart).map((p) => p.color)).toEqual([CITED_BY, CITED_BY]);
-      expect(shown.some((p) => p.color === CITES && p.fadesAtStart)).toBe(false);
+    });
+
+    it('stop lines into the article short of it, and fade lines out of it in', () => {
+      const shown = grown('6');
+      expect(shown.filter((p) => p.color === CITED_BY).every((p) => p.nearStart === 'stops')).toBe(
+        true,
+      );
+      expect(shown.filter((p) => p.color === CITES).every((p) => p.nearStart === 'fades')).toBe(
+        true,
+      );
     });
 
     it('join two rows of one article that cite each other with an arc on its left', () => {
