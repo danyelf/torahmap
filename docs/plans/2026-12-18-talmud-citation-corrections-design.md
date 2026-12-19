@@ -67,7 +67,7 @@ Makkot 19a:6 then links "אשר נשבע ה׳ לאבתינו" as three or more o
   choice). None of the cases checked so far needs this, so the format gains it (`"words": null`)
   only when one does.
 - `first` (optional, `true`) links the first of several places the words appear. Without it,
-  words that appear more than once fail. Three entries need it: the segment repeats the quote.
+  words that appear more than once fail. Two entries need it: the segment repeats the quote.
 - `words` is matched as letters, with vowels and quote marks ignored, so "לא תשא" matches
   "מִ״לֹּא תִשָּׂא״" and the link covers the quote, not the prefix.
 - The bundle applies the file after placement, in `citationsByPlace`. It fails, naming the entry,
