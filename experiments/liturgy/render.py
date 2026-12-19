@@ -43,7 +43,6 @@ DAYS = [
                     'Viduy',
                     'Avinu Malkenu',
                     'Tahanun',
-                    'Reading of the Torah',
                     'Conclusion of the Service',
                     'The Daily Psalm',
                     'Readings after the Service',
@@ -73,6 +72,7 @@ DAYS = [
             ),
             ('Musaf', ['Musaf for Shabbat']),
             ('Minha', ['Minha for Shabbat and Yom Tov']),
+            ("Motza'ei Shabbat", ["Ma'ariv for Motza'ei Shabbat", 'Havdala at Home']),
         ],
     ),
 ]
@@ -80,6 +80,9 @@ DAYS = [
 # PARAGRAPH sentences or the one after it ('paragraph'), or only at Koren's headers ('header').
 ROWS = 'paragraph'
 PARAGRAPH = 4
+# The Torah reading is not in the siddur: a solid block of this many rows stands in for it.
+READING = re.compile(r'^After the reading, the oleh says')
+READING_ROWS = {'Reading of the Torah': 2, 'Minha for Shabbat and Yom Tov': 1}
 OTHER_WEEKDAYS = ('Sunday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday')
 
 S, GAP = 6, 1
@@ -150,7 +153,7 @@ def aligned(he_pieces, en_pieces):
     return pairs
 
 
-def prayers(he_pieces, en_pieces, kaddish):
+def prayers(he_pieces, en_pieces, kaddish, section=''):
     """A section's prayers under Koren's headers: [(name, [(text, sometimes, new_row)])].
 
     Keeps only Monday's daily psalm, and writes out the Mourner's Kaddish where the book only
@@ -167,6 +170,8 @@ def prayers(he_pieces, en_pieces, kaddish):
             continue
         if kaddish_here:
             out += [(MOURNERS_KADDISH, list(kaddish)), ('', [])]
+        elif r and READING.match(r) and section in READING_ROWS:
+            out += [('Torah reading', [('', False, False)] * WIDTH * READING_ROWS[section]), ('', [])]
         elif is_header(he):
             m = HEADER.search(en)
             out.append((title(TAG.sub('', m.group(1)) if m else TAG.sub('', he)), []))
@@ -193,7 +198,7 @@ def day(he, en, part, services, kaddish):
     return [
         (
             service,
-            [(s, prayers(he['text'][part][s], en['text'][part][s], kaddish)) for s in sections],
+            [(s, prayers(he['text'][part][s], en['text'][part][s], kaddish, s)) for s in sections],
         )
         for service, sections in services
     ]
@@ -264,9 +269,14 @@ def svg(days, color, legend):
                     f'fill="#555">{label}</text>'
                 )
         for sq in squares:
-            out.append(
-                f'<rect x="{sq[0]}" y="{sq[1]}" width="{S}" height="{S}" fill="{color(sq)}"/>'
-            )
+            if sq[2]:
+                out.append(
+                    f'<rect x="{sq[0]}" y="{sq[1]}" width="{S}" height="{S}" fill="{color(sq)}"/>'
+                )
+            else:
+                out.append(
+                    f'<rect x="{sq[0]}" y="{sq[1]}" width="{STEP}" height="{STEP}" fill="#4f5963"/>'
+                )
     for i, (label, c) in enumerate(legend):
         out.append(f'<rect x="{i * 190}" y="{h - 22}" width="9" height="9" fill="{c}"/>')
         out.append(f'<text x="{i * 190 + 13}" y="{h - 14}" font-size="11">{label}</text>')
