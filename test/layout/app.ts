@@ -26,7 +26,7 @@ export const CHROME: Chrome = {
   map: '#canvas',
   panel: '#panel',
   interactive:
-    '#panel button:not(.parallel-verses button), #panel select, #panel input, ' +
+    '#panel button:not(.place-list button), #panel select, #panel input, ' +
     '#panel a:not(.story-stop a):not(.credits-list a):not(.byline a), ' +
     '#menu-toggle, #menu button, #map-legend button, ' +
     '#popup button, #popup a, #zoom-controls button',
@@ -344,7 +344,7 @@ export const STATES: State[] = [
     link: 'overlay=echoes&zoom=0.8&x=2304&y=11&verse=Numbers.1.29',
     then: async (page) => {
       await viaMenu(page, 'overlay');
-      await page.locator('.parallel-verses button:not(.parallel-source)').first().click();
+      await page.locator('.place-list button:not(.parallel-source)').first().click();
       await expect(page.locator('#popup')).toContainText('Numbers 2:6');
     },
     shown: ['#popup', '#map-legend'],
@@ -424,7 +424,7 @@ export const STATES: State[] = [
     link: 'overlay=echoes&zoom=1.2&verse=I.Kings.22.42',
     then: async (page) => {
       await viaMenu(page, 'overlay');
-      await page.locator('.parallel-list button', { hasText: 'II Kings 12:2' }).hover();
+      await page.locator('.place-rows button', { hasText: 'II Kings 12:2' }).hover();
       await expect(page.locator('#popup .compared-hebrew')).toBeVisible();
     },
     shown: ['#popup', '#map-legend'],
@@ -435,7 +435,7 @@ export const STATES: State[] = [
     link: 'overlay=echoes&zoom=1.2&verse=I.Kings.22.42',
     then: async (page) => {
       await viaMenu(page, 'overlay');
-      await page.locator('.parallel-list button', { hasText: 'II Kings 12:2' }).click();
+      await page.locator('.place-rows button', { hasText: 'II Kings 12:2' }).click();
       await page.locator('#overlay-select').hover();
       await expect(page.locator('#popup .compared-actions')).toBeVisible();
     },
@@ -715,6 +715,24 @@ export const ACT_STATES: State[] = [
     name: 'act-references',
     link: 'overlay=references&article=6&zoom=0.6',
     shown: ['#map-legend'],
+  },
+  { name: 'act-references-inside', link: 'overlay=references&article=5&zoom=4&x=105&y=203' },
+  {
+    // Lines into a pinned article stop clear of its box on every side.
+    name: 'act-references-pinned',
+    link: `overlay=references&article=9&zoom=3.15&at=${encodeURIComponent('9(1)')}`,
+  },
+  {
+    // Stepping the pin into the next article moves the lines and the list to it.
+    name: 'act-references-stepped',
+    link: 'overlay=references&article=52&at=52(6)',
+    then: async (page) => {
+      await viaMenu(page, 'overlay');
+      await page.keyboard.press('ArrowRight');
+      await expect(page).toHaveURL(/article=53/);
+      await page.locator('.place-list:last-child').scrollIntoViewIfNeeded();
+    },
+    shown: ['.place-list:last-child'],
   },
   { name: 'act-recital-pinned', link: 'at=Recital.12', shown: ['#popup.visible'] },
   { name: 'act-search', link: 'search=deployer&zoom=0.6', shown: ['#map-legend'] },

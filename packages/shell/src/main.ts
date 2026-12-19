@@ -1940,11 +1940,9 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
     if (stale.overlayPanel) drawOverlayPanel(false);
     if (stale.searchPanel) drawSearchPanel(false);
     if (stale.overlayPanel || stale.searchPanel) updateLegend();
-    if (stale.popup) {
-      refreshPopupAfterDownload();
-      // What the overlay says about the focused square may quote the texts.
-      renderOverlayFocus();
-    }
+    if (stale.popup) refreshPopupAfterDownload();
+    // What the overlay says about the focused square may quote the texts.
+    if (stale.popup || stale.overlayFocus) renderOverlayFocus();
     storyColumn.recolor();
     if (frame.open === 'goto') goToPanel.redraw();
   }
