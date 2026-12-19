@@ -432,6 +432,24 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    // Heard in Psalm 146, the Kedushah and Musaf's Kedushah: three pairs of pointers.
+    name: 'explore-liturgy-146-pinned',
+    link: 'overlay=liturgy&zoom=0.3&x=1900&y=900&verse=Psalms.146.10',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
+    name: 'explore-liturgy-whole',
+    link: 'overlay=liturgy&rest=whole&zoom=0.3&x=1900&y=900',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select'],
+  },
+  {
+    name: 'explore-liturgy-psalms-whole',
+    link: 'overlay=liturgy&rest=whole&zoom=1.1&x=3150&y=1480',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select'],
+  },
+  {
     // Kings: most echoes lie in the same book or the same section.
     name: 'explore-echoes-kings-pinned',
     link: 'overlay=echoes&zoom=0.6&verse=I.Kings.16.27',
