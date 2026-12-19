@@ -67,11 +67,12 @@
   color: #bbb;
 }
 
-/* Links, in the about panel and the popup's English text and overlay notes. The underline carries
+/* Links, in the about panel and the popup's English text and overlay notes, and a legend's source. The underline carries
  * the distinction without depending on colour at all. */
 #about-panel a,
 #popup .popup-english a,
-#popup .overlay-info a {
+#popup .overlay-info a,
+#overlay-legend .legend-caption a {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -84,14 +85,16 @@
 
 #about-panel a:hover,
 #popup .popup-english a:hover,
-#popup .overlay-info a:hover {
+#popup .overlay-info a:hover,
+#overlay-legend .legend-caption a:hover {
   color: var(--link-hover);
   text-decoration-color: var(--link-hover);
 }
 
 #about-panel a:focus-visible,
 #popup .popup-english a:focus-visible,
-#popup .overlay-info a:focus-visible {
+#popup .overlay-info a:focus-visible,
+#overlay-legend .legend-caption a:focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 2px;
   border-radius: 2px;
@@ -227,7 +230,8 @@ span.credit-source {
   }
 
   /* Tall enough to touch (24px, WCAG 2.2 AA) without spacing out the note around it. */
-  #popup .overlay-info a {
+  #popup .overlay-info a,
+  #overlay-legend .legend-caption a {
     display: inline-block;
     line-height: 24px;
   }

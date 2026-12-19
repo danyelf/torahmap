@@ -1,6 +1,6 @@
 # Text Dating back on the Tanakh map
 
-Status: approved and built (issue #764): approach A, placed last on the menu, after Echoes.
+Status: approved and built (issue #764): approach A, placed last on the menu, after Echoes. After review, each era has one colour, warm to cool, and the legend names its source.
 
 ## The problem
 

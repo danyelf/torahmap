@@ -22,40 +22,17 @@ export interface TextDatingData {
 interface EraInfo {
   name: string;
   dateRange: [number, number]; // [start BCE, end BCE]
-  baseColor: Color;
+  color: Color;
 }
 
+/** Warm to cool, oldest to newest: neighbouring eras differ in hue, so a passage of one era stands out among another's. */
 const ERAS: EraInfo[] = [
-  {
-    name: 'Pre-Monarchic',
-    dateRange: [1400, 1000],
-    baseColor: [0.6, 0.25, 0.15], // Deep red-brown (oldest layer)
-  },
-  {
-    name: 'Early Monarchic',
-    dateRange: [1000, 722],
-    baseColor: [0.75, 0.4, 0.2], // Burnt orange
-  },
-  {
-    name: 'Late Monarchic',
-    dateRange: [722, 586],
-    baseColor: [0.85, 0.55, 0.25], // Bright orange
-  },
-  {
-    name: 'Exilic',
-    dateRange: [586, 538],
-    baseColor: [0.85, 0.7, 0.35], // Golden yellow
-  },
-  {
-    name: 'Persian Period',
-    dateRange: [538, 331],
-    baseColor: [0.75, 0.75, 0.5], // Pale gold
-  },
-  {
-    name: 'Hellenistic',
-    dateRange: [331, 164],
-    baseColor: [0.8, 0.8, 0.7], // Cream/beige (newest layer)
-  },
+  { name: 'Pre-Monarchic', dateRange: [1400, 1000], color: [0.9, 0.26, 0.2] },
+  { name: 'Early Monarchic', dateRange: [1000, 722], color: [0.96, 0.56, 0.18] },
+  { name: 'Late Monarchic', dateRange: [722, 586], color: [0.93, 0.82, 0.26] },
+  { name: 'Exilic', dateRange: [586, 538], color: [0.45, 0.77, 0.36] },
+  { name: 'Persian Period', dateRange: [538, 331], color: [0.32, 0.62, 0.88] },
+  { name: 'Hellenistic', dateRange: [331, 164], color: [0.68, 0.52, 0.92] },
 ];
 
 function getEra(dateBCE: number): EraInfo | null {
@@ -65,23 +42,6 @@ function getEra(dateBCE: number): EraInfo | null {
     }
   }
   return null;
-}
-
-function getVerseColorFromDate(dateBCE: number): Color | null {
-  const era = getEra(dateBCE);
-  if (!era) return null;
-
-  const [rangeStart, rangeEnd] = era.dateRange;
-
-  // position: 0 at the era's start date, 1 at its end date
-  const position = (rangeStart - dateBCE) / (rangeStart - rangeEnd);
-  const shadeFactor = 0.7 + position * 0.3;
-
-  return [
-    era.baseColor[0] * shadeFactor,
-    era.baseColor[1] * shadeFactor,
-    era.baseColor[2] * shadeFactor,
-  ];
 }
 
 /** A note's citation, `[text](url)`. */
@@ -111,12 +71,18 @@ function getVerseData(
   return verseData || null;
 }
 
+const SOURCE = {
+  name: 'Wikipedia, "Dating the Bible"',
+  label: 'Wikipedia: Dating the Bible',
+  url: 'https://en.wikipedia.org/wiki/Dating_the_Bible',
+};
+
 export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = {
   ...TEXT_DATING,
   credits: [
     {
-      source: 'Wikipedia, "Dating the Bible"',
-      url: 'https://en.wikipedia.org/wiki/Dating_the_Bible',
+      source: SOURCE.name,
+      url: SOURCE.url,
       license: 'CC BY-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
       collected: collectedMonth(collected['text-dating-wikipedia']),
@@ -129,7 +95,7 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
     return {
       colors: items.map((item) => {
         const verseData = getVerseData(data, item);
-        return verseData ? getVerseColorFromDate(midpointBCE(verseData.d)) : null;
+        return verseData ? (getEra(midpointBCE(verseData.d))?.color ?? null) : null;
       }),
     };
   },
@@ -137,19 +103,24 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
   renderLegend(container: HTMLElement) {
     const rows = swatchList(
       ERAS.map((era) => ({
-        color: era.baseColor,
+        color: era.color,
         name: `${era.name} (${era.dateRange[0]}-${era.dateRange[1]} BCE)`,
       })),
     );
     const legend = document.createElement('div');
     legend.className = 'text-dating-legend';
     legend.append(...rows);
-    legend.insertAdjacentHTML('beforeend', legendCaption('Darker = earlier within the era'));
+    legend.insertAdjacentHTML(
+      'beforeend',
+      legendCaption(
+        `According to <a href="${SOURCE.url}" target="_blank" rel="noopener">${SOURCE.label}</a>`,
+      ),
+    );
     container.replaceChildren(legend);
   },
 
   summary() {
-    return { swatches: apart(ERAS.map((era) => colorToCss(era.baseColor))) };
+    return { swatches: apart(ERAS.map((era) => colorToCss(era.color))) };
   },
 
   getHoverInfo(verse: TanakhIdentity, _settings, data): string | null {

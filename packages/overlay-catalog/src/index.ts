@@ -96,7 +96,7 @@ export const TEXT_DATING = {
   id: 'text-dating',
   name: 'Text Dating',
   description:
-    'The period scholars date each passage to, from before the monarchy to the ' +
+    'For each passage, the period modern scholarship dates it to, from before the monarchy to the ' +
     'Hellenistic era. Pin a verse to see the date and why.',
 } as const satisfies OverlayEntry;
 

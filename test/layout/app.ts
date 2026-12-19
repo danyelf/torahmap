@@ -453,6 +453,12 @@ export const STATES: State[] = [
     shown: ['#map-legend'],
   },
   {
+    // The whole map, where a passage of another era must be seen from afar.
+    name: 'explore-text-dating-whole',
+    link: 'overlay=text-dating&zoom=0.15',
+    shown: ['#map-legend'],
+  },
+  {
     // Isaiah 40 begins the exilic part of Isaiah; the pinned popup links the note's source.
     name: 'explore-text-dating-pinned',
     link: 'overlay=text-dating&verse=Isaiah.40.1',

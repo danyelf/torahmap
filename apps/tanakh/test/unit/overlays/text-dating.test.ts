@@ -190,40 +190,25 @@ describe('Text Dating Overlay', () => {
     });
   });
 
-  describe('Color Shading Within Eras', () => {
-    it('applies darker shade for later dates within era', () => {
-      // Late Monarchic era: 722-586 BCE. shadeFactor rises from 0.7 near the
-      // era's start toward 1.0 near its end, so later dates render lighter.
+  describe('One color per era', () => {
+    it('colors early and late verses of one era alike', () => {
       testData.books['TestBook'] = [
         [
-          { d: [-720, -720], n: 0 }, // Early in Late Monarchic (near start) - should be darker
-          { d: [-590, -590], n: 0 }, // Late in Late Monarchic (near end) - should be lighter
+          { d: [-720, -720], n: 0 },
+          { d: [-590, -590], n: 0 },
         ],
       ];
 
       textDatingOverlay.setData({ dates: testData });
-      const earlierVerse = createVerse({ book: 'TestBook', chapter: 1, verse: 1 });
-      const laterVerse = createVerse({ book: 'TestBook', chapter: 1, verse: 2 });
+      const early = textDatingOverlay.getItemColor(
+        createVerse({ book: 'TestBook', chapter: 1, verse: 1 }),
+      );
+      const late = textDatingOverlay.getItemColor(
+        createVerse({ book: 'TestBook', chapter: 1, verse: 2 }),
+      );
 
-      const earlierColor = textDatingOverlay.getItemColor(earlierVerse) as
-        [number, number, number] | null | undefined;
-      const laterColor = textDatingOverlay.getItemColor(laterVerse) as
-        [number, number, number] | null | undefined;
-
-      assertValidColor(earlierColor!);
-      assertValidColor(laterColor!);
-
-      // Later verse should be lighter (larger RGB values)
-      const earlierBrightness =
-        (earlierColor as [number, number, number])[0] +
-        (earlierColor as [number, number, number])[1] +
-        (earlierColor as [number, number, number])[2];
-      const laterBrightness =
-        (laterColor as [number, number, number])[0] +
-        (laterColor as [number, number, number])[1] +
-        (laterColor as [number, number, number])[2];
-
-      expect(laterBrightness).toBeGreaterThanOrEqual(earlierBrightness);
+      assertValidColor(early as Color);
+      expect(late).toEqual(early);
     });
 
     it('uses midpoint of date range for color calculation', () => {
