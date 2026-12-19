@@ -13,9 +13,10 @@ export const SEARCH_REQUIRED = Object.values(SEARCH_FILES).flatMap((file) =>
 export const LEXICON = DICTIONARY_FILES.lexicon;
 export const PARSE = SEARCH_FILES.parse.optional;
 export const ALIGNMENT = SEARCH_FILES.alignment.optional;
-// As apps/tanakh/src/overlays/references.ts names it; that module imports CSS, which
-// Playwright cannot load.
+// As apps/tanakh/src/overlays/references.ts and text-dating.ts name them; those modules import
+// CSS, which Playwright cannot load.
 export const COMMENTARY = 'overlays/commentary/counts.json';
+const TEXT_DATING = 'text-dating.json';
 const HAFTARAH = HAFTARAH_FILES.mappings;
 /** Every file but the structure. */
 export const EVERYTHING = [
@@ -26,4 +27,5 @@ export const EVERYTHING = [
   COMMENTARY,
   HAFTARAH,
   ECHOES_FILE,
+  TEXT_DATING,
 ];

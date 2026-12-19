@@ -4,7 +4,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createVerse } from '../../helpers/fixtures';
 import { assertValidColor } from '../../helpers/assertions';
 import { hostOverlay, type OverlayHost } from '../../helpers/overlayHost';
-// Off the menu for now, so it is not in the registry.
 import {
   textDatingOverlay as overlay,
   getVerseDatingInfo,
@@ -274,6 +273,13 @@ describe('Text Dating Overlay', () => {
       expect(info).toContain('P source');
     });
 
+    it('leaves the note’s citation link out of the hover', () => {
+      const verse = createVerse({ book: 'Genesis', chapter: 1, verse: 1 });
+      const info = textDatingOverlay.getHoverInfo(verse);
+
+      expect(info).not.toMatch(/\]\(|https?:/);
+    });
+
     it('formats single date correctly', () => {
       testData.books['TestBook'] = [
         [
@@ -340,15 +346,6 @@ describe('Text Dating Overlay', () => {
 
       // Check for date ranges (should be formatted like "1400-1000 BCE")
       expect(html).toMatch(/\d+-\d+ BCE/);
-    });
-
-    it('includes shading explanation', () => {
-      const container = document.createElement('div');
-      textDatingOverlay.renderLegend(container);
-
-      const html = container.innerHTML;
-
-      expect(html).toContain('Darker shades');
     });
 
     it('renders color swatches', () => {

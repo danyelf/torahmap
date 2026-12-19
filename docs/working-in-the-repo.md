@@ -6,7 +6,6 @@ What AGENTS.md leaves out because most tasks don't need it.
 
 - How a search term is matched (substring, whole word, or forms) belongs to that term. Forms mode
   (`meanings` in the code) resolves a written form to the dictionary words it can be.
-- Text Dating is written and tested but off the menu on purpose.
 - The stories are the Markdown files in `packages/stories/markdown/`, built into the page; each
   one's header sets its title, description, `order` and `draft`. The dev server hot-reloads them.
 - The URL carries the search, the overlay and its settings, the pinned verse, the camera and, while

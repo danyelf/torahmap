@@ -1,6 +1,6 @@
 # Text Dating back on the Tanakh map
 
-Status: design, waiting for Danyel (issue #764).
+Status: approved and built (issue #764): approach A, placed last on the menu, after Echoes.
 
 ## The problem
 
@@ -49,7 +49,7 @@ the overlay back, so I'd file it as a separate issue.
 
 - **The catalog.** A `TEXT_DATING` entry in `packages/overlay-catalog/src/index.ts` (id, name and
   description, moved out of `text-dating.ts`, which spreads it as the other overlays do). It goes
-  in `OVERLAYS` after Haftarah, where it was on the menu before, and in `IMPLEMENTATIONS` in
+  last in `OVERLAYS`, after Echoes, and in `IMPLEMENTATIONS` in
   `apps/tanakh/src/overlays/index.ts`. No settings, so no link keys.
 - **The three fixes** above, in `text-dating.ts`. The link is cut from the hover text by the same
   pattern the popup already uses to turn it into an `<a>`, written once.

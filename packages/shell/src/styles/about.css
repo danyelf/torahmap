@@ -67,10 +67,11 @@
   color: #bbb;
 }
 
-/* Links, in the about panel and the popup's English text. The underline carries the distinction
- * without depending on colour at all. */
+/* Links, in the about panel and the popup's English text and overlay notes. The underline carries
+ * the distinction without depending on colour at all. */
 #about-panel a,
-#popup .popup-english a {
+#popup .popup-english a,
+#popup .overlay-info a {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -82,13 +83,15 @@
 }
 
 #about-panel a:hover,
-#popup .popup-english a:hover {
+#popup .popup-english a:hover,
+#popup .overlay-info a:hover {
   color: var(--link-hover);
   text-decoration-color: var(--link-hover);
 }
 
 #about-panel a:focus-visible,
-#popup .popup-english a:focus-visible {
+#popup .popup-english a:focus-visible,
+#popup .overlay-info a:focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 2px;
   border-radius: 2px;
@@ -221,5 +224,11 @@ span.credit-source {
 @media (pointer: coarse) {
   #language-choice .control-segment {
     min-height: var(--tap);
+  }
+
+  /* Tall enough to touch (24px, WCAG 2.2 AA) without spacing out the note around it. */
+  #popup .overlay-info a {
+    display: inline-block;
+    line-height: 24px;
   }
 }

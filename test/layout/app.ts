@@ -447,6 +447,17 @@ export const STATES: State[] = [
     link: 'overlay=haftarah&verse=Genesis.1.1',
     shown: ['#popup', '#map-legend'],
   },
+  {
+    name: 'explore-text-dating',
+    link: 'overlay=text-dating',
+    shown: ['#map-legend'],
+  },
+  {
+    // Isaiah 40 begins the exilic part of Isaiah; the pinned popup links the note's source.
+    name: 'explore-text-dating-pinned',
+    link: 'overlay=text-dating&verse=Isaiah.40.1',
+    shown: ['#popup', '#map-legend'],
+  },
   // A rare mark lights a few dozen verses, which must show with the whole map in view.
   {
     name: 'explore-trop-rare',

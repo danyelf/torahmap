@@ -6,6 +6,7 @@ import { legendCaption } from './legend.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
+import { TEXT_DATING } from '@torahmap/overlay-catalog';
 
 interface TextDatingFile {
   notes: string[];
@@ -83,6 +84,9 @@ function getVerseColorFromDate(dateBCE: number): Color | null {
   ];
 }
 
+/** A note's citation, `[text](url)`. */
+const CITATION = /\[([^\]]+)\]\(([^)]+)\)/g;
+
 /** The middle of a verse's date range, as a positive BCE year. */
 function midpointBCE([startBCE, endBCE]: [number, number]): number {
   return Math.abs((startBCE + endBCE) / 2);
@@ -108,11 +112,7 @@ function getVerseData(
 }
 
 export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = {
-  id: 'text-dating',
-  name: 'Text Dating',
-  description:
-    'The period scholars date each passage to, from before the monarchy to the ' +
-    'Hellenistic era. Pin a verse to see the date and why.',
+  ...TEXT_DATING,
   credits: [
     {
       source: 'Wikipedia, "Dating the Bible"',
@@ -144,7 +144,7 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
     const legend = document.createElement('div');
     legend.className = 'text-dating-legend';
     legend.append(...rows);
-    legend.insertAdjacentHTML('beforeend', legendCaption('Darker shades = later within period'));
+    legend.insertAdjacentHTML('beforeend', legendCaption('Darker = earlier within the era'));
     container.replaceChildren(legend);
   },
 
@@ -158,7 +158,8 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
 
     const dateStr = formatBceRange(datingInfo.dateRange[0], datingInfo.dateRange[1]);
 
-    return `${datingInfo.era} (${dateStr})\n${datingInfo.note}`;
+    const note = datingInfo.note.replace(CITATION, '').trim();
+    return `${datingInfo.era} (${dateStr})\n${note}`;
   },
 
   renderSidebarInfo(verse: TanakhIdentity, isPinned: boolean, _settings, data): HTMLElement | null {
@@ -169,9 +170,8 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
 
     const dateStr = formatBceRange(datingInfo.dateRange[0], datingInfo.dateRange[1]);
 
-    // Parse citation links from note (format: [text](url))
     const noteHtml = datingInfo.note.replace(
-      /\[([^\]]+)\]\(([^)]+)\)/g,
+      CITATION,
       '<a href="$2" target="_blank" rel="noopener">$1</a>',
     );
 
