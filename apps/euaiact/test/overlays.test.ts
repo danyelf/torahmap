@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { type Pointer, squareCenter } from '@torahmap/engine';
 import type { ActRef } from '../src/data.ts';
 import type { ActItem } from '../src/layout.ts';
 import { amendmentOverlay } from '../src/overlays/amendment.ts';
@@ -125,6 +126,58 @@ describe('the what-points-here overlay', () => {
       expect(changes(item('6(1)'), item('9(2)'))).toBe(true);
       expect(changes(item('6(1)'), null)).toBe(true);
       expect(changes(recital, null)).toBe(false);
+    });
+  });
+
+  describe('its lines', () => {
+    const squares = ['5(1)', '6(1)', '6(2)', '9(2)', '40', 'Annex.III.1.1', 'Annex.III.1.2'].map(
+      (id, i) => item(id, { x: 10 * i, layer: id.startsWith('Annex') ? 'annex' : 'article' }),
+    );
+    const center = (id: string) => squareCenter(squares.find((s) => s.id === id)!);
+    const pointers = referencesOverlay.pointersFor!({
+      items: squares,
+      settings: { article: '6' },
+      data: { refs },
+    });
+    const grown = (article: string, hovered: ActItem | null = null) =>
+      referencesOverlay.grownPointersFor!({
+        items: squares,
+        settings: { article },
+        data: { refs },
+        focus: { hovered, pinned: null },
+      }).map(({ index }) => pointers[index]);
+    const ends = (shown: Pointer[]) => shown.map((p) => [p.from, p.to, p.color]);
+
+    it('show none at rest', () => {
+      expect(pointers.every((p) => p.length === undefined)).toBe(true);
+    });
+
+    it('run from the article to each square it cites and each that cites it, none inside it', () => {
+      expect(ends(grown('6'))).toEqual(
+        expect.arrayContaining([
+          [center('6(1)'), center('5(1)'), CITES],
+          [center('6(2)'), center('Annex.III.1.1'), CITES],
+          [center('6(1)'), center('9(2)'), CITED_BY],
+          [center('6(1)'), center('40'), CITED_BY],
+        ]),
+      );
+      expect(grown('6')).toHaveLength(4);
+    });
+
+    it('end at the first square of a whole article or annex', () => {
+      expect(ends(grown('Annex III'))).toEqual([
+        [center('Annex.III.1.1'), center('6(2)'), CITED_BY],
+      ]);
+    });
+
+    it('follow the article under the pointer', () => {
+      expect(ends(grown('6', item('9(3)')))).toEqual([[center('9(2)'), center('6(1)'), CITES]]);
+    });
+
+    it('bow the same way from either end', () => {
+      const [there] = grown('9');
+      const back = grown('6').find((p) => p.to.x === there.from.x)!;
+      expect(back.bow).toBe(-there.bow!);
     });
   });
 

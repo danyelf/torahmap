@@ -1,10 +1,11 @@
 // What one article cites, and what cites it: the article under the pointer, or else the one typed.
 
+import { type Pointer, squareCenter } from '@torahmap/engine';
 import type { UrlParamSpec } from '@torahmap/link';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { CONTROL } from '@torahmap/kit/controls/controls.ts';
-import { hex, type Color } from '@torahmap/utils';
+import { hex, memoByValue, type Color } from '@torahmap/utils';
 import { REFS_FILE, type ActRef } from '../data.ts';
 import { layerOf, ownerOf } from '../ids.ts';
 import type { ActItem } from '../layout.ts';
@@ -49,6 +50,15 @@ export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceDat
   }),
   hoverChangesPicture: (before, after) => hoverTarget(before) !== hoverTarget(after),
 
+  pointersFor: ({ items, data }) => referencePointers(items)(data).pointers,
+  grownPointersFor: ({ items, settings, data, focus }) => {
+    const target = hoverTarget(focus.hovered) ?? settings.article;
+    return (referencePointers(items)(data).from.get(target) ?? []).map((index) => ({
+      index,
+      opacity: 1,
+    }));
+  },
+
   renderControls(container, settings, onChange) {
     let box = container.querySelector<HTMLInputElement>('input');
     if (!box) {
@@ -69,6 +79,57 @@ export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceDat
     );
   },
 };
+
+/**
+ * The square a reference to each unit ends at: the unit's first, so a whole article's or annex's
+ * line ends where its number is written. "5(1)(h)" is a square of "5(1)(h)", "5(1)" and "5".
+ */
+function firstSquares(items: ActItem[]): Map<string, ActItem> {
+  const first = new Map<string, ActItem>();
+  for (const item of items) {
+    if (item.layer === 'recital') continue;
+    const parts = [...item.id.matchAll(/\(/g)].map((m) => item.id.slice(0, m.index));
+    for (const unit of [ownerOf(item.id), ...parts, item.id]) {
+      if (!first.has(unit)) first.set(unit, item);
+    }
+  }
+  return first;
+}
+
+// An article with more lines than this is busy: its lines fade out toward it, where they pile up.
+const BUSY_LINES = 10;
+
+/**
+ * A line each way along every reference from one article or annex to another, shown only while
+ * grown, and which of them start at each article. Each reaches the far end in that end's legend
+ * color, and bows left going from the citing square to the cited one, so a reference draws one
+ * curve from either end.
+ */
+const referencePointers = memoByValue((items: ActItem[]) =>
+  memoByValue(({ refs }: ReferenceData) => {
+    const first = firstSquares(items);
+    const between = refs.filter(([f, t]) => ownerOf(f) !== ownerOf(t));
+    const lines = new Map<string, number>();
+    for (const ends of between) {
+      for (const unit of ends) lines.set(ownerOf(unit), (lines.get(ownerOf(unit)) ?? 0) + 1);
+    }
+    const pointers: Pointer[] = [];
+    const from = new Map<string, number[]>();
+    const add = (start: string, end: string, pointer: Omit<Pointer, 'from' | 'to'>) => {
+      const owner = ownerOf(start);
+      from.set(owner, [...(from.get(owner) ?? []), pointers.length]);
+      const fadesAtStart = lines.get(owner)! > BUSY_LINES;
+      const ends = { from: squareCenter(first.get(start)!), to: squareCenter(first.get(end)!) };
+      pointers.push({ ...pointer, ...ends, reach: 1, fadesAtStart });
+    };
+    for (const [citing, cited] of between) {
+      if (!first.has(citing) || !first.has(cited)) continue;
+      add(citing, cited, { color: CITES, bow: 1 });
+      add(cited, citing, { color: CITED_BY, bow: -1 });
+    }
+    return { pointers, from };
+  }),
+);
 
 function colorsOf(
   items: ActItem[],
