@@ -105,12 +105,8 @@ export const OVERLAYS = [REFERENCES, TROP, HAFTARAH, VERSE_LENGTH, ECHOES, TEXT_
 /** How the colors of the Liturgy overlay change within each part of the service. */
 export const LITURGY_SHADES = ['hue', 'light', 'both'] as const;
 
-/** How far the Liturgy overlay's pointers reach at rest. */
-export const LITURGY_RESTS = ['stubs', 'whole'] as const;
-
 const LITURGY_PARAMS = [
   { key: 'shade', kind: 'token', allowed: LITURGY_SHADES, default: 'both' },
-  { key: 'rest', kind: 'token', allowed: LITURGY_RESTS, default: 'stubs' },
 ] as const satisfies readonly UrlParamSpec[];
 
 export const LITURGY = {

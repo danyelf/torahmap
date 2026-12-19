@@ -16,8 +16,8 @@ const liturgy: LiturgyFile = {
     { part: 0, section: 'C', line: 1, verses: [id(9)] },
   ],
 };
-const data = { liturgy };
-const settings = { shade: 'both' as const, rest: 'stubs' as const };
+const data = { liturgy, texts: null };
+const settings = { shade: 'both' as const };
 const pointers = liturgyOverlay.pointersFor!({ items, settings, data });
 const at = (n: number) => squareCenter(items[n - 1]);
 const hop = (from: number, to: number) => [at(from), at(to)];
@@ -57,5 +57,31 @@ describe('Liturgy overlay pointers', () => {
 
   it('grows nothing for a verse the service does not quote', () => {
     expect(grownFor(2)).toEqual([]);
+  });
+});
+
+describe('Liturgy overlay panel', () => {
+  const rowsFor = (n: number | null) => {
+    const panel = document.createElement('div');
+    const traveled: string[] = [];
+    const verse = n === null ? null : items[n - 1];
+    liturgyOverlay.renderFocus!(panel, verse, null, settings, data, (to) => traveled.push(to));
+    const buttons = [...panel.querySelectorAll('button')];
+    buttons.forEach((b) => b.click());
+    return traveled;
+  };
+
+  it('lists, for a verse of a run, the line before, its run and the line after, each traveling to where its pointer ends', () => {
+    expect(rowsFor(6)).toEqual([id(1), id(5), id(9)]);
+    expect(rowsFor(3)).toEqual([id(1), id(3), id(9)]);
+  });
+
+  it('has no line before the first or after the last', () => {
+    expect(rowsFor(1)).toEqual([id(1), id(3)]);
+    expect(rowsFor(9)).toEqual([id(5), id(9)]);
+  });
+
+  it('is empty for a verse the service does not quote', () => {
+    expect(rowsFor(2)).toEqual([]);
   });
 });

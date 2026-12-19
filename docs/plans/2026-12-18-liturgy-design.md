@@ -2,8 +2,8 @@
 
 **Issue:** #762
 **Date:** 2026-12-18
-**Status:** Approved, with Danyel's answers below. Prototype built (overlay colors and pointers);
-the story and *heard up to* wait for his look at it.
+**Status:** Approved, with Danyel's answers below. Prototype built (overlay colors, pointers and the panel's
+list of lines before and after); the story and *heard up to* wait for his look at it.
 
 ## Why
 
@@ -75,7 +75,12 @@ and English, and the verses it quotes.
   the service are gray. The legend lists the six parts.
 - **Pointers:** from the last verse of each line to the first verse of the next line that quotes
   something, so a whole psalm is one hop, not a hop per verse. Pinning a verse grows its pointers
-  in and out: where the service came from and where it goes next.
+  in and out: where the service came from and where it goes next. At rest they are short stubs;
+  whole lines at rest cross the map in a tangle. The pointers are straight for now; the final
+  build should bring back curves, taking the arrows the EU AI Act map is getting (#766).
+- **Panel:** like Echoes' list of parallel verses, for each line that quotes the focused verse,
+  the line before, the line itself and the line after; a click travels there, so the reader can
+  walk the service line by line.
 - **Hover:** the popup lists where in the service the verse is heard, by section and opening
   words.
 - **Setting, *heard up to*:** one of the six parts, or the whole service (the default). Verses

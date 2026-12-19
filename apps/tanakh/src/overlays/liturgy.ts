@@ -15,20 +15,26 @@ import type { Overlay, UrlParamValues } from '@torahmap/kit/contracts/overlay.ts
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { legendCaption } from './legend.ts';
 import { getDefaultColor } from '../baseColor.ts';
-import { LITURGY, LITURGY_RESTS, LITURGY_SHADES } from '@torahmap/overlay-catalog';
+import { LITURGY, LITURGY_SHADES } from '@torahmap/overlay-catalog';
+import { rowFor } from '@torahmap/kit/controls/keys.ts';
+import { optional } from '@torahmap/kit/data/files.ts';
+import { parseVerseId, passageRef } from '@torahmap/link/tanakh';
 import { LITURGY_FILE, type LiturgyFile } from './liturgy/data.ts';
 import { SEFARIA_LINKS_CREDIT } from './references.ts';
+import { needsDrawing } from './drawnFor.ts';
+import { getVerseText, TEXTS_FILE, type VerseTexts } from '../verseTexts.ts';
+// The list of lines takes Echoes' list of parallel verses as it is.
+import './echoes.css';
 
 type Shade = (typeof LITURGY_SHADES)[number];
-type Rest = (typeof LITURGY_RESTS)[number];
 
 export interface LiturgySettings {
   shade: Shade;
-  rest: Rest;
 }
 
 export interface LiturgyData {
   liturgy: LiturgyFile;
+  texts: VerseTexts | null;
 }
 
 // OKLCH hues of the six parts, once round the wheel in the order of the service: gold, green, cyan,
@@ -54,8 +60,8 @@ function partColor(shade: Shade, part: number, t: number): Color {
 
 // A verse the service does not quote keeps the map's gray pattern at this share of its brightness.
 const PLAIN_BRIGHTNESS = 0.45;
-// How far pointers reach at rest, in map units: a stub, or past any distance on the map.
-const REST_LENGTH: Record<Rest, number> = { stubs: 8, whole: 1e6 };
+// How far pointers reach at rest, in map units. Whole lines at rest cross the map in a tangle.
+const STUB_LENGTH = 8;
 
 interface Heard {
   /** The first line that quotes the verse, by its place in the file. */
@@ -94,11 +100,11 @@ const lineColor = (file: LiturgyFile, shade: Shade, line: number): Color =>
  * A line's verses in runs of consecutive verses of one chapter, so a psalm said whole is one run.
  * Its pointers start and end at its first verse.
  */
-function runsOf(verses: string[], byId: Map<string, TanakhLayout>): string[][] {
+function runsOf(verses: string[]): string[][] {
   const runs: string[][] = [];
   for (const id of verses) {
     const run = runs.at(-1);
-    const [last, item] = [run && byId.get(run.at(-1)!), byId.get(id)];
+    const [last, item] = [run && parseVerseId(run.at(-1)!), parseVerseId(id)];
     const follows = last && item && last.book === item.book && last.chapter === item.chapter;
     if (run && follows && item.verse === last.verse + 1) run.push(id);
     else runs.push([id]);
@@ -106,14 +112,18 @@ function runsOf(verses: string[], byId: Map<string, TanakhLayout>): string[][] {
   return runs;
 }
 
+/** Each line's runs. */
+const runsByLine = memoByValue((file: LiturgyFile) =>
+  file.lines.map(({ verses }) => runsOf(verses)),
+);
+
 /**
  * The pointers: one at rest from the last run of each line to the first run of the next, and,
  * shown only when grown, one into and one out of each other run, so a focused verse's pointers
  * start or end at the first verse of its run.
  */
 const pointerList = memoByValue((items: TanakhLayout[]) =>
-  memoByValueAndKey((file: LiturgyFile, key: `${Shade} ${Rest}`) => {
-    const [shade, rest] = key.split(' ') as [Shade, Rest];
+  memoByValueAndKey((file: LiturgyFile, shade: Shade) => {
     const byId = new Map(items.map((item) => [item.id, item]));
     const pointers: Pointer[] = [];
     const through = new Map<string, number[]>();
@@ -124,10 +134,10 @@ const pointerList = memoByValue((items: TanakhLayout[]) =>
       for (const id of [...from, ...to])
         through.set(id, [...(through.get(id) ?? []), pointers.length - 1]);
     };
-    const runs = file.lines.map(({ verses }) => runsOf(verses, byId));
+    const runs = runsByLine(file);
     runs.forEach((line, i) => {
       const [before, after] = [runs[i - 1], runs[i + 1]];
-      if (after) add(line.at(-1)!, after[0], lineColor(file, shade, i + 1), REST_LENGTH[rest]);
+      if (after) add(line.at(-1)!, after[0], lineColor(file, shade, i + 1), STUB_LENGTH);
       for (const [r, run] of line.entries()) {
         if (before && r > 0) add(before.at(-1)!, run, lineColor(file, shade, i));
         if (after && r < line.length - 1) add(run, after[0], lineColor(file, shade, i + 1));
@@ -144,21 +154,20 @@ function gradientCss(shade: Shade, part: number): string {
 
 export const liturgyOverlay: Overlay<TanakhIdentity, LiturgySettings, LiturgyData> = {
   ...LITURGY,
-  data: { liturgy: LITURGY_FILE },
+  data: { liturgy: LITURGY_FILE, texts: optional(TEXTS_FILE) },
   credits: [SEFARIA_LINKS_CREDIT],
 
   settingsFromUrl(params: UrlParamValues<typeof LITURGY.urlParams>): LiturgySettings {
-    return { shade: params.shade as Shade, rest: params.rest as Rest };
+    return { shade: params.shade as Shade };
   },
 
   settingsToUrl(settings: LiturgySettings) {
-    return { shade: settings.shade, rest: settings.rest };
+    return { shade: settings.shade };
   },
 
   renderControls(container, settings, onChange) {
     const menus = [
       { key: 'shade', label: 'Shade within a part', options: LITURGY_SHADES },
-      { key: 'rest', label: 'Pointers at rest', options: LITURGY_RESTS },
     ] as const;
     if (!container.querySelector('select')) {
       container.innerHTML = menus
@@ -195,16 +204,26 @@ export const liturgyOverlay: Overlay<TanakhIdentity, LiturgySettings, LiturgyDat
   },
 
   pointersFor({ items, settings, data }) {
-    return pointerList(items)(data.liturgy, `${settings.shade} ${settings.rest}`).pointers;
+    return pointerList(items)(data.liturgy, settings.shade).pointers;
   },
 
   grownPointersFor({ items, settings, data, focus }) {
     const verse = focus.pinned ?? focus.hovered;
     if (!verse) return [];
-    const { through } = pointerList(items)(data.liturgy, `${settings.shade} ${settings.rest}`);
+    const { through } = pointerList(items)(data.liturgy, settings.shade);
     return [...new Set(through.get(verse.id))].map(
       (index) => ({ index, opacity: 1 }) satisfies GrownPointer,
     );
+  },
+
+  renderFocus(container, hovered, pinned, settings, data, travelTo) {
+    const verse = [pinned, hovered].find((v) => v && heardOf(data.liturgy).heard.has(v.id));
+    if (!verse) {
+      container.replaceChildren();
+      return;
+    }
+    if (needsDrawing(container, [verse.id, settings.shade, data, travelTo]))
+      container.replaceChildren(lineList(verse, settings.shade, data, travelTo));
   },
 
   renderLegend(container, settings, data) {
@@ -230,3 +249,67 @@ export const liturgyOverlay: Overlay<TanakhIdentity, LiturgySettings, LiturgyDat
     return names.join(', ');
   },
 };
+
+/** A run as readers write it: "Psalms 145:1-21". */
+function runRef(run: string[]): string {
+  const [first, last] = [parseVerseId(run[0])!, parseVerseId(run.at(-1)!)!];
+  return passageRef(first.book, first, last);
+}
+
+/**
+ * For each line that quotes the verse, the line before it, the line itself and the line after,
+ * each by the run its pointer starts or ends at. A click on a row travels to that run.
+ */
+function lineList(
+  verse: TanakhLayout,
+  shade: Shade,
+  data: LiturgyData,
+  travelTo: (id: string) => void,
+): HTMLElement {
+  const file = data.liturgy;
+  const runs = runsByLine(file);
+  const lines = new Set(heardOf(file).heard.get(verse.id)!.lines);
+  const note = document.createElement('div');
+  note.className = 'parallel-verses';
+  const row = (label: string, line: number, run: string[], here = false) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.verse = run[0];
+    button.classList.toggle('parallel-source', here);
+    const ref = document.createElement('span');
+    ref.className = 'parallel-ref';
+    const swatch = colorToCss(lineColor(file, shade, line));
+    ref.innerHTML = `<span style="display:inline-block;width:9px;height:9px;margin-inline-end:6px;border-radius:2px;background:${swatch}"></span>`;
+    ref.append(`${label}${runRef(run)}`);
+    const quote = document.createElement('span');
+    quote.className = 'parallel-quote';
+    quote.dir = 'auto';
+    const first = parseVerseId(run[0])!;
+    quote.textContent =
+      (data.texts && getVerseText(data.texts, first.book, first.chapter, first.verse))?.he ?? '';
+    button.append(ref, quote);
+    button.addEventListener('click', () => travelTo(run[0]));
+    return button;
+  };
+  for (const line of lines) {
+    const heading = document.createElement('p');
+    heading.textContent = `${file.lines[line].section} · ${file.parts[file.lines[line].part]}`;
+    const list = document.createElement('div');
+    list.className = 'parallel-list';
+    const own = runs[line].find((run) => run.includes(verse.id))!;
+    const [before, after] = [runs[line - 1], runs[line + 1]];
+    const said = (n: number) =>
+      file.lines[n].section === file.lines[line].section ? '' : `${file.lines[n].section}: `;
+    if (before) list.append(row(`Before · ${said(line - 1)}`, line - 1, before.at(-1)!));
+    list.append(row('', line, own, true));
+    if (after) list.append(row(`After · ${said(line + 1)}`, line + 1, after[0]));
+    list.addEventListener('keydown', (e) => {
+      const next = rowFor(e.key, e.target as Element);
+      if (!(next instanceof HTMLElement)) return;
+      e.preventDefault();
+      next.focus();
+    });
+    note.append(heading, list);
+  }
+  return note;
+}
