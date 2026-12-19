@@ -76,7 +76,12 @@ Article 6 on a phone:
 1. A whole article's or annex's line ends at its first square.
 2. Only incoming lines fade toward a busy article; outgoing lines keep their tails.
 3. Lines inside the article are drawn row to row, as arcs on its left.
-4. Incoming lines carry arrowheads.
+4. Incoming lines carry arrowheads. On a line that fades, the arrowhead sits where the line is
+   half faded, not at its faded end.
+5. The panel lists what cites the focused article, as Echoes lists a verse's parallels; a row
+   goes to its square.
+6. The pinned article wins over the one under the pointer, as in Echoes, so the arrow keys move
+   the lines with the pin; pinning puts its article in the box.
 
 ## Not yet looked at
 

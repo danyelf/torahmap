@@ -1,13 +1,16 @@
-// What one article cites, and what cites it: the article under the pointer, or else the one typed.
+// What one article cites, and what cites it: the article pinned, else the one under the pointer, else
+// the one typed.
 
 import { type Pointer, squareCenter } from '@torahmap/engine';
 import type { UrlParamSpec } from '@torahmap/link';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
-import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
+import type { Focus, Overlay } from '@torahmap/kit/contracts/overlay.ts';
+import { optional } from '@torahmap/kit/data/files.ts';
+import { needsDrawing, placeList } from '@torahmap/kit/panel/placeList.ts';
 import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { hex, memoByValue, type Color } from '@torahmap/utils';
-import { REFS_FILE, type ActRef } from '../data.ts';
-import { layerOf, ownerOf } from '../ids.ts';
+import { REFS_FILE, TEXTS_FILE, type ActRef, type ActTexts } from '../data.ts';
+import { actRef, layerOf, ownerOf } from '../ids.ts';
 import type { ActItem } from '../layout.ts';
 
 // For the map's dark ground: the article bright, what it does not touch dim.
@@ -21,6 +24,7 @@ export interface ReferenceSettings {
 }
 export interface ReferenceData {
   refs: readonly ActRef[];
+  texts: ActTexts | null;
 }
 
 export const REFERENCE_PARAMS = [
@@ -31,32 +35,54 @@ export const REFERENCE_PARAMS = [
 const inside = (unit: string, target: string): boolean =>
   unit === target || unit.startsWith(`${target}(`);
 
-/** The article or annex whose references a hover on `item` shows; null for a recital or nothing. */
-const hoverTarget = (item: ActItem | null): string | null =>
+/** The article or annex whose references a focus on `item` shows; null for a recital or nothing. */
+const targetOf = (item: ActItem | null): string | null =>
   item && layerOf(item.id) !== 'recital' ? ownerOf(item.id) : null;
+
+const focusedOn = ({ pinned, hovered }: Focus<ActItem>, { article }: ReferenceSettings): string =>
+  targetOf(pinned) ?? targetOf(hovered) ?? article;
 
 export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceData> = {
   id: 'references',
   name: 'What points here',
   description:
     'Point at an article, or type one: it shows white, what it cites in green, and what cites it in magenta.',
-  data: { refs: REFS_FILE },
+  data: { refs: REFS_FILE, texts: optional(TEXTS_FILE) },
   urlParams: REFERENCE_PARAMS,
   settingsFromUrl: (params) => ({ article: params.article ?? '6' }),
   settingsToUrl: ({ article }): Record<string, string> => (article === '6' ? {} : { article }),
 
   pictureFor: ({ items, settings, data, focus }) => ({
-    colors: colorsOf(items, settings, focus.hovered, data),
+    colors: colorsOf(items, focusedOn(focus, settings), data),
   }),
-  hoverChangesPicture: (before, after) => hoverTarget(before) !== hoverTarget(after),
+  hoverChangesPicture: (before, after) => targetOf(before) !== targetOf(after),
+  pinChangesPicture: (before, after) => targetOf(before) !== targetOf(after),
+  settingsOnPin: (item, settings) => ({ article: targetOf(item) ?? settings.article }),
 
   pointersFor: ({ items, data }) => referencePointers(items)(data).pointers,
   grownPointersFor: ({ items, settings, data, focus }) => {
-    const target = hoverTarget(focus.hovered) ?? settings.article;
+    const target = focusedOn(focus, settings);
     return (referencePointers(items)(data).from.get(target) ?? []).map((index) => ({
       index,
       opacity: 1,
     }));
+  },
+
+  renderFocus(container, hovered, pinned, settings, data, travelTo) {
+    const target = focusedOn({ hovered, pinned }, settings);
+    if (!needsDrawing(container, [target, data, travelTo])) return;
+    const citing = citingUnits(target, data.refs);
+    container.replaceChildren(
+      ...(citing.length
+        ? [
+            placeList(
+              `What cites ${target.startsWith('Annex') ? target : `Article ${target}`} (${citing.length})`,
+              citing.map((id) => ({ id, ref: actRef(id), quote: data.texts?.[id] ?? '' })),
+              travelTo,
+            ),
+          ]
+        : []),
+    );
   },
 
   renderControls(container, settings, onChange) {
@@ -165,13 +191,15 @@ const referencePointers = memoByValue((items: ActItem[]) =>
   }),
 );
 
-function colorsOf(
-  items: ActItem[],
-  { article }: ReferenceSettings,
-  hovered: ActItem | null,
-  { refs }: ReferenceData,
-): Color[] {
-  const focus = hoverTarget(hovered) ?? article;
+/** The squares outside `target` that cite it, in the Act's order. */
+function citingUnits(target: string, refs: readonly ActRef[]): string[] {
+  const from = refs.filter(([f, t]) => ownerOf(t) === target && ownerOf(f) !== target);
+  return [...new Set(from.map(([f]) => f))].sort((a, b) =>
+    a.localeCompare(b, 'en', { numeric: true }),
+  );
+}
+
+function colorsOf(items: ActItem[], focus: string, { refs }: ReferenceData): Color[] {
   if (!focus) return items.map(() => QUIET);
 
   const mine = (unit: string) => ownerOf(unit) === focus;

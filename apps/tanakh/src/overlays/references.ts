@@ -23,7 +23,7 @@ import './references.css';
 import { axisStrip, legendCaption, renderAxis, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
-import { needsDrawing } from './drawnFor.ts';
+import { needsDrawing } from '@torahmap/kit/panel/placeList.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
 import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';

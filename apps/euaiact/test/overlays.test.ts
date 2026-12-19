@@ -56,7 +56,7 @@ describe('the what-points-here overlay', () => {
     referencesOverlay.pictureFor({
       items: squares,
       settings: { article },
-      data: { refs },
+      data: { refs, texts: null },
       focus: { hovered: null, pinned: null },
     }).colors;
 
@@ -94,7 +94,7 @@ describe('the what-points-here overlay', () => {
       referencesOverlay.pictureFor({
         items: squares,
         settings: { article },
-        data: { refs },
+        data: { refs, texts: null },
         focus: { hovered: on, pinned: null },
       }).colors;
 
@@ -120,7 +120,7 @@ describe('the what-points-here overlay', () => {
 
     it('changes the map only when the pointer moves to another article', () => {
       const changes = (a: ActItem | null, b: ActItem | null) =>
-        referencesOverlay.hoverChangesPicture!(a, b, { article: '' }, { refs });
+        referencesOverlay.hoverChangesPicture!(a, b, { article: '' }, { refs, texts: null });
       const recital = item('Recital.3', { layer: 'recital' });
       expect(changes(item('6(1)'), item('6(2)'))).toBe(false);
       expect(changes(item('6(1)'), item('9(2)'))).toBe(true);
@@ -137,13 +137,13 @@ describe('the what-points-here overlay', () => {
     const pointers = referencesOverlay.pointersFor!({
       items: squares,
       settings: { article: '6' },
-      data: { refs },
+      data: { refs, texts: null },
     });
     const grown = (article: string, hovered: ActItem | null = null) =>
       referencesOverlay.grownPointersFor!({
         items: squares,
         settings: { article },
-        data: { refs },
+        data: { refs, texts: null },
         focus: { hovered, pinned: null },
       }).map(({ index }) => pointers[index]);
     const ends = (shown: Pointer[]) => shown.map((p) => [p.from, p.to, p.color]);
@@ -174,6 +174,16 @@ describe('the what-points-here overlay', () => {
       expect(ends(grown('6', item('9(3)')))).toEqual([[center('9(2)'), center('6(1)'), CITES]]);
     });
 
+    it('follow the pinned article over the one under the pointer', () => {
+      const pinned = referencesOverlay.grownPointersFor!({
+        items: squares,
+        settings: { article: '6' },
+        data: { refs, texts: null },
+        focus: { hovered: item('6(1)'), pinned: item('9(3)') },
+      }).map(({ index }) => pointers[index]);
+      expect(ends(pinned)).toEqual([[center('9(2)'), center('6(1)'), CITES]]);
+    });
+
     it('point an arrowhead at the cited end only on lines into the article', () => {
       const shown = grown('6');
       expect(shown.filter((p) => p.arrowAtStart).map((p) => p.color)).toEqual([CITED_BY, CITED_BY]);
@@ -192,6 +202,7 @@ describe('the what-points-here overlay', () => {
           ['9(3)', '9(2)'],
           ['9(2)', '9(1)'],
         ] as ActRef[],
+        texts: null,
       };
       const all = referencesOverlay.pointersFor!({ items: rows, settings: { article: '9' }, data });
       const arcs = referencesOverlay.grownPointersFor!({
@@ -214,6 +225,46 @@ describe('the what-points-here overlay', () => {
       const [there] = grown('9');
       const back = grown('6').find((p) => p.to.x === there.from.x)!;
       expect(back.bow).toBe(-there.bow!);
+    });
+  });
+
+  it('takes the pinned square’s article into the box, and keeps it for a recital', () => {
+    const pin = (on: ActItem) =>
+      referencesOverlay.settingsOnPin!(on, { article: '6' }, { refs, texts: null });
+    expect(pin(item('9(3)'))).toEqual({ article: '9' });
+    expect(pin(item('Recital.3', { layer: 'recital' }))).toEqual({ article: '6' });
+  });
+
+  describe('its panel', () => {
+    const panel = (pinned: ActItem | null, article = '6') => {
+      const container = document.createElement('div');
+      const travelled: string[] = [];
+      referencesOverlay.renderFocus!(
+        container,
+        null,
+        pinned,
+        { article },
+        { refs, texts: { '9(2)': 'As referred to in Article 6(1).' } },
+        (id) => travelled.push(id),
+      );
+      const rows = [...container.querySelectorAll<HTMLButtonElement>('.place-rows button')];
+      return { rows, travelled };
+    };
+
+    it('lists each square outside the article that cites it, with its text', () => {
+      const { rows } = panel(null);
+      expect(rows.map((row) => row.dataset.place)).toEqual(['9(2)', '40']);
+      expect(rows[0].textContent).toContain('As referred to in Article 6(1).');
+    });
+
+    it('goes to a square when its row is clicked', () => {
+      const { rows, travelled } = panel(null);
+      rows[1].click();
+      expect(travelled).toEqual(['40']);
+    });
+
+    it('lists what cites the pinned article', () => {
+      expect(panel(item('5(1)')).rows.map((row) => row.dataset.place)).toEqual(['6(1)']);
     });
   });
 

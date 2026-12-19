@@ -12,6 +12,7 @@ import {
 import type { Loaded } from '../packages/kit/src/data/files.ts';
 import { referencesOverlay } from '@torahmap/tanakh/overlays/references.ts';
 import { tropOverlay } from '@torahmap/tanakh/overlays/trop.ts';
+import { echoesOverlay } from '@torahmap/tanakh/overlays/echoes.ts';
 import { HAFTARAH_FILES } from '@torahmap/tanakh/overlays/haftarah/readings.ts';
 import { searchTool } from '@torahmap/tanakh/search/index.ts';
 import { DICTIONARY_FILES, SEARCH_FILES } from '@torahmap/tanakh/search/data.ts';
@@ -40,6 +41,7 @@ const explore = (
 const NOTHING = {
   map: null,
   overlayPanel: false,
+  overlayFocus: false,
   searchPanel: false,
   popup: false,
 };
@@ -219,7 +221,13 @@ describe('staleAfterLanding', () => {
         SAMPLE_LOADED,
         explore([referencesOverlay], referencesOverlay, []),
       ),
-    ).toEqual({ ...NOTHING, map: 'overlay', overlayPanel: true });
+    ).toEqual({ ...NOTHING, map: 'overlay', overlayPanel: true, overlayFocus: true });
+  });
+
+  it('redraws what the picked overlay says about the focused square when its optional file lands', () => {
+    expect(
+      staleAfterLanding(without(TEXTS_FILE), SAMPLE_LOADED, explore([], echoesOverlay, [])),
+    ).toMatchObject({ overlayPanel: false, overlayFocus: true });
   });
 
   it('redraws the search panel and the open popup when the dictionary lands, with no search on', () => {
