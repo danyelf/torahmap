@@ -1,4 +1,4 @@
-import { type Color, colorToCss } from '@torahmap/utils';
+import { type Color, colorToCss, hex } from '@torahmap/utils';
 import './text-dating.css';
 import { apart, type Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity } from '../types.ts';
@@ -6,6 +6,8 @@ import { legendCaption } from './legend.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
+import { TEXT_DATING } from '@torahmap/overlay-catalog';
+import { TEXT_DATING_FILE } from './text-dating/data.ts';
 
 interface TextDatingFile {
   notes: string[];
@@ -21,40 +23,20 @@ export interface TextDatingData {
 interface EraInfo {
   name: string;
   dateRange: [number, number]; // [start BCE, end BCE]
-  baseColor: Color;
+  color: Color;
 }
 
+/**
+ * Two ColorBrewer ramps, dark to light in time: oranges before the exile, blues from it on. The
+ * darkest steps stop short of ColorBrewer's own, which vanish against the map's black.
+ */
 const ERAS: EraInfo[] = [
-  {
-    name: 'Pre-Monarchic',
-    dateRange: [1400, 1000],
-    baseColor: [0.6, 0.25, 0.15], // Deep red-brown (oldest layer)
-  },
-  {
-    name: 'Early Monarchic',
-    dateRange: [1000, 722],
-    baseColor: [0.75, 0.4, 0.2], // Burnt orange
-  },
-  {
-    name: 'Late Monarchic',
-    dateRange: [722, 586],
-    baseColor: [0.85, 0.55, 0.25], // Bright orange
-  },
-  {
-    name: 'Exilic',
-    dateRange: [586, 538],
-    baseColor: [0.85, 0.7, 0.35], // Golden yellow
-  },
-  {
-    name: 'Persian Period',
-    dateRange: [538, 331],
-    baseColor: [0.75, 0.75, 0.5], // Pale gold
-  },
-  {
-    name: 'Hellenistic',
-    dateRange: [331, 164],
-    baseColor: [0.8, 0.8, 0.7], // Cream/beige (newest layer)
-  },
+  { name: 'Pre-Monarchic', dateRange: [1400, 1000], color: hex('#d94801') },
+  { name: 'Early Monarchic', dateRange: [1000, 722], color: hex('#fd8d3c') },
+  { name: 'Late Monarchic', dateRange: [722, 586], color: hex('#fdae6b') },
+  { name: 'Exilic', dateRange: [586, 538], color: hex('#2171b5') },
+  { name: 'Persian Period', dateRange: [538, 331], color: hex('#6baed6') },
+  { name: 'Hellenistic', dateRange: [331, 164], color: hex('#9ecae1') },
 ];
 
 function getEra(dateBCE: number): EraInfo | null {
@@ -66,22 +48,8 @@ function getEra(dateBCE: number): EraInfo | null {
   return null;
 }
 
-function getVerseColorFromDate(dateBCE: number): Color | null {
-  const era = getEra(dateBCE);
-  if (!era) return null;
-
-  const [rangeStart, rangeEnd] = era.dateRange;
-
-  // position: 0 at the era's start date, 1 at its end date
-  const position = (rangeStart - dateBCE) / (rangeStart - rangeEnd);
-  const shadeFactor = 0.7 + position * 0.3;
-
-  return [
-    era.baseColor[0] * shadeFactor,
-    era.baseColor[1] * shadeFactor,
-    era.baseColor[2] * shadeFactor,
-  ];
-}
+/** A note's citation, `[text](url)`. */
+const CITATION = /\[([^\]]+)\]\(([^)]+)\)/g;
 
 /** The middle of a verse's date range, as a positive BCE year. */
 function midpointBCE([startBCE, endBCE]: [number, number]): number {
@@ -107,29 +75,31 @@ function getVerseData(
   return verseData || null;
 }
 
+const SOURCE = {
+  name: 'Wikipedia, "Dating the Bible"',
+  label: 'Wikipedia: Dating the Bible',
+  url: 'https://en.wikipedia.org/wiki/Dating_the_Bible',
+};
+
 export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = {
-  id: 'text-dating',
-  name: 'Text Dating',
-  description:
-    'The period scholars date each passage to, from before the monarchy to the ' +
-    'Hellenistic era. Pin a verse to see the date and why.',
+  ...TEXT_DATING,
   credits: [
     {
-      source: 'Wikipedia, "Dating the Bible"',
-      url: 'https://en.wikipedia.org/wiki/Dating_the_Bible',
+      source: SOURCE.name,
+      url: SOURCE.url,
       license: 'CC BY-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
       collected: collectedMonth(collected['text-dating-wikipedia']),
     },
   ],
 
-  data: { dates: 'text-dating.json' },
+  data: { dates: TEXT_DATING_FILE },
 
   pictureFor({ items, data }) {
     return {
       colors: items.map((item) => {
         const verseData = getVerseData(data, item);
-        return verseData ? getVerseColorFromDate(midpointBCE(verseData.d)) : null;
+        return verseData ? (getEra(midpointBCE(verseData.d))?.color ?? null) : null;
       }),
     };
   },
@@ -137,19 +107,24 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
   renderLegend(container: HTMLElement) {
     const rows = swatchList(
       ERAS.map((era) => ({
-        color: era.baseColor,
+        color: era.color,
         name: `${era.name} (${era.dateRange[0]}-${era.dateRange[1]} BCE)`,
       })),
     );
     const legend = document.createElement('div');
     legend.className = 'text-dating-legend';
     legend.append(...rows);
-    legend.insertAdjacentHTML('beforeend', legendCaption('Darker shades = later within period'));
+    legend.insertAdjacentHTML(
+      'beforeend',
+      legendCaption(
+        `According to <a href="${SOURCE.url}" target="_blank" rel="noopener">${SOURCE.label}</a>`,
+      ),
+    );
     container.replaceChildren(legend);
   },
 
   summary() {
-    return { swatches: apart(ERAS.map((era) => colorToCss(era.baseColor))) };
+    return { swatches: apart(ERAS.map((era) => colorToCss(era.color))) };
   },
 
   getHoverInfo(verse: TanakhIdentity, _settings, data): string | null {
@@ -158,7 +133,8 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
 
     const dateStr = formatBceRange(datingInfo.dateRange[0], datingInfo.dateRange[1]);
 
-    return `${datingInfo.era} (${dateStr})\n${datingInfo.note}`;
+    const note = datingInfo.note.replace(CITATION, '').trim();
+    return `${datingInfo.era} (${dateStr})\n${note}`;
   },
 
   renderSidebarInfo(verse: TanakhIdentity, isPinned: boolean, _settings, data): HTMLElement | null {
@@ -169,9 +145,8 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
 
     const dateStr = formatBceRange(datingInfo.dateRange[0], datingInfo.dateRange[1]);
 
-    // Parse citation links from note (format: [text](url))
     const noteHtml = datingInfo.note.replace(
-      /\[([^\]]+)\]\(([^)]+)\)/g,
+      CITATION,
       '<a href="$2" target="_blank" rel="noopener">$1</a>',
     );
 

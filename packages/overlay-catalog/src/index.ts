@@ -92,8 +92,16 @@ export const ECHOES = {
   urlParams: ECHOES_PARAMS,
 } as const satisfies OverlayEntry;
 
+export const TEXT_DATING = {
+  id: 'text-dating',
+  name: 'Text Dating',
+  description:
+    'For each passage, the period modern scholarship dates it to, from before the monarchy to the ' +
+    'Hellenistic era. Pin a verse to see the date and why.',
+} as const satisfies OverlayEntry;
+
 /** Every overlay the menu offers, in the order it offers them. */
-export const OVERLAYS = [REFERENCES, TROP, HAFTARAH, VERSE_LENGTH, ECHOES] as const;
+export const OVERLAYS = [REFERENCES, TROP, HAFTARAH, VERSE_LENGTH, ECHOES, TEXT_DATING] as const;
 
 export type OverlayId = (typeof OVERLAYS)[number]['id'];
 

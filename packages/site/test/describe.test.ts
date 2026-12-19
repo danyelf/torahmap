@@ -71,7 +71,7 @@ describe('describeLink', () => {
   });
 
   it('describes an unknown stop or overlay as if it were absent', () => {
-    expect(describeQuery('?overlay=text-dating').description).toBe(TAGLINE);
+    expect(describeQuery('?overlay=no-such-overlay').description).toBe(TAGLINE);
     expect(describeQuery('?story=tour&stop=no-such-stop').description).toBe(TAGLINE);
   });
 });

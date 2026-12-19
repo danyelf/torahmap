@@ -18,3 +18,4 @@ Overlays, in the order the map offers them:
 - **Haftarah** — each weekly Torah portion and the passage from the Prophets read after it, in Ashkenazi or Sephardi custom.
 - **Verse Length** — how many Hebrew words each verse has.
 - **Echoes** — which verses anywhere in the Tanakh share a phrase, each colored by how far away its farthest echo is.
+- **Text Dating** — the period scholars date each passage to, from before the monarchy to the Hellenistic.
