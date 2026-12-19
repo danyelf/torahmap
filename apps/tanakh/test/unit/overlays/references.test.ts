@@ -873,14 +873,20 @@ describe('References overlay', () => {
     const lineFrom = (focused: TanakhLayout, other: TanakhLayout) =>
       grownFor(focused).find((p) => [p.from.x, p.to.x].includes(squareCenter(other).x));
 
-    it('draws a stub at rest from each comment toward each verse it cites, and none back', () => {
+    it('draws a stub at rest at each end of each line, toward the other end', () => {
       const { settings, data } = referencesOverlay;
       const stubs = overlay.pointersFor!({ items, settings, data }).filter((p) => p.length);
-      expect(stubs.map((p) => p.from)).toEqual(
-        expect.arrayContaining([squareCenter(isaiah1), squareCenter(genesis2)]),
+      const ends = (p: (typeof stubs)[number]) => [p.from.x, p.to.x];
+      const [cited, isaiah, genesis] = [genesis1, isaiah1, genesis2].map((v) => squareCenter(v).x);
+      expect(stubs.map(ends)).toEqual(
+        expect.arrayContaining([
+          [isaiah, cited],
+          [genesis, cited],
+          [cited, isaiah],
+          [cited, genesis],
+        ]),
       );
-      expect(stubs).toHaveLength(2);
-      expect(stubs.every((p) => p.to.x === squareCenter(genesis1).x)).toBe(true);
+      expect(stubs).toHaveLength(4);
       expect(grownFor(null)).toEqual([]);
     });
 
@@ -890,6 +896,7 @@ describe('References overlay', () => {
       expect(line.from).toEqual(squareCenter(isaiah1));
       expect(line.to).toEqual(squareCenter(genesis1));
       expect(line.reach).toBe(1);
+      expect(line.arrowAtEnd).toBe(true);
       expect(lineFrom(genesis1, isaiah1)).toMatchObject({ from: line.from, to: line.to });
     });
 
@@ -969,7 +976,7 @@ describe('References overlay', () => {
         expect.arrayContaining([squareCenter(isaiah1), squareCenter(genesis2)]),
       );
       expect(bright(genesis1)).toHaveLength(2);
-      expect(bright(isaiah1)).toEqual([]);
+      expect(bright(isaiah1)).toEqual([squareCenter(genesis1), squareCenter(genesis1)]);
     });
 
     it('keeps bright the half of a split far end for why it is there', () => {
