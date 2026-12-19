@@ -128,7 +128,9 @@ export const liturgyOverlay: Overlay<TanakhIdentity, LiturgySettings, LiturgyDat
 
   renderControls(container, settings, onChange) {
     if (!container.querySelector('select')) {
-      container.innerHTML = `<label>Shade within a part <select>${(Object.keys(SHADES) as Shade[])
+      container.innerHTML = `<label>Shade within a part <select style="min-height: 28px">${(
+        Object.keys(SHADES) as Shade[]
+      )
         .map((s) => `<option value="${s}">${s}</option>`)
         .join('')}</select></label>`;
       container.querySelector('select')!.addEventListener('change', (e) => {
