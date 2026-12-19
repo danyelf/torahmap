@@ -1,6 +1,7 @@
 """Draw days of the Koren siddur as maps of squares, one per sentence.
 
-    python3 -I experiments/liturgy/render.py <koren.he.json> <koren.en.json> <out-dir> [paragraph|piece|header]
+    python3 -I experiments/liturgy/render.py <koren.he.json> <koren.en.json> <out-dir> \
+        [paragraph|piece|header] [sentences]
 
 Each day runs evening to afternoon, one band of services per day, a weekday above Shabbat.
 Writes repeats.svg (how often the day says a sentence) and shared.svg (whether the other day
@@ -283,8 +284,9 @@ def key(text):
 
 
 def main():
-    global ROWS
+    global ROWS, PARAGRAPH
     ROWS = sys.argv[4] if len(sys.argv) > 4 else ROWS
+    PARAGRAPH = int(sys.argv[5]) if len(sys.argv) > 5 else PARAGRAPH
     he = json.loads(Path(sys.argv[1]).read_text())
     en = json.loads(Path(sys.argv[2]).read_text())
     out = Path(sys.argv[3])
