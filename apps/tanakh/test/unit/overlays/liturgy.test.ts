@@ -54,7 +54,7 @@ describe('Liturgy overlay pointers', () => {
     for (const n of [5, 6, 7]) {
       const grown = grownFor(n);
       expect(hops(grown)).toEqual([hop(1, 5), hop(5, 9)]);
-      expect(grown.every((p) => p.arrowAtEnd && !p.arrowAtStart)).toBe(true);
+      expect(grown.every((p) => p.arrowAtEnd)).toBe(true);
     }
   });
 

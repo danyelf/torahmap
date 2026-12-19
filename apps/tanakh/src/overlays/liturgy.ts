@@ -11,7 +11,8 @@ import {
 } from '@torahmap/utils';
 import { type GrownPointer, type Pointer, squareCenter } from '@torahmap/engine';
 import type { Overlay, UrlParamValues } from '@torahmap/kit/contracts/overlay.ts';
-import { needsDrawing, placeList } from '@torahmap/kit/panel/placeList.ts';
+import { placeList } from '@torahmap/kit/panel/placeList.ts';
+import { needsDrawing } from '@torahmap/kit/panel/needsDrawing.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { legendCaption } from './legend.ts';
 import { getDefaultColor } from '../baseColor.ts';
