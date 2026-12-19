@@ -91,6 +91,24 @@ function versesOf(ref: string, chapters: Chapters): string[] {
   return verses;
 }
 
+/** "Psalms.34" for "Psalms.34.2". */
+function chapterOf(verse: string): string {
+  return verse.slice(0, verse.lastIndexOf('.'));
+}
+
+/** The chapters every one of whose verses is in `verses`. */
+function wholeChapters(verses: string[], chapters: Chapters): string[] {
+  const counts = new Map<string, number>();
+  for (const v of verses) counts.set(chapterOf(v), (counts.get(chapterOf(v)) ?? 0) + 1);
+  return [...counts]
+    .filter(([chapter, n]) => {
+      const dot = chapter.lastIndexOf('.');
+      const book = chapter.slice(0, dot).replaceAll('.', ' ');
+      return chapters.get(book)?.[Number(chapter.slice(dot + 1)) - 1] === n;
+    })
+    .map(([chapter]) => chapter);
+}
+
 async function main(): Promise<void> {
   const { parts, sections } = readSections(await readFile(SECTIONS, 'utf-8'));
   const sectionAt = new Map(sections.map((s, i) => [s.name, i]));
@@ -110,6 +128,8 @@ async function main(): Promise<void> {
 
   // Verses by section index and line number.
   const quoted = new Map<number, Map<number, Set<string>>>();
+  // By section index, each chapter linked whole and the first line that links it.
+  const wholeAt = new Map<number, Map<string, number>>();
   const unplaced = new Set<string>();
   const files = (await readdir(LINKS_DIR)).filter((f) => /^links\d+\.csv$/.test(f));
   if (files.length === 0) throw new Error(`No links export in ${LINKS_DIR.pathname}`);
@@ -132,7 +152,25 @@ async function main(): Promise<void> {
       quoted.set(at, bySection);
       const verses = bySection.get(Number(m[2])) ?? new Set<string>();
       bySection.set(Number(m[2]), verses);
-      for (const v of versesOf(tanakh, chapters)) verses.add(v);
+      const linked = versesOf(tanakh, chapters);
+      for (const v of linked) verses.add(v);
+      for (const chapter of wholeChapters(linked, chapters)) {
+        const said = wholeAt.get(at) ?? new Map<string, number>();
+        wholeAt.set(at, said);
+        said.set(chapter, Math.min(said.get(chapter) ?? Infinity, Number(m[2])));
+      }
+    }
+  }
+  // A section that links one line to a whole chapter says that chapter as one block; Sefaria also
+  // links some of its other lines to single verses of it (Psalm 34), which would repeat them.
+  for (const [at, said] of wholeAt) {
+    const bySection = quoted.get(at)!;
+    for (const [line, verses] of bySection) {
+      for (const v of verses) {
+        const first = said.get(chapterOf(v));
+        if (first !== undefined && first !== line) verses.delete(v);
+      }
+      if (verses.size === 0) bySection.delete(line);
     }
   }
   if (unplaced.size > 0) {
