@@ -88,23 +88,34 @@ const heardOf = memoByValue((file: LiturgyFile) => {
 const lineColor = (file: LiturgyFile, shade: Shade, line: number): Color =>
   partColor(shade, file.lines[line].part, heardOf(file).placeInPart[line]);
 
-/** A pointer from the last verse of each line to the first of the next, and the lines each joins. */
+/**
+ * The pointers: one at rest from the last verse of each line to the first of the next, and, shown
+ * only when grown, one into and one out of each verse a line quotes, so a focused verse's pointers
+ * start or end at it.
+ */
 const pointerList = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((file: LiturgyFile, shade: Shade) => {
     const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
     const pointers: Pointer[] = [];
-    const byLine = new Map<number, number[]>();
-    const add = (line: number, index: number) =>
-      byLine.set(line, [...(byLine.get(line) ?? []), index]);
-    for (let i = 0; i + 1 < file.lines.length; i++) {
-      const from = centers.get(file.lines[i].verses.at(-1)!);
-      const to = centers.get(file.lines[i + 1].verses[0]);
-      if (!from || !to || (from.x === to.x && from.y === to.y)) continue;
-      add(i, pointers.length);
-      add(i + 1, pointers.length);
-      pointers.push({ from, to, length: POINTER_LENGTH, color: lineColor(file, shade, i + 1) });
-    }
-    return { pointers, byLine };
+    const through = new Map<string, number[]>();
+    const add = (fromId: string, toId: string, color: Color, length?: number) => {
+      const [from, to] = [centers.get(fromId), centers.get(toId)];
+      if (!from || !to || (from.x === to.x && from.y === to.y)) return;
+      pointers.push({ from, to, length, color, reach: 1 });
+      for (const id of [fromId, toId])
+        through.set(id, [...(through.get(id) ?? []), pointers.length - 1]);
+    };
+    const { lines } = file;
+    lines.forEach(({ verses }, i) => {
+      const [before, after] = [lines[i - 1], lines[i + 1]];
+      if (after)
+        add(verses.at(-1)!, after.verses[0], lineColor(file, shade, i + 1), POINTER_LENGTH);
+      for (const [v, id] of verses.entries()) {
+        if (before && v > 0) add(before.verses.at(-1)!, id, lineColor(file, shade, i));
+        if (after && v < verses.length - 1) add(id, after.verses[0], lineColor(file, shade, i + 1));
+      }
+    });
+    return { pointers, through };
   }),
 );
 
@@ -159,11 +170,11 @@ export const liturgyOverlay: Overlay<TanakhIdentity, LiturgySettings, LiturgyDat
 
   grownPointersFor({ items, settings, data, focus }) {
     const verse = focus.pinned ?? focus.hovered;
-    const at = verse && heardOf(data.liturgy).heard.get(verse.id);
-    if (!at) return [];
-    const { byLine } = pointerList(items)(data.liturgy, settings.shade);
-    const indices = new Set(at.lines.flatMap((line) => byLine.get(line) ?? []));
-    return [...indices].map((index) => ({ index, opacity: 1 }) satisfies GrownPointer);
+    if (!verse) return [];
+    const { through } = pointerList(items)(data.liturgy, settings.shade);
+    return [...new Set(through.get(verse.id))].map(
+      (index) => ({ index, opacity: 1 }) satisfies GrownPointer,
+    );
   },
 
   renderLegend(container, settings, data) {
