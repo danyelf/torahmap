@@ -1,6 +1,6 @@
 # Lines for the EU AI Act's "What points here"
 
-**Status: approved and built; whether lines run inside the focused article is still open.**
+**Status: approved and built; how a line shows its direction, and so how lines inside the article are drawn, is open.**
 
 ## The problem
 
@@ -65,7 +65,7 @@ Article 6 on a phone:
 
 1. A whole article's or annex's line ends at its first square.
 2. A busy article's lines fade toward it.
-3. Lines inside the focused article: open. Without them for now; pictures of both are on the PR.
+3. Lines inside the focused article: wanted. Not drawn yet: they wait on how a line shows which end cites, since green and magenta do not read as out and in.
 
 ## Not yet looked at
 
