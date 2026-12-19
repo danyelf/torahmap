@@ -2,6 +2,7 @@ import { type GrownPointer, MAP_BACKGROUND, type Pointer, squareCenter } from '@
 import {
   type Color,
   type ColorStop,
+  brighten,
   colorToCss,
   hex,
   interpolateGradient,
@@ -24,6 +25,7 @@ import { axisStrip, legendCaption, renderAxis, renderAxisWithZero } from './lege
 import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { needsDrawing } from './drawnFor.ts';
+import { UNFOCUSED_BRIGHTNESS } from './unfocused.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
 import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
@@ -144,6 +146,20 @@ function focusedCitations(data: ReferencesData, name: Commentator, focus: Focus<
     sources: rowsOf(byCited.get(verse.id) ?? [], 'comment'),
     cited: rowsOf(byComment.get(verse.id) ?? [], 'cited'),
   };
+}
+
+/** Whether moving from `before` to `after` changes which verse grows its lines. */
+function citationsDiffer(
+  before: TanakhLayout | null,
+  after: TanakhLayout | null,
+  { category }: ReferencesSettings,
+  data: ReferencesData,
+): boolean {
+  if (!isCommentator(category)) return false;
+  const { byCited, byComment } = citationsOf(data, category);
+  const linked = (v: TanakhLayout | null) =>
+    v && (byCited.has(v.id) || byComment.has(v.id)) ? v.id : null;
+  return linked(before) !== linked(after);
 }
 
 const pairKey = (from: string, to: string) => `${from} ${to}`;
@@ -322,8 +338,21 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
   ],
   data: { counts: 'overlays/commentary/counts.json' },
 
-  pictureFor({ items, settings, data }) {
-    return { colors: items.map((item) => referencesColorAt(data, item, settings.category)) };
+  // While a verse's commentator lines are grown, every verse but it and the lines' far ends dims.
+  pictureFor({ items, settings, data, focus }) {
+    const name = settings.category;
+    const found = isCommentator(name) && focusedCitations(data, name, focus);
+    const lit =
+      found &&
+      new Set([found.verse.id, ...[...found.sources, ...found.cited].map(({ verse }) => verse)]);
+    const dim = (color: Color) => brighten(color, UNFOCUSED_BRIGHTNESS);
+    return {
+      colors: items.map((item) => {
+        const color = referencesColorAt(data, item, name);
+        if (!lit || !color || lit.has(item.id)) return color;
+        return Array.isArray(color[0]) ? (color as Color[]).map(dim) : dim(color as Color);
+      }),
+    };
   },
 
   pointersFor({ items, settings, data }) {
@@ -335,6 +364,9 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     if (!isCommentator(settings.category)) return [];
     return grownCitationPointers(items, data, settings.category, focus);
   },
+
+  hoverChangesPicture: citationsDiffer,
+  pinChangesPicture: citationsDiffer,
 
   renderFocus(container, hovered, pinned, settings, data, travelTo) {
     const name = settings.category;

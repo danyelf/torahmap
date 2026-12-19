@@ -1,6 +1,6 @@
 # Dim the other squares while a verse's commentator lines are grown
 
-**Status: proposed.**
+**Status: approved and built.**
 
 ## The problem
 
@@ -29,9 +29,8 @@ citations, else the pinned one), so the dimming moves exactly when the lines do.
 `pictureFor` reads `focus`, and it declares `hoverChangesPicture` and `pinChangesPicture`, true when
 the focused verse changes, so the change goes through the map's picture cross-fade as Echoes' does.
 
-The 45% is the value Echoes uses (`UNFOCUSED_BRIGHTNESS` in `apps/tanakh/src/overlays/echoes.ts`).
-The two now dim for the same reason, so they read one constant, in a module under
-`apps/tanakh/src/overlays/` both import (the builder names it).
+The 45% is the value Echoes uses. The two dim for the same reason, so they read one constant,
+`UNFOCUSED_BRIGHTNESS` in `apps/tanakh/src/overlays/unfocused.ts`.
 
 ## Approaches considered
 

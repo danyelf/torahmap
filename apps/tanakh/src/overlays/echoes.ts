@@ -19,6 +19,7 @@ import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { legendCaption } from './legend.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { needsDrawing } from './drawnFor.ts';
+import { UNFOCUSED_BRIGHTNESS } from './unfocused.ts';
 import { getDefaultColor } from '../baseColor.ts';
 import { readingOrder, type Place } from '../books.ts';
 import { verseRef } from '@torahmap/link/tanakh';
@@ -106,10 +107,6 @@ const OUT_OF_FOCUS_SHARE = 0.6;
 function outOfFocus(color: Color): Color {
   return color.map((c, i) => c + (OUT_OF_FOCUS[i] - c) * OUT_OF_FOCUS_SHARE) as Color;
 }
-
-// While a verse is focused, every verse that is neither it nor an echo keeps this share of its
-// brightness, so the grown pointers stand clear of them. Picked by eye.
-const UNFOCUSED_BRIGHTNESS = 0.45;
 
 // A verse without echoes keeps the map's gray pattern at this share of its brightness, so the
 // palest distance step stands out from it.

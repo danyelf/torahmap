@@ -926,6 +926,34 @@ describe('References overlay', () => {
       expect(overlay.pointersFor!({ items, settings, data })).toEqual([]);
     });
 
+    const paint = (hovered: TanakhLayout | null, pinned: TanakhLayout | null = null) => {
+      const { settings, data } = referencesOverlay;
+      return overlay.pictureFor({ items, settings, data, focus: { hovered, pinned } }).colors;
+    };
+
+    it('dims every verse but the focused one and the far ends of its lines', () => {
+      const rest = paint(null);
+      const focused = paint(null, genesis1);
+      const sum = (color: (typeof rest)[number]) => (color as number[]).reduce((s, c) => s + c, 0);
+      [genesis1, genesis2, isaiah1].forEach((verse) => {
+        const i = items.indexOf(verse);
+        expect(focused[i]).toEqual(rest[i]);
+      });
+      const unlinked = items.indexOf(exodus1);
+      expect(sum(focused[unlinked])).toBeLessThan(sum(rest[unlinked]));
+    });
+
+    it('dims nothing in a category that grows no lines', () => {
+      referencesOverlay.restore({ category: 'Midrash' });
+      expect(paint(genesis1)).toEqual(paint(null));
+    });
+
+    it('repaints only when the hover moves the lines to another verse', () => {
+      expect(referencesOverlay.hoverChangesPicture(null, genesis1)).toBe(true);
+      expect(referencesOverlay.hoverChangesPicture(genesis1, isaiah1)).toBe(true);
+      expect(referencesOverlay.hoverChangesPicture(exodus1, exodus21)).toBe(false);
+    });
+
     const panelFor = (hovered: TanakhLayout, travelTo: (id: string) => void = () => {}) => {
       const panel = document.createElement('div');
       const { settings, data } = referencesOverlay;
