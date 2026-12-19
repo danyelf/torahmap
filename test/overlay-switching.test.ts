@@ -404,9 +404,9 @@ describe('Overlay Switching Integration', () => {
     });
   });
 
-  it('only Haftarah and Echoes say their colors depend on the hovered verse', () => {
+  it('only References, Haftarah and Echoes say their colors depend on the hovered verse', () => {
     const hoverSensitive = getAllOverlays().filter((o) => o.hoverChangesPicture);
-    expect(hoverSensitive.map((o) => o.id)).toEqual(['haftarah', 'echoes']);
+    expect(hoverSensitive.map((o) => o.id)).toEqual(['references', 'haftarah', 'echoes']);
   });
 
   describe('URL State Persistence', () => {

@@ -1,7 +1,7 @@
 // Pointers: thin wedges from a square toward another square, drawn over the squares. A pointer
 // can grow from its resting length toward the other square, flaring in to a hairline as it goes.
 // Let go, it is back at rest at once, while a copy of it as grown fades out over it. While any is
-// grown, those at rest are dimmed.
+// grown, those at rest are dimmed, all but those named bright.
 
 import type { Color } from '@torahmap/utils';
 import type { Box } from './geometry.ts';
@@ -99,11 +99,14 @@ const FADE_MS = 150;
 // bounds: zoomed out they crowd together and would hide the grown ones.
 const REST_OPACITY = 0.5;
 const REST_OPACITY_MIN = 0.08;
+// Beside pointers named bright, the rest draw at most at this: at 0.5, fans of overlapping stubs
+// still read as bright as the bright ones.
+const REST_OPACITY_BESIDE_BRIGHT = 0.15;
 
 // from, to, length, color, reach, bow, fadesAtStart, fadesIn, stopsShort, where it enters the box,
 // arrowAtEnd
 const FLOATS_PER_POINTER = 15;
-const FLOATS_PER_STATE = 4; // grown and opacity, then the same for the copy fading out
+const FLOATS_PER_STATE = 5; // grown and opacity, the same for the copy fading out, then bright
 
 const VERTEX_SHADER = `#version 300 es
   uniform vec2 u_resolution;
@@ -135,6 +138,8 @@ const VERTEX_SHADER = `#version 300 es
   in float a_opacity;
   in float a_fadeGrown;
   in float a_fadeOpacity;
+  // 1 for a pointer at rest that stays undimmed while others grow.
+  in float a_bright;
 
   // A quad for each piece of the curve from the square to the tip, as wide as the widest the
   // pointer gets.
@@ -162,7 +167,7 @@ const VERTEX_SHADER = `#version 300 es
     float d = length(to - from);
     bool fading = u_pass == 1;
     float grown = fading ? a_fadeGrown : a_grown;
-    float opacity = fading ? a_fadeOpacity : u_pass == 0 ? u_restOpacity : a_opacity;
+    float opacity = fading ? a_fadeOpacity : u_pass == 0 ? mix(u_restOpacity, 1.0, a_bright) : a_opacity;
     bool drawn = fading ? a_fadeOpacity > 0.0 : (a_grown > 0.0) == (u_pass == 2);
     if (d == 0.0 || !drawn) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -291,6 +296,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
   attribute('a_opacity', 1, FLOATS_PER_STATE, 1);
   attribute('a_fadeGrown', 1, FLOATS_PER_STATE, 2);
   attribute('a_fadeOpacity', 1, FLOATS_PER_STATE, 3);
+  attribute('a_bright', 1, FLOATS_PER_STATE, 4);
   gl.bindVertexArray(null);
 
   let count = 0;
@@ -307,6 +313,8 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
   let fadeGrown = new Float32Array(0);
   let fadeOpacity = new Float32Array(0);
   let fadeLeft = new Float32Array(0);
+  let bright = new Uint8Array(0);
+  let anyBright = false;
   // How far the pointers at rest have dimmed, 0 to 1, and where that is heading.
   let dimmed = 0;
   let dimming = 0;
@@ -320,6 +328,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       out[at + 1] = opacityAt(i);
       out[at + 2] = fadeGrown[i];
       out[at + 3] = fadeOpacity[i] * fadeLeft[i];
+      out[at + 4] = bright[i];
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, stateBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
@@ -357,6 +366,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       fadeGrown = new Float32Array(count);
       fadeOpacity = new Float32Array(count);
       fadeLeft = new Float32Array(count);
+      bright = new Uint8Array(count);
       dimmed = dimming = 0;
       upload();
       moving = false;
@@ -364,10 +374,13 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
 
     /**
      * Grows `grown` and puts every other pointer back at rest, fading; at once when `snap`. While
-     * any is grown, those at rest are dimmed.
+     * any is grown, those at rest are dimmed, all but `brightened`, which change at once.
      */
-    grow(grown: readonly GrownPointer[], snap: boolean): void {
+    grow(grown: readonly GrownPointer[], snap: boolean, brightened: readonly number[] = []): void {
       const was = growing;
+      bright = new Uint8Array(count);
+      for (const index of brightened) bright[index] = 1;
+      anyBright = brightened.length > 0;
       growing = new Uint8Array(count);
       for (const { index, opacity } of grown) {
         growing[index] = 1;
@@ -417,7 +430,8 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
         if (dimmed !== dimming) moving = true;
         upload();
       }
-      const dimTo = Math.min(REST_OPACITY, Math.max(REST_OPACITY_MIN, REST_OPACITY * zoom));
+      const most = anyBright ? REST_OPACITY_BESIDE_BRIGHT : REST_OPACITY;
+      const dimTo = Math.min(most, Math.max(REST_OPACITY_MIN, REST_OPACITY * zoom));
 
       const canvas = gl.canvas as HTMLCanvasElement;
       gl.useProgram(program);

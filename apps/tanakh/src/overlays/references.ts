@@ -1,7 +1,14 @@
-import { type GrownPointer, MAP_BACKGROUND, type Pointer, squareCenter } from '@torahmap/engine';
+import {
+  type GrownPointer,
+  MAP_BACKGROUND,
+  type Pointer,
+  brightenBands,
+  squareCenter,
+} from '@torahmap/engine';
 import {
   type Color,
   type ColorStop,
+  brighten,
   colorToCss,
   hex,
   interpolateGradient,
@@ -17,13 +24,15 @@ import {
   type UrlParamValues,
 } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
-import { type Row, citationsOf, rowsOf } from './references/citations.ts';
+import { type Row, citationsOf, hasLines, rowsOf } from './references/citations.ts';
 import type { ReferencesData, VerseReferences } from './references/data.ts';
 import './references.css';
 import { axisStrip, legendCaption, renderAxis, renderAxisWithZero } from './legend.ts';
 import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { needsDrawing } from '@torahmap/kit/panel/needsDrawing.ts';
+import { UNFOCUSED_BRIGHTNESS } from './unfocused.ts';
+import { STUB_LENGTH, stubShare } from './stubs.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
 import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
@@ -134,16 +143,28 @@ function citedOn(rows: Row[]): string {
 
 /** The comments citing a verse, and the verses a comment on it cites, of the hovered else the pinned one. */
 function focusedCitations(data: ReferencesData, name: Commentator, focus: Focus<TanakhIdentity>) {
-  const { byCited, byComment } = citationsOf(data, name);
-  const verse = [focus.hovered, focus.pinned].find(
-    (v) => v && (byCited.has(v.id) || byComment.has(v.id)),
-  );
+  const citations = citationsOf(data, name);
+  const { byCited, byComment } = citations;
+  const verse = [focus.hovered, focus.pinned].find((v) => v && hasLines(citations, v.id));
   if (!verse) return null;
   return {
     verse,
     sources: rowsOf(byCited.get(verse.id) ?? [], 'comment'),
     cited: rowsOf(byComment.get(verse.id) ?? [], 'cited'),
   };
+}
+
+/** Whether moving from `before` to `after` changes which verse grows its lines. */
+function citationsDiffer(
+  before: TanakhLayout | null,
+  after: TanakhLayout | null,
+  { category }: ReferencesSettings,
+  data: ReferencesData,
+): boolean {
+  if (!isCommentator(category)) return false;
+  const citations = citationsOf(data, category);
+  const linked = (v: TanakhLayout | null) => (v && hasLines(citations, v.id) ? v.id : null);
+  return linked(before) !== linked(after);
 }
 
 const pairKey = (from: string, to: string) => `${from} ${to}`;
@@ -153,15 +174,20 @@ const pairKey = (from: string, to: string) => `${from} ${to}`;
 const BUSY_LINES = 10;
 
 /**
- * A pointer each way between a cited verse and every verse it is cited on, shown only while grown,
- * and where each sits in the list. Every one reaches the far verse in the color of a cited verse,
- * and bows left going from the comment to the verse it cites, so a pair draws one curve from either
- * end.
+ * The pointers between each cited verse and every verse it is cited on, and where each sits in
+ * the list by the focused end, then the far one. Every one grows from the
+ * comment into the verse it cites, whichever end is focused, since the commentator pulls the cited
+ * verse into his comment; it bows left as it goes. Each end has its own, in the color of the far
+ * end, so lines in and out of the focused verse differ. Grown from a busy comment, it fades toward it.
+ * At rest, a comment shows a stub toward each verse it cites, in the color of its line out, so a
+ * comment that cites many verses reads busy; the line in has no stub, or the two would overlap.
+ * `stubs` holds each comment's stubs.
  */
 const citationPointers = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: ReferencesData, name: Commentator) => {
     const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
-    const shown = { color: COMMENTATOR_COLORS[name].cites, reach: 1 };
+    const { comments, cites } = COMMENTATOR_COLORS[name];
+    const shown = { reach: 1, bow: 1 } as const;
     const pairs: [cited: string, comment: string][] = [];
     for (const [cited, citations] of citationsOf(data, name).byCited) {
       for (const verse of new Set(citations.map(({ comment }) => comment.verse))) {
@@ -170,18 +196,31 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
     }
     const lines = new Map<string, number>();
     for (const ends of pairs) for (const id of ends) lines.set(id, (lines.get(id) ?? 0) + 1);
+    const fans = new Map<string, number>();
+    for (const [, comment] of pairs) fans.set(comment, (fans.get(comment) ?? 0) + 1);
     const pointers: Pointer[] = [];
     const at = new Map<string, number>();
+    const stubs = new Map<string, number[]>();
     for (const [cited, comment] of pairs) {
-      const ends = [centers.get(cited), centers.get(comment)];
-      if (!ends[0] || !ends[1]) continue;
+      const from = centers.get(comment);
+      const to = centers.get(cited);
+      if (!from || !to) continue;
       at.set(pairKey(cited, comment), pointers.length);
-      pointers.push({ ...shown, from: ends[0], to: ends[1], bow: -1 });
+      pointers.push({ ...shown, from, to, color: comments });
       at.set(pairKey(comment, cited), pointers.length);
-      const fadesAtStart = lines.get(comment)! > BUSY_LINES;
-      pointers.push({ ...shown, from: ends[1], to: ends[0], bow: 1, fadesAtStart });
+      const busy = lines.get(comment)! > BUSY_LINES;
+      stubs.set(comment, (stubs.get(comment) ?? []).concat(pointers.length));
+      const length = STUB_LENGTH * stubShare(fans.get(comment)!);
+      pointers.push({
+        ...shown,
+        from,
+        to,
+        length,
+        color: cites,
+        ...(busy && { fadesAtStart: true }),
+      });
     }
-    return { pointers, at };
+    return { pointers, at, stubs };
   }),
 );
 
@@ -199,6 +238,20 @@ function grownCitationPointers(
     const index = verse ? at.get(pairKey(focused, verse)) : undefined;
     return index === undefined ? [] : [{ index, opacity: 1 }];
   });
+}
+
+/** The stubs of the verses at the far ends of the focused verse's lines, which stay bright. */
+function farStubs(
+  items: TanakhLayout[],
+  data: ReferencesData,
+  name: Commentator,
+  focus: Focus<TanakhIdentity>,
+): number[] {
+  const found = focusedCitations(data, name, focus);
+  if (!found) return [];
+  const { stubs } = citationPointers(items)(data, name);
+  const ends = new Set([...found.sources, ...found.cited].map(({ verse }) => verse));
+  return [...ends].flatMap((verse) => (verse && stubs.get(verse)) || []);
 }
 
 /** A heading and a row per verse, which travels there, with a link to each work's comment on Sefaria. */
@@ -269,15 +322,21 @@ const citedScaleFor = memoByValueAndKey((data: ReferencesData, name: Commentator
   };
 });
 
+/** A verse's color for the commentator; the bands for a role `lit` leaves out are dimmed. */
 function commentatorColorAt(
   data: ReferencesData,
   entry: VerseReferences | undefined,
   commentator: Commentator,
+  lit = { comments: true, cites: true },
 ): Color | Color[] {
   const colors = COMMENTATOR_COLORS[commentator];
   const { comments, cites } = roleOf(entry, commentator);
+  const shade = (color: Color, on: boolean) => (on ? color : brighten(color, UNFOCUSED_BRIGHTNESS));
   const cited = cites && citedScaleFor(data, commentator).scale.colorOf(cites.from.length);
-  const shown = [...(comments ? [colors.comments] : []), ...(cited ? [cited] : [])];
+  const shown = [
+    ...(comments ? [shade(colors.comments, lit.comments)] : []),
+    ...(cited ? [shade(cited, lit.cites)] : []),
+  ];
   if (shown.length === 0) return NEVER_LINKED;
   return shown.length === 1 ? shown[0] : shown;
 }
@@ -322,8 +381,28 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
   ],
   data: { counts: 'overlays/commentary/counts.json' },
 
-  pictureFor({ items, settings, data }) {
-    return { colors: items.map((item) => referencesColorAt(data, item, settings.category)) };
+  pictureFor({ items, settings, data, focus }) {
+    const name = settings.category;
+    const found = isCommentator(name) && focusedCitations(data, name, focus);
+    if (!found) return { colors: items.map((item) => referencesColorAt(data, item, name)) };
+    // A verse at a line's far end keeps bright the half of its square for why it is there.
+    const ids = (rows: Row[]) => new Set(rows.map(({ verse }) => verse));
+    const sources = ids(found.sources);
+    const cited = ids(found.cited);
+    return {
+      colors: items.map((item) => {
+        const entry = entryAt(data, item);
+        if (item.id === found.verse.id) return commentatorColorAt(data, entry, name);
+        const lit = { comments: sources.has(item.id), cites: cited.has(item.id) };
+        if (lit.comments || lit.cites) return commentatorColorAt(data, entry, name, lit);
+        return brightenBands(commentatorColorAt(data, entry, name), UNFOCUSED_BRIGHTNESS);
+      }),
+    };
+  },
+
+  brightPointersFor({ items, settings, data, focus }) {
+    if (!isCommentator(settings.category)) return [];
+    return farStubs(items, data, settings.category, focus);
   },
 
   pointersFor({ items, settings, data }) {
@@ -335,6 +414,9 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     if (!isCommentator(settings.category)) return [];
     return grownCitationPointers(items, data, settings.category, focus);
   },
+
+  hoverChangesPicture: citationsDiffer,
+  pinChangesPicture: citationsDiffer,
 
   renderFocus(container, hovered, pinned, settings, data, travelTo) {
     const name = settings.category;

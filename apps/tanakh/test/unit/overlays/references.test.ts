@@ -870,20 +870,36 @@ describe('References overlay', () => {
       );
     };
 
-    it('draws no line at rest', () => {
+    const lineFrom = (focused: TanakhLayout, other: TanakhLayout) =>
+      grownFor(focused).find((p) => [p.from.x, p.to.x].includes(squareCenter(other).x));
+
+    it('draws a stub at rest from each comment toward each verse it cites, and none back', () => {
       const { settings, data } = referencesOverlay;
-      expect(overlay.pointersFor!({ items, settings, data }).every((p) => !p.length)).toBe(true);
+      const stubs = overlay.pointersFor!({ items, settings, data }).filter((p) => p.length);
+      expect(stubs.map((p) => p.from)).toEqual(
+        expect.arrayContaining([squareCenter(isaiah1), squareCenter(genesis2)]),
+      );
+      expect(stubs).toHaveLength(2);
+      expect(stubs.every((p) => p.to.x === squareCenter(genesis1).x)).toBe(true);
       expect(grownFor(null)).toEqual([]);
     });
 
-    it('grows one whole line from the focused verse, on the same curve from either end', () => {
-      const cited = grownFor(genesis1).find((p) => p.to.x === squareCenter(isaiah1).x)!;
-      const [comment] = grownFor(isaiah1);
+    it('grows each line whole from the comment into the verse it cites, whichever end is focused', () => {
+      const [line] = grownFor(isaiah1);
       expect(grownFor(isaiah1)).toHaveLength(1);
-      expect(cited.from).toEqual(comment.to);
-      expect(cited.to).toEqual(comment.from);
-      expect(cited.reach).toBe(1);
-      expect(cited.bow).toBe(-(comment.bow ?? 0));
+      expect(line.from).toEqual(squareCenter(isaiah1));
+      expect(line.to).toEqual(squareCenter(genesis1));
+      expect(line.reach).toBe(1);
+      expect(lineFrom(genesis1, isaiah1)).toMatchObject({ from: line.from, to: line.to });
+    });
+
+    it('colors a grown line as the verse at its far end', () => {
+      testData.Isaiah['1']['1'].commentators = ['Rashi'];
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const incoming = lineFrom(genesis1, isaiah1)!;
+      const [outgoing] = grownFor(isaiah1);
+      expect(incoming.color).toEqual(referencesOverlay.getItemColor(isaiah1));
+      expect(outgoing.color).not.toEqual(incoming.color);
     });
 
     it('draws a line to a comment in the same chapter', () => {
@@ -906,8 +922,7 @@ describe('References overlay', () => {
         Rashi: { text: 'Rashi on Isaiah', from: ['Rashi on Isaiah 1:1:1'] },
       };
       referencesOverlay.setData({ counts: structuredClone(testData) });
-      const fades = (from: TanakhLayout, to: TanakhLayout) =>
-        grownFor(from).find((p) => p.to.x === squareCenter(to).x)?.fadesAtStart;
+      const fades = (from: TanakhLayout, to: TanakhLayout) => lineFrom(from, to)?.fadesAtStart;
       expect(fades(exodus1, exodus21)).toBe(true);
       expect(fades(exodus1, isaiah1)).toBeFalsy();
       expect(fades(exodus21, exodus1)).toBeFalsy();
@@ -924,6 +939,66 @@ describe('References overlay', () => {
       referencesOverlay.restore({ category: 'Midrash' });
       const { settings, data } = referencesOverlay;
       expect(overlay.pointersFor!({ items, settings, data })).toEqual([]);
+    });
+
+    const paint = (hovered: TanakhLayout | null, pinned: TanakhLayout | null = null) => {
+      const { settings, data } = referencesOverlay;
+      return overlay.pictureFor({ items, settings, data, focus: { hovered, pinned } }).colors;
+    };
+
+    it('dims every verse but the focused one and the far ends of its lines', () => {
+      const rest = paint(null);
+      const focused = paint(null, genesis1);
+      const sum = (color: (typeof rest)[number]) => (color as number[]).reduce((s, c) => s + c, 0);
+      [genesis1, genesis2, isaiah1].forEach((verse) => {
+        const i = items.indexOf(verse);
+        expect(focused[i]).toEqual(rest[i]);
+      });
+      const unlinked = items.indexOf(exodus1);
+      expect(sum(focused[unlinked])).toBeLessThan(sum(rest[unlinked]));
+    });
+
+    it('keeps bright the stubs at the far ends of the lines, and only those', () => {
+      const { settings, data } = referencesOverlay;
+      const pointers = overlay.pointersFor!({ items, settings, data });
+      const bright = (hovered: TanakhLayout) =>
+        overlay.brightPointersFor!({ items, settings, data, focus: { hovered, pinned: null } }).map(
+          (index) => pointers[index].from,
+        );
+      expect(bright(genesis1)).toEqual(
+        expect.arrayContaining([squareCenter(isaiah1), squareCenter(genesis2)]),
+      );
+      expect(bright(genesis1)).toHaveLength(2);
+      expect(bright(isaiah1)).toEqual([]);
+    });
+
+    it('keeps bright the half of a split far end for why it is there', () => {
+      // Rashi comments on Genesis 1:1, which Isaiah 1:1 cites, and his comment there cites Exodus 1:1.
+      testData.Genesis['1']['1'].commentators = ['Rashi'];
+      testData.Exodus['1']['1'].citedBy = {
+        Rashi: { text: 'Rashi on Genesis', from: ['Rashi on Genesis 1:1:1'] },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const at = items.indexOf(genesis1);
+      const [comments, cited] = paint(null)[at] as Color[];
+      const sum = (color: Color) => color.reduce((s, c) => s + c, 0);
+      const [commentsAsCited, citedAsCited] = paint(isaiah1)[at] as Color[];
+      expect(citedAsCited).toEqual(cited);
+      expect(sum(commentsAsCited)).toBeLessThan(sum(comments));
+      const [commentsAsSource, citedAsSource] = paint(exodus1)[at] as Color[];
+      expect(commentsAsSource).toEqual(comments);
+      expect(sum(citedAsSource)).toBeLessThan(sum(cited));
+    });
+
+    it('dims nothing in a category that grows no lines', () => {
+      referencesOverlay.restore({ category: 'Midrash' });
+      expect(paint(genesis1)).toEqual(paint(null));
+    });
+
+    it('repaints only when the hover moves the lines to another verse', () => {
+      expect(referencesOverlay.hoverChangesPicture(null, genesis1)).toBe(true);
+      expect(referencesOverlay.hoverChangesPicture(genesis1, isaiah1)).toBe(true);
+      expect(referencesOverlay.hoverChangesPicture(exodus1, exodus21)).toBe(false);
     });
 
     const panelFor = (hovered: TanakhLayout, travelTo: (id: string) => void = () => {}) => {
