@@ -28,7 +28,17 @@ describe('pointer renderer', () => {
     const at = [onlyGrown, atRest].map(({ from }) => ends.indexOf(from.x) / 11);
     renderer.grow([{ index: 0, opacity: 1 }], true);
     const state = uploads().at(-1)!;
-    expect(state[at[0] * 4]).toBe(1);
-    expect(state[at[1] * 4]).toBe(0);
+    expect(state[at[0] * 5]).toBe(1);
+    expect(state[at[1] * 5]).toBe(0);
+  });
+
+  it('keeps the pointers named bright undimmed at rest', () => {
+    const { renderer, uploads } = setUp();
+    const [ends] = uploads();
+    const at = ends.indexOf(atRest.from.x) / 11;
+    renderer.grow([{ index: 0, opacity: 1 }], true, [1]);
+    expect(uploads().at(-1)![at * 5 + 4]).toBe(1);
+    renderer.grow([{ index: 0, opacity: 1 }], true);
+    expect(uploads().at(-1)![at * 5 + 4]).toBe(0);
   });
 });

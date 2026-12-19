@@ -958,6 +958,38 @@ describe('References overlay', () => {
       expect(sum(focused[unlinked])).toBeLessThan(sum(rest[unlinked]));
     });
 
+    it('keeps bright the stubs at the far ends of the lines, and only those', () => {
+      const { settings, data } = referencesOverlay;
+      const pointers = overlay.pointersFor!({ items, settings, data });
+      const bright = (hovered: TanakhLayout) =>
+        overlay.brightPointersFor!({ items, settings, data, focus: { hovered, pinned: null } }).map(
+          (index) => pointers[index].from,
+        );
+      expect(bright(genesis1)).toEqual(
+        expect.arrayContaining([squareCenter(isaiah1), squareCenter(genesis2)]),
+      );
+      expect(bright(genesis1)).toHaveLength(2);
+      expect(bright(isaiah1)).toEqual([]);
+    });
+
+    it('keeps bright the half of a split far end for why it is there', () => {
+      // Rashi comments on Genesis 1:1, which Isaiah 1:1 cites, and his comment there cites Exodus 1:1.
+      testData.Genesis['1']['1'].commentators = ['Rashi'];
+      testData.Exodus['1']['1'].citedBy = {
+        Rashi: { text: 'Rashi on Genesis', from: ['Rashi on Genesis 1:1:1'] },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const at = items.indexOf(genesis1);
+      const [comments, cited] = paint(null)[at] as Color[];
+      const sum = (color: Color) => color.reduce((s, c) => s + c, 0);
+      const [commentsAsCited, citedAsCited] = paint(isaiah1)[at] as Color[];
+      expect(citedAsCited).toEqual(cited);
+      expect(sum(commentsAsCited)).toBeLessThan(sum(comments));
+      const [commentsAsSource, citedAsSource] = paint(exodus1)[at] as Color[];
+      expect(commentsAsSource).toEqual(comments);
+      expect(sum(citedAsSource)).toBeLessThan(sum(cited));
+    });
+
     it('dims nothing in a category that grows no lines', () => {
       referencesOverlay.restore({ category: 'Midrash' });
       expect(paint(genesis1)).toEqual(paint(null));
