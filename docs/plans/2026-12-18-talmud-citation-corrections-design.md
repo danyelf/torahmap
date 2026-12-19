@@ -66,9 +66,13 @@ Makkot 19a:6 then links "אשר נשבע ה׳ לאבתינו" as three or more o
 - When the words quoted are in no verse, the entry shows the reference in place of a link (Danyel's
   choice). None of the cases checked so far needs this, so the format gains it (`"words": null`)
   only when one does.
+- `first` (optional, `true`) links the first of several places the words appear. Without it,
+  words that appear more than once fail. Three entries need it: the segment repeats the quote.
+- `words` is matched as letters, with vowels and quote marks ignored, so "לא תשא" matches
+  "מִ״לֹּא תִשָּׂא״" and the link covers the quote, not the prefix.
 - The bundle applies the file after placement, in `citationsByPlace`. It fails, naming the entry,
   when the segment has no citation of that verse, when the words are not in the segment, or when
-  they appear more than once. A stale entry fails and is not silently ignored.
+  they appear more than once without `first`. A stale entry fails and is not silently ignored.
 
 The entries are the 11 one-off cases, the three nested quotes and the two with prose in the quote
 marks. Two of the "two common words" cases turn out to be Wikisource naming the wrong verse:
@@ -81,14 +85,76 @@ someone who reads Hebrew can check them.
 
 **Tests** (`scripts/talmud/__tests__/citations.test.ts`): a leading closing mark runs a quote on
 only after a segment that ended inside a quote. A correction moves a link or changes its verse.
-A correction whose segment, verse or words are missing fails, and so
-does one whose words appear twice. A test also checks that the shipped file is valid: every
-entry's segment and verse exist.
+A correction whose segment, verse or words are missing fails, and so does one whose words appear
+twice without `first`. A test also checks that the shipped file is valid: every entry's segment
+and verse exist.
+
+### References that name the wrong verse
+
+Of the 149 citations shown as a reference in place of a link, 31 are there because Wikisource
+names the wrong verse, and Danyel chose to correct them in this work. Each gets an entry with
+`meant` and `words`, so it becomes a link on the quote. `scripts/talmud/reference-candidates.ts`
+lists the references whose quote is word for word in another verse of the same book; the list
+below is that report read by hand, plus four whose quote differs from the verse by a name or one
+word (Genesis 15:8, Exodus 26:15).
+
+**The Ten Commandments (18).** Wikisource numbers Exodus 20 and Deuteronomy 5 one verse earlier
+than our Tanakh.
+
+| Segment | Named | Meant | Words |
+|---|---|---|---|
+| Bava Metzia 5b:19 | Exodus 20:13 | Exodus 20:14 | לא תחמד |
+| Bava Metzia 61b:2 | Exodus 20:12 | Exodus 20:13 | לא תגנב (first) |
+| Berakhot 20b:10 | Exodus 20:7 | Exodus 20:8 | זכור |
+| Berakhot 20b:10 | Deuteronomy 5:11 | Deuteronomy 5:12 | ושמור |
+| Berakhot 33a:35 | Exodus 20:6 | Exodus 20:7 | לא תשא |
+| Makkot 2b:7 | Exodus 20:12 | Exodus 20:13 | לא תענה |
+| Pesachim 47b:10 | Exodus 20:9 | Exodus 20:10 | לא תעשה כל מלאכה |
+| Rosh Hashanah 24b:6 | Exodus 20:3 | Exodus 20:4 | אשר בשמים |
+| Rosh Hashanah 24b:7 | Exodus 20:3 | Exodus 20:4 | אשר בארץ |
+| Sanhedrin 10a:10 | Exodus 20:12 | Exodus 20:13 | לא תענה |
+| Sanhedrin 61b:20 | Exodus 20:4 | Exodus 20:5 | ולא תעבדם |
+| Sanhedrin 86a:15 | Exodus 20:12 | Exodus 20:13 | לא תגנב |
+| Sanhedrin 86a:16 | Exodus 20:12 | Exodus 20:13 | לא תגנב |
+| Shabbat 33b:8 | Exodus 20:7 | Exodus 20:8 | זכור |
+| Shabbat 33b:8 | Deuteronomy 5:11 | Deuteronomy 5:12 | שמור |
+| Shabbat 120b:11 | Exodus 20:3 | Exodus 20:10 | לא תעשה כל מלאכה |
+| Shevuot 20b:9 | Deuteronomy 5:11 | Deuteronomy 5:12 | שמור |
+| Yoma 86a:1 | Exodus 20:6 | Exodus 20:7 | לא תשא (first) |
+
+Zevachim 61b:4 is left as it is: Exodus 20:22 is meant, but the quote is the one word ״אֲבָנִים״,
+said three times to compare it with other verses, so it belongs with the common words below.
+
+**Other wrong verses (13).** The quote is in the verse meant, and not in the one named.
+
+| Segment | Named | Meant | Words |
+|---|---|---|---|
+| Berakhot 7b:1 | Genesis 15:2 | Genesis 15:8 | ויאמר אדני אלהים במה אדע כי אירשנה |
+| Megillah 31b:4 | Genesis 15:2 | Genesis 15:8 | ויאמר ה׳ אלהים במה אדע כי אירשנה |
+| Taanit 27b:3 | Genesis 15:2 | Genesis 15:8 | ויאמר ה׳ אלהים במה אדע כי אירשנה |
+| Shabbat 28a:2 | Exodus 26:4 | Exodus 26:15 | ועשית קרשים למשכן |
+| Menachot 96a:6 | Exodus 25:12 | Exodus 25:30 | ונתת על השלחן לחם פנים לפני תמיד |
+| Menachot 9b:3 | Leviticus 6:3 | Leviticus 2:9 | והרים הכהן מן המנחה את אזכרתה והקטיר המזבחה |
+| Nedarim 35b:5 | Leviticus 13:12 | Leviticus 12:7 | זאת תורת הילדת |
+| Sanhedrin 64a:2 | Leviticus 26:4 | Leviticus 26:30 | ונתתי את פגריכם על פגרי גלוליכם |
+| Menachot 6a:16 | Leviticus 27:28 | Leviticus 27:32 | כל אשר יעבור תחת השבט |
+| Menachot 77b:21 | Numbers 15:20 | Numbers 18:26 | ממנו תרומת ה׳ |
+| Sotah 13b:9 | Genesis 44:24 | Genesis 44:31 | עבדך אבינו |
+| Sanhedrin 109a:15 | Job 24:10 | Job 24:7 | ערום ילינו מבלי לבוש ואין כסות בקרה |
+| Taanit 24b:9 | Psalms 47:2 | Psalms 44:2 | אלהים באזנינו שמענו אבותינו ספרו לנו פעל פעלת בימיהם בימי קדם |
+
+The report also lists quotes that are in another verse but where the verse named fits what the
+Gemara says, so they stay: Keritot 28b:7 and Pesachim 57b:2 (״אִם כֶּבֶשׂ״, read against the
+verse's כשב), Sotah 9b:22 (״פַּעֲמֹן וְרִמֹּן״, Exodus 28:34 has פעמן זהב ורמון), Bava Kamma
+26a:10 (״אִישׁ בַּעֲמִיתוֹ״, on damages, as Leviticus 24:19 is), and one-word quotes.
+
+Every entry's words were checked against the shipped segment: each appears once, or is marked
+`first`. The PR shows each before and after.
 
 ## Not in scope
 
-- The 149 citations shown as references. Danyel is fine with them as they are. The file can take
-  them later, one entry at a time.
+- The other 117 citations shown as references (Pesachim 37a:18 is already an entry): a common
+  word or a name, not a quote, or words changed on purpose. Danyel is fine with them as they are.
 - Any other change to how quotes are placed.
 
 ## Left to the builder
