@@ -67,8 +67,8 @@
   color: #bbb;
 }
 
-/* Links, in the about panel and the popup's English text and overlay notes, and a legend's source. The underline carries
- * the distinction without depending on colour at all. */
+/* Links, in the about panel, the popup's English text and overlay notes, and a legend's caption.
+ * The underline carries the distinction without depending on colour at all. */
 #about-panel a,
 #popup .popup-english a,
 #popup .overlay-info a,

@@ -7,6 +7,7 @@ import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
 import { TEXT_DATING } from '@torahmap/overlay-catalog';
+import { TEXT_DATING_FILE } from './text-dating/data.ts';
 
 interface TextDatingFile {
   notes: string[];
@@ -26,9 +27,8 @@ interface EraInfo {
 }
 
 /**
- * Two ramps from ColorBrewer, dark to light in time: oranges before the exile, blues from it on.
- * The hue break marks the exile; within each ramp, lighter is later. The darkest steps stop short of
- * ColorBrewer's own, which vanish against the map's black.
+ * Two ColorBrewer ramps, dark to light in time: oranges before the exile, blues from it on. The
+ * darkest steps stop short of ColorBrewer's own, which vanish against the map's black.
  */
 const ERAS: EraInfo[] = [
   { name: 'Pre-Monarchic', dateRange: [1400, 1000], color: hex('#d94801') },
@@ -93,7 +93,7 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
     },
   ],
 
-  data: { dates: 'text-dating.json' },
+  data: { dates: TEXT_DATING_FILE },
 
   pictureFor({ items, data }) {
     return {
