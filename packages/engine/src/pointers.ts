@@ -87,7 +87,7 @@ const FADE_TO = 0.7;
 // How far, in CSS pixels, a pointer fades in from its start, and stops before entering its end's box;
 // each at most half its length.
 const FADE_IN = 100;
-const STOP_SHORT = 50;
+const STOP_SHORT = 25;
 // Steps along a pointer to find where it enters a box, before narrowing down on it.
 const ENTER_STEPS = 64;
 // How far along a grown pointer reaches the hairline: a quarter of its length, at most so many

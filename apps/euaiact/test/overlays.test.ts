@@ -82,11 +82,11 @@ describe('the what-points-here overlay', () => {
     expect(colors([item('Recital.3', { layer: 'recital' })])[0]).toEqual(QUIET);
   });
 
-  it('reads its article from a link and writes it back, leaving the default out', () => {
+  it('reads its article from a link and writes it back, with none when the link has none', () => {
     expect(referencesOverlay.settingsFromUrl!({ article: '9' })).toEqual({ article: '9' });
-    expect(referencesOverlay.settingsFromUrl!({})).toEqual({ article: '6' });
+    expect(referencesOverlay.settingsFromUrl!({})).toEqual({ article: '' });
     expect(referencesOverlay.settingsToUrl!({ article: '9' })).toEqual({ article: '9' });
-    expect(referencesOverlay.settingsToUrl!({ article: '6' })).toEqual({});
+    expect(referencesOverlay.settingsToUrl!({ article: '' })).toEqual({});
   });
 
   describe('while the pointer is on a square', () => {
@@ -242,13 +242,6 @@ describe('the what-points-here overlay', () => {
       const back = grown('6').find((p) => p.from.x === there.from.x)!;
       expect([back.to, back.bow]).toEqual([there.to, there.bow]);
     });
-  });
-
-  it('takes the pinned square’s article into the link, and keeps it for a recital', () => {
-    const pin = (on: ActItem) =>
-      referencesOverlay.settingsOnPin!(on, { article: '6' }, { refs, texts: null });
-    expect(pin(item('9(3)'))).toEqual({ article: '9' });
-    expect(pin(item('Recital.3', { layer: 'recital' }))).toEqual({ article: '6' });
   });
 
   describe('its panel', () => {

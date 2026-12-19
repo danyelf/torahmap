@@ -716,6 +716,7 @@ export const ACT_STATES: State[] = [
     link: 'overlay=references&article=6&zoom=0.6',
     shown: ['#map-legend'],
   },
+  { name: 'act-references-none', link: 'overlay=references&zoom=0.6', shown: ['#map-legend'] },
   { name: 'act-references-inside', link: 'overlay=references&article=5&zoom=4&x=105&y=203' },
   {
     // Lines into a pinned article stop clear of its box on every side.
@@ -729,7 +730,7 @@ export const ACT_STATES: State[] = [
     then: async (page) => {
       await viaMenu(page, 'overlay');
       await page.keyboard.press('ArrowRight');
-      await expect(page).toHaveURL(/article=53/);
+      await expect(page).toHaveURL(/at=53/);
       await page.locator('.place-list:last-child').scrollIntoViewIfNeeded();
     },
     shown: ['.place-list:last-child'],

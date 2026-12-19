@@ -28,7 +28,7 @@ export interface ReferenceData {
 }
 
 export const REFERENCE_PARAMS = [
-  { key: 'article', kind: 'text', default: '6' },
+  { key: 'article', kind: 'text' },
 ] as const satisfies readonly UrlParamSpec[];
 
 /** Whether `unit` is `target` or inside it: "5(1)(h)" is inside "5(1)" and "5". */
@@ -52,15 +52,14 @@ export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceDat
     'Point at or click an article: it shows white, what it cites in green, and what cites it in magenta.',
   data: { refs: REFS_FILE, texts: optional(TEXTS_FILE) },
   urlParams: REFERENCE_PARAMS,
-  settingsFromUrl: (params) => ({ article: params.article ?? '6' }),
-  settingsToUrl: ({ article }): Record<string, string> => (article === '6' ? {} : { article }),
+  settingsFromUrl: (params) => ({ article: params.article ?? '' }),
+  settingsToUrl: ({ article }): Record<string, string> => (article ? { article } : {}),
 
   pictureFor: ({ items, settings, data, focus }) => ({
     colors: colorsOf(items, focusedOn(focus, settings), data),
   }),
   hoverChangesPicture: targetChanged,
   pinChangesPicture: targetChanged,
-  settingsOnPin: (item, settings) => ({ article: targetOf(item) ?? settings.article }),
 
   pointersFor: ({ items, data }) => referencePointers(items)(data).pointers,
   grownPointersFor: ({ items, settings, data, focus }) => {

@@ -32,7 +32,7 @@ cites it.
   to the square cited, so the growth says the direction as well as the shape. A line into the
   focused article ends in an arrowhead, as does an arc inside it.
 - **Near the article, lines keep clear of it,** so they do not crowd there: a line into it stops
-  about 50 screen pixels outside the article's box, in its arrowhead, and a line out of it fades in
+  about 25 screen pixels outside the article's box, in its arrowhead, and a line out of it fades in
   over its first 100 pixels. A line whose far end is less than twice that from the article does so
   halfway. The arcs inside the
   article do neither. This is the rule for directed lines; undirected ones, like Echoes', may
@@ -40,8 +40,8 @@ cites it.
 - **Bowed** as in #728: to the left going from the citing square to the cited one, so a pair
   draws the same curve whichever end is focused.
 - **No line at rest.** Lines show only while grown, as the commentator lines do (a pointer with
-  no `length`). The link's article's lines are grown whenever nothing is hovered or pinned, so the
-  default view, Article 6, shows its lines.
+  no `length`). The link's article's lines are grown whenever nothing is hovered or pinned, so a
+  link to an article (`article=6`) shows its lines; with none, nothing shows.
 - Nothing else dims: the picture already turns every square the article does not touch to
   `QUIET`.
 
@@ -78,14 +78,14 @@ Article 6 on a phone:
 ## Answered
 
 1. A whole article's or annex's line ends at its first square.
-2. Directed lines end about 50 pixels outside the box of the article they point into, whatever
+2. Directed lines end about 25 pixels outside the box of the article they point into, whatever
    their length; outgoing lines fade in over their first 100 pixels.
 3. Lines inside the article are drawn row to row, as arcs on its left.
 4. Incoming lines carry arrowheads, where they stop.
 5. The panel lists what the focused article cites and what cites it, as Echoes lists a verse's
    parallels; a row goes to its square, a whole article's or annex's to its first.
 6. The pinned article wins over the one under the pointer, as in Echoes, so the arrow keys move
-   the lines with the pin; pinning puts its article in the link.
+   the lines with the pin. The pin is kept in the link as itself (`at=`), not as its article, so with nothing pinned or hovered and no article in the link nothing is marked.
 7. No box to type an article in: pointing and clicking choose it.
 8. Every line grows from tail to head, as the Tanakh's commentator lines do.
 
