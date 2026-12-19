@@ -116,6 +116,7 @@ export const LITURGY_HEARD_UP_TO = [
 
 const LITURGY_PARAMS = [
   { key: 'upto', kind: 'token', allowed: LITURGY_HEARD_UP_TO, default: 'all' },
+  { key: 'line', kind: 'token' },
 ] as const satisfies readonly UrlParamSpec[];
 
 export const LITURGY = {

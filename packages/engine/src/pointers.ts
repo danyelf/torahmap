@@ -64,7 +64,10 @@ export function entersBox(
   return inside;
 }
 
-/** A pointer grown, by its place in the list of pointers, drawn at `opacity`. */
+/**
+ * A pointer grown, by its place in the list of pointers, drawn at `opacity`. One already grown
+ * keeps its length and eases to a new opacity.
+ */
 export interface GrownPointer {
   index: number;
   opacity: number;
@@ -299,10 +302,12 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
   let slot = new Uint32Array(0);
   let shownAtRest = 0;
   // Each pointer's progress toward grown before easing, whether it is growing, and its opacity
-  // grown: fully opaque at rest, it reaches that opacity as it reaches halfway.
+  // grown: fully opaque at rest, it reaches that opacity as it reaches halfway. One already grown
+  // eases from the opacity shown to the one asked for.
   let progress = new Float32Array(0);
   let growing = new Uint8Array(0);
   let grownOpacity = new Float32Array(0);
+  let shownOpacity = new Float32Array(0);
   // The copy fading out: how far it had grown when let go, its opacity then, and how much is left.
   let fadeGrown = new Float32Array(0);
   let fadeOpacity = new Float32Array(0);
@@ -311,7 +316,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
   let dimmed = 0;
   let dimming = 0;
   const ease = easingFunctions['ease-out'];
-  const opacityAt = (i: number) => 1 + (grownOpacity[i] - 1) * progress[i];
+  const opacityAt = (i: number) => 1 + (shownOpacity[i] - 1) * progress[i];
   const upload = () => {
     const out = new Float32Array(count * FLOATS_PER_STATE);
     for (let i = 0; i < count; i++) {
@@ -353,6 +358,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       progress = new Float32Array(count);
       growing = new Uint8Array(count);
       grownOpacity = new Float32Array(count).fill(1);
+      shownOpacity = new Float32Array(count).fill(1);
       fadeGrown = new Float32Array(count);
       fadeOpacity = new Float32Array(count);
       fadeLeft = new Float32Array(count);
@@ -371,6 +377,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       for (const { index, opacity } of grown) {
         growing[index] = 1;
         grownOpacity[index] = opacity;
+        if (!was[index]) shownOpacity[index] = opacity;
       }
       for (let i = 0; i < count; i++) {
         if (!was[i] || growing[i]) continue;
@@ -382,6 +389,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       dimming = grown.length > 0 ? 1 : 0;
       if (snap) {
         progress.set(growing);
+        shownOpacity.set(grownOpacity);
         fadeLeft.fill(0);
         dimmed = dimming;
         upload();
@@ -404,6 +412,12 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
           if (growing[i] && progress[i] < 1) {
             progress[i] = Math.min(1, progress[i] + elapsed / GROW_MS);
             if (progress[i] < 1) moving = true;
+          }
+          if (shownOpacity[i] !== grownOpacity[i]) {
+            const step = elapsed / GROW_MS;
+            const [now, to] = [shownOpacity[i], grownOpacity[i]];
+            shownOpacity[i] = to > now ? Math.min(to, now + step) : Math.max(to, now - step);
+            if (shownOpacity[i] !== to) moving = true;
           }
           if (fadeLeft[i] > 0) {
             fadeLeft[i] = Math.max(0, fadeLeft[i] - elapsed / FADE_MS);

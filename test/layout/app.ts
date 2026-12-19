@@ -450,6 +450,12 @@ export const STATES: State[] = [
     shown: ['#map-legend', stop('kedushah_2')],
   },
   {
+    // A line that quotes its verse after twenty words of its own, with the Play button.
+    name: 'story-shabbat-morning-ketoret',
+    link: 'story=shabbat-morning&stop=ketoret_27',
+    shown: ['#map-legend', '#story-play', stop('ketoret_27')],
+  },
+  {
     // Kings: most echoes lie in the same book or the same section.
     name: 'explore-echoes-kings-pinned',
     link: 'overlay=echoes&zoom=0.6&verse=I.Kings.16.27',

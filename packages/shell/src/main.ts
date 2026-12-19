@@ -22,6 +22,7 @@ import {
   rebuildGeometry,
   render as renderFrame,
   createPointerRenderer,
+  type Pointer,
   type RenderContext,
   getWebGL2,
   type MapItem,
@@ -786,16 +787,21 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
   let pointersFrom: unknown[] = [];
   let pointersSettings: Record<string, string> = {};
   let grownFor: unknown[] = [];
+  let pointersMade: readonly Pointer[] | undefined;
 
-  /** Whether the story is moving between two stops that show different overlays or settings. */
+  /** Whether the story is moving between two stops that show different overlays or pointers. */
   function storySwitchesOverlay(): boolean {
     if (frame.mode !== 'story' || driver.by === 'reader') return false;
     if (driver.by === 'rejoining') return true;
     if (!driver.blend) return false;
     const { from, to } = driver.blend;
-    return (
-      from.overlay !== to.overlay || !sameParams(from.overlayParams ?? {}, to.overlayParams ?? {})
-    );
+    if (from.overlay !== to.overlay) return true;
+    if (sameParams(from.overlayParams ?? {}, to.overlayParams ?? {})) return false;
+    const on = toolsNow().overlay;
+    const made = (params: Record<string, string> = {}) =>
+      on?.tool.pointersFor?.({ items, settings: settingsFromLink(on.tool, params), data: on.data });
+    const [before, after] = [made(from.overlayParams), made(to.overlayParams)];
+    return before !== after && (before?.length ?? 0) + (after?.length ?? 0) > 0;
   }
 
   /**
@@ -815,8 +821,10 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
       pointersFrom = from;
       pointersSettings = settings;
       grownFor = [];
+      // The same list back, as the settings of a story's next stop may give, keeps those grown.
       const made = on?.tool.pointersFor?.({ items, settings: on.settings, data: on.data });
-      pointers.setPointers(made ?? []);
+      if (made !== pointersMade || !made) pointers.setPointers(made ?? []);
+      pointersMade = made;
     }
     if (!on?.tool.grownPointersFor) return;
     const focus = focusNow();
@@ -1499,7 +1507,12 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
   }
 
   const storyColumn = createStoryColumn(
-    { content: storyContent, progress: storyProgress, title: storyProgressTitle },
+    {
+      content: storyContent,
+      progress: storyProgress,
+      title: storyProgressTitle,
+      play: document.getElementById('story-play') as HTMLButtonElement,
+    },
     listedStories(text.stories.list, !__LIVE__),
     parseUrlState(source.link).story ?? null,
     (stops) =>

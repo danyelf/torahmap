@@ -29,15 +29,18 @@ const pointersWith = (settings: LiturgySettings) =>
 const at = (n: number) => squareCenter(items[n - 1]);
 const hop = (from: number, to: number) => [at(from), at(to)];
 
-function grownFor(n: number, settings = all) {
-  const pointers = pointersWith(settings);
-  const grown = liturgyOverlay.grownPointersFor!({
+function grownAt(n: number, settings = all) {
+  return liturgyOverlay.grownPointersFor!({
     items,
     settings,
     data,
-    focus: { hovered: items[n - 1], pinned: null },
+    focus: { hovered: null, pinned: items[n - 1] },
   });
-  return grown.map(({ index }) => pointers[index]);
+}
+
+function grownFor(n: number, settings = all) {
+  const pointers = pointersWith(settings);
+  return grownAt(n, settings).map(({ index }) => pointers[index]);
 }
 
 const hops = (list: ReturnType<typeof pointersWith>) => list.map(({ from, to }) => [from, to]);
@@ -47,19 +50,18 @@ describe('Liturgy overlay pointers', () => {
     expect(hops(pointersWith(all).filter((p) => p.length))).toEqual([hop(1, 3), hop(5, 9)]);
   });
 
-  it("grows, for any verse of a run, a pointer in from the line before, arrowhead at the run's first verse, and one on to the next", () => {
+  it("grows, for any verse of a run, a hop in from the line before to the run's first verse, and one on to the next, each ending in an arrowhead", () => {
     for (const n of [5, 6, 7]) {
       const grown = grownFor(n);
-      expect(hops(grown)).toEqual([hop(5, 1), hop(5, 9)]);
-      expect(grown.map((p) => !!p.arrowAtStart)).toEqual([true, false]);
+      expect(hops(grown)).toEqual([hop(1, 5), hop(5, 9)]);
+      expect(grown.every((p) => p.arrowAtEnd && !p.arrowAtStart)).toBe(true);
     }
   });
 
-  it('draws a hop as one curve from either end', () => {
-    const [out] = grownFor(1);
-    const [back] = grownFor(3);
-    expect([back.from, back.to]).toEqual([out.to, out.from]);
-    expect(back.bow).toBe(-out.bow!);
+  it('grows the same pointer for a hop from either end', () => {
+    const [out] = grownAt(1);
+    const [into] = grownAt(3);
+    expect(into.index).toBe(out.index);
   });
 
   it('grows pointers all the way', () => {
@@ -75,8 +77,51 @@ describe('Liturgy overlay pointers', () => {
 
   it('heard up to a part, draws no pointer to a later line', () => {
     expect(hops(pointersWith(firstPart).filter((p) => p.length))).toEqual([hop(1, 3)]);
-    expect(hops(grownFor(5, firstPart))).toEqual([hop(5, 1)]);
+    expect(hops(grownFor(5, firstPart))).toEqual([hop(1, 5)]);
     expect(grownFor(9, firstPart)).toEqual([]);
+  });
+});
+
+describe('Liturgy overlay pointers at a story stop', () => {
+  // Verse 1 is said again as a fourth line, after verse 9.
+  const again: LiturgyFile = {
+    ...liturgy,
+    lines: [...liturgy.lines, { part: 1, section: 'D', line: 1, opening: '', verses: [id(1)] }],
+  };
+  const atStop = (n: number, line: number, file = again) => {
+    const settings = { upto: 'all' as const, line };
+    const pointers = liturgyOverlay.pointersFor!({ items, settings, data: { liturgy: file } });
+    return liturgyOverlay.grownPointersFor!({
+      items,
+      settings,
+      data: { liturgy: file },
+      focus: { hovered: null, pinned: items[n - 1] },
+    }).map(({ index, opacity }) => ({ hop: [pointers[index].from, pointers[index].to], opacity }));
+  };
+  const opacityOf = (grown: ReturnType<typeof atStop>, from: number, to: number) =>
+    grown.find((g) => JSON.stringify(g.hop) === JSON.stringify(hop(from, to)))?.opacity;
+
+  it('grows the hop that arrived at the line in full, and not the one on to the next line', () => {
+    const grown = atStop(5, 1);
+    expect(opacityOf(grown, 1, 5)).toBe(1);
+    expect(opacityOf(grown, 5, 9)).toBeUndefined();
+  });
+
+  it('keeps the hop that arrived at the line before, fainter', () => {
+    const grown = atStop(9, 2);
+    expect(opacityOf(grown, 9, 1)).toBeUndefined();
+    expect(opacityOf(grown, 5, 9)).toBe(1);
+    expect(opacityOf(grown, 1, 3)).toBeLessThan(1);
+  });
+
+  it("dims the hops of the verse's other lines", () => {
+    const grown = atStop(1, 3);
+    expect(opacityOf(grown, 9, 1)).toBe(1);
+    expect(opacityOf(grown, 1, 3)).toBeLessThan(opacityOf(grown, 9, 1)!);
+  });
+
+  it('grows every hop of the verse in full where the line does not quote it', () => {
+    expect(atStop(1, 1).every((g) => g.opacity === 1)).toBe(true);
   });
 });
 

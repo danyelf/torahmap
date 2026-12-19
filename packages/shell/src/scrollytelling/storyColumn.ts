@@ -24,7 +24,7 @@ export interface StoryColumn {
    * story was left this visit, and null, or an id it does not have, to its start.
    */
   open(storyId?: string | null, stop?: string | null): StopPlace;
-  /** Hide the column, holding the stop it is at: hidden, it has no height to scroll. */
+  /** Hide the column, holding the stop it is at, and stop playing: hidden, it has no height to scroll. */
   fold(): void;
   /** How far along the column is scrolled, for the rule that hands the map back to the story. */
   position(): number;
@@ -48,6 +48,8 @@ export interface StoryColumnParts {
   content: HTMLElement;
   progress: HTMLElement;
   title: HTMLElement;
+  /** Plays a story that says how long to hold each stop, a stop at a time; hidden for others. */
+  play: HTMLButtonElement;
 }
 
 /** The place of the stop at `index` among `stops`, counted from one. */
@@ -67,7 +69,7 @@ export function createStoryColumn(
   resolve: (stops: StoryStop[]) => ResolvedStoryStop[],
   swatchColors: (stop: StoryStop) => ReadonlyMap<string, string>,
 ): StoryColumn {
-  const { content, progress, title } = parts;
+  const { content, progress, title, play } = parts;
   let listed = stories;
   let story = named(first);
   let stops: ResolvedStoryStop[] = [];
@@ -96,12 +98,41 @@ export function createStoryColumn(
   }
 
   function load(next: Story): void {
+    pause();
     story = next;
     title.textContent = story.data.title;
     title.dataset.title = story.data.title;
+    content.classList.toggle('story-compact', story.data.compact === true);
+    play.hidden = story.data.play === undefined;
     elements = renderStoryPanel(content, story.data.stops);
     recolor();
   }
+
+  // While playing, the timer that moves the story on a stop.
+  let playing: ReturnType<typeof setInterval> | undefined;
+
+  function pause(): void {
+    clearInterval(playing);
+    playing = undefined;
+    play.setAttribute('aria-pressed', 'false');
+    play.setAttribute('aria-label', 'Play the story');
+  }
+
+  function playOn(): void {
+    if (stopIndex() === stops.length - 1) show(0);
+    play.setAttribute('aria-pressed', 'true');
+    play.setAttribute('aria-label', 'Pause the story');
+    playing = setInterval(() => {
+      const next = stopIndex() + 1;
+      if (next < stops.length) show(next, 'smooth');
+      if (next >= stops.length - 1) pause();
+    }, story.data.play! * 1000);
+  }
+
+  play.addEventListener('click', () => (playing === undefined ? playOn() : pause()));
+  // The reader moving the story takes it over.
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown'])
+    content.addEventListener(type, pause, { passive: true });
 
   // On a phone the stops sit side by side and a swipe moves one; elsewhere
   // they stack and scroll.
@@ -140,17 +171,19 @@ export function createStoryColumn(
 
   const stopIndex = (): number => held ?? stops.indexOf(nearerStop(view()));
 
-  function show(index: number): void {
+  function show(index: number, behavior: ScrollBehavior = 'auto'): void {
     // Centered, where the story holds a stop still; top-aligned, a stop shorter
     // than the story settles partway into the next.
     elements[index]?.scrollIntoView(
-      sideways() ? { block: 'nearest', inline: 'center' } : { block: 'center' },
+      sideways() ? { block: 'nearest', inline: 'center', behavior } : { block: 'center', behavior },
     );
   }
 
   function arrived(): void {
     const state = view();
+    elements[current]?.classList.remove('story-current');
     current = stops.indexOf(nearerStop(state));
+    elements[current]?.classList.add('story-current');
     const { number, total } = placeIn(stops, current);
     progress.style.setProperty('--progress', `${(number / total) * 100}%`);
     progress.setAttribute('aria-valuenow', String(number));
@@ -207,6 +240,7 @@ export function createStoryColumn(
     },
 
     fold() {
+      pause();
       held = stopIndex();
     },
 

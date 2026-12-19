@@ -31,6 +31,18 @@ describe('pointer renderer', () => {
     expect(state[at[0] * 4]).toBe(1);
     expect(state[at[1] * 4]).toBe(0);
   });
+
+  it('keeps a pointer grown when it is grown again at another opacity, and eases to that opacity', () => {
+    const { renderer, uploads } = setUp();
+    const at = uploads()[0].indexOf(onlyGrown.from.x) / (uploads()[0].length / 2);
+    renderer.grow([{ index: 0, opacity: 1 }], true);
+    renderer.grow([{ index: 0, opacity: 0.4 }], false);
+    renderer.draw({ x: 0, y: 0 }, 1, 1);
+    const state = uploads().at(-1)!;
+    expect(state[at * 4]).toBe(1);
+    expect(state[at * 4 + 1]).toBeGreaterThan(0.4);
+    expect(state[at * 4 + 3]).toBe(0);
+  });
 });
 
 describe('where a pointer enters a box', () => {

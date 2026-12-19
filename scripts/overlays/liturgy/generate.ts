@@ -8,7 +8,8 @@
  * file), for the opening words of each line. Every link from a kept line to the Tanakh counts, whatever its
  * type; a range counts every verse in it.
  *
- * Also writes the Shabbat Morning story, a stop for each line of the service.
+ * Also writes the Shabbat Morning story, a stop for each line of the service, which reads the
+ * Hebrew of the Tanakh (public/data/all-texts.json) to mark the words a line takes from its verses.
  *
  * Run with: npx tsx scripts/overlays/liturgy/generate.ts
  */
@@ -16,7 +17,8 @@
 import { createReadStream } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
-import { verseId } from '@torahmap/link/tanakh';
+import { parseVerseId, verseId } from '@torahmap/link/tanakh';
+import { colorToCss } from '@torahmap/utils';
 import { LITURGY_HEARD_UP_TO } from '@torahmap/overlay-catalog';
 import {
   LITURGY_FILE,
@@ -25,23 +27,31 @@ import {
   runRef,
   runsOf,
 } from '@torahmap/tanakh/overlays/liturgy/data.ts';
+import { lineColor } from '@torahmap/tanakh/overlays/liturgy/colors.ts';
 
 const SIDDUR = 'Siddur Ashkenaz, Shabbat, ';
 const ROOT = new URL('../../../', import.meta.url);
 const LINKS_DIR = new URL('data/overlays/commentary/sefaria-links/', ROOT);
 const STRUCTURE = new URL('public/data/tanakh-structure.json', ROOT);
+const TANAKH_TEXT = new URL('public/data/all-texts.json', ROOT);
 const SECTIONS = new URL('sections.txt', import.meta.url);
 const SIDDUR_TEXT = new URL('data/overlays/liturgy/siddur-daat.json', ROOT);
 const OUT = new URL(`public/data/${LITURGY_FILE}`, ROOT);
 const STORY = new URL('packages/stories/markdown/shabbat-morning.md', ROOT);
-// How many words of each line the file keeps, and the story.
+// How many words of each line the file keeps, and the story. Where a line's words from its verses
+// start later than the story's share, the story starts this many words before them.
 const OPENING_WORDS = 6;
 const STORY_WORDS = 20;
+const LEAD_IN = 3;
+// Seconds the story's Play button holds each stop.
+const PLAY_SECONDS = 2;
 
 interface Section {
   name: string;
   part: number;
   kept: boolean;
+  /** Said as one block: all its verses are its first line's. */
+  block: boolean;
 }
 
 /** The parts, the sections, and the single lines left out, as "<section> <line>". */
@@ -62,8 +72,13 @@ function readSections(text: string): {
         throw new Error(`sections.txt leaves out a line of "${single[1]}", which it does not list`);
       leftOut.add(`${single[1]} ${single[2]}`);
     } else if (line && !line.startsWith('#')) {
-      const kept = !line.startsWith('- ');
-      sections.push({ name: kept ? line : line.slice(2), part: parts.length - 1, kept });
+      const [kept, block] = [!line.startsWith('- '), line.startsWith('= ')];
+      sections.push({
+        name: kept && !block ? line : line.slice(2),
+        part: parts.length - 1,
+        kept,
+        block,
+      });
     }
   }
   return { parts, sections, leftOut };
@@ -132,30 +147,82 @@ function wholeChapters(verses: string[], chapters: Chapters): string[] {
 }
 
 /**
- * The first words of a line of the siddur, without its markup or the instruction some lines open
- * with ("קודם פתיחת הארון אומרים:", "ג"פ -", "קו"ח"), which is unpointed and ends in a colon, a dash
- * or an abbreviation; '' for a line it lacks.
+ * The words of a line of the siddur, without its markup or the instruction some lines open with
+ * ("קודם פתיחת הארון אומרים:", "ג"פ -", "קו"ח"), which is unpointed and ends in a colon, a dash or
+ * an abbreviation; none for a line it lacks.
  */
-function openingOf(text: unknown, words: number): string {
-  if (typeof text !== 'string') return '';
-  let all = text
+function wordsOf(text: unknown): string[] {
+  if (typeof text !== 'string') return [];
+  const all = text
     .replace(/<[^>]*>/g, ' ')
     .split(/\s+/)
     .filter(Boolean);
   const said = all.findIndex((word) => /[\u05B0-\u05BC]/.test(word));
   const instruction = all.slice(0, Math.max(said, 0)).findLastIndex((word) => /[:-]$|"/.test(word));
-  all = all.slice(instruction + 1);
-  return all.slice(0, words).join(' ') + (all.length > words ? ' …' : '');
+  return all.slice(instruction + 1);
+}
+
+const openingOf = (words: string[], n: number) =>
+  words.slice(0, n).join(' ') + (words.length > n ? ' …' : '');
+
+/**
+ * A word's letters alone, so the siddur's spelling meets the Tanakh's: no points or marks, and the
+ * Name, which the siddur writes ה', as ה.
+ */
+const lettersOf = (word: string) => word.replace(/[^\u05D0-\u05EA]/g, '').replace(/יהוה/g, 'ה');
+
+/**
+ * Which of a line's words it takes from `verses`: those in a pair of words side by side in one of
+ * them. A single word in common is as likely chance.
+ */
+function wordsFrom(words: string[], verses: string[]): boolean[] {
+  const pairs = new Set<string>();
+  for (const verse of verses) {
+    const letters = verse
+      .split(/[\s\u05BE]+/)
+      .map(lettersOf)
+      .filter(Boolean);
+    for (let i = 1; i < letters.length; i++) pairs.add(`${letters[i - 1]} ${letters[i]}`);
+  }
+  const letters = words.map(lettersOf);
+  const paired = letters.map((w, i) => i > 0 && pairs.has(`${letters[i - 1]} ${w}`));
+  return paired.map((p, i) => p || paired[i + 1] === true);
 }
 
 /**
- * The story: a stop for each line of the service, in order, naming its part and its section, with
- * its words in Hebrew and the verses it quotes. The camera holds the whole map, so the only motion
- * is the pointers moving from line to line and the colors filling in part by part.
+ * The stretch of a line the story shows: its first `STORY_WORDS`, or, where its words from its
+ * verses start after them, from just before those. The words from the verses are marked.
  */
-function storyOf(parts: string[], lines: (LiturgyLine & { said: string })[]): string {
+function excerptOf(words: string[], verses: string[]): string {
+  const from = wordsFrom(words, verses);
+  const first = from.indexOf(true);
+  const start = first > STORY_WORDS - LEAD_IN ? first - LEAD_IN : 0;
+  const shown = words.slice(start, start + STORY_WORDS).map((word, i) => {
+    const [mark, before, after] = [from[start + i], from[start + i - 1], from[start + i + 1]];
+    if (!mark) return word;
+    return (
+      (before && i > 0 ? '' : '<mark>') + word + (after && i < STORY_WORDS - 1 ? '' : '</mark>')
+    );
+  });
+  return (
+    (start > 0 ? '… ' : '') + shown.join(' ') + (words.length > start + STORY_WORDS ? ' …' : '')
+  );
+}
+
+/**
+ * The story: a stop for each line of the service, in order, washed in the line's color on the map,
+ * with the verses it quotes and its words in Hebrew, those from the verses marked. A stop names
+ * its section where the section starts, and its part where the part starts. The camera holds the
+ * whole map, so the only motion is the pointers moving from line to line and the colors filling in
+ * part by part.
+ */
+function storyOf(
+  file: LiturgyFile,
+  lines: { words: string[] }[],
+  hebrewOf: (verse: string) => string,
+): string {
   const ids = new Set<string>();
-  const stops = lines.map(({ part, section, line, said, verses }) => {
+  const stops = file.lines.map(({ part, section, line, verses }, i) => {
     const slug = section
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '_')
@@ -164,17 +231,29 @@ function storyOf(parts: string[], lines: (LiturgyLine & { said: string })[]): st
     let id = `${slug}_${line}`;
     for (let n = 2; ids.has(id); n++) id = `${slug}_${line}_${n}`;
     ids.add(id);
-    const settings = `camera: everything | pin: ${verses[0]} | overlay: liturgy | upto: ${LITURGY_HEARD_UP_TO[part]}`;
-    const hebrew = said ? `\n\n<span lang="he" dir="rtl">${said}</span>` : '';
+    const before = file.lines[i - 1];
+    const settings = [
+      `camera: everything | pin: ${verses[0]} | overlay: liturgy`,
+      `upto: ${LITURGY_HEARD_UP_TO[part]} | line: ${i}`,
+      `wash: ${colorToCss(lineColor(file, i))}`,
+    ].join(' | ');
+    const { words } = lines[i];
+    const heading = section === before?.section ? '' : `# ${section}\n\n`;
+    const partName = part === before?.part ? '' : `**${file.parts[part]}**\n\n`;
+    const hebrew = words.length
+      ? `\n\n<span lang="he" dir="rtl">${excerptOf(words, verses.map(hebrewOf))}</span>`
+      : '';
     return (
-      `<!-- stop: ${id} | ${settings} -->\n\n# ${section}\n\n` +
-      `${parts[part]} · ${runsOf(verses).map(runRef).join(', ')}${hebrew}\n`
+      `<!-- stop: ${id} | ${settings} -->\n\n${partName}${heading}` +
+      `${runsOf(verses).map(runRef).join(', ')}${hebrew}\n`
     );
   });
   return [
     '---',
     'title: Shabbat Morning',
     'description: The verses of the Tanakh heard in one Shabbat morning service.',
+    `play: ${PLAY_SECONDS}`,
+    'compact: true',
     '---',
     '',
     '<!-- Written by scripts/overlays/liturgy/generate.ts. Do not edit. -->',
@@ -191,8 +270,14 @@ async function main(): Promise<void> {
   const { parts, sections, leftOut } = readSections(await readFile(SECTIONS, 'utf-8'));
   const sectionAt = new Map(sections.map((s, i) => [s.name, i]));
   const siddur = JSON.parse(await readFile(SIDDUR_TEXT, 'utf-8')).text.Shabbat;
-  const lineText = (section: string, line: number): unknown =>
-    section.split(', ').reduce((node, key) => node?.[key], siddur)?.[line - 1];
+  const sectionText = (section: string): unknown[] =>
+    section.split(', ').reduce((node, key) => node?.[key], siddur) ?? [];
+  const lineText = (section: string, line: number): unknown => sectionText(section)[line - 1];
+  const tanakh = JSON.parse(await readFile(TANAKH_TEXT, 'utf-8'));
+  const hebrewOf = (verse: string): string => {
+    const { book, chapter, verse: n } = parseVerseId(verse)!;
+    return tanakh[book]?.[chapter]?.[n]?.he ?? '';
+  };
   const structure = JSON.parse(await readFile(STRUCTURE, 'utf-8')) as {
     books: { name: string; chapters: number[] }[];
   };
@@ -254,11 +339,19 @@ async function main(): Promise<void> {
       if (verses.size === 0) bySection.delete(line);
     }
   }
+  for (const [at, bySection] of quoted) {
+    if (!sections[at].block) continue;
+    const [first, ...rest] = [...bySection.keys()].sort((a, b) => a - b);
+    for (const line of rest) {
+      for (const v of bySection.get(line)!) bySection.get(first)!.add(v);
+      bySection.delete(line);
+    }
+  }
   if (unplaced.size > 0) {
     throw new Error(`Sections not in sections.txt:\n  ${[...unplaced].join('\n  ')}`);
   }
 
-  const lines: LiturgyLine[] = [...quoted.keys()]
+  const lines: (LiturgyLine & { words: string[] })[] = [...quoted.keys()]
     .sort((a, b) => a - b)
     .flatMap((at) =>
       [...quoted.get(at)!.entries()]
@@ -267,16 +360,18 @@ async function main(): Promise<void> {
           part: sections[at].part,
           section: sections[at].name.split(', ').slice(-1)[0],
           line,
-          opening: openingOf(lineText(sections[at].name, line), OPENING_WORDS),
+          opening: openingOf(wordsOf(lineText(sections[at].name, line)), OPENING_WORDS),
           verses: [...verses].sort((a, b) => order.get(a)! - order.get(b)!),
-          said: openingOf(lineText(sections[at].name, line), STORY_WORDS),
+          words: sections[at].block
+            ? sectionText(sections[at].name).flatMap(wordsOf)
+            : wordsOf(lineText(sections[at].name, line)),
         })),
     );
 
-  const data: LiturgyFile = { parts, lines: lines.map(({ said: _, ...line }) => line) };
+  const data: LiturgyFile = { parts, lines: lines.map(({ words: _, ...line }) => line) };
   await mkdir(new URL('.', OUT), { recursive: true });
   await writeFile(OUT, JSON.stringify(data) + '\n');
-  await writeFile(STORY, storyOf(parts, lines));
+  await writeFile(STORY, storyOf(data, lines, hebrewOf));
   const verses = new Set(lines.flatMap((l) => l.verses));
   console.log(`${lines.length} lines quoting ${verses.size} verses`);
   for (const [i, name] of parts.entries()) {

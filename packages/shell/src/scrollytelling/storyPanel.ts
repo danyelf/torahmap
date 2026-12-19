@@ -33,6 +33,7 @@ export function renderStoryPanel(container: HTMLElement, stops: StoryStop[]): HT
     const el = document.createElement('div');
     el.className = 'story-stop';
     el.dataset.stopId = stop.id;
+    if (stop.wash) el.style.setProperty('--wash', stop.wash);
 
     if (stop.title) {
       const title = document.createElement('h2');

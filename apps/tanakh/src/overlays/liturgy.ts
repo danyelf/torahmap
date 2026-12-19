@@ -6,10 +6,8 @@ import {
   brighten,
   colorToCss,
   escapeHtml,
-  maxChroma,
   memoByValue,
   memoByValueAndKey,
-  oklchToRgb,
 } from '@torahmap/utils';
 import { type GrownPointer, type Pointer, squareCenter } from '@torahmap/engine';
 import type { Overlay, UrlParamValues } from '@torahmap/kit/contracts/overlay.ts';
@@ -19,6 +17,7 @@ import { legendCaption } from './legend.ts';
 import { getDefaultColor } from '../baseColor.ts';
 import { LITURGY, LITURGY_HEARD_UP_TO } from '@torahmap/overlay-catalog';
 import { LITURGY_FILE, type LiturgyFile, runRef, runsOf } from './liturgy/data.ts';
+import { lineColor, partColor } from './liturgy/colors.ts';
 import { SEFARIA_LINKS_CREDIT } from './references.ts';
 import collected from '../collected.json';
 import { CONTROL } from '@torahmap/kit/controls/controls.ts';
@@ -29,32 +28,22 @@ type HeardUpTo = (typeof LITURGY_HEARD_UP_TO)[number];
 
 export interface LiturgySettings {
   upto: HeardUpTo;
+  /** The line a story stop is at, by its place in the file. */
+  line?: number;
 }
 
 export interface LiturgyData {
   liturgy: LiturgyFile;
 }
 
-// OKLCH hues of the six parts, once round the wheel in the order of the service: gold, green, cyan,
-// blue, magenta, coral.
-const PART_HUES = [85, 145, 205, 262, 320, 25];
-// Within a part, from its first line to its last, the hue moves this many degrees and the
-// lightness between these two.
-const HUE_SPAN = 26;
-const LIGHTNESS = [0.64, 0.84];
-const CHROMA_CAP = 0.17;
-
-/** The color of part `part` at `t`, 0 for its first line and 1 for its last. */
-function partColor(part: number, t: number): Color {
-  const hue = PART_HUES[part] + HUE_SPAN * (t - 0.5);
-  const lightness = LIGHTNESS[0] + (LIGHTNESS[1] - LIGHTNESS[0]) * t;
-  return oklchToRgb(lightness, Math.min(0.92 * maxChroma(lightness, hue), CHROMA_CAP), hue);
-}
-
 // A verse the service does not quote keeps the map's gray pattern at this share of its brightness.
 const PLAIN_BRIGHTNESS = 0.45;
 // How far pointers reach at rest, in map units. Whole lines at rest cross the map in a tangle.
 const STUB_LENGTH = 8;
+// At a story stop, the hop that arrived at the line before stays at this opacity, and the hops of
+// the verse's other lines are drawn at this one.
+const LINGER_OPACITY = 0.45;
+const OTHER_OPACITY = 0.2;
 
 interface Heard {
   /** The first line that quotes the verse, by its place in the file. */
@@ -63,7 +52,7 @@ interface Heard {
   lines: number[];
 }
 
-/** Each quoted verse's lines, and each line's place within its part, 0 to 1. */
+/** Each quoted verse's lines. */
 const heardOf = memoByValue((file: LiturgyFile) => {
   const heard = new Map<string, Heard>();
   file.lines.forEach(({ verses }, i) => {
@@ -73,21 +62,8 @@ const heardOf = memoByValue((file: LiturgyFile) => {
       heard.set(id, entry);
     }
   });
-  const firstOfPart = new Map<number, number>();
-  const lastOfPart = new Map<number, number>();
-  file.lines.forEach(({ part }, i) => {
-    if (!firstOfPart.has(part)) firstOfPart.set(part, i);
-    lastOfPart.set(part, i);
-  });
-  const placeInPart = file.lines.map(({ part }, i) => {
-    const [first, last] = [firstOfPart.get(part)!, lastOfPart.get(part)!];
-    return last === first ? 0.5 : (i - first) / (last - first);
-  });
-  return { heard, placeInPart };
+  return heard;
 });
-
-const lineColor = (file: LiturgyFile, line: number): Color =>
-  partColor(file.lines[line].part, heardOf(file).placeInPart[line]);
 
 /** How many of the file's lines are said through the part `upto` names. */
 function linesHeard(file: LiturgyFile, upto: HeardUpTo): number {
@@ -99,7 +75,7 @@ function linesHeard(file: LiturgyFile, upto: HeardUpTo): number {
 /** The lines heard through `upto` that quote `id`. */
 function linesQuoting(file: LiturgyFile, upto: HeardUpTo, id: string): number[] {
   const heard = linesHeard(file, upto);
-  return (heardOf(file).heard.get(id)?.lines ?? []).filter((line) => line < heard);
+  return (heardOf(file).get(id)?.lines ?? []).filter((line) => line < heard);
 }
 
 /** Each line's runs. */
@@ -109,38 +85,77 @@ const runsByLine = memoByValue((file: LiturgyFile) =>
 
 /**
  * The pointers among the first `heard` lines: at rest, a stub from the last run of each line
- * toward the first run of the next; grown, from each run, one in from the line before, arrowhead
- * at the run, and one on to the line after. A pair bows to the left going from the earlier line to
- * the later, so it draws one curve whichever end is focused.
+ * toward the first run of the next; grown, a hop from each line to each run of the next, and from
+ * each run to the next line, which bows to the left and ends in an arrowhead. `hop` finds one by
+ * the line it leaves and the first verses of the runs it joins, `leaves` gives the line each
+ * leaves by its index, and `from` lists each verse's.
  */
 const pointerList = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((file: LiturgyFile, heard: number) => {
     const byId = new Map(items.map((item) => [item.id, item]));
     const pointers: Pointer[] = [];
+    const hop = new Map<string, number>();
+    const leaves: number[] = [];
     const from = new Map<string, number[]>();
+    const runs = runsByLine(file).slice(0, heard);
     const add = (start: string[], end: string[], pointer: Omit<Pointer, 'from' | 'to'>) => {
       const [a, b] = [byId.get(start[0]), byId.get(end[0])];
-      if (!a || !b || a === b) return;
+      if (!a || !b || a === b) return undefined;
       pointers.push({ from: squareCenter(a), to: squareCenter(b), ...pointer });
-      if (pointer.length) return;
-      for (const id of start) from.set(id, [...(from.get(id) ?? []), pointers.length - 1]);
+      return pointers.length - 1;
     };
-    const runs = runsByLine(file).slice(0, heard);
+    const addHop = (line: number, start: string[], end: string[]) => {
+      const key = hopKey(line, start, end);
+      if (hop.has(key)) return;
+      const color = lineColor(file, line + 1);
+      const index = add(start, end, { color, reach: 1, bow: 1, arrowAtEnd: true });
+      if (index === undefined) return;
+      hop.set(key, index);
+      leaves[index] = line;
+      for (const id of [...start, ...end]) from.set(id, [...(from.get(id) ?? []), index]);
+    };
     runs.forEach((line, i) => {
-      const [before, after] = [runs[i - 1], runs[i + 1]];
-      if (after)
-        add(line.at(-1)!, after[0], { color: lineColor(file, i + 1), length: STUB_LENGTH });
-      for (const run of line) {
-        if (before) {
-          const color = lineColor(file, i);
-          add(run, before.at(-1)!, { color, reach: 1, bow: -1, arrowAtStart: true });
-        }
-        if (after) add(run, after[0], { color: lineColor(file, i + 1), reach: 1, bow: 1 });
-      }
+      const after = runs[i + 1];
+      if (!after) return;
+      add(line.at(-1)!, after[0], { color: lineColor(file, i + 1), length: STUB_LENGTH });
+      for (const run of after) addHop(i, line.at(-1)!, run);
+      for (const run of line) addHop(i, run, after[0]);
     });
-    return { pointers, from };
+    return { pointers, hop, leaves, from };
   }),
 );
+
+const hopKey = (line: number, start: string[], end: string[]) => `${line} ${start[0]} ${end[0]}`;
+
+/**
+ * At a story stop on `line`, which quotes `verse`: the hop that arrived at it, the one that arrived
+ * at the line before, lingering, and the hops of the verse's other lines, dimmed. The hop on to
+ * the next line waits for the next stop.
+ */
+function storyHops(
+  file: LiturgyFile,
+  heard: number,
+  { hop, leaves, from }: ReturnType<ReturnType<typeof pointerList>>,
+  line: number,
+  verse: string,
+): GrownPointer[] {
+  const runs = runsByLine(file);
+  const into = (n: number, run: string[]) =>
+    n > 0 && n < heard ? hop.get(hopKey(n - 1, runs[n - 1].at(-1)!, run)) : undefined;
+  const arrived = into(
+    line,
+    runs[line].find((run) => run.includes(verse))!,
+  );
+  const before = into(line - 1, runs[line - 1]?.[0] ?? []);
+  const others = (from.get(verse) ?? []).filter(
+    (i) => leaves[i] !== line - 1 && leaves[i] !== line,
+  );
+  return [
+    ...others.map((index) => ({ index, opacity: OTHER_OPACITY })),
+    ...(before === undefined ? [] : [{ index: before, opacity: LINGER_OPACITY }]),
+    ...(arrived === undefined ? [] : [{ index: arrived, opacity: 1 }]),
+  ];
+}
 
 function gradientCss(part: number): string {
   const stops = [0, 0.5, 1].map((t) => colorToCss(partColor(part, t)));
@@ -162,12 +177,19 @@ export const liturgyOverlay: Overlay<TanakhIdentity, LiturgySettings, LiturgyDat
   credits: [SEFARIA_LINKS_CREDIT, SIDDUR_CREDIT],
 
   settingsFromUrl(params: UrlParamValues<typeof LITURGY.urlParams>): LiturgySettings {
-    return { upto: params.upto as HeardUpTo };
+    const line = Number(params.line);
+    return { upto: params.upto as HeardUpTo, ...(Number.isInteger(line) && { line }) };
   },
 
   settingsToUrl(settings: LiturgySettings) {
-    return { upto: settings.upto };
+    return {
+      upto: settings.upto,
+      ...(settings.line !== undefined && { line: String(settings.line) }),
+    };
   },
+
+  // A verse the reader pins is not at a story's line.
+  settingsOnPin: (_verse, { upto }) => ({ upto }),
 
   renderControls(container, settings, onChange, data) {
     if (!data) return;
@@ -191,7 +213,7 @@ export const liturgyOverlay: Overlay<TanakhIdentity, LiturgySettings, LiturgyDat
   },
 
   pictureFor({ items, settings, data }) {
-    const { heard } = heardOf(data.liturgy);
+    const heard = heardOf(data.liturgy);
     const said = linesHeard(data.liturgy, settings.upto);
     return {
       colors: items.map(({ id }, i) => {
@@ -210,8 +232,12 @@ export const liturgyOverlay: Overlay<TanakhIdentity, LiturgySettings, LiturgyDat
   grownPointersFor({ items, settings, data, focus }) {
     const verse = focus.pinned ?? focus.hovered;
     if (!verse) return [];
-    const { from } = pointerList(items)(data.liturgy, linesHeard(data.liturgy, settings.upto));
-    return (from.get(verse.id) ?? []).map(
+    const heard = linesHeard(data.liturgy, settings.upto);
+    const list = pointerList(items)(data.liturgy, heard);
+    const { line } = settings;
+    if (line !== undefined && data.liturgy.lines[line]?.verses.includes(verse.id) && line < heard)
+      return storyHops(data.liturgy, heard, list, line, verse.id);
+    return (list.from.get(verse.id) ?? []).map(
       (index) => ({ index, opacity: 1 }) satisfies GrownPointer,
     );
   },

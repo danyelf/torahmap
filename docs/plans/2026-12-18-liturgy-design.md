@@ -82,9 +82,9 @@ part of the service, its section name, its opening words in Hebrew, and the vers
 - **Pointers:** from the last verse of each line to the first verse of the next line that quotes
   something, so a whole psalm is one hop, not a hop per verse. Pinning a verse grows its pointers
   in and out: where the service came from and where it goes next. At rest they are short stubs;
-  whole lines at rest cross the map in a tangle. Grown, they curve as #766's do: the one in from
-  the line before ends in an arrowhead at the focused verse, the one on to the next starts wide
-  there.
+  whole lines at rest cross the map in a tangle. Grown, they curve as #766's do, and each hop is
+  one line, from the line before to the line after, starting wide and growing out to an arrowhead.
+  A section said as one block, such as the Akedah, is one line.
 - **Panel:** like Echoes' list of parallel verses, for each line that quotes the focused verse,
   the line before, the line itself and the line after; a click travels there, so the reader can
   walk the service line by line.
@@ -96,12 +96,15 @@ part of the service, its section name, its opening words in Hebrew, and the vers
 ### The story
 
 `packages/stories/markdown/shabbat-morning.md`, written by the generator: the service played
-through, a stop for each line that quotes the Tanakh, as TextArc plays a text through. Each stop
-names the part of the service and the prayer, gives the verses the line quotes and its first
-twenty words in Hebrew, and pins its first verse, so its pointers grow from the line before and on
-to the line after. The camera holds the whole map throughout: the pointers move from line to line
-and nothing else does. Each stop sets *heard up to* to its own part, so the colors fill in as the
-service goes. The last stop is the whole service.
+through, a stop for each line that quotes the Tanakh, as TextArc plays a text through. The stops sit
+close together as a list, the one the map shows brighter, each washed in its line's color on the
+map. Each names the prayer where it starts and the part of the service where that starts, gives
+the verses the line quotes and twenty words of it in Hebrew, with the words it takes from them
+marked, and pins its first verse. The hop that arrived at the line grows from the line before;
+the hop before it stays, fainter, so the service bounces from verse to verse; the verse's hops
+from other places it is heard are dimmed. A Play button steps through the stops every two
+seconds. The camera holds the whole map throughout. Each stop sets *heard up to* to its own part,
+so the colors fill in as the service goes. The last stop is the whole service.
 
 An earlier version picked out a dozen moments, each with its own camera and words; it jumped about
 too much, and read as an overview rather than the service.

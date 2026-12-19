@@ -2,11 +2,19 @@ import { EASINGS, type EasingName, type CameraPosition } from '@torahmap/engine'
 import { type StoryData, type StoryStop, type CameraRef } from './types.ts';
 
 /** The frontmatter keys a story may set. */
-export const STORY_HEADER_KEYS = ['title', 'description', 'order', 'draft', 'easing'] as const;
+export const STORY_HEADER_KEYS = [
+  'title',
+  'description',
+  'order',
+  'draft',
+  'easing',
+  'play',
+  'compact',
+] as const;
 type HeaderKey = (typeof STORY_HEADER_KEYS)[number];
 
 /** The settings a stop's comment may give, beside the search's and the overlay's. */
-const STOP_KEYS = ['camera', 'zoom', 'overlay', 'pin', 'easing'] as const;
+const STOP_KEYS = ['camera', 'zoom', 'overlay', 'pin', 'easing', 'wash'] as const;
 type StopKey = (typeof STOP_KEYS)[number];
 type StopSettings = Partial<Record<StopKey, string>>;
 
@@ -22,6 +30,7 @@ export function parseStoryMarkdown(markdown: string, searchKeys: ReadonlySet<str
   const front = parseFrontmatter(markdown);
   const stops = parseStops(stripFrontmatter(markdown), searchKeys);
   const order = Number(front.order);
+  const play = Number(front.play);
   return {
     stops,
     easing: easingNamed(front.easing),
@@ -29,6 +38,8 @@ export function parseStoryMarkdown(markdown: string, searchKeys: ReadonlySet<str
     description: front.description ?? '',
     order: Number.isFinite(order) ? order : undefined,
     draft: front.draft === 'true',
+    play: play > 0 ? play : undefined,
+    compact: front.compact === 'true' || undefined,
   };
 }
 
@@ -175,6 +186,7 @@ function parseStops(body: string, searchKeys: ReadonlySet<string>): StoryStop[] 
       pin: settings.pin,
       easing: easingNamed(settings.easing),
       zoom: isNaN(zoom) ? undefined : zoom,
+      wash: settings.wash,
     });
   }
 

@@ -1,6 +1,7 @@
 # The sections of Siddur Ashkenaz's Shabbat Shacharit and Musaf, in Sefaria's order (its index of
 # the book), under the part of the service each belongs to. A section marked '-' is left out, and
-# so is a single line marked '-' and given as "<section>, line <n>".
+# so is a single line marked '-' and given as "<section>, line <n>". A section marked '=' is said as
+# one block, as a psalm said whole is: all its verses are one line, its first.
 
 ## Morning blessings
 Shacharit, Preparatory Prayers, Modeh Ani
@@ -14,7 +15,7 @@ Shacharit, Preparatory Prayers, Adon Olam
 Shacharit, Preparatory Prayers, Yigdal
 Shacharit, Preparatory Prayers, Morning Blessings
 - Shacharit, Preparatory Prayers, Morning Blessings, line 16  # an instruction, not said
-Shacharit, Preparatory Prayers, Akedah
+= Shacharit, Preparatory Prayers, Akedah
 Shacharit, Preparatory Prayers, Sovereignty of Heaven
 Shacharit, Preparatory Prayers, Korbanot, Kiyor
 Shacharit, Preparatory Prayers, Korbanot, Terumat HaDeshen

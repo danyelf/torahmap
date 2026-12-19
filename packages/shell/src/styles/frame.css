@@ -399,6 +399,68 @@ body[data-menu] #story-cue {
   margin-top: 8px;
 }
 
+/* A stop washed in a color, as the Shabbat Morning story washes each line of the service in its
+   part's color on the map. */
+.story-stop {
+  background: color-mix(in srgb, var(--wash, transparent) 24%, transparent);
+}
+
+/* Stops close together, a list the map follows down, the one it shows brighter than the rest.
+   The space before the first and after the last lets each reach the middle. */
+.story-compact::before,
+.story-compact::after {
+  content: '';
+  display: block;
+  height: 50cqh;
+}
+
+.story-compact .story-stop,
+.story-compact .story-stop:first-child,
+.story-compact .story-stop:last-child {
+  padding: 8px 24px;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+.story-compact .story-stop.story-current {
+  opacity: 1;
+}
+
+.story-compact .story-stop h2 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+/* In a line of the service, the words it takes from the verses it quotes. */
+.story-stop span[lang='he']:has(mark) {
+  color: #8a8a8a;
+}
+
+.story-stop span[lang='he'] mark {
+  color: #fff;
+  background: none;
+}
+
+#story-play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: #111;
+}
+
+#story-play svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: auto;
+  fill: currentColor;
+}
+
+#story-play[aria-pressed='true'] .play,
+#story-play[aria-pressed='false'] .pause {
+  display: none;
+}
+
 /* A square in the map's color for a name, the size of a letter. The ring keeps a dark color,
    such as verse length's low end, from vanishing into the column, and is all there is while
    the color's files download. */
