@@ -54,27 +54,32 @@ Makkot 19a:6 then links "אשר נשבע ה׳ לאבתינו" as three or more o
 [
   { "segment": "Ketubot 8b:10", "verse": "Genesis 18:19", "words": "כי ידעתיו למען אשר יצוה את בניו וגו׳" },
   { "segment": "Niddah 31a:23", "verse": "Leviticus 13:29", "meant": "Leviticus 12:2", "words": "אשה כי תזריע וילדה זכר" },
-  { "segment": "Arakhin 21a:1", "verse": "Leviticus 27:2", "words": null }
+  { "segment": "Arakhin 21a:1", "verse": "Leviticus 27:2", "meant": "Leviticus 27:14", "words": "איש כי יקדיש ביתו קדש" }
 ]
 ```
 
 - `segment` is written as the popup's title writes it. `verse` is the verse the citation names now.
 - `words` is the text to link, without vowels, matched against the segment with its vowels ignored.
-  `null` shows the reference in place of a link, at the place the placer would put it.
-- `meant` (optional) replaces the verse, for the cases where Wikisource names the wrong one.
+- `meant` (optional) replaces the verse, for the cases where Wikisource names the wrong one. Wikisource
+  names the wrong verse when the quoted words are not in the verse it names and are word for word
+  in another: Arakhin 21a:1 quotes "איש כי יקדיש ביתו קדש", which is Leviticus 27:14, not 27:2.
+- When the words quoted are in no verse, the entry shows the reference in place of a link (Danyel's
+  choice). None of the cases checked so far needs this, so the format gains it (`"words": null`)
+  only when one does.
 - The bundle applies the file after placement, in `citationsByPlace`. It fails, naming the entry,
   when the segment has no citation of that verse, when the words are not in the segment, or when
   they appear more than once. A stale entry fails and is not silently ignored.
 
 The entries are the 11 one-off cases, the three nested quotes and the two with prose in the quote
-marks. With Danyel's agreement, they also include the six links where Wikisource names the wrong
-verse (Bekhorot 53b:7, Keritot 27b:1, Nazir 28a:2, Pesachim 37a:18, Gittin 57a:13, Chagigah
+marks. Two of the "two common words" cases turn out to be Wikisource naming the wrong verse:
+Arakhin 21a:1 (27:14) and Bava Batra 120b:9 (Leviticus 23:44, not 16:1). Danyel agreed to include
+the six links already known to name the wrong verse (Bekhorot 53b:7, Keritot 27b:1, Nazir 28a:2, Pesachim 37a:18, Gittin 57a:13, Chagigah
 17b:9). I choose the words for each. The PR lists every entry with its before and after so that
 someone who reads Hebrew can check them.
 
 **Tests** (`scripts/talmud/__tests__/citations.test.ts`): a leading closing mark runs a quote on
-only after a segment that ended inside a quote. A correction moves a link, changes its verse, or
-turns it into a reference. A correction whose segment, verse or words are missing fails, and so
+only after a segment that ended inside a quote. A correction moves a link or changes its verse.
+A correction whose segment, verse or words are missing fails, and so
 does one whose words appear twice. A test also checks that the shipped file is valid: every
 entry's segment and verse exist.
 
