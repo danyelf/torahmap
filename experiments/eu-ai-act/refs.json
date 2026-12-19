@@ -227,17 +227,17 @@
  {
   "from": "4a(1)",
   "to": "10(2)(f)",
-  "text": "Article 10(2), points (f)"
+  "text": "Article 10(2), points (f) and (g)"
+ },
+ {
+  "from": "4a(1)",
+  "to": "10(2)(g)",
+  "text": "Article 10(2), points (f) and (g)"
  },
  {
   "from": "4a(2)(b)",
   "to": "4a(1)",
   "text": "paragraph 1"
- },
- {
-  "from": "5(1)(bb)",
-  "to": "2",
-  "text": "Article 2, points (c)"
  },
  {
   "from": "5(1)(h)(iii)",
@@ -247,17 +247,32 @@
  {
   "from": "5(1a)",
   "to": "5(1)(ba)",
-  "text": "paragraph 1, first subparagraph, points (ba)"
+  "text": "paragraph 1, first subparagraph, points (ba) and (bb)"
+ },
+ {
+  "from": "5(1a)",
+  "to": "5(1)(bb)",
+  "text": "paragraph 1, first subparagraph, points (ba) and (bb)"
  },
  {
   "from": "5(1a)(a)",
   "to": "5(1)(ba)",
-  "text": "paragraph 1, first subparagraph, point (ba)"
+  "text": "paragraph 1, first subparagraph, point (ba) or (bb)"
+ },
+ {
+  "from": "5(1a)(a)",
+  "to": "5(1)(bb)",
+  "text": "paragraph 1, first subparagraph, point (ba) or (bb)"
  },
  {
   "from": "5(1a)(b)",
   "to": "5(1)(ba)",
-  "text": "paragraph 1, first subparagraph, points (ba)"
+  "text": "paragraph 1, first subparagraph, points (ba) and (bb)"
+ },
+ {
+  "from": "5(1a)(b)",
+  "to": "5(1)(bb)",
+  "text": "paragraph 1, first subparagraph, points (ba) and (bb)"
  },
  {
   "from": "5(1b)",
@@ -872,7 +887,17 @@
  {
   "from": "17(4)",
   "to": "17(1)(g)",
-  "text": "paragraph 1, points (g)"
+  "text": "paragraph 1, points (g), (h) and (i)"
+ },
+ {
+  "from": "17(4)",
+  "to": "17(1)(h)",
+  "text": "paragraph 1, points (g), (h) and (i)"
+ },
+ {
+  "from": "17(4)",
+  "to": "17(1)(i)",
+  "text": "paragraph 1, points (g), (h) and (i)"
  },
  {
   "from": "18(1)(a)",
@@ -1002,7 +1027,12 @@
  {
   "from": "24(1)",
   "to": "16(b)",
-  "text": "Article 16, points (b)"
+  "text": "Article 16, points (b) and (c)"
+ },
+ {
+  "from": "24(1)",
+  "to": "16(c)",
+  "text": "Article 16, points (b) and (c)"
  },
  {
   "from": "24(1)",
@@ -1967,7 +1997,12 @@
  {
   "from": "53(2)",
   "to": "53(1)(a)",
-  "text": "paragraph 1, points (a)"
+  "text": "paragraph 1, points (a) and (b)"
+ },
+ {
+  "from": "53(2)",
+  "to": "53(1)(b)",
+  "text": "paragraph 1, points (a) and (b)"
  },
  {
   "from": "53(4)",
@@ -2067,7 +2102,12 @@
  {
   "from": "56(2)(a)",
   "to": "53(1)(a)",
-  "text": "Article 53(1), points (a)"
+  "text": "Article 53(1), points (a) and (b)"
+ },
+ {
+  "from": "56(2)(a)",
+  "to": "53(1)(b)",
+  "text": "Article 53(1), points (a) and (b)"
  },
  {
   "from": "56(6)",
@@ -2795,11 +2835,6 @@
   "text": "Annex I"
  },
  {
-  "from": "74(5)",
-  "to": "14(4)(d)",
-  "text": "Article 14(4), points (d)"
- },
- {
   "from": "74(7)",
   "to": "74(6)",
   "text": "paragraph 6"
@@ -2906,11 +2941,6 @@
  },
  {
   "from": "75a(3)",
-  "to": "14(4)(a)",
-  "text": "Article 14(4), points (a)"
- },
- {
-  "from": "75a(3)",
   "to": "74(12)",
   "text": "Article 74(12)"
  },
@@ -2923,11 +2953,6 @@
   "from": "75a(3)",
   "to": "99(5)",
   "text": "Article 99(5)"
- },
- {
-  "from": "75a(4)",
-  "to": "14(4)(d)",
-  "text": "Article 14(4), points (d)"
  },
  {
   "from": "75a(4)",
@@ -3102,7 +3127,12 @@
  {
   "from": "76(2)",
   "to": "60(4)(f)",
-  "text": "Article 60(4), points (f)"
+  "text": "Article 60(4), points (f) and (g)"
+ },
+ {
+  "from": "76(2)",
+  "to": "60(4)(g)",
+  "text": "Article 60(4), points (f) and (g)"
  },
  {
   "from": "76(3)",
@@ -4137,7 +4167,12 @@
  {
   "from": "113(a)",
   "to": "5(1)(ba)",
-  "text": "Article 5(1), first subparagraph, points (ba)"
+  "text": "Article 5(1), first subparagraph, points (ba) and (bb)"
+ },
+ {
+  "from": "113(a)",
+  "to": "5(1)(bb)",
+  "text": "Article 5(1), first subparagraph, points (ba) and (bb)"
  },
  {
   "from": "113(a)",
