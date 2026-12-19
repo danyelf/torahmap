@@ -11,8 +11,9 @@ import { compileProgram } from './webgl.ts';
 /**
  * A tapered line from one map point toward another, `length` map units long at rest; with no
  * `length`, it shows only while grown. Grown, it reaches `reach` of the way, halfway if unsaid. Going from its start to its
- * end, it bows to the left when `bow` is 1, to the right when -1, and runs straight when unsaid.
- * With `fadesAtStart`, a grown one fades out toward its start.
+ * end, it bows to the left by `bow` times a slight bow, to the right when `bow` is negative, and
+ * runs straight when unsaid. With `fadesAtStart`, a grown one fades out toward its start; with
+ * `arrowAtStart`, it starts in an arrowhead pointing into its start.
  */
 export interface Pointer {
   from: { x: number; y: number };
@@ -20,8 +21,9 @@ export interface Pointer {
   length?: number;
   color: Color;
   reach?: number;
-  bow?: -1 | 0 | 1;
+  bow?: number;
   fadesAtStart?: boolean;
+  arrowAtStart?: boolean;
 }
 
 /** A pointer grown, by its place in the list of pointers, drawn at `opacity`. */
@@ -35,6 +37,9 @@ export interface GrownPointer {
 const HALF_WIDTH = 0.9;
 const HALF_WIDTH_GROWN = 1.4;
 const HALF_WIDTH_HAIRLINE = 0.3;
+// An arrowhead's length and half width, in CSS pixels.
+const ARROW_LENGTH = 7;
+const ARROW_HALF_WIDTH = 3;
 // How far a bowed pointer strays from the straight line at its middle, as a share of the distance
 // between its ends, and how many straight pieces draw the curve.
 const BOW = 0.1;
@@ -52,7 +57,7 @@ const FADE_MS = 150;
 const REST_OPACITY = 0.5;
 const REST_OPACITY_MIN = 0.08;
 
-const FLOATS_PER_POINTER = 11; // from, to, length, color, reach, bow, fadesAtStart
+const FLOATS_PER_POINTER = 12; // from, to, length, color, reach, bow, fadesAtStart, arrowAtStart
 const FLOATS_PER_STATE = 4; // grown and opacity, then the same for the copy fading out
 
 const VERTEX_SHADER = `#version 300 es
@@ -61,6 +66,8 @@ const VERTEX_SHADER = `#version 300 es
   uniform float u_zoom;
   // Half widths in device pixels: at rest, grown, the hairline; then the longest flare.
   uniform vec4 u_widths;
+  // An arrowhead's length and half width in device pixels.
+  uniform vec2 u_arrow;
   // Which pass this is: 0 the pointers at rest, 1 the copies fading out over them, 2 the grown.
   uniform int u_pass;
   uniform float u_restOpacity;
@@ -72,6 +79,7 @@ const VERTEX_SHADER = `#version 300 es
   in float a_reach;
   in float a_bow;
   in float a_fadesAtStart;
+  in float a_arrowAtStart;
   // How far it has grown, 0 at rest and 1 at its reach.
   in float a_grown;
   in float a_opacity;
@@ -92,6 +100,7 @@ const VERTEX_SHADER = `#version 300 es
   flat out vec4 v_color;
   flat out float v_distance;
   flat out float v_fadesAtStart;
+  flat out float v_arrowAtStart;
 
   void main() {
     vec2 from = (a_from + u_pan) * u_zoom;
@@ -115,10 +124,11 @@ const VERTEX_SHADER = `#version 300 es
     v_color = vec4(a_color, opacity);
     v_distance = d;
     v_fadesAtStart = a_fadesAtStart;
+    v_arrowAtStart = a_arrowAtStart;
     // A pixel past each end and each side, to hold the antialiasing.
     vec2 corner = CORNERS[gl_VertexID % 6];
     float piece = float(gl_VertexID / 6) + corner.x;
-    float halfWidth = max(u_widths.x, u_widths.y) + 1.0;
+    float halfWidth = max(max(u_widths.x, u_widths.y), a_arrowAtStart * u_arrow.y) + 1.0;
     v_place = vec2(mix(-1.0, v_reach + 1.0, piece / ${PIECES}.0), corner.y * halfWidth);
     float t = v_place.x / d;
     vec2 tangent = normalize(along * d + left * bow * 4.0 * (1.0 - 2.0 * t));
@@ -132,12 +142,14 @@ const VERTEX_SHADER = `#version 300 es
 const FRAGMENT_SHADER = `#version 300 es
   precision highp float;
   uniform vec4 u_widths;
+  uniform vec2 u_arrow;
   in vec2 v_place;
   flat in float v_reach;
   flat in float v_grown;
   flat in vec4 v_color;
   flat in float v_distance;
   flat in float v_fadesAtStart;
+  flat in float v_arrowAtStart;
   out vec4 fragColor;
 
   // How much of the span from a to b a pixel centered on p covers.
@@ -146,7 +158,9 @@ const FRAGMENT_SHADER = `#version 300 es
   }
 
   void main() {
-    float s = v_place.x;
+    // An arrowhead takes the first stretch, and the line starts behind it.
+    float arrow = v_arrowAtStart * u_arrow.x;
+    float s = v_place.x - arrow;
     // At rest, a wedge narrowing to its tip.
     float wedge = u_widths.x * max(0.0, 1.0 - s / v_reach);
     // Grown, it curves in to the hairline a short way out and runs on as one: the quadratic from
@@ -157,8 +171,9 @@ const FRAGMENT_SHADER = `#version 300 es
     float t = (-0.6 + sqrt(0.36 + 1.6 * x)) / 0.8;
     float grown = hair + (1.0 - t) * (1.0 - t) * (u_widths.y - hair);
     float halfWidth = mix(wedge, grown, smoothstep(0.0, 0.3, v_grown));
-    float alpha = covered(v_place.y, -halfWidth, halfWidth) * covered(s, 0.0, v_reach);
-    if (v_fadesAtStart > 0.0) alpha *= clamp(s / (v_distance * ${FADE_TO}), 0.0, 1.0);
+    if (s < 0.0) halfWidth = u_arrow.y * v_place.x / arrow * smoothstep(0.0, 0.3, v_grown);
+    float alpha = covered(v_place.y, -halfWidth, halfWidth) * covered(v_place.x, 0.0, v_reach);
+    if (v_fadesAtStart > 0.0 && s > 0.0) alpha *= clamp(s / (v_distance * ${FADE_TO}), 0.0, 1.0);
     if (alpha <= 0.0) discard;
     fragColor = vec4(v_color.rgb, v_color.a * alpha);
   }
@@ -172,6 +187,7 @@ const ATTRIBUTES = {
   a_reach: { size: 1, offset: 8 },
   a_bow: { size: 1, offset: 9 },
   a_fadesAtStart: { size: 1, offset: 10 },
+  a_arrowAtStart: { size: 1, offset: 11 },
 } as const;
 
 /**
@@ -188,6 +204,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
     widths: uniform('u_widths'),
     pass: uniform('u_pass'),
     restOpacity: uniform('u_restOpacity'),
+    arrow: uniform('u_arrow'),
   };
   const pointerBuffer = gl.createBuffer();
   const stateBuffer = gl.createBuffer();
@@ -254,10 +271,11 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       slot = new Uint32Array(count);
       shownAtRest = pointers.filter(({ length }) => length).length;
       const next = [0, shownAtRest];
-      pointers.forEach(({ from, to, length = 0, color, reach = 0.5, bow = 0, fadesAtStart }, i) => {
+      pointers.forEach((pointer, i) => {
+        const { from, to, length = 0, color, reach = 0.5, bow = 0 } = pointer;
         slot[i] = next[length ? 0 : 1]++;
-        const fades = fadesAtStart ? 1 : 0;
-        const values = [from.x, from.y, to.x, to.y, length, ...color, reach, bow, fades];
+        const flags = [pointer.fadesAtStart ? 1 : 0, pointer.arrowAtStart ? 1 : 0];
+        const values = [from.x, from.y, to.x, to.y, length, ...color, reach, bow, ...flags];
         data.set(values, slot[i] * FLOATS_PER_POINTER);
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, pointerBuffer);
@@ -343,6 +361,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
         HALF_WIDTH_HAIRLINE * dpr,
         FLARE_MAX * dpr,
       );
+      gl.uniform2f(uniforms.arrow, ARROW_LENGTH * dpr, ARROW_HALF_WIDTH * dpr);
       gl.bindVertexArray(vertexArray);
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);

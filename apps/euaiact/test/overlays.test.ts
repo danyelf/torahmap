@@ -174,6 +174,42 @@ describe('the what-points-here overlay', () => {
       expect(ends(grown('6', item('9(3)')))).toEqual([[center('9(2)'), center('6(1)'), CITES]]);
     });
 
+    it('point an arrowhead at the cited end only on lines into the article', () => {
+      const shown = grown('6');
+      expect(shown.filter((p) => p.arrowAtStart).map((p) => p.color)).toEqual([CITED_BY, CITED_BY]);
+      expect(shown.some((p) => p.color === CITES && p.fadesAtStart)).toBe(false);
+    });
+
+    it('join two rows of one article that cite each other with an arc on its left', () => {
+      const rows = [
+        item('9(1)', { x: 20 }),
+        item('9(2)', { x: 20, y: 6 }),
+        item('9(3)', { x: 20, y: 12 }),
+      ];
+      const data = {
+        refs: [
+          ['9(3)', '9(1)'],
+          ['9(3)', '9(2)'],
+          ['9(2)', '9(1)'],
+        ] as ActRef[],
+      };
+      const all = referencesOverlay.pointersFor!({ items: rows, settings: { article: '9' }, data });
+      const arcs = referencesOverlay.grownPointersFor!({
+        items: rows,
+        settings: { article: '9' },
+        data,
+        focus: { hovered: null, pinned: null },
+      }).map(({ index }) => all[index]);
+      const y = (id: string) => squareCenter(rows.find((r) => r.id === id)!).y;
+      expect(arcs.map((p) => [p.from.y, p.to.y])).toEqual([
+        [y('9(1)'), y('9(3)')],
+        [y('9(2)'), y('9(3)')],
+        [y('9(1)'), y('9(2)')],
+      ]);
+      expect(arcs.every((p) => p.from.x < 20 && p.to.x < 20 && p.color === FOCUS)).toBe(true);
+      expect(arcs.every((p) => p.arrowAtStart)).toBe(true);
+    });
+
     it('bow the same way from either end', () => {
       const [there] = grown('9');
       const back = grown('6').find((p) => p.to.x === there.from.x)!;

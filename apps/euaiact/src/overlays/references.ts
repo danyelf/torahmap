@@ -96,36 +96,70 @@ function firstSquares(items: ActItem[]): Map<string, ActItem> {
   return first;
 }
 
-// An article with more lines than this is busy: its lines fade out toward it, where they pile up.
+// An article with more lines than this is busy: the lines into it fade out toward it, where they
+// pile up.
 const BUSY_LINES = 10;
+// How deep an arc between two rows of one article bows, against the usual slight bow: deep enough
+// that a short one shows as a loop beside the article.
+const ROW_ARC_BOW = 3;
+// Map units left of an article's squares that its arcs start and end.
+const ROW_ARC_INSET = 1;
 
 /**
- * A line each way along every reference from one article or annex to another, shown only while
- * grown, and which of them start at each article. Each reaches the far end in that end's legend
- * color, and bows left going from the citing square to the cited one, so a reference draws one
- * curve from either end.
+ * The lines from every article and annex, each shown only while grown, and which of them start at
+ * each. A reference to another article draws a line each way, reaching the far end in that end's
+ * legend color and bowing left going from the citing square to the cited one, so it draws one
+ * curve from either end; the line into the cited article ends in an arrowhead. References inside
+ * one article draw a white arc on its left from row to row, arrowhead at the cited row.
  */
 const referencePointers = memoByValue((items: ActItem[]) =>
   memoByValue(({ refs }: ReferenceData) => {
     const first = firstSquares(items);
-    const between = refs.filter(([f, t]) => ownerOf(f) !== ownerOf(t));
+    const known = refs.filter(([f, t]) => first.has(f) && first.has(t));
+    const between = known.filter(([f, t]) => ownerOf(f) !== ownerOf(t));
     const lines = new Map<string, number>();
     for (const ends of between) {
       for (const unit of ends) lines.set(ownerOf(unit), (lines.get(ownerOf(unit)) ?? 0) + 1);
     }
     const pointers: Pointer[] = [];
     const from = new Map<string, number[]>();
-    const add = (start: string, end: string, pointer: Omit<Pointer, 'from' | 'to'>) => {
-      const owner = ownerOf(start);
+    const add = (owner: string, pointer: Pointer) => {
       from.set(owner, [...(from.get(owner) ?? []), pointers.length]);
-      const fadesAtStart = lines.get(owner)! > BUSY_LINES;
-      const ends = { from: squareCenter(first.get(start)!), to: squareCenter(first.get(end)!) };
-      pointers.push({ ...pointer, ...ends, reach: 1, fadesAtStart });
+      pointers.push({ ...pointer, reach: 1 });
     };
+    const center = (unit: string) => squareCenter(first.get(unit)!);
     for (const [citing, cited] of between) {
-      if (!first.has(citing) || !first.has(cited)) continue;
-      add(citing, cited, { color: CITES, bow: 1 });
-      add(cited, citing, { color: CITED_BY, bow: -1 });
+      const ends = { from: center(citing), to: center(cited) };
+      add(ownerOf(citing), { ...ends, color: CITES, bow: 1 });
+      add(ownerOf(cited), {
+        from: ends.to,
+        to: ends.from,
+        color: CITED_BY,
+        bow: -1,
+        fadesAtStart: lines.get(ownerOf(cited))! > BUSY_LINES,
+        arrowAtStart: true,
+      });
+    }
+    const left = new Map<string, number>();
+    for (const item of items) {
+      const owner = ownerOf(item.id);
+      left.set(owner, Math.min(left.get(owner) ?? Infinity, item.x));
+    }
+    const arcs = new Set<string>();
+    for (const [citing, cited] of known) {
+      const owner = ownerOf(citing);
+      if (owner !== ownerOf(cited)) continue;
+      const [to, at] = [first.get(citing)!.y, first.get(cited)!.y];
+      if (to === at || arcs.has(`${owner} ${at} ${to}`)) continue;
+      arcs.add(`${owner} ${at} ${to}`);
+      const x = left.get(owner)! - ROW_ARC_INSET;
+      add(owner, {
+        from: { x, y: center(cited).y },
+        to: { x, y: center(citing).y },
+        color: FOCUS,
+        bow: at < to ? -ROW_ARC_BOW : ROW_ARC_BOW,
+        arrowAtStart: true,
+      });
     }
     return { pointers, from };
   }),

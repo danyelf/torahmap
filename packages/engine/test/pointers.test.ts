@@ -25,7 +25,7 @@ describe('pointer renderer', () => {
   it('keeps each pointer’s state beside its own ends', () => {
     const { renderer, uploads } = setUp();
     const [ends] = uploads();
-    const at = [onlyGrown, atRest].map(({ from }) => ends.indexOf(from.x) / 11);
+    const at = [onlyGrown, atRest].map(({ from }) => ends.indexOf(from.x) / 12);
     renderer.grow([{ index: 0, opacity: 1 }], true);
     const state = uploads().at(-1)!;
     expect(state[at[0] * 4]).toBe(1);
