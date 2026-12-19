@@ -1,6 +1,6 @@
 # Lines for the EU AI Act's "What points here"
 
-**Status: proposed.**
+**Status: approved and built; whether lines run inside the focused article is still open.**
 
 ## The problem
 
@@ -23,8 +23,8 @@ unit that cites it.
   annex ("6", "Annex III"): 90 of the 603 units named are whole ones. A whole one's line ends at
   its first square, where its number is written.
 - **Color: the far end's.** Green to what it cites, magenta to what cites it, the legend's colors.
-  The color tells the direction, so no fade is needed to tell them apart (the commentator lines
-  needed one because they are all one color).
+- **A busy article's lines fade toward it,** as the commentator lines do: past 10 lines (Article 6
+  has 28), each line fades out over the first part of its way from the focused article.
 - **Bowed** as in #728: to the left going from the citing square to the cited one, so a pair
   draws the same curve whichever end is focused.
 - **No line at rest.** Lines show only while grown, as the commentator lines do (a pointer with
@@ -61,17 +61,13 @@ Article 6 on a phone:
 3. **Short pointers at rest on every cited square,** as Echoes draws. On the Act every unit that
    cites would carry them, crowding the small map, and the colors already mark them.
 
-## Open questions (on the board)
+## Answered
 
-1. A whole article's or annex's end: its first square (proposed), or the middle of its squares.
-2. The busiest fans (Article 2, Annex III): all lines solid (proposed), or fading toward the
-   focused article as the commentator lines do.
-3. References inside the focused article: no lines (proposed), or lines too.
+1. A whole article's or annex's line ends at its first square.
+2. A busy article's lines fade toward it.
+3. Lines inside the focused article: open. Without them for now; pictures of both are on the PR.
 
-## Left to the builder
+## Not yet looked at
 
-- A unit test that a focused article grows a line to each unit it cites and from each unit that
-  cites it, none inside itself, and that a whole article's line ends at its first square.
-- A layout state that shows the lines (the existing `act-references` does), and the shots.
-- Look at the moiré zooms (0.25, 0.22) on density 1.5 and 2: the lines are drawn over the squares,
-  which do not change.
+- The moiré zooms (0.25, 0.22) on density 1.5 and 2. The lines are drawn over the squares, which do
+  not change, by the same code as the Tanakh's commentator lines.
