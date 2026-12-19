@@ -234,6 +234,7 @@ describe('the what-points-here overlay', () => {
       ]);
       expect(arcs.every((p) => p.from.x < 20 && p.to.x < 20 && p.color === FOCUS)).toBe(true);
       expect(arcs.every((p) => p.arrowAtEnd)).toBe(true);
+      expect(arcs.every((p) => pointAlong(p, 0.5).x < p.from.x)).toBe(true);
     });
 
     it('draw the same curve from either end', () => {

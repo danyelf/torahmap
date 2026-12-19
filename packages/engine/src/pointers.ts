@@ -14,9 +14,9 @@ import { compileProgram } from './webgl.ts';
  * Going from its start to its end, it bows to the left by `bow` times a slight bow, to the right
  * when `bow` is negative, and runs straight when unsaid. With `fadesAtStart`, a grown one fades out
  * over most of its length toward its start; with `fadesIn`, it fades in over a fixed distance on
- * screen from where it leaves its start's box, `leavesStartAt` of the way along (`leavesBox`). With
- * `stopsShort`, it stops a fixed distance on screen before it enters its end's box, `entersEndAt` of
- * the way along (`entersBox`). With `arrowAtEnd`, it ends in an arrowhead.
+ * screen from its start. With `stopsShort`, it stops a fixed distance on screen before it enters
+ * its end's box, `entersEndAt` of the way along (`entersBox`). With `arrowAtEnd`, it ends in an
+ * arrowhead.
  */
 export interface Pointer {
   from: { x: number; y: number };
@@ -27,7 +27,6 @@ export interface Pointer {
   bow?: number;
   fadesAtStart?: boolean;
   fadesIn?: boolean;
-  leavesStartAt?: number;
   stopsShort?: boolean;
   entersEndAt?: number;
   arrowAtEnd?: boolean;
@@ -40,8 +39,8 @@ export function pointAlong({ from, to, bow = 0 }: Pointer, t: number): { x: numb
   return { x: from.x + dx * t + dy * out, y: from.y + dy * t - dx * out };
 }
 
-/** How far along `pointer`, from 0 to 1, it first leaves `box`; 0 when it starts outside. */
-export function leavesBox(
+/** How far along `pointer`, from 0 to 1, it last enters `box`; 1 when it ends outside. */
+export function entersBox(
   pointer: Pointer,
   box: { left: number; top: number; right: number; bottom: number },
 ): number {
@@ -49,25 +48,21 @@ export function leavesBox(
     const { x, y } = pointAlong(pointer, t);
     return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
   };
-  if (!inBox(0)) return 0;
-  let [inside, outside] = [0, 1];
-  for (let step = 1; step <= LEAVE_STEPS; step++) {
-    if (!inBox(step / LEAVE_STEPS)) {
-      [inside, outside] = [(step - 1) / LEAVE_STEPS, step / LEAVE_STEPS];
+  if (!inBox(1)) return 1;
+  let [outside, inside] = [0, 1];
+  for (let step = ENTER_STEPS - 1; step >= 0; step--) {
+    if (!inBox(step / ENTER_STEPS)) {
+      [outside, inside] = [step / ENTER_STEPS, (step + 1) / ENTER_STEPS];
       break;
     }
   }
   for (let i = 0; i < 12; i++) {
-    const mid = (inside + outside) / 2;
+    const mid = (outside + inside) / 2;
     if (inBox(mid)) inside = mid;
     else outside = mid;
   }
-  return outside;
+  return inside;
 }
-
-/** How far along `pointer`, from 0 to 1, it last enters `box`; 1 when it ends outside. */
-export const entersBox = (pointer: Pointer, box: Parameters<typeof leavesBox>[1]): number =>
-  1 - leavesBox({ ...pointer, from: pointer.to, to: pointer.from, bow: -(pointer.bow ?? 0) }, box);
 
 /** A pointer grown, by its place in the list of pointers, drawn at `opacity`. */
 export interface GrownPointer {
@@ -89,12 +84,12 @@ const BOW = 0.1;
 const PIECES = 16;
 // A pointer that fades at its start is clear from this share of the distance on.
 const FADE_TO = 0.7;
-// How far, in CSS pixels, a pointer fades in after leaving its start's box, and stops before entering
-// its end's box; each at most half the length left.
+// How far, in CSS pixels, a pointer fades in from its start, and stops before entering its end's box;
+// each at most half its length.
 const FADE_IN = 100;
 const STOP_SHORT = 50;
-// Steps along a pointer to find where it leaves a box, before narrowing down on it.
-const LEAVE_STEPS = 64;
+// Steps along a pointer to find where it enters a box, before narrowing down on it.
+const ENTER_STEPS = 64;
 // How far along a grown pointer reaches the hairline: a quarter of its length, at most so many
 // CSS pixels.
 const FLARE_MAX = 40;
@@ -106,9 +101,8 @@ const FADE_MS = 150;
 const REST_OPACITY = 0.5;
 const REST_OPACITY_MIN = 0.08;
 
-// from, to, length, color, reach, bow, fadesAtStart, fadesIn, leavesStartAt, stopsShort,
-// entersEndAt, arrowAtEnd
-const FLOATS_PER_POINTER = 16;
+// from, to, length, color, reach, bow, fadesAtStart, fadesIn, stopsShort, entersEndAt, arrowAtEnd
+const FLOATS_PER_POINTER = 15;
 const FLOATS_PER_STATE = 4; // grown and opacity, then the same for the copy fading out
 
 const VERTEX_SHADER = `#version 300 es
@@ -133,7 +127,6 @@ const VERTEX_SHADER = `#version 300 es
   in float a_bow;
   in float a_fadesAtStart;
   in float a_fadesIn;
-  in float a_leavesStartAt;
   in float a_stopsShort;
   in float a_entersEndAt;
   in float a_arrowAtEnd;
@@ -158,8 +151,7 @@ const VERTEX_SHADER = `#version 300 es
   flat out float v_distance;
   flat out float v_fadesAtStart;
   flat out float v_arrowAtEnd;
-  // Where it starts to show after fading in, 0 when it does not, and over how far it fades in.
-  flat out float v_leaves;
+  // How far it fades in from its start, 0 when it does not.
   flat out float v_fadeIn;
   // Where it ends: its end, or short of its end's box.
   flat out float v_tip;
@@ -187,8 +179,7 @@ const VERTEX_SHADER = `#version 300 es
     v_distance = d;
     v_fadesAtStart = a_fadesAtStart;
     v_arrowAtEnd = a_arrowAtEnd;
-    v_leaves = a_leavesStartAt * d;
-    v_fadeIn = a_fadesIn * min(u_near.x, (d - v_leaves) * 0.5);
+    v_fadeIn = a_fadesIn * min(u_near.x, d * 0.5);
     float enters = a_entersEndAt * d;
     v_tip = a_stopsShort > 0.0 ? enters - min(u_near.y, enters * 0.5) : d;
     // A pixel past each end and each side, to hold the antialiasing.
@@ -216,7 +207,6 @@ const FRAGMENT_SHADER = `#version 300 es
   flat in float v_distance;
   flat in float v_fadesAtStart;
   flat in float v_arrowAtEnd;
-  flat in float v_leaves;
   flat in float v_fadeIn;
   flat in float v_tip;
   out vec4 fragColor;
@@ -243,7 +233,7 @@ const FRAGMENT_SHADER = `#version 300 es
     if (inArrow) halfWidth = u_arrow.y * (v_tip - s) / arrow * smoothstep(0.0, 0.3, v_grown);
     float alpha = covered(v_place.y, -halfWidth, halfWidth) * covered(s, 0.0, min(v_reach, v_tip));
     if (v_fadesAtStart > 0.0) alpha *= clamp(s / (v_distance * ${FADE_TO}), 0.0, 1.0);
-    if (v_fadeIn > 0.0) alpha *= clamp((s - v_leaves) / v_fadeIn, 0.0, 1.0);
+    if (v_fadeIn > 0.0) alpha *= clamp(s / v_fadeIn, 0.0, 1.0);
     if (alpha <= 0.0) discard;
     fragColor = vec4(v_color.rgb, v_color.a * alpha);
   }
@@ -258,10 +248,9 @@ const ATTRIBUTES = {
   a_bow: { size: 1, offset: 9 },
   a_fadesAtStart: { size: 1, offset: 10 },
   a_fadesIn: { size: 1, offset: 11 },
-  a_leavesStartAt: { size: 1, offset: 12 },
-  a_stopsShort: { size: 1, offset: 13 },
-  a_entersEndAt: { size: 1, offset: 14 },
-  a_arrowAtEnd: { size: 1, offset: 15 },
+  a_stopsShort: { size: 1, offset: 12 },
+  a_entersEndAt: { size: 1, offset: 13 },
+  a_arrowAtEnd: { size: 1, offset: 14 },
 } as const;
 
 /**
@@ -352,7 +341,6 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
         const flags = [
           pointer.fadesAtStart ? 1 : 0,
           pointer.fadesIn ? 1 : 0,
-          pointer.leavesStartAt ?? 0,
           pointer.stopsShort ? 1 : 0,
           pointer.entersEndAt ?? 1,
           pointer.arrowAtEnd ? 1 : 0,

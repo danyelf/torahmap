@@ -4,7 +4,7 @@ import { rowFor } from '../controls/keys.ts';
 import './placeList.css';
 
 /** A row: the square it goes to, its name, and a line of its text. */
-export interface Place {
+export interface PlaceRow {
   id: string;
   ref: string;
   quote: string | Node;
@@ -17,7 +17,7 @@ export const placeRows = (container: HTMLElement) =>
 /** A heading over a row for each place; the arrow keys move between rows. */
 export function placeList(
   heading: string,
-  places: readonly Place[],
+  places: readonly PlaceRow[],
   click: (id: string, row: HTMLButtonElement) => void,
 ): HTMLElement {
   const note = document.createElement('div');

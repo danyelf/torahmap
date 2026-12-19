@@ -201,7 +201,7 @@ const referencePointers = memoByValue((items: ActItem[]) =>
         from: { x, y: center(citing).y },
         to: { x, y: center(cited).y },
         color: FOCUS,
-        bow: from < to ? ROW_ARC_BOW : -ROW_ARC_BOW,
+        bow: from < to ? -ROW_ARC_BOW : ROW_ARC_BOW,
         arrowAtEnd: true,
       });
     }

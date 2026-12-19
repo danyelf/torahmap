@@ -1,11 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  createPointerRenderer,
-  entersBox,
-  leavesBox,
-  pointAlong,
-  type Pointer,
-} from '../src/pointers.ts';
+import { createPointerRenderer, entersBox, pointAlong, type Pointer } from '../src/pointers.ts';
 import { createMockWebGL2Context } from './mocks.ts';
 
 const color = [0.5, 0.5, 0.5] as Pointer['color'];
@@ -36,21 +30,6 @@ describe('pointer renderer', () => {
     const state = uploads().at(-1)!;
     expect(state[at[0] * 4]).toBe(1);
     expect(state[at[1] * 4]).toBe(0);
-  });
-});
-
-describe('where a pointer leaves a box', () => {
-  const box = { left: 0, top: -5, right: 4, bottom: 5 };
-
-  it('is where its curve crosses the box’s edge', () => {
-    for (const bow of [0, 1, -1]) {
-      const pointer = { from: { x: 2, y: 0 }, to: { x: 12, y: 0 }, color, bow };
-      expect(pointAlong(pointer, leavesBox(pointer, box)).x).toBeCloseTo(4, 2);
-    }
-  });
-
-  it('is its start when it starts outside', () => {
-    expect(leavesBox({ from: { x: 6, y: 0 }, to: { x: 12, y: 0 }, color }, box)).toBe(0);
   });
 });
 
