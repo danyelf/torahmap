@@ -13,8 +13,8 @@ import { compileProgram } from './webgl.ts';
  * `length`, it shows only while grown. Grown, it reaches `reach` of the way, halfway if unsaid. Going from its start to its
  * end, it bows to the left by `bow` times a slight bow, to the right when `bow` is negative, and
  * runs straight when unsaid. With `fadesAtStart`, a grown one fades out toward its start; with
- * `arrowAtStart`, it starts in an arrowhead pointing into its start, or, when it fades, an
- * arrowhead where it is half faded.
+ * `arrowAtStart`, it ends in an arrowhead pointing into its start, at its start or, when it fades,
+ * where it is half faded.
  */
 export interface Pointer {
   from: { x: number; y: number };
@@ -159,12 +159,13 @@ const FRAGMENT_SHADER = `#version 300 es
   }
 
   void main() {
-    // An arrowhead takes the first stretch, and the line starts behind it; on a line that fades at
-    // its start, the arrowhead sits where the line is half faded, and the line runs on under it.
+    // An arrowhead ends the line and points into its start; on a line that fades at its start, the
+    // line stops where it is half faded, in the arrowhead, and nothing is drawn between it and the start.
     float arrow = v_arrowAtStart * u_arrow.x;
     float tip = v_arrowAtStart * v_fadesAtStart * v_distance * ${FADE_TO} * 0.5;
-    float s = tip > 0.0 ? v_place.x : v_place.x - arrow;
-    bool inArrow = arrow > 0.0 && v_place.x >= tip - 1.0 && v_place.x < tip + arrow;
+    if (v_place.x < tip - 1.0) discard;
+    float s = v_place.x - tip - arrow;
+    bool inArrow = arrow > 0.0 && v_place.x < tip + arrow;
     // At rest, a wedge narrowing to its tip.
     float wedge = u_widths.x * max(0.0, 1.0 - s / v_reach);
     // Grown, it curves in to the hairline a short way out and runs on as one: the quadratic from
@@ -177,7 +178,7 @@ const FRAGMENT_SHADER = `#version 300 es
     float halfWidth = mix(wedge, grown, smoothstep(0.0, 0.3, v_grown));
     if (inArrow) halfWidth = u_arrow.y * (v_place.x - tip) / arrow * smoothstep(0.0, 0.3, v_grown);
     float alpha = covered(v_place.y, -halfWidth, halfWidth) * covered(v_place.x, 0.0, v_reach);
-    if (v_fadesAtStart > 0.0 && !inArrow) alpha *= clamp(s / (v_distance * ${FADE_TO}), 0.0, 1.0);
+    if (v_fadesAtStart > 0.0) alpha *= clamp(max(v_place.x, tip + arrow) / (v_distance * ${FADE_TO}), 0.0, 1.0);
     if (alpha <= 0.0) discard;
     fragColor = vec4(v_color.rgb, v_color.a * alpha);
   }
