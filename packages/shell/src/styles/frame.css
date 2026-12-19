@@ -432,7 +432,7 @@ body[data-menu] #story-cue {
 }
 
 /* In a line of the service, the words it takes from the verses it quotes. */
-.story-stop span[lang='he']:has(mark) {
+.story-stop span[lang='he'][dir='rtl']:has(mark) {
   color: #8a8a8a;
 }
 
