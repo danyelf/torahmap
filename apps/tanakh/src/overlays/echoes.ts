@@ -19,6 +19,8 @@ import { legendCaption } from './legend.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { needsDrawing } from '@torahmap/kit/panel/needsDrawing.ts';
 import { placeList, placeRows } from '@torahmap/kit/panel/placeList.ts';
+import { UNFOCUSED_BRIGHTNESS } from './unfocused.ts';
+import { STUB_LENGTH, stubShare } from './stubs.ts';
 import { getDefaultColor } from '../baseColor.ts';
 import { readingOrder, type Place } from '../books.ts';
 import { verseRef } from '@torahmap/link/tanakh';
@@ -107,10 +109,6 @@ function outOfFocus(color: Color): Color {
   return color.map((c, i) => c + (OUT_OF_FOCUS[i] - c) * OUT_OF_FOCUS_SHARE) as Color;
 }
 
-// While a verse is focused, every verse that is neither it nor an echo keeps this share of its
-// brightness, so the grown pointers stand clear of them. Picked by eye.
-const UNFOCUSED_BRIGHTNESS = 0.45;
-
 // A verse without echoes keeps the map's gray pattern at this share of its brightness, so the
 // palest distance step stands out from it.
 const PLAIN_BRIGHTNESS = 0.6;
@@ -122,13 +120,8 @@ const LIT_SHARE = 0.35;
 
 const lit = (color: Color): Color => color.map((c) => c + (1 - c) * LIT_SHARE) as Color;
 
-// How far a pointer reaches toward an echo, in map units (a cell is SQUARE_SIZE): farther toward another
-// section of the Tanakh.
-const POINTER_LENGTH = 10;
-const POINTER_LENGTH_FAR = 14;
-// A verse with more pointers than this draws them shorter, by the fourth root of how many more, so a
-// formula's fan of seventy does not drown the verses with one or two.
-const FULL_LENGTH_POINTERS = 12;
+// A stub toward an echo in another section of the Tanakh reaches farther.
+const STUB_LENGTH_FAR = 14;
 // The rest of the focused verse's run of parallels is drawn this much fainter than its own echoes.
 const RUN_OPACITY = 0.55;
 // While the focused verse is compared with one echo, every grown pointer but the pair's is this faint.
@@ -158,7 +151,7 @@ const echoPointerList = memoByValue((items: TanakhLayout[]) =>
           step: distanceStep(places[position], places[other]),
         }))
         .flatMap((echo) => (echo.to ? [{ ...echo, to: echo.to }] : []));
-      const shorter = Math.min(1, (FULL_LENGTH_POINTERS / drawn.length) ** 0.25);
+      const shorter = stubShare(drawn.length);
       for (const { other, to, step } of drawn) {
         at.set(pairKey(position, other), pointers.length);
         const from = centers.get(id)!;
@@ -166,7 +159,7 @@ const echoPointerList = memoByValue((items: TanakhLayout[]) =>
           from,
           to,
           bow: leftOf(from, to) ? 1 : -1,
-          length: (step === far ? POINTER_LENGTH_FAR : POINTER_LENGTH) * shorter,
+          length: (step === far ? STUB_LENGTH_FAR : STUB_LENGTH) * shorter,
           color: DISTANCE_STEPS[step].color,
         });
       }

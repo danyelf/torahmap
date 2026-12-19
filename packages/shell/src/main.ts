@@ -824,7 +824,11 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
     if (key.some((part, i) => part !== grownFor[i])) {
       grownFor = key;
       const args = { items, settings: on.settings, data: on.data, focus };
-      pointers.grow(on.tool.grownPointersFor(args), reducedMotion.matches);
+      pointers.grow(
+        on.tool.grownPointersFor(args),
+        reducedMotion.matches,
+        on.tool.brightPointersFor?.(args),
+      );
     }
   }
 
