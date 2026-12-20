@@ -174,13 +174,9 @@ const pairKey = (from: string, to: string) => `${from} ${to}`;
 const BUSY_LINES = 10;
 
 /**
- * The pointers between each cited verse and every verse it is cited on, and where each sits in
- * the list by the focused end, then the far one. Every line grows from its tail, the comment, to
- * its head, the verse it cites, whichever end is focused, and ends in an arrowhead there; it bows
- * left as it goes. Each end has its own, in the color of the far end, so lines in and out of the
- * focused verse differ. Grown from a busy comment, it fades toward it. At rest, each end shows a
- * stub toward the other in the far end's color: the comment's is the start of its line out, the
- * cited verse's a pointer that never grows. `stubs` holds each verse's stubs.
+ * The pointers between each cited verse and every verse it is cited on. `at` holds where each sits
+ * by the focused end, then the far one; `stubs` holds each verse's pointers at rest. The cited
+ * verse's stub is its own pointer, never grown: the engine grows a line from its start.
  */
 const citationPointers = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: ReferencesData, name: Commentator) => {
@@ -208,14 +204,13 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
       pointers.push({ ...shown, from, to, color: comments });
       at.set(pairKey(comment, cited), pointers.length);
       addStub(comment);
-      const busy = lines.get(comment)! > BUSY_LINES;
       pointers.push({
         ...shown,
         from,
         to,
         length: stubLength(comment),
         color: cites,
-        ...(busy && { fadesAtStart: true }),
+        fadesAtStart: lines.get(comment)! > BUSY_LINES,
       });
       addStub(cited);
       pointers.push({ from: to, to: from, bow: -1, length: stubLength(cited), color: comments });
