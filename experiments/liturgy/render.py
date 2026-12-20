@@ -280,8 +280,11 @@ DAYS = [
 ]
 # Where a prayer starts a new row: at each of Koren's pieces ('piece'), at a piece of at least
 # PARAGRAPH sentences or the one after it ('paragraph'), or only at Koren's headers ('header').
+# With 'paragraph', a row also starts where verse (a piyut's stanzas, whose half-lines are split
+# by ' / ') meets prose, and at verse after a rubric: the machzorim give piyutim no headers.
 ROWS = 'paragraph'
 PARAGRAPH = 4
+VERSE = ' / '
 BOOKS = {
     'siddur': 'koren',
     'rh': 'koren-rh',
@@ -370,6 +373,7 @@ def prayers(pairs, kaddish, service=''):
     points to it.
     """
     out, skipping, reading, previous = [('', [])], False, False, 0
+    was_verse, after_rubric = False, False
     for he, en in pairs:
         r = rubric(en) if not normal(he) else None
         kaddish_here = bool(r and KADDISH_REFERENCE.match(r))
@@ -391,13 +395,22 @@ def prayers(pairs, kaddish, service=''):
         elif r and READING.match(r) and service in READING_ROWS:
             out += [('Torah reading', [('', False, False)] * WIDTH * READING_ROWS[service]), ('', [])]
         else:
-            sometimes = he.lstrip().startswith('<small>')
             said = list(sentences(he))
+            if not said:
+                after_rubric = True
+                continue
+            sometimes = he.lstrip().startswith('<small>')
+            verse = VERSE in he
             new_row = ROWS == 'piece' or (
-                ROWS == 'paragraph' and max(len(said), previous) >= PARAGRAPH
+                ROWS == 'paragraph'
+                and (
+                    max(len(said), previous) >= PARAGRAPH
+                    or verse != was_verse
+                    or (verse and after_rubric)
+                )
             )
             out[-1][1].extend((s, sometimes, new_row and i == 0) for i, s in enumerate(said))
-            previous = len(said)
+            previous, was_verse, after_rubric = len(said), verse, False
     return [p for p in out if p[1]]
 
 
