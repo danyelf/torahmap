@@ -103,3 +103,46 @@ describe('the liturgy as a text', () => {
     expect(ring('shacharit.0')).toBeNull();
   });
 });
+
+describe('the sources line in the popup', () => {
+  const quoting = {
+    ...structure,
+    services: [
+      {
+        ...structure.services[0],
+        sections: [
+          {
+            name: 'S',
+            prayers: [
+              {
+                name: 'P',
+                squares: [
+                  {
+                    id: 'shacharit.0',
+                    piece: 0,
+                    repeats: 1,
+                    days: 5,
+                    source: { part: 'psalms', ref: 'Psalms 84:5' },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  const quotingOpen = text.open(new Map([[structureFile('shabbat'), quoting]]));
+  const quoter = quotingOpen.items[0];
+  const on = (id: string) => {
+    const tool = quotingOpen.overlays.find((o) => o.id === id)!;
+    return { tool, settings: undefined, data: undefined };
+  };
+
+  it('carries the verse’s ref under the sources overlay and not otherwise', () => {
+    const shown = quotingOpen.popupText(quoter, loaded, on('sources'));
+    expect(shown.refDetail?.textContent).toContain('Psalms 84:5');
+    expect(quotingOpen.popupText(quoter, loaded, on('days')).refDetail).toBeUndefined();
+    expect(quotingOpen.popupText(quoter, loaded, null).refDetail).toBeUndefined();
+  });
+});

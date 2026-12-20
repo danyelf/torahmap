@@ -14,6 +14,7 @@ import { DAY_KEY, DAYS, type DaySlug } from './days.ts';
 import { liturgyFiles } from './files.ts';
 import { computeLayout, dayBox, SERVICE_LABEL_SIZE, TAB, type SentenceItem } from './layout.ts';
 import { createMapTitle } from './mapTitle.ts';
+import { LITURGY_OVERLAYS, SOURCES_OVERLAY_ID } from './overlays/index.ts';
 import { liturgySearch } from './search.ts';
 import { liturgySite } from './site.ts';
 
@@ -21,6 +22,14 @@ import { liturgySite } from './site.ts';
 function pieceUrl(ref: string): string {
   const at = ref.lastIndexOf(' ');
   return sefariaUrl(ref.slice(0, at), [ref.slice(at + 1)]);
+}
+
+/** The verse a square quotes, for its popup, or nothing when it quotes none. */
+function sourceLine({ square }: SentenceItem): Node | undefined {
+  if (!square.source) return undefined;
+  const line = document.createElement('div');
+  line.textContent = square.source.ref;
+  return line;
 }
 
 // The shell opens on a story, so the day has one stop showing all of it until a real story is written.
@@ -87,7 +96,7 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
           };
         },
 
-        popupText(item, loadedFiles) {
+        popupText(item, loadedFiles, overlay) {
           const texts = loadedFiles.get(textsFile(day)) as Texts | undefined;
           const piece = texts?.pieces[item.square.piece];
           const reading = isReading(item);
@@ -96,10 +105,11 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
             hebrew: reading ? '' : (texts?.he[item.id] ?? ''),
             english: reading ? '' : (piece?.en ?? ''),
             link: piece ? pieceUrl(piece.ref) : '',
+            refDetail: overlay?.tool.id === SOURCES_OVERLAY_ID ? sourceLine(item) : undefined,
           };
         },
 
-        overlays: [],
+        overlays: LITURGY_OVERLAYS,
 
         search: search.tool,
 

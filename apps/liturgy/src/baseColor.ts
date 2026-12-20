@@ -3,7 +3,7 @@
 import { brightnessJitter, hex, idHash, type Color } from '@torahmap/utils';
 import type { SentenceItem } from './layout.ts';
 
-const BRIGHTNESS_JITTER = 0.18;
+export const BRIGHTNESS_JITTER = 0.18;
 const SENTENCE = hex('#9aa3ad');
 const READING = hex('#23272e');
 export const READING_RING = hex('#454c56');
