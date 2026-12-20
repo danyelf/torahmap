@@ -477,6 +477,37 @@ describe("a text's own keys", () => {
   });
 });
 
+describe("a text's fixed keys", () => {
+  const fixed: LinkKeys = { ...keys, fixed: { day: 'yom-kippur' } };
+
+  it('writes them first in every link', () => {
+    expect(writeLink({ overlayParams: {} }, fixed)).toBe('?day=yom-kippur');
+    expect(writeLink({ overlayParams: {}, zoom: 2 }, fixed)).toBe('?day=yom-kippur&zoom=2');
+  });
+
+  it('writes them into a story stop', () => {
+    expect(writeLink({ overlayParams: {}, story: 's', stop: 'a' }, fixed)).toBe(
+      '?day=yom-kippur&story=s&stop=a',
+    );
+  });
+
+  it('does not read them as naming a view', () => {
+    expect(linkKind(readLink('?day=shabbat', fixed))).toBe('nothing');
+  });
+
+  it('writes its own value, whatever the link said', () => {
+    expect(writeLink(readLink('?day=pesach&zoom=2', fixed), fixed)).toBe('?day=yom-kippur&zoom=2');
+  });
+
+  it('does not let an overlay claim one of their keys', () => {
+    const taken: LinkKeys = { ...keys, fixed: { trop: 'x' } };
+    expect(readLink('?overlay=trop&trop=etnachta', taken).overlayParams).toEqual({});
+    expect(writeLink({ overlay: 'trop', overlayParams: { trop: 'etnachta' } }, taken)).toBe(
+      '?trop=x&overlay=trop',
+    );
+  });
+});
+
 describe('a story in the link', () => {
   it('reads a story and its stop together', () => {
     const state = readLink('?story=tour&stop=abraham_call', keys);
