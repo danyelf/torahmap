@@ -1,6 +1,6 @@
 # The liturgy map
 
-**Status:** Design, awaiting Danyel's approval. Issue #770, branch `worktree-liturgy-770`. Preview
+**Status:** Design approved by Danyel; the plan is next. Issue #770, branch `worktree-liturgy-770`. Preview
 only: the live site does not build this page.
 
 A map of the prayer service, one map per kind of day: a weekday, Shabbat, a festival day, the first
@@ -159,7 +159,7 @@ With the Sources overlay on, the popup also names the verse quoted.
 
 ### Overlays
 
-Proposed for the first version; Danyel decides:
+All three are in the first version:
 
 - **Repeats.** How many times the day says the sentence: once, twice, three times, four, five or
   more. A sentence of fewer than three words counts as said once. The sketch's `repeats` picture.
