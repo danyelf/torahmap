@@ -4,8 +4,9 @@
 
 <raw-dir> holds Sefaria's merged.json of the Koren siddur and its Rosh HaShana and Yom Kippur
 machzorim, Hebrew and English, as BOOKS names them. Each day is a band of services, evening
-first. Writes repeats.svg (how often the day says a sentence) and shared.svg (on how many of the
-days it is said). The English edition is read alongside the Hebrew, piece for piece: it names
+first. Writes repeats.svg (how often the day says a sentence), shared.svg (on how many of the
+days it is said) and sources.svg (the part of the Tanakh it quotes, matched against the repo's
+public/data). The English edition is read alongside the Hebrew, piece for piece: it names
 each prayer and carries the rubrics.
 """
 
@@ -544,6 +545,60 @@ def svg(days, color, legend):
 
 REPEAT_COLORS = ['#c9ced4', '#e6c229', '#e8833a', '#c2257a', '#5b2a86']
 SHARED_COLORS = ['#c9ced4', '#b5e0cc', '#6cc3a0', '#1b9e77', '#0b5a43']
+SOURCE_COLORS = {
+    'Torah': '#c2412d',
+    'Prophets': '#2f6db5',
+    'Psalms': '#e6a817',
+    'Other Writings': '#7a4fa3',
+}
+TANAKH = Path(__file__).parents[2] / 'public' / 'data'
+# A sentence quotes the Tanakh when runs of RUN words found there cover at least QUOTED of it.
+RUN = 4
+QUOTED = 0.6
+
+
+def tanakh_index():
+    """Every run of RUN words in the Tanakh, with the verses it is in: {run: [(book, ch, v)]}."""
+    texts = json.loads((TANAKH / 'all-texts.json').read_text())
+    index = {}
+    for book, chapters in texts.items():
+        for ch, verses in chapters.items():
+            for v, verse in verses.items():
+                # The Tanakh writes הללו־יה as two words, the siddur as one.
+                w = normal(verse['he']).replace('הללו יה', 'הללויה').split()
+                for i in range(len(w) - RUN + 1):
+                    index.setdefault(tuple(w[i : i + RUN]), []).append((book, ch, v))
+    return index
+
+
+def canon(cache={}):
+    """{book: (its place in the Tanakh, its section)}."""
+    if not cache:
+        structure = json.loads((TANAKH / 'tanakh-structure.json').read_text())
+        cache.update((b['name'], (i, b['section'])) for i, b in enumerate(structure['books']))
+    return cache
+
+
+def part(book):
+    if book == 'Psalms':
+        return 'Psalms'
+    return {'torah': 'Torah', 'neviim': 'Prophets', 'ketuvim': 'Other Writings'}[canon()[book][1]]
+
+
+def source(text, index):
+    """The verse a sentence quotes, (book, ch, v), or None."""
+    w = normal(text).split()
+    covered, refs = set(), Counter()
+    for i in range(len(w) - RUN + 1):
+        found = index.get(tuple(w[i : i + RUN]))
+        if found:
+            covered.update(range(i, i + RUN))
+            refs.update(set(found))
+    if not w or len(covered) < QUOTED * len(w):
+        return None
+    # Between verses that match equally, the earlier in the Tanakh: a phrase in both the Torah
+    # and the Psalms is the Torah's.
+    return max(refs, key=lambda r: (refs[r], -canon()[r[0]][0], -int(r[1]), -int(r[2])))
 
 
 def key(text):
@@ -592,6 +647,20 @@ def main():
             ],
         )
     )
+    index = tanakh_index()
+    quoted = {id(sq): source(sq[2], index) for _, squares, _ in colored for sq in squares}
+    (out / 'sources.svg').write_text(
+        svg(
+            colored,
+            lambda sq: SOURCE_COLORS[part(quoted[id(sq)][0])] if quoted[id(sq)] else '#c9ced4',
+            [(f'quotes {p}', c) for p, c in SOURCE_COLORS.items()] + [('not a quotation', '#c9ced4')],
+        )
+    )
+    for name, squares, _ in colored:
+        refs = [quoted[id(sq)] for sq in squares if quoted[id(sq)]]
+        parts = Counter(part(r[0]) for r in refs)
+        print(f'{name}: {len(refs)} of {len(squares)} squares quote the Tanakh; {dict(parts)}')
+        print('  ', Counter(r[0] for r in refs).most_common(6))
     (out / 'shared.svg').write_text(
         svg(
             colored,
