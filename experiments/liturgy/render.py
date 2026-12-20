@@ -287,6 +287,8 @@ ROWS = 'paragraph'
 PARAGRAPH = 4
 VERSE = ' / '
 REFRAIN = 6
+# Whether each stanza starts a row (True), or a piyut's stanzas run on as one block.
+STANZA_ROWS = True
 BOOKS = {
     'siddur': 'koren',
     'rh': 'koren-rh',
@@ -322,6 +324,9 @@ def normal(text):
 
 
 def sentences(piece):
+    """A piece's sentences; in verse, its half-lines, which end at ' / ' or a line break."""
+    if VERSE in piece:
+        piece = piece.replace('<br>', VERSE).replace(VERSE, '.')
     text = TAG.sub(' ', INSTRUCTION.sub(' ', piece.replace('<br>', ' ')))
     for s in SENTENCE_END.split(text):
         if normal(s):
@@ -406,7 +411,7 @@ def prayers(pairs, kaddish, service=''):
             new_row = ROWS == 'piece' or (
                 ROWS == 'paragraph'
                 and (
-                    max(len(said), previous) >= PARAGRAPH
+                    (max(len(said), previous) >= PARAGRAPH and (STANZA_ROWS or not (verse and was_verse)))
                     or verse != was_verse
                     or (verse and after_rubric)
                 )
