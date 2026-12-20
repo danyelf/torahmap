@@ -8,7 +8,7 @@ import collected from './collected.json';
 
 export const liturgySite: Site = {
   page: LITURGY_PAGE,
-  direction: 'ltr',
+  direction: 'rtl',
   squareName: 'sentence',
   email: MAKER_EMAIL,
   aboutHtml:

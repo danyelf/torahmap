@@ -48,16 +48,21 @@ describe('computeLayout', () => {
     expect([...perRow.values()]).toEqual([5, 12, 12, 1]);
   });
 
+  it('runs each row right to left', () => {
+    const { items } = laid(structure(service('a', section('S', prayer(3)))));
+    expect(items.map((i) => i.x)).toEqual(columnsOf(items).reverse());
+  });
+
   it('breaks a column only between prayers, at the first that would pass 48 rows', () => {
     const rows = (n: number) => n * WIDTH;
     const { items } = laid(
       structure(service('a', section('S', prayer(rows(30)), prayer(rows(15)), prayer(rows(10))))),
     );
-    const firstX = Math.min(...items.map((i) => i.x));
+    const firstX = Math.max(...items.map((i) => i.x));
     const third = items.filter((i) => Number(i.id.split('.')[1]) >= rows(45));
-    const stayed = items.filter((i) => i.x < firstX + WIDTH * 6);
+    const stayed = items.filter((i) => i.x > firstX - WIDTH * 6);
     expect(stayed).toHaveLength(rows(45));
-    expect(Math.min(...third.map((i) => i.x))).toBeGreaterThan(firstX + WIDTH * 6);
+    expect(Math.max(...third.map((i) => i.x))).toBeLessThan(firstX - WIDTH * 6);
     expect(Math.min(...third.map((i) => i.y))).toBe(Math.min(...items.map((i) => i.y)));
   });
 
@@ -90,21 +95,21 @@ describe('computeLayout', () => {
     );
     const first = items.find((i) => i.section.name === 'T')!;
     const label = books.find((b) => b.name === 'T')!;
-    expect(label.minX).toBe(first.x);
+    expect(label.maxX).toBe(first.x + first.size);
     expect(label.minY).toBe(first.y);
     expect(first.y).toBe(Math.min(...items.map((i) => i.y)));
-    expect(first.x).toBeGreaterThan(Math.min(...items.map((i) => i.x)));
+    expect(first.x).toBeLessThan(Math.max(...items.map((i) => i.x)));
   });
 
-  it('puts the second service to the right of every column of the first', () => {
+  it('puts the second service to the left of every column of the first', () => {
     const { items } = laid(
       structure(
         service('a', section('S', prayer(40 * WIDTH), prayer(40 * WIDTH))),
         service('b', section('S', prayer(12))),
       ),
     );
-    const right = (slug: string) => items.filter((i) => i.service.slug === slug).map((i) => i.x);
-    expect(Math.min(...right('b'))).toBeGreaterThan(Math.max(...right('a')));
+    const xs = (slug: string) => items.filter((i) => i.service.slug === slug).map((i) => i.x);
+    expect(Math.max(...xs('b'))).toBeLessThan(Math.min(...xs('a')));
   });
 
   it('gives every item its square’s id', () => {

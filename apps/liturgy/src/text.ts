@@ -80,14 +80,13 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
         baseRing: (item) => (isReading(item) ? READING_RING : null),
 
         labels(container) {
-          const moveTitle = createMapTitle(day, link.square, container);
+          const moveTitle = createMapTitle(day, link.square, laid.bounds.width, container);
           const moveLabels = createMapLabels(laid.books, container, {
             sectionNames: Object.fromEntries(
               laid.books.map((b) => [b.section, { he: '', en: b.section }]),
             ),
             sectionSize: SERVICE_LABEL_SIZE,
             tab: TAB,
-            direction: 'ltr',
             sectionSide: 'top',
           });
           return (pan, zoom) => {

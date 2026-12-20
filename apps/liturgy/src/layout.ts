@@ -1,5 +1,6 @@
 // Where every sentence stands: services side by side, a service's prayers in columns of up to 48
-// rows, each prayer in rows 12 wide, so a prayer's height alone shows its length.
+// rows, each prayer in rows 12 wide, so a prayer's height alone shows its length. All of it reads
+// right to left, as the Hebrew does.
 
 import type { MapItem } from '@torahmap/engine';
 import { idHash, positionJitter } from '@torahmap/utils';
@@ -18,7 +19,7 @@ const SERVICE_GAP = COLUMN_GAP + 6 * SQUARE_SIZE;
 
 /** A service's name, above its first column. */
 export const SERVICE_LABEL_SIZE = { fontSize: 14, gapEm: 0.5 };
-/** A section's or prayer's name, in the room right of its column, level with its first row. */
+/** A section's or prayer's name, in the room left of its column, level with its first row. */
 export const TAB: BookTab = {
   fontSize: 5, // its line, 1.2em, is one row tall
   above: 0,
@@ -29,10 +30,7 @@ export const TAB: BookTab = {
 // The map's title stands this tall above the services' names, this far clear of them.
 export const TITLE_HEIGHT = 8 * SQUARE_SIZE;
 const TITLE_GAP = 2 * SQUARE_SIZE;
-export const TITLE_CORNER = {
-  x: 0,
-  y: -sectionLabelReach(SERVICE_LABEL_SIZE) - TITLE_GAP - TITLE_HEIGHT,
-};
+export const TITLE_TOP = -sectionLabelReach(SERVICE_LABEL_SIZE) - TITLE_GAP - TITLE_HEIGHT;
 
 export interface SentenceItem extends MapItem {
   square: Square;
@@ -109,10 +107,16 @@ export function computeLayout({ services }: Structure): Layout {
     });
     left += (column + 1) * (COLUMN_WIDTH + COLUMN_GAP) - COLUMN_GAP + SERVICE_GAP;
   }
-  return { items, books, bounds: { width: left - SERVICE_GAP, height: tallest * SQUARE_SIZE } };
+  // Laid out left to right above, then turned around.
+  const width = left - SERVICE_GAP;
+  return {
+    items: items.map((item) => ({ ...item, x: width - item.x - SQUARE_SIZE })),
+    books: books.map((book) => ({ ...book, minX: width - book.maxX, maxX: width - book.minX })),
+    bounds: { width, height: tallest * SQUARE_SIZE },
+  };
 }
 
 /** The whole day with its title and the last column's tabs: the box the map opens fitted to. */
 export function dayBox({ bounds }: Layout) {
-  return { minX: 0, minY: TITLE_CORNER.y, maxX: bounds.width + TAB_ROOM, maxY: bounds.height };
+  return { minX: -TAB_ROOM, minY: TITLE_TOP, maxX: bounds.width, maxY: bounds.height };
 }

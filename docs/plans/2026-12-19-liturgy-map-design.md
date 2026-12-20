@@ -56,7 +56,9 @@ and they hold here:
 
 - Animating from one day to another as if squares kept their places. They don't, so a cross-fade
   would show a relationship that isn't there.
-- Changing the shell's rendering or camera for this one text.
+- Changing the shell's rendering or camera for this one text. (One camera change was made for every
+  text: a link that names no zoom, square or position opens on the fitted view, so a day picked
+  with an overlay on opens whole.)
 
 ## Approaches
 
@@ -105,7 +107,7 @@ that one value.
 
 ### Changing days
 
-The map's title, above the first service, names the day and opens a list of the five days. Picking
+The map's title, above the first service at the right, names the day and opens a list of the five days. Picking
 one goes to that day's link and keeps the search and the overlay, which mean the same thing on
 every day. It drops the pinned square, the pan and the zoom, which don't. The picker builds that
 link from the address as it stands (`window.location.search`, with `day` swapped and the square,
@@ -142,9 +144,11 @@ service names: `friday-night`, `maariv`, `kol-nidrei`, `shacharit`, `musaf`, `mi
 
 ### Layout
 
-`layout.ts` places what `structure.json` says, as the sketch does: services left to right with a
-gap between them, each flowing down columns 12 squares wide and up to 48 rows tall, a column
-breaking only between prayers, a one-row gap before each section. Rows start where the data says;
+`layout.ts` places what `structure.json` says, as the sketch does but read right to left, as the
+Hebrew is (Danyel's choice after seeing it built): services right to left with a gap between them,
+each flowing down columns 12 squares wide and up to 48 rows tall, a column
+breaking only between prayers, a one-row gap before each section. Rows fill from the right, and
+each section's name stands in the room left of its column. Rows start where the data says;
 the rules for where are in the script alone. The Torah reading placeholder's squares are items
 like any other, as IEEE VIS's pieces of a paper with no text are: they count in the ids, are drawn
 dark with a ring, and their popup says "Torah reading". Search does not index them.
