@@ -91,6 +91,12 @@ describe('the liturgy as a text', () => {
     expect(popup.english).toBe('');
   });
 
+  it('steps with the arrow keys the way a row runs', () => {
+    const [first, next] = [item('shacharit.0'), item('shacharit.1')];
+    expect(next.y).toBe(first.y);
+    expect(text.site.direction).toBe(next.x > first.x ? 'ltr' : 'rtl');
+  });
+
   it('rings reading squares and no others', () => {
     const ring = (id: string) => open.baseRing!(item(id), open.items.indexOf(item(id)));
     expect(ring('shacharit.2')).not.toBeNull();
