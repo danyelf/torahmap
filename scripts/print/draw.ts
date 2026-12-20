@@ -580,5 +580,30 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
     input.credits,
   );
 
-  return { svg: svg.outerHTML, width, height, scale, overflows };
+  return { svg: svg.outerHTML, figmaSvg: forFigma(svg), width, height, scale, overflows };
+
+  function ascent(family: string): number {
+    if (!ctx) return 0;
+    ctx.font = `700 100px "${family}"`;
+    return ctx.measureText('A').fontBoundingBoxAscent / 100;
+  }
+
+  /**
+   * The sheet with every Hebrew-face text moved down, for Figma. Figma's SVG
+   * import turns a text's baseline into its layer's top using the Latin
+   * face's ascent (0.97 em) whatever the face, then draws David Libre from its
+   * own (0.78 em), so each Hebrew-face text lands 0.19 em high. A browser,
+   * and the PDF, need the true baselines of `svg`.
+   */
+  function forFigma(page: Element): string {
+    const shift = ascent(LATIN) - ascent(HEBREW);
+    const copy = page.cloneNode(true) as Element;
+    for (const t of copy.querySelectorAll('text')) {
+      if (t.closest('[font-family]')?.getAttribute('font-family') !== HEBREW) continue;
+      const size = Number(t.closest('[font-size]')?.getAttribute('font-size'));
+      if (!size) continue;
+      t.setAttribute('y', String(Number(t.getAttribute('y') ?? 0) + shift * size));
+    }
+    return copy.outerHTML;
+  }
 }

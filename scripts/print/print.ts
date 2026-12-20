@@ -60,10 +60,9 @@ async function write(
   for (const entry of result.overflows) {
     console.warn(`${name}: key entry wider than its column: ${entry}`);
   }
-  writeFileSync(
-    join(OUT, `${name}.svg`),
-    `<?xml version="1.0" encoding="UTF-8"?>\n${result.svg}\n`,
-  );
+  const svgFile = (svg: string) => `<?xml version="1.0" encoding="UTF-8"?>\n${svg}\n`;
+  writeFileSync(join(OUT, `${name}.svg`), svgFile(result.svg));
+  if (result.figmaSvg) writeFileSync(join(OUT, `${name}.figma.svg`), svgFile(result.figmaSvg));
   await page.pdf({
     path: join(OUT, `${name}.pdf`),
     width: `${result.width / 72}in`,

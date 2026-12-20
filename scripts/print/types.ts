@@ -114,6 +114,8 @@ export interface ProofInput {
 
 export interface DrawResult {
   svg: string;
+  /** The sheet for Figma's SVG import: see forFigma in draw.ts. */
+  figmaSvg?: string;
   /** Page size in points, bleed and slug included. */
   width: number;
   height: number;

@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { draw } from '../draw.ts';
 import type { ProofInput, SheetInput } from '../types.ts';
 
 const LOGO =
   '<svg viewBox="0 0 453.19 157.3"><filter id="f"/><g filter="url(#f)" font-family="David Libre, system-ui, sans-serif">' +
-  '<text x="453.19" y="27">מפת התנ״ך</text><text x="0" y="103.81">Torahmap</text>' +
+  '<text x="453.19" y="27">מפת התנ״ך</text><text x="0" y="103.81" font-size="100">Torahmap</text>' +
   '<text x="0" y="151.61" font-family="system-ui, sans-serif">tagline</text></g></svg>';
 
 function input(over: Partial<SheetInput> = {}): SheetInput {
@@ -80,6 +80,39 @@ describe('draw', () => {
         [expect.closeTo(5.25 - 0.22, 5), expect.closeTo(4.75 + 0.22, 5)],
       ]),
     );
+  });
+
+  it('moves every Hebrew-face text down for Figma, and nothing else', () => {
+    // Ascents of 0.8 em for the Hebrew face and 1 em for the Latin.
+    const ctx = {
+      font: '',
+      measureText(text: string) {
+        const ascent = this.font.includes('Hebrew') ? 80 : 100;
+        return { width: text.length * 5, fontBoundingBoxAscent: ascent };
+      },
+    };
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+    try {
+      const result = draw(input());
+      const texts = (svg: string) => [
+        ...new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('text'),
+      ];
+      const y = (t: Element) => Number(t.getAttribute('y') ?? 0);
+      const [plain, figma] = [texts(result.svg), texts(result.figmaSvg!)];
+      plain.forEach((t, i) => {
+        const face = t.closest('[font-family]')!.getAttribute('font-family');
+        const size = Number(t.closest('[font-size]')?.getAttribute('font-size') ?? 0);
+        const moved = y(figma[i]) - y(t);
+        expect(moved).toBeCloseTo(face === 'Test Hebrew' ? 0.2 * size : 0);
+      });
+      // The logo's wordmark is in the Hebrew face.
+      const wordmark = plain.findIndex((t) => t.textContent === 'Torahmap');
+      expect(y(figma[wordmark])).toBeGreaterThan(y(plain[wordmark]));
+    } finally {
+      getContext.mockRestore();
+    }
   });
 
   it('drops the English, then shrinks the Hebrew, of a title too wide for its book', () => {
