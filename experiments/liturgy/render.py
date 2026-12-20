@@ -1,12 +1,12 @@
 """Draw days of the Koren siddur as maps of squares, one per sentence.
 
-    python3 -I experiments/liturgy/render.py <koren.he.json> <koren.en.json> <out-dir> \
-        [paragraph|piece|header] [sentences]
+    python3 -I experiments/liturgy/render.py <raw-dir> <out-dir> [paragraph|piece|header] [sentences]
 
-Each day runs evening to afternoon, one band of services per day, a weekday above Shabbat.
-Writes repeats.svg (how often the day says a sentence) and shared.svg (whether the other day
-says it too). The English edition is read alongside the Hebrew, piece for piece: it names each
-prayer and carries the rubrics.
+<raw-dir> holds Sefaria's merged.json of the Koren siddur and its Rosh HaShana and Yom Kippur
+machzorim, Hebrew and English, as BOOKS names them. Each day is a band of services, evening
+first. Writes repeats.svg (how often the day says a sentence) and shared.svg (on how many of the
+days it is said). The English edition is read alongside the Hebrew, piece for piece: it names
+each prayer and carries the rubrics.
 """
 
 import json
@@ -16,63 +16,265 @@ from collections import Counter
 from difflib import SequenceMatcher
 from pathlib import Path
 
+SIDDUR_MORNING = [
+    'Weekdays/' + s
+    for s in [
+        'On Waking',
+        'Blessings Over the Torah',
+        'Tallit',
+        'Tefillin',
+        'Preparation for Prayer',
+        'Morning Blessings',
+        'The Binding of Isaac',
+        'Accepting the Sovereignty of Heaven',
+        'Offerings',
+        'The Interpretive Principles of Rabbi Yishmael',
+        "The Rabbis' Kaddish",
+    ]
+]
+SHABBAT_MORNING = [
+    'Shabbat/Shaharit for Shabbat and Yom Tov',
+    'Shabbat/Pesukei DeZimra',
+    'Shabbat/Nishmat',
+    'Shabbat/Blessings of the Shema',
+]
+# A day: (title, book, [(service, sections)]). A section is a path into the book, or
+# (path, start, stop) for the pieces of it said that day.
 DAYS = [
     (
         'Weekday (Monday)',
-        'Weekdays',
+        'siddur',
         [
-            ("Ma'ariv", ["Ma'ariv for Weekdays"]),
+            ("Ma'ariv", ["Weekdays/Ma'ariv for Weekdays"]),
             (
                 'Shacharit',
-                [
-                    'On Waking',
-                    'Blessings Over the Torah',
-                    'Tallit',
-                    'Tefillin',
-                    'Preparation for Prayer',
-                    'Morning Blessings',
-                    'The Binding of Isaac',
-                    'Accepting the Sovereignty of Heaven',
-                    'Offerings',
-                    'The Interpretive Principles of Rabbi Yishmael',
-                    "The Rabbis' Kaddish",
-                    'A Psalm Before Verses of Praise',
-                    'Pesukei DeZimra',
-                    'Blessings of the Shema',
-                    'The Amida',
-                    'Viduy',
-                    'Avinu Malkenu',
-                    'Tahanun',
-                    'Conclusion of the Service',
-                    'The Daily Psalm',
-                    'Readings after the Service',
+                SIDDUR_MORNING
+                + [
+                    'Weekdays/' + s
+                    for s in [
+                        'A Psalm Before Verses of Praise',
+                        'Pesukei DeZimra',
+                        'Blessings of the Shema',
+                        'The Amida',
+                        'Viduy',
+                        'Avinu Malkenu',
+                        'Tahanun',
+                        'Conclusion of the Service',
+                        'The Daily Psalm',
+                        'Readings after the Service',
+                    ]
                 ],
             ),
-            ('Minha', ['Minha for Weekdays']),
+            ('Minha', ['Weekdays/Minha for Weekdays']),
         ],
     ),
     (
         'Shabbat',
-        'Shabbat',
+        'siddur',
         [
-            ('Friday night', ['Kabbalat Shabbat', "Ma'ariv for Shabbat and Yom Tov"]),
+            ('Friday night', ['Shabbat/Kabbalat Shabbat', "Shabbat/Ma'ariv for Shabbat and Yom Tov"]),
+            (
+                'Shacharit',
+                SIDDUR_MORNING
+                + SHABBAT_MORNING
+                + [
+                    'Shabbat/' + s
+                    for s in [
+                        'The Amida for Shabbat',
+                        'Reading of the Torah',
+                        'Prayer for the Welfare of the Government',
+                        'Prayer for the State of Israel',
+                        "Prayer for Israel's Defense Forces",
+                    ]
+                ],
+            ),
+            ('Musaf', ['Shabbat/Musaf for Shabbat']),
+            ('Minha', ['Shabbat/Minha for Shabbat and Yom Tov']),
+            (
+                "Motza'ei Shabbat",
+                ["Shabbat/Ma'ariv for Motza'ei Shabbat", 'Shabbat/Havdala at Home'],
+            ),
+        ],
+    ),
+    # The Shabbat services, with the festival Amida in place of Shabbat's (Koren's page jumps).
+    (
+        'Yom Tov (first day of Sukkot, on a weekday)',
+        'siddur',
+        [
+            (
+                "Ma'ariv",
+                [
+                    ("Shabbat/Ma'ariv for Shabbat and Yom Tov", 0, 32),
+                    'Festivals/Amida for Yom Tov',
+                    ("Shabbat/Ma'ariv for Shabbat and Yom Tov", 92, None),
+                ],
+            ),
+            (
+                'Shacharit',
+                SIDDUR_MORNING
+                + SHABBAT_MORNING
+                + [
+                    'Festivals/Amida for Yom Tov',
+                    'Festivals/Blessing on Taking the Lulav',
+                    'Festivals/Hallel',
+                    'Shabbat/Reading of the Torah',
+                    'Shabbat/Prayer for the Welfare of the Government',
+                    'Shabbat/Prayer for the State of Israel',
+                    "Shabbat/Prayer for Israel's Defense Forces",
+                ],
+            ),
+            (
+                'Musaf',
+                [
+                    ('Shabbat/Musaf for Shabbat', 0, 22),
+                    'Festivals/Musaf for Festivals',
+                    'Festivals/Birkat Kohanim',
+                    'Festivals/Hoshanot',
+                    ('Shabbat/Musaf for Shabbat', 91, None),
+                ],
+            ),
+            (
+                'Minha',
+                [
+                    ('Shabbat/Minha for Shabbat and Yom Tov', 0, 17),
+                    'Festivals/Amida for Yom Tov',
+                    ('Shabbat/Minha for Shabbat and Yom Tov', 118, None),
+                ],
+            ),
+        ],
+    ),
+    (
+        'Rosh Hashanah (first day)',
+        'rh',
+        [
+            ("Ma'ariv", ["Ma'ariv for Rosh HaShana"]),
             (
                 'Shacharit',
                 [
-                    'Shaharit for Shabbat and Yom Tov',
-                    'Pesukei DeZimra',
-                    'Nishmat',
-                    'Blessings of the Shema',
-                    'The Amida for Shabbat',
-                    'Reading of the Torah',
-                    'Prayer for the Welfare of the Government',
-                    'Prayer for the State of Israel',
-                    "Prayer for Israel's Defense Forces",
+                    'Shaharit/' + s
+                    for s in [
+                        'On Waking',
+                        'Blessings over the Torah',
+                        'Tallit',
+                        'Preparation for Prayer',
+                        'Daily Psalm',
+                        'Morning Blessings',
+                        'The Binding of Isaac',
+                        'Accepting the Sovereignty of Heaven',
+                        'Offerings',
+                        'The Interpretive Principles of Rabbi Yishmael',
+                        "The Rabbis' Kaddish",
+                        'A Psalm Before Verses of Praise',
+                        'Pesukei DeZimra',
+                        'Nishmat',
+                        'HaMelekh',
+                        'Blessings of the Shema',
+                        'The Amida',
+                    ]
+                ]
+                + [
+                    'First Day/' + s
+                    for s in [
+                        "Leader's Repetition for Shaharit",
+                        'Avinu Malkenu',
+                        'Reading of the Torah',
+                        'The Blowing of the Shofar',
+                    ]
                 ],
             ),
-            ('Musaf', ['Musaf for Shabbat']),
-            ('Minha', ['Minha for Shabbat and Yom Tov']),
-            ("Motza'ei Shabbat", ["Ma'ariv for Motza'ei Shabbat", 'Havdala at Home']),
+            (
+                'Musaf',
+                ["First Day/Leader's Prayer", 'First Day/Musaf', "First Day/Leader's Repetition for Musaf"],
+            ),
+            # On a weekday Minha has no Torah reading.
+            ('Minha', [('Minha', 0, 15), ('Minha', 63, None), 'Tashlikh']),
+        ],
+    ),
+    (
+        'Yom Kippur',
+        'yk',
+        [
+            (
+                'Kol Nidrei',
+                ['Yom Kippur Eve/Tefilla Zaka', 'Yom Kippur Eve/Kol Nidrei'],
+            ),
+            (
+                "Ma'ariv",
+                [
+                    'Yom Kippur Evening/' + s
+                    for s in ["Ma'ariv for Yom Kippur", 'Selihot', 'Viduy', 'Avinu Malkenu']
+                ],
+            ),
+            (
+                'Shacharit',
+                [
+                    'Shaharit/' + s
+                    for s in [
+                        'On Waking',
+                        'Blessings over the Torah',
+                        'Tallit',
+                        'Preparation for Prayer',
+                        'Daily Psalm',
+                        'Morning Blessings',
+                        'The Binding of Isaac',
+                        'Accepting the Sovereignty of Heaven',
+                        'Offerings',
+                        'The Interpretive Principles of Rabbi Yishmael',
+                        "The Rabbis' Kaddish",
+                        'A Psalm Before Verses of Praise',
+                        'Pesukei DeZimra',
+                        'Nishmat',
+                        'HaMelekh',
+                        'Blessings of the Shema',
+                        'The Amida',
+                        "Leader's Repetition for Shaharit",
+                        'Avinu Malkenu',
+                        'Reading of the Torah',
+                        'Yekum Purkan',
+                        'Yizkor',
+                    ]
+                ],
+            ),
+            (
+                'Musaf',
+                [
+                    'Musaf/' + s
+                    for s in [
+                        "Leader's Prayer",
+                        'The Amida',
+                        "Leader's Repetition for Musaf",
+                        'Seder HaAvoda',
+                        'Eleh Ezkera',
+                        'Viduy',
+                        'Birkat Kohanim',
+                    ]
+                ],
+            ),
+            (
+                'Minha',
+                [
+                    'Mincha/' + s
+                    for s in [
+                        'Reading of the Torah',
+                        'The Amida',
+                        "Leader's Repetition for Mincha",
+                        'Avinu Malkenu',
+                    ]
+                ],
+            ),
+            (
+                "Ne'ila",
+                [
+                    "Ne'ila/" + s
+                    for s in [
+                        'The Amida',
+                        "Leader's Repetition for Ne'ila",
+                        'Avinu Malkenu',
+                        'Verses of Unity',
+                    ]
+                ],
+            ),
+            ("Motza'ei Yom Kippur", ["Ma'ariv for Motza'ei Yom Kippur", 'Havdala']),
         ],
     ),
 ]
@@ -80,10 +282,17 @@ DAYS = [
 # PARAGRAPH sentences or the one after it ('paragraph'), or only at Koren's headers ('header').
 ROWS = 'paragraph'
 PARAGRAPH = 4
-# The Torah reading is not in the siddur: a solid block of this many rows stands in for it.
+BOOKS = {
+    'siddur': 'koren',
+    'rh': 'koren-rh',
+    'yk': 'koren-yk',
+}
+# A solid block of this many rows stands for the Torah reading, at the rubric that follows it.
+# The machzorim print the reading and Haftara: those prayers are left out.
 READING = re.compile(r'^After the reading, the oleh says')
-READING_ROWS = {'Reading of the Torah': 2, 'Minha for Shabbat and Yom Tov': 1}
-OTHER_WEEKDAYS = ('Sunday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday')
+READING_ROWS = {'Shacharit': 2, 'Minha': 1}
+READING_TEXT = re.compile(r'^(TORAH READING|MAFTIR|HAFTARA)\b')
+OTHER_DAYS = ('Sunday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Shabbat')
 
 S, GAP = 6, 1
 STEP = S + GAP
@@ -153,28 +362,34 @@ def aligned(he_pieces, en_pieces):
     return pairs
 
 
-def prayers(he_pieces, en_pieces, kaddish, section=''):
-    """A section's prayers under Koren's headers: [(name, [(text, sometimes, new_row)])].
+def prayers(pairs, kaddish, service=''):
+    """A section's prayers under Koren's headers, from its aligned (Hebrew, English) pieces:
+    [(name, [(text, sometimes, new_row)])].
 
     Keeps only Monday's daily psalm, and writes out the Mourner's Kaddish where the book only
     points to it.
     """
-    out, skipping, previous = [('', [])], False, 0
-    for he, en in aligned(he_pieces, en_pieces):
+    out, skipping, reading, previous = [('', [])], False, False, 0
+    for he, en in pairs:
         r = rubric(en) if not normal(he) else None
         kaddish_here = bool(r and KADDISH_REFERENCE.match(r))
-        if r and r.split(':')[0] in OTHER_WEEKDAYS:
+        if r and r.split(':')[0] in OTHER_DAYS:
             skipping = True
         if skipping:
             skipping = not kaddish_here
             continue
-        if kaddish_here:
-            out += [(MOURNERS_KADDISH, list(kaddish)), ('', [])]
-        elif r and READING.match(r) and section in READING_ROWS:
-            out += [('Torah reading', [('', False, False)] * WIDTH * READING_ROWS[section]), ('', [])]
-        elif is_header(he):
+        if is_header(he):
             m = HEADER.search(en)
-            out.append((title(TAG.sub('', m.group(1)) if m else TAG.sub('', he)), []))
+            name = TAG.sub('', m.group(1)) if m else TAG.sub('', he)
+            reading = bool(READING_TEXT.match(name))
+            if not reading:
+                out.append((title(name), []))
+        elif reading:
+            continue
+        elif kaddish_here:
+            out += [(MOURNERS_KADDISH, list(kaddish)), ('', [])]
+        elif r and READING.match(r) and service in READING_ROWS:
+            out += [('Torah reading', [('', False, False)] * WIDTH * READING_ROWS[service]), ('', [])]
         else:
             sometimes = he.lstrip().startswith('<small>')
             said = list(sentences(he))
@@ -186,19 +401,42 @@ def prayers(he_pieces, en_pieces, kaddish, section=''):
     return [p for p in out if p[1]]
 
 
+def books(raw):
+    """Each book's (Hebrew, English) texts."""
+    return {
+        b: tuple(json.loads((raw / f'{name}.{lang}.json').read_text())['text'] for lang in ('he', 'en'))
+        for b, name in BOOKS.items()
+    }
+
+
 def mourners_kaddish(he, en):
-    for section, pieces in he['text']['Weekdays'].items():
-        for name, said in prayers(pieces, en['text']['Weekdays'][section], []):
+    for section, pieces in he['Weekdays'].items():
+        for name, said in prayers(aligned(pieces, en['Weekdays'][section]), []):
             if name == 'קדיש יתום' or name.lower().replace('’', "'") == MOURNERS_KADDISH.lower():
                 return said
     raise SystemExit("no Mourner's Kaddish printed")
 
 
-def day(he, en, part, services, kaddish):
+def pairs(he, en, section):
+    """A section's aligned pieces; a range of them counts the Hebrew pieces."""
+    path, start, stop = section if isinstance(section, tuple) else (section, None, None)
+    for key in path.split('/'):
+        he, en = he[key], en[key]
+    return aligned(he, en)[start:stop]
+
+
+def day(he, en, services, kaddish):
+    """[(service, [(section name, prayers)])]."""
     return [
         (
             service,
-            [(s, prayers(he['text'][part][s], en['text'][part][s], kaddish, s)) for s in sections],
+            [
+                (
+                    (s[0] if isinstance(s, tuple) else s).split('/')[-1],
+                    prayers(pairs(he, en, s), kaddish, service),
+                )
+                for s in sections
+            ],
         )
         for service, sections in services
     ]
@@ -285,6 +523,7 @@ def svg(days, color, legend):
 
 
 REPEAT_COLORS = ['#c9ced4', '#e6c229', '#e8833a', '#c2257a', '#5b2a86']
+SHARED_COLORS = ['#c9ced4', '#b5e0cc', '#6cc3a0', '#1b9e77', '#0b5a43']
 
 
 def key(text):
@@ -295,40 +534,35 @@ def key(text):
 
 def main():
     global ROWS, PARAGRAPH
-    ROWS = sys.argv[4] if len(sys.argv) > 4 else ROWS
-    PARAGRAPH = int(sys.argv[5]) if len(sys.argv) > 5 else PARAGRAPH
-    he = json.loads(Path(sys.argv[1]).read_text())
-    en = json.loads(Path(sys.argv[2]).read_text())
-    out = Path(sys.argv[3])
+    ROWS = sys.argv[3] if len(sys.argv) > 3 else ROWS
+    PARAGRAPH = int(sys.argv[4]) if len(sys.argv) > 4 else PARAGRAPH
+    texts = books(Path(sys.argv[1]))
+    out = Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    kaddish = mourners_kaddish(he, en)
+    kaddish = mourners_kaddish(*texts['siddur'])
 
     placed, top = [], 60
-    for name, part, services in DAYS:
-        squares, labels = place(day(he, en, part, services, kaddish), top)
+    for name, book, services in DAYS:
+        squares, labels = place(day(*texts[book], services, kaddish), top)
         counts = Counter(key(sq[2]) for sq in squares)
         placed.append((name, squares, labels, counts))
         top = max(y for _, y, *_ in squares) + DAY_GAP + 40
 
-    said_in = [set(c) for *_, c in placed]
-    colored = [(name, squares, labels) for name, squares, labels, _ in placed]
-
-    def repeats(counts):
-        def color(sq):
-            k = key(sq[2])
-            return REPEAT_COLORS[min(counts[k] if k else 1, 5) - 1]
-
-        return color
-
-    def both(sq):
+    def days_saying(sq):
         k = key(sq[2])
-        return k is not None and all(k in s for s in said_in)
+        return sum(k in c for *_, c in placed) if k else 1
 
-    by_day = {id(sq): repeats(c) for _, squares, _, c in placed for sq in squares}
+    colored = [(name, squares, labels) for name, squares, labels, _ in placed]
+    by_day = {id(sq): c for _, squares, _, c in placed for sq in squares}
+
+    def repeats(sq):
+        k = key(sq[2])
+        return REPEAT_COLORS[min(by_day[id(sq)][k] if k else 1, 5) - 1]
+
     (out / 'repeats.svg').write_text(
         svg(
             colored,
-            lambda sq: by_day[id(sq)](sq),
+            repeats,
             [
                 ('said once that day', REPEAT_COLORS[0]),
                 ('twice', REPEAT_COLORS[1]),
@@ -341,15 +575,17 @@ def main():
     (out / 'shared.svg').write_text(
         svg(
             colored,
-            lambda sq: '#1b9e77' if both(sq) else '#c9ced4',
-            [('said on both days', '#1b9e77'), ('only on this day', '#c9ced4')],
+            lambda sq: SHARED_COLORS[days_saying(sq) - 1],
+            [('only on this day', SHARED_COLORS[0])]
+            + [(f'on {n} of the days', SHARED_COLORS[n - 1]) for n in range(2, len(DAYS))]
+            + [('on every day', SHARED_COLORS[-1])],
         )
     )
     for name, squares, _, counts in placed:
         words = sum(len(normal(sq[2]).split()) for sq in squares)
-        shared = sum(1 for sq in squares if both(sq))
-        print(f'{name}: {len(squares)} squares, {words} words, {shared} also said the other day')
-        for k, n in counts.most_common(7):
+        spread = Counter(days_saying(sq) for sq in squares)
+        print(f'{name}: {len(squares)} squares, {words} words; days saying each: {sorted(spread.items())}')
+        for k, n in counts.most_common(5):
             if k:
                 print(f'  {n}x {k[:50]}')
 

@@ -1,13 +1,12 @@
 """How much the paragraph size (render.py's PARAGRAPH) changes where rows start.
 
-    python3 -I experiments/liturgy/sweep.py <koren.he.json> <koren.en.json> <out-dir>
+    python3 -I experiments/liturgy/sweep.py <raw-dir> <out-dir>
 
 For each size, draws the weekday to <out-dir>/paragraph-<n>.svg and prints how many sentences
 start a row, how many rows the day takes, and how many row starts it shares with the next size.
 Size 1 is a row at every piece; 'header' is a row only at Koren's headers.
 """
 
-import json
 import sys
 from pathlib import Path
 
@@ -18,17 +17,16 @@ SIZES = [1, 2, 3, 4, 5, 6, 8, 10, 'header']
 
 
 def main():
-    he = json.loads(Path(sys.argv[1]).read_text())
-    en = json.loads(Path(sys.argv[2]).read_text())
-    out = Path(sys.argv[3])
+    texts = render.books(Path(sys.argv[1]))
+    out = Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    kaddish = render.mourners_kaddish(he, en)
-    name, part, services = render.DAYS[0]
+    kaddish = render.mourners_kaddish(*texts['siddur'])
+    name, book, services = render.DAYS[0]
 
     starts = {}
     for size in SIZES:
         render.ROWS, render.PARAGRAPH = ('header', 0) if size == 'header' else ('paragraph', size)
-        services_said = render.day(he, en, part, services, kaddish)
+        services_said = render.day(*texts[book], services, kaddish)
         flat = [
             sq for _, sections in services_said for _, ps in sections for _, said in ps for sq in said
         ]
