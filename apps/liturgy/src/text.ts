@@ -10,7 +10,6 @@ import type { Story } from '@torahmap/stories';
 import { sefariaUrl } from '@torahmap/utils';
 import { baseColor, isReading, READING_RING } from './baseColor.ts';
 import { placeOf, structureFrom, textsFile, type Texts } from './data.ts';
-import { SQUARE_KEY } from './dayPicker.ts';
 import { DAY_KEY, dayName, type DaySlug } from './days.ts';
 import { liturgyFiles } from './files.ts';
 import { computeLayout, dayBox, SERVICE_LABEL_SIZE, TAB, type SentenceItem } from './layout.ts';
@@ -54,7 +53,7 @@ const wholeDay = (name: string): Story => ({
 export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
   const name = dayName(day);
   const link: LinkKeys = {
-    square: SQUARE_KEY,
+    square: 'at',
     search: TERM_SEARCH_PARAMS,
     overlayParams: () => undefined,
     zoom: { min: 0.08, max: 12, start: 1 },
@@ -81,7 +80,7 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
         baseRing: (item) => (isReading(item) ? READING_RING : null),
 
         labels(container) {
-          const moveTitle = createMapTitle(day, container);
+          const moveTitle = createMapTitle(day, link.square, container);
           const moveLabels = createMapLabels(laid.books, container, {
             sectionNames: Object.fromEntries(
               laid.books.map((b) => [b.section, { he: '', en: b.section }]),

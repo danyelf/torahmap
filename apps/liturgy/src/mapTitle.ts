@@ -7,10 +7,11 @@ import { TITLE_CORNER, TITLE_HEIGHT } from './layout.ts';
 /** Draws `day`'s name, as the day picker, into `container`; the function returned moves it with the map. */
 export function createMapTitle(
   day: DaySlug,
+  squareKey: string,
   container: HTMLElement,
 ): (offset: { x: number; y: number }, zoom: number) => void {
   const title = document.createElement('div');
-  fillDayPicker(title, day);
+  fillDayPicker(title, day, squareKey);
   // Its line box is the title's height.
   title.style.cssText =
     'position:absolute;white-space:nowrap;color:#eee;font-weight:700;line-height:1;' +
