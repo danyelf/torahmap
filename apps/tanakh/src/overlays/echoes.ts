@@ -137,7 +137,7 @@ const NOT_COMPARED_OPACITY = 0.25;
 const pairKey = (from: number, to: number) => `${from} ${to}`;
 
 // An echo has no direction, so each pair bows to the left going from its end nearer the left of
-// the map, and its two pointers draw one curve.
+// the map, and its two pointers draw one curve whichever end grows.
 const leftOf = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   a.x < b.x || (a.x === b.x && a.y < b.y);
 
@@ -168,6 +168,7 @@ const echoPointerList = memoByValue((items: TanakhLayout[]) =>
           bow: leftOf(from, to) ? 1 : -1,
           length: (step === far ? POINTER_LENGTH_FAR : POINTER_LENGTH) * shorter,
           color: DISTANCE_STEPS[step].color,
+          reach: 1,
         });
       }
     }
@@ -176,7 +177,8 @@ const echoPointerList = memoByValue((items: TanakhLayout[]) =>
 );
 
 /**
- * The focused verse's run of parallels, each pair grown to meet; its own echoes brightest, or
+ * The focused verse's run of parallels, each pair grown all the way from its end on the focused
+ * verse's side; its own echoes brightest, or
  * while it is compared with one echo, that pair alone.
  */
 function grownEchoPointers(
@@ -202,9 +204,8 @@ function grownEchoPointers(
         : own && (a === comparedAt || b === comparedAt)
           ? 1
           : NOT_COMPARED_OPACITY;
-    return [at.get(pairKey(a, b)), at.get(pairKey(b, a))]
-      .filter((index) => index !== undefined)
-      .map((index) => ({ index, opacity }));
+    const index = at.get(pairKey(a, b));
+    return index === undefined ? [] : [{ index, opacity }];
   });
 }
 

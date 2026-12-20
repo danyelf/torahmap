@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { squareCenter } from '@torahmap/engine';
 import { echoesOverlay, type EchoesData } from '../../../src/overlays/echoes';
 import { brighten, type Color } from '@torahmap/utils';
 import { getDefaultColor } from '../../../src/baseColor';
@@ -318,7 +319,22 @@ describe('Echoes overlay', () => {
       // The pointers come verse by verse: the first verse's two, then one back from each echo.
       const opacity = (index: number) => grown.find((g) => g.index === index)!.opacity;
       expect(opacity(0)).toBeGreaterThan(opacity(1));
-      expect(opacity(2)).toBeGreaterThan(opacity(3));
+    });
+
+    it('grows each line all the way out of the focused verse, and not back toward it', () => {
+      const echoes = { 0: [2, 5, 3, 5] };
+      const drawn = pointers(places, echoes);
+      const grown = echoesOverlay.grownPointersFor!({
+        items: places,
+        settings: echoSettings,
+        data: { ...data, echoes },
+        focus: { hovered: places[0], pinned: null },
+      });
+      expect(grown).toHaveLength(2);
+      for (const { index } of grown) {
+        expect(drawn[index].from).toEqual(squareCenter(places[0]));
+        expect(drawn[index].reach).toBe(1);
+      }
     });
 
     const pointers = (items: typeof places, echoes: EchoesData['echoes']) =>
