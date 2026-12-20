@@ -10,7 +10,8 @@ import type { Story } from '@torahmap/stories';
 import { sefariaUrl } from '@torahmap/utils';
 import { baseColor, isReading, READING_RING } from './baseColor.ts';
 import { placeOf, structureFrom, textsFile, type Texts } from './data.ts';
-import { DAY_KEY, DAYS, type DaySlug } from './days.ts';
+import { SQUARE_KEY } from './dayPicker.ts';
+import { DAY_KEY, dayName, type DaySlug } from './days.ts';
 import { liturgyFiles } from './files.ts';
 import { computeLayout, dayBox, SERVICE_LABEL_SIZE, TAB, type SentenceItem } from './layout.ts';
 import { createMapTitle } from './mapTitle.ts';
@@ -51,9 +52,9 @@ const wholeDay = (name: string): Story => ({
 });
 
 export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
-  const dayName = DAYS.find((d) => d.slug === day)!.name;
+  const name = dayName(day);
   const link: LinkKeys = {
-    square: 'at',
+    square: SQUARE_KEY,
     search: TERM_SEARCH_PARAMS,
     overlayParams: () => undefined,
     zoom: { min: 0.08, max: 12, start: 1 },
@@ -80,7 +81,7 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
         baseRing: (item) => (isReading(item) ? READING_RING : null),
 
         labels(container) {
-          const moveTitle = createMapTitle(dayName, container);
+          const moveTitle = createMapTitle(day, container);
           const moveLabels = createMapLabels(laid.books, container, {
             sectionNames: Object.fromEntries(
               laid.books.map((b) => [b.section, { he: '', en: b.section }]),
@@ -118,7 +119,7 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
         },
 
         stories: {
-          list: [wholeDay(dayName)],
+          list: [wholeDay(name)],
           resolve: (stops, camera) => stops.map((stop) => ({ ...stop, camera: { ...camera } })),
         },
 

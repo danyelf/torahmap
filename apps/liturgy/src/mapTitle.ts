@@ -1,14 +1,16 @@
 // The map's title, painted on the map above the services: it grows and moves exactly as the squares do.
 
+import { fillDayPicker } from './dayPicker.ts';
+import { type DaySlug } from './days.ts';
 import { TITLE_CORNER, TITLE_HEIGHT } from './layout.ts';
 
-/** Draws `name` into `container`; the function returned moves it with the map. */
+/** Draws `day`'s name, as the day picker, into `container`; the function returned moves it with the map. */
 export function createMapTitle(
-  name: string,
+  day: DaySlug,
   container: HTMLElement,
 ): (offset: { x: number; y: number }, zoom: number) => void {
   const title = document.createElement('div');
-  title.textContent = name;
+  fillDayPicker(title, day);
   // Its line box is the title's height.
   title.style.cssText =
     'position:absolute;white-space:nowrap;color:#eee;font-weight:700;line-height:1;' +

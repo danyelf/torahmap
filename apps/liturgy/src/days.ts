@@ -18,3 +18,7 @@ export function dayFrom(search: string): DaySlug {
   const named = new URLSearchParams(search).get(DAY_KEY);
   return DAYS.find((day) => day.slug === named)?.slug ?? DAYS[0].slug;
 }
+
+export function dayName(slug: DaySlug): string {
+  return DAYS.find((day) => day.slug === slug)!.name;
+}

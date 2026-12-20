@@ -1,0 +1,44 @@
+/* The labels' layer takes no pointer events; the day button and its list do. */
+.day-button,
+.day-list {
+  pointer-events: auto;
+}
+
+.day-button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.day-list {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin: 0.2em 0 0;
+  padding: 0.2em 0;
+  list-style: none;
+  font-size: 16px;
+  font-weight: 400;
+  background: #222;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.day-list a {
+  display: block;
+  padding: 0.3em 1em;
+  color: #eee;
+  text-decoration: none;
+}
+
+.day-list a:hover,
+.day-list a:focus-visible {
+  background: #444;
+}
+
+.day-list a[aria-current] {
+  font-weight: 700;
+}

@@ -12,7 +12,7 @@ export const liturgySite: Site = {
   squareName: 'sentence',
   email: MAKER_EMAIL,
   aboutHtml:
-    '<p>An interactive map of one day’s prayer services, from the Koren siddur and machzorim. Each square is a sentence. The map’s title chooses among five days: a weekday, Shabbat, Yom Tov, Rosh Hashanah and Yom Kippur.</p>',
+    '<p>An interactive map of one day’s prayer services, from the Koren siddur and machzorim. Each square is a sentence. One of five days is shown: a weekday, Shabbat, Yom Tov, Rosh Hashanah or Yom Kippur.</p>',
   credits: [
     {
       source: 'The Koren Siddur and machzorim, on Sefaria',
