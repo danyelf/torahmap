@@ -993,3 +993,44 @@ export const IEEEVIS_STATES: State[] = [
     shown: ['#map-legend'],
   },
 ];
+
+/** The liturgy map's page, at /liturgy/ (liturgy.spec.ts). */
+export const LITURGY_STATES: State[] = [
+  { name: 'liturgy-default', link: 'day=weekday', returning: true, shown: ['.day-button'] },
+  ...['shabbat', 'yom-tov', 'rosh-hashanah', 'yom-kippur'].map((day) => ({
+    name: `liturgy-${day}`,
+    link: `day=${day}`,
+    returning: true,
+    shown: ['.day-button'],
+  })),
+  {
+    name: 'liturgy-repeats',
+    link: 'day=weekday&overlay=repeats',
+    returning: true,
+    shown: ['#map-legend'],
+  },
+  {
+    name: 'liturgy-sources',
+    link: 'day=weekday&overlay=sources',
+    returning: true,
+    shown: ['#map-legend'],
+  },
+  {
+    name: 'liturgy-days',
+    link: 'day=yom-kippur&overlay=days',
+    returning: true,
+    shown: ['#map-legend'],
+  },
+  {
+    name: 'liturgy-popup',
+    link: 'day=weekday&at=maariv.3&zoom=3',
+    shown: ['#popup.visible'],
+  },
+  {
+    name: 'liturgy-picker-open',
+    link: 'day=weekday',
+    returning: true,
+    then: (page) => page.locator('.day-button').click(),
+    shown: ['.day-list'],
+  },
+];

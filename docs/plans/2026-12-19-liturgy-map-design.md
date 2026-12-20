@@ -113,7 +113,9 @@ pan and zoom keys removed), which the shell keeps current; the shell gains no wa
 
 The map's labels take no pointer events (`#map-labels` in `frame.css`), so the title is a button
 that takes them itself and can be reached from the keyboard. If it gets in the way of dragging the
-map, the list moves into the ☰ menu instead. How it looks is shown to Danyel in screenshots.
+map, the list moves into the ☰ menu instead. How it looks is shown to Danyel in screenshots. The
+About panel's Controls table has no row for a text's own controls, so the title's button is not
+listed there.
 
 ### Data
 
@@ -180,8 +182,8 @@ using the Hebrew search language from `packages/hebrew` (`hebrew()`) for the Heb
 
 ### Stories and Go to
 
-No story and no Go to in the first version, as long as the shell takes an empty list (IEEE VIS's Go
-to is already empty). The About panel says what the map is and credits Koren and Sefaria.
+No Go to in the first version (IEEE VIS's Go to is already empty). Each day has one one-stop story
+showing the whole day, because the shell opens on a story and needs one. The About panel says what the map is and credits Koren and Sefaria.
 
 ### Tests
 
