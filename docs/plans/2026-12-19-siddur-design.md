@@ -31,8 +31,8 @@ What carries over from its branch (`issue-762`):
   and the verses it quotes. It handles the lines left out, a whole chapter linked to one line, and
   the Akedah as one block. 391 hops in all: 155 lines are one place, Hodu is 19, one line is 47.
 - **The colors.** Six parts, each on a ramp of hue and lightness (`liturgy/colors.ts`).
-- **The look of a hop.** The hop just made is bright, the one before it fades to 45%, older ones
-  go. A hop already drawn eases to a new opacity without being drawn again (its change to
+- **The look of a hop.** The hop just made is bright, the one before it fades, older ones go;
+  this design grows that into the snake below. A hop already drawn eases to a new opacity without being drawn again (its change to
   `packages/engine/src/pointers.ts`). Hops are #766's curved one-way lines with an arrowhead at
   the end; the decisions on #766's rules are in #771's comments.
 - **A bug to fix.** The words a line takes from its verses are marked by matching pairs of
@@ -119,13 +119,19 @@ Hodu takes 15 s.
 | State | Drawn |
 |---|---|
 | Not heard yet | The map's dim gray, as a verse the service never quotes |
-| In focus | Its part's color as a standout with a halo, the engine's way of keeping a square visible at every zoom. Every verse of the line being said is in focus, so all 19 places of Hodu glow while the hops go through them. |
+| The snake's head | The place the newest hop reaches: its part's color as a standout with a bright halo, the brightest thing on the map |
+| In the line being said | Its part's color as a standout with a soft halo, the engine's way of keeping a square visible at every zoom. All 19 places of Hodu glow softly while the snake goes through them. |
 | Heard already | Its part's color, plain |
 
 A verse the service never quotes looks the same as one not heard yet: watching is how you find out.
 
-**The lines.** The hop being made grows bright to its arrowhead, the one before it eases to 45%,
-and the one before that fades out (#771's look, on #766's lines).
+**The lines: a snake of three hops.** At step 10, the map shows 7→8 faint, 8→9 brighter, 9→10 at
+full strength with its arrowhead, and point 10 bright. Moving on to 11, over one hop's time and
+together: 7→8 pulls in from 7 toward 8 like a tail, 8→9 and 9→10 each step down one brightness,
+10→11 grows from 10 to its arrowhead, point 10 dims to its line's soft glow (or to heard, if the
+line has ended) and point 11 lights up. Only the newest hop has an arrowhead. The aim is a
+cinematic snake eating its way through the text: one body moving, never lines flicking on and off.
+Scrubbing moves the snake the same way, faster. The lines are #766's curved one-way lines.
 
 **Scrubbing.** Dragging the scrubber pauses playback. The map follows the thumb by playing the
 hops it passes, sped up, so the lines bounce through them rather than vanish; dragging back plays
@@ -170,7 +176,9 @@ changes:
   position (pure: which verses are in which state, which hops at what opacity), the camera box at
   a position (pure), the player clock (play, pause, scrub, catch-up), and the bar and caption.
 - **Depends on #766** for the curved lines and arrowheads, and brings #771's change to the
-  pointers with it.
+  pointers with it (a grown line eases to a new opacity). The snake's tail needs one more engine
+  setting in `pointers.ts`: where along the line it starts, 0 to 1, the mirror of how far it
+  reaches, so a line can pull in from its tail. #773 changes the same file.
 - **Tests** check behavior: the hop order of a line, the states and opacities at a position, that
   scrubbing past hops plays each of them, that a gesture pauses, the camera box. Layout states for
   the bar on a phone sideways, upright and on a desktop.
