@@ -315,10 +315,34 @@ describe('Echoes overlay', () => {
         data: { ...data, echoes },
         focus: comparing,
       });
-      // The pointers come verse by verse: the first verse's two, then one back from each echo.
+      // The pointers come verse by verse: the first verse's two first.
       const opacity = (index: number) => grown.find((g) => g.index === index)!.opacity;
       expect(opacity(0)).toBeGreaterThan(opacity(1));
-      expect(opacity(2)).toBeGreaterThan(opacity(3));
+    });
+
+    const grownFrom = (echoes: EchoesData['echoes'], focused: number) => {
+      // Apart, so each line's start says which verse it grows from.
+      const apart = places.map((place, i) => ({ ...place, x: i * 50 }));
+      const drawn = pointers(apart, echoes);
+      return echoesOverlay.grownPointersFor!({
+        items: apart,
+        settings: echoSettings,
+        data: { ...data, echoes },
+        focus: { hovered: apart[focused], pinned: null },
+      }).map(({ index }) => drawn[index].from.x);
+    };
+
+    it('grows each line out of the focused verse, and not back toward it', () => {
+      const from = grownFrom({ 0: [2, 5, 3, 5] }, 0);
+      expect(from).toHaveLength(2);
+      expect(new Set(from).size).toBe(1);
+    });
+
+    it('grows a parallel next to the focused verse out of it too', () => {
+      // Verse 2 echoes verse 0, and verse 3 just after it echoes verse 2 itself.
+      const from = grownFrom({ 0: [2, 9], 2: [3, 9] }, 2);
+      expect(from.length).toBeGreaterThan(2);
+      expect(new Set(from).size).toBe(1);
     });
 
     const pointers = (items: typeof places, echoes: EchoesData['echoes']) =>

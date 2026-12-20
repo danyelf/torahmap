@@ -53,7 +53,7 @@ export function groupLines<I extends MapItem>(
   const grows = new Map<string, number[]>();
   const add = (group: string, pointer: Pointer) => {
     grows.set(group, [...(grows.get(group) ?? []), pointers.length]);
-    pointers.push({ ...pointer, reach: 1 });
+    pointers.push(pointer);
   };
   for (const { from, to, fromGroup, toGroup } of ends) {
     if (fromGroup === toGroup) continue;

@@ -1,8 +1,7 @@
 // Pointers: thin wedges from a square toward another square, drawn over the squares. A pointer
-// can grow from its resting length to halfway, or all the way, flaring in to a hairline as it goes,
-// so that two pointing at each other meet as an hourglass, solid at both ends. Let go, it is back at
-// rest at once, while a copy of it as grown fades out over it. While any is grown, those at rest are
-// dimmed.
+// can grow from its resting length toward the other square, flaring in to a hairline as it goes.
+// Let go, it is back at rest at once, while a copy of it as grown fades out over it. While any is
+// grown, those at rest are dimmed.
 
 import type { Color } from '@torahmap/utils';
 import type { Box } from './geometry.ts';
@@ -11,7 +10,7 @@ import { compileProgram } from './webgl.ts';
 
 /**
  * A tapered line from one map point toward another, `length` map units long at rest; with no
- * `length`, it shows only while grown. Grown, it reaches `reach` of the way, halfway if unsaid.
+ * `length`, it shows only while grown. Grown, it reaches `reach` of the way, all of it if unsaid.
  * Going from its start to its end, it bows to the left by `bow` times a slight bow, to the right
  * when `bow` is negative, and runs straight when unsaid. With `fadesAtStart`, a grown one fades out
  * over most of its length toward its start; with `fadesIn`, it fades in over a fixed distance on
@@ -337,7 +336,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       shownAtRest = pointers.filter(({ length }) => length).length;
       const next = [0, shownAtRest];
       pointers.forEach((pointer, i) => {
-        const { from, to, length = 0, color, reach = 0.5, bow = 0 } = pointer;
+        const { from, to, length = 0, color, reach = 1, bow = 0 } = pointer;
         slot[i] = next[length ? 0 : 1]++;
         const { stopsShortOf } = pointer;
         const flags = [
