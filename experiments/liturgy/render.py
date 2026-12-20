@@ -282,9 +282,11 @@ DAYS = [
 # PARAGRAPH sentences or the one after it ('paragraph'), or only at Koren's headers ('header').
 # With 'paragraph', a row also starts where verse (a piyut's stanzas, whose half-lines are split
 # by ' / ') meets prose, and at verse after a rubric: the machzorim give piyutim no headers.
+# A piece of at most REFRAIN words after verse is the piyut's refrain, and counts as verse.
 ROWS = 'paragraph'
 PARAGRAPH = 4
 VERSE = ' / '
+REFRAIN = 6
 BOOKS = {
     'siddur': 'koren',
     'rh': 'koren-rh',
@@ -400,7 +402,7 @@ def prayers(pairs, kaddish, service=''):
                 after_rubric = True
                 continue
             sometimes = he.lstrip().startswith('<small>')
-            verse = VERSE in he
+            verse = VERSE in he or (was_verse and len(normal(he).split()) <= REFRAIN)
             new_row = ROWS == 'piece' or (
                 ROWS == 'paragraph'
                 and (
