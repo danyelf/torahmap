@@ -314,7 +314,9 @@ HEADER = re.compile(r'<b>(.*?)</b>')
 INSTRUCTION = re.compile(r'<i class="instruction">(.*?)</i>')
 TAG = re.compile(r'<[^>]+>')
 SENTENCE_END = re.compile(r'[\u05c3.:]')
-MARKS = re.compile(r'[\u0591-\u05c7\u25b8\u25be\u25c2]')
+MARKS = re.compile(r'[\u0591-\u05c7\u034f\u25b8\u25be\u25c2]')
+# Koren's large letters are tagged inside the word.
+INLINE = re.compile(r'</?(b|big|strong)>')
 NOT_LETTER = re.compile(r'[^\u05d0-\u05ea ]+')
 KADDISH_REFERENCE = re.compile(r"^Mourner[’']s Kaddish \(\s*(page \d+|(on )?previous page)\)$")
 MOURNERS_KADDISH = "Mourner's Kaddish"
@@ -328,7 +330,7 @@ def sentences(piece):
     """A piece's sentences; in verse, its half-lines, which end at ' / ' or a line break."""
     if VERSE in piece:
         piece = piece.replace('<br>', VERSE).replace(VERSE, '.')
-    text = TAG.sub(' ', INSTRUCTION.sub(' ', piece.replace('<br>', ' ')))
+    text = TAG.sub(' ', INSTRUCTION.sub(' ', INLINE.sub('', piece.replace('<br>', ' '))))
     for s in SENTENCE_END.split(text):
         if normal(s):
             yield s.strip()
@@ -557,6 +559,31 @@ RUN = 4
 QUOTED = 0.6
 
 
+# The Tanakh prints a word as written, in parentheses, before how it is read; the siddur has
+# the reading. It writes הללו־יה as two words, the siddur as one.
+KETIV = re.compile(r'\([^)]*\)')
+HALLELUYAH = re.compile(r'(?<!\S)הללו יה(?!\S)')
+# The words that introduce a quotation; coverage counts only the words after the last of them.
+CITATION = {'ככתוב', 'וכתוב', 'כתוב', 'שנאמר', 'ונאמר', 'כאמור'}
+# Whole verses the runs miss, behind a lead-in or spelt a letter apart: a sentence containing
+# one of these is that verse.
+QUOTES = {
+    'בידך אפקיד רוחי פדיתה אותי': ('Psalms', '31', '6'),
+    'מזמור שיר ליום השבת': ('Psalms', '92', '1'),
+    'שגיאות מי יבין מנסתרות נקני': ('Psalms', '19', '13'),
+    'מי כמכה באלם יהוה מי כמכה נאדר בקדש': ('Exodus', '15', '11'),
+    'כי אתה אדני טוב וסלח ורב חסד לכל קראיך': ('Psalms', '86', '5'),
+    'למה יאמרו הגוים איה נא אלהיהם': ('Psalms', '115', '2'),
+    'כי חק לישראל הוא משפט לאלהי יעקב': ('Psalms', '81', '5'),
+}
+# Letters a spelling may add or leave out inside a word (מלא and חסר).
+VOWEL_LETTERS = re.compile(r'(?<=\S)[וי]')
+
+
+def skeleton(text):
+    return [VOWEL_LETTERS.sub('', w) for w in text.split()]
+
+
 def tanakh_index():
     """Every run of RUN words in the Tanakh, with the verses it is in: {run: [(book, ch, v)]}."""
     texts = json.loads((TANAKH / 'all-texts.json').read_text())
@@ -564,8 +591,7 @@ def tanakh_index():
     for book, chapters in texts.items():
         for ch, verses in chapters.items():
             for v, verse in verses.items():
-                # The Tanakh writes הללו־יה as two words, the siddur as one.
-                w = normal(verse['he']).replace('הללו יה', 'הללויה').split()
+                w = skeleton(HALLELUYAH.sub('הללויה', normal(KETIV.sub(' ', verse['he']))))
                 for i in range(len(w) - RUN + 1):
                     index.setdefault(tuple(w[i : i + RUN]), []).append((book, ch, v))
     return index
@@ -585,16 +611,31 @@ def part(book):
     return {'torah': 'Torah', 'neviim': 'Prophets', 'ketuvim': 'Other Writings'}[canon()[book][1]]
 
 
-def source(text, index):
-    """The verse a sentence quotes, (book, ch, v), or None."""
+def match(text, index):
+    """How much of a sentence runs found in the Tanakh cover, and how many runs each verse has."""
     w = normal(text).split()
+    cited = [i for i, word in enumerate(w) if word in CITATION]
+    if cited:
+        w = w[cited[-1] + 1 :]
+        w = w[1:] if w[:1] == ['לאמר'] else w
+    w = skeleton(' '.join(w))
     covered, refs = set(), Counter()
     for i in range(len(w) - RUN + 1):
         found = index.get(tuple(w[i : i + RUN]))
         if found:
             covered.update(range(i, i + RUN))
             refs.update(set(found))
-    if not w or len(covered) < QUOTED * len(w):
+    return (len(covered) / len(w) if w else 0), refs
+
+
+def source(text, index):
+    """The verse a sentence quotes, (book, ch, v), or None."""
+    n = normal(text)
+    for phrase, ref in QUOTES.items():
+        if phrase in n:
+            return ref
+    coverage, refs = match(text, index)
+    if coverage < QUOTED:
         return None
     # Between verses that match equally, the earlier in the Tanakh: a phrase in both the Torah
     # and the Psalms is the Torah's.
