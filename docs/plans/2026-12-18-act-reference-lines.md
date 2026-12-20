@@ -29,8 +29,8 @@ cites it.
   its first square, where its number is written.
 - **Color: the far end's.** Green to what it cites, magenta to what cites it, the legend's colors.
 - **Direction.** Every line grows from tail to head: from the square that cites, where it is wide,
-  to the square cited, so the growth says the direction as well as the shape. A line into the
-  focused article ends in an arrowhead, as does an arc inside it.
+  to the square cited, so the growth says the direction as well as the shape. Every line ends in
+  an arrowhead at the square cited, as does an arc inside the article.
 - **Near the article, lines keep clear of it,** so they do not crowd there: a line into it stops
   outside the article's box, in its arrowhead, and a line out of it fades in over its first 100
   pixels. The stop is 25 screen pixels from zoom 2 in, and shrinks with the square root of the zoom
@@ -87,7 +87,7 @@ Article 6 on a phone:
 2. Directed lines end about 25 pixels outside the box of the article they point into, whatever
    their length; outgoing lines fade in over their first 100 pixels.
 3. Lines inside the article are drawn row to row, as arcs on its left.
-4. Incoming lines carry arrowheads, where they stop.
+4. Every line carries an arrowhead at its cited end: an incoming line where it stops.
 5. The panel lists what the focused article cites and what cites it, as Echoes lists a verse's
    parallels; a row goes to its square, a whole article's or annex's to its first.
 6. The pinned article wins over the one under the pointer, as in Echoes, so the arrow keys move

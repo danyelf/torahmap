@@ -28,11 +28,11 @@ const ROW_ARC_BOW = 3;
 const ROW_ARC_INSET = 1;
 
 /**
- * Every line shows only while grown, and grows from the square that cites to the square cited.
- * A reference between two groups draws the same curve for either: out of the focused group it
- * fades in, into it it stops short of the group's box in an arrowhead, so lines do not crowd the
- * group. References inside one group draw an arc on its left from row to row, one per pair of
- * rows, arrowhead at the cited row. A reference from or to a square of no group draws nothing.
+ * Every line shows only while grown, grows from the square that cites to the square cited, and ends
+ * in an arrowhead there. A reference between two groups draws the same curve for either: out of the
+ * focused group it fades in, into it it stops short of the group's box, so lines do not crowd the
+ * group. References inside one group draw an arc on its left from row to row, one per pair of rows.
+ * A reference from or to a square of no group draws nothing.
  */
 export function groupLines<I extends MapItem>(
   items: readonly I[],
@@ -58,7 +58,7 @@ export function groupLines<I extends MapItem>(
   for (const { from, to, fromGroup, toGroup } of ends) {
     if (fromGroup === toGroup) continue;
     const line = { from: squareCenter(from), to: squareCenter(to), bow: 1 };
-    add(fromGroup, { ...line, color: colors.out, fadesIn: true });
+    add(fromGroup, { ...line, color: colors.out, fadesIn: true, arrowAtEnd: true });
     const box = boxes.get(toGroup)!;
     add(toGroup, { ...line, color: colors.into, stopsShortOf: box, arrowAtEnd: true });
   }
