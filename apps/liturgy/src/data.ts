@@ -1,0 +1,55 @@
+// A day's data files in public/data/liturgy/<day>/, which scripts/liturgy/build.py writes, and their shapes.
+
+import { LITURGY } from '@torahmap/site';
+import type { DaySlug } from './days.ts';
+
+/** The liturgy's folder in public/data/. */
+export const LITURGY_DATA_DIR = LITURGY.dataDir;
+
+export const structureFile = (day: DaySlug): string => `${LITURGY_DATA_DIR}/${day}/structure.json`;
+export const textsFile = (day: DaySlug): string => `${LITURGY_DATA_DIR}/${day}/texts.json`;
+
+export interface Square {
+  /** `<service slug>.<n>`, n from 0 within the service. */
+  id: string;
+  /** Which of the texts' `pieces` holds it. */
+  piece: number;
+  /** How many times the day says it, 1 to 5. */
+  repeats: number;
+  /** On how many of the five days it is said, 1 to 5. */
+  days: number;
+  /** Starts a new row. */
+  row?: true;
+  /** The Tanakh verse it quotes. */
+  source?: { part: string; ref: string };
+  /** A Torah reading, whose text the map does not hold. */
+  reading?: true;
+}
+
+export interface Prayer {
+  name: string;
+  squares: Square[];
+}
+
+export interface Section {
+  name: string;
+  prayers: Prayer[];
+}
+
+export interface Service {
+  name: string;
+  slug: string;
+  sections: Section[];
+}
+
+export interface Structure {
+  day: DaySlug;
+  services: Service[];
+}
+
+export interface Texts {
+  /** Each square's Hebrew by id; a reading has none. */
+  he: Readonly<Record<string, string>>;
+  /** The siddur's pieces: their English, and where they stand in the siddur. */
+  pieces: { en: string; ref: string }[];
+}
