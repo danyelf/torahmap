@@ -215,20 +215,13 @@ describe('the what-points-here overlay', () => {
       expect(shown.filter((p) => p.arrowAtEnd).map((p) => p.color)).toEqual([CITED_BY, CITED_BY]);
     });
 
-    it('stop lines into the article short of it, and fade lines out of it in', () => {
+    it('stop lines into the article short of its box, and fade lines out of it in', () => {
       const shown = grown('6');
-      expect(shown.filter((p) => p.color === CITED_BY).every((p) => p.stopsShort)).toBe(true);
-      expect(shown.filter((p) => p.color === CITES).every((p) => p.fadesIn)).toBe(true);
-    });
-
-    it('stop lines into the article measured from where they enter its box', () => {
-      const into = grown('6').filter((p) => p.color === CITED_BY);
       // Article 6's box: 6(1) and 6(2) side by side.
-      const inBox = ({ x, y }: { x: number; y: number }) => x >= 10 && x <= 24 && y >= 0 && y <= 4;
-      for (const p of into) {
-        expect(inBox(pointAlong(p, p.entersEndAt! - 0.01))).toBe(false);
-        expect(inBox(pointAlong(p, p.entersEndAt! + 0.01))).toBe(true);
-      }
+      const box = { left: 10, top: 0, right: 24, bottom: 4 };
+      const into = shown.filter((p) => p.color === CITED_BY);
+      expect(into.map((p) => p.stopsShortOf)).toEqual(into.map(() => box));
+      expect(shown.filter((p) => p.color === CITES).every((p) => p.fadesIn)).toBe(true);
     });
 
     it('join two rows of one article that cite each other with an arc on its left', () => {

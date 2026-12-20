@@ -13,3 +13,4 @@ export * from './touchState.ts';
 export * from './types.ts';
 export * from './webgl.ts';
 export * from './pointers.ts';
+export * from './groupLines.ts';

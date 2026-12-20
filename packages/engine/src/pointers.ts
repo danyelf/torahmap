@@ -5,6 +5,7 @@
 // dimmed.
 
 import type { Color } from '@torahmap/utils';
+import type { Box } from './geometry.ts';
 import { easingFunctions } from './interpolation.ts';
 import { compileProgram } from './webgl.ts';
 
@@ -14,9 +15,8 @@ import { compileProgram } from './webgl.ts';
  * Going from its start to its end, it bows to the left by `bow` times a slight bow, to the right
  * when `bow` is negative, and runs straight when unsaid. With `fadesAtStart`, a grown one fades out
  * over most of its length toward its start; with `fadesIn`, it fades in over a fixed distance on
- * screen from its start. With `stopsShort`, it stops a fixed distance on screen before it enters
- * its end's box, `entersEndAt` of the way along (`entersBox`). With `arrowAtEnd`, it ends in an
- * arrowhead.
+ * screen from its start. With `stopsShortOf`, it stops a fixed distance on screen before it last
+ * enters that box. With `arrowAtEnd`, it ends in an arrowhead.
  */
 export interface Pointer {
   from: { x: number; y: number };
@@ -27,8 +27,7 @@ export interface Pointer {
   bow?: number;
   fadesAtStart?: boolean;
   fadesIn?: boolean;
-  stopsShort?: boolean;
-  entersEndAt?: number;
+  stopsShortOf?: Box;
   arrowAtEnd?: boolean;
 }
 
@@ -40,10 +39,7 @@ export function pointAlong({ from, to, bow = 0 }: Pointer, t: number): { x: numb
 }
 
 /** How far along `pointer`, from 0 to 1, it last enters `box`; 1 when it ends outside. */
-export function entersBox(
-  pointer: Pointer,
-  box: { left: number; top: number; right: number; bottom: number },
-): number {
+export function entersBox(pointer: Pointer, box: Box): number {
   const inBox = (t: number) => {
     const { x, y } = pointAlong(pointer, t);
     return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
@@ -105,7 +101,8 @@ const FADE_MS = 150;
 const REST_OPACITY = 0.5;
 const REST_OPACITY_MIN = 0.08;
 
-// from, to, length, color, reach, bow, fadesAtStart, fadesIn, stopsShort, entersEndAt, arrowAtEnd
+// from, to, length, color, reach, bow, fadesAtStart, fadesIn, stopsShort, where it enters the box,
+// arrowAtEnd
 const FLOATS_PER_POINTER = 15;
 const FLOATS_PER_STATE = 4; // grown and opacity, then the same for the copy fading out
 
@@ -342,11 +339,12 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       pointers.forEach((pointer, i) => {
         const { from, to, length = 0, color, reach = 0.5, bow = 0 } = pointer;
         slot[i] = next[length ? 0 : 1]++;
+        const { stopsShortOf } = pointer;
         const flags = [
           pointer.fadesAtStart ? 1 : 0,
           pointer.fadesIn ? 1 : 0,
-          pointer.stopsShort ? 1 : 0,
-          pointer.entersEndAt ?? 1,
+          stopsShortOf ? 1 : 0,
+          stopsShortOf ? entersBox(pointer, stopsShortOf) : 1,
           pointer.arrowAtEnd ? 1 : 0,
         ];
         const values = [from.x, from.y, to.x, to.y, length, ...color, reach, bow, ...flags];

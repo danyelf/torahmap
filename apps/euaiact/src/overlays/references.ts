@@ -2,7 +2,7 @@
 // the one in the link. With none in the link, Article 6 introduces the view until the pointer first
 // rests on a square.
 
-import { entersBox, type Pointer, SQUARE_GAP, squareCenter } from '@torahmap/engine';
+import { groupLines } from '@torahmap/engine';
 import type { UrlParamSpec } from '@torahmap/link';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import type { Focus, Overlay } from '@torahmap/kit/contracts/overlay.ts';
@@ -68,14 +68,9 @@ export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceDat
   hoverChangesPicture: targetChanged,
   pinChangesPicture: targetChanged,
 
-  pointersFor: ({ items, data }) => referencePointers(items)(data).pointers,
-  grownPointersFor: ({ items, settings, data, focus }) => {
-    const target = focusedOn(focus, settings);
-    return (referencePointers(items)(data).grows.get(target) ?? []).map((index) => ({
-      index,
-      opacity: 1,
-    }));
-  },
+  pointersFor: ({ items, data }) => referenceLines(items)(data).pointers,
+  grownPointersFor: ({ items, settings, data, focus }) =>
+    referenceLines(items)(data).grownFor(focusedOn(focus, settings)),
 
   renderFocus(container, hovered, pinned, settings, data, travelTo) {
     const target = focusedOn({ hovered, pinned }, settings);
@@ -137,81 +132,15 @@ function firstSquares(ids: readonly string[]): Map<string, string> {
   return first;
 }
 
-// How deep an arc between two rows of one article bows, against the usual slight bow: deep enough
-// that a short one shows as a loop beside the article.
-const ROW_ARC_BOW = 3;
-// Map units left of an article's squares that its arcs start and end.
-const ROW_ARC_INSET = 1;
-
-type Box = { left: number; top: number; right: number; bottom: number };
-
-/** The box around each article's and annex's squares, in map units. */
-function boxes(items: ActItem[]): Map<string, Box> {
-  const all = new Map<string, Box>();
-  for (const item of items) {
-    if (item.layer === 'recital') continue;
-    const owner = ownerOf(item.id);
-    const [right, bottom] = [
-      item.x + (item.width ?? item.size) - SQUARE_GAP,
-      item.y + item.size - SQUARE_GAP,
-    ];
-    const box = all.get(owner) ?? { left: item.x, top: item.y, right, bottom };
-    all.set(owner, {
-      left: Math.min(box.left, item.x),
-      top: Math.min(box.top, item.y),
-      right: Math.max(box.right, right),
-      bottom: Math.max(box.bottom, bottom),
-    });
-  }
-  return all;
-}
-
-/**
- * The lines for every article and annex, each shown only while grown, and which of them each one
- * grows. Every line grows from the square that cites to the one cited. A reference to another
- * article draws the same curve for either article, in the far end's legend color. Near the
- * focused article, where they would crowd, a line out of it fades in and a line into it stops short
- * of the article's box, in an arrowhead. References inside one article draw a white arc on its left
- * from row to row, arrowhead at the cited row.
- */
-const referencePointers = memoByValue((items: ActItem[]) =>
+/** The lines for every article and annex; each one's grow while it is focused. */
+const referenceLines = memoByValue((items: ActItem[]) =>
   memoByValue(({ refs }: ReferenceData) => {
     const first = firstSquares(items.map(({ id }) => id));
-    const byId = new Map(items.map((item) => [item.id, item]));
-    const square = (unit: string) => byId.get(first.get(unit)!)!;
-    const known = refs.filter(([f, t]) => first.has(f) && first.has(t));
-    const between = known.filter(([f, t]) => ownerOf(f) !== ownerOf(t));
-    const pointers: Pointer[] = [];
-    const grows = new Map<string, number[]>();
-    const add = (owner: string, pointer: Pointer) => {
-      grows.set(owner, [...(grows.get(owner) ?? []), pointers.length]);
-      pointers.push({ ...pointer, reach: 1 });
-    };
-    const center = (unit: string) => squareCenter(square(unit));
-    const box = boxes(items);
-    for (const [citing, cited] of between) {
-      const line = { from: center(citing), to: center(cited), bow: 1 };
-      add(ownerOf(citing), { ...line, color: CITES, fadesIn: true });
-      const into: Pointer = { ...line, color: CITED_BY, stopsShort: true, arrowAtEnd: true };
-      add(ownerOf(cited), { ...into, entersEndAt: entersBox(into, box.get(ownerOf(cited))!) });
-    }
-    const arcs = new Set<string>();
-    for (const [citing, cited] of known) {
-      const owner = ownerOf(citing);
-      if (owner !== ownerOf(cited)) continue;
-      const [from, to] = [square(citing).y, square(cited).y];
-      if (from === to || arcs.has(`${owner} ${from} ${to}`)) continue;
-      arcs.add(`${owner} ${from} ${to}`);
-      const x = box.get(owner)!.left - ROW_ARC_INSET;
-      add(owner, {
-        from: { x, y: center(citing).y },
-        to: { x, y: center(cited).y },
-        color: FOCUS,
-        bow: from < to ? -ROW_ARC_BOW : ROW_ARC_BOW,
-        arrowAtEnd: true,
-      });
-    }
-    return { pointers, grows };
+    const squares = refs.flatMap(([f, t]) => {
+      const [from, to] = [first.get(f), first.get(t)];
+      return from && to ? [[from, to] as const] : [];
+    });
+    return groupLines(items, targetOf, squares, { out: CITES, into: CITED_BY, within: FOCUS });
   }),
 );
 

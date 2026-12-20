@@ -48,9 +48,12 @@ cites it.
 - Nothing else dims: the picture already turns every square the article does not touch to
   `QUIET`.
 
-It is `pointersFor` and `grownPointersFor` on the Act's references overlay. The engine's lines
-(`packages/engine/src/pointers.ts`) gain an arrowhead at their end and a bow of any depth; the
-Tanakh's lines use neither. A throwaway build drew the pictures below, before the arrowheads and
+The lines themselves know nothing of the Act: `groupLines` (`packages/engine/src/groupLines.ts`)
+takes the squares, a group for each (here its article or annex), references as pairs of square ids
+and three colors, and gives the lines and which grow for each group. The Act's references overlay
+only turns its references into square ids and names the colors. The engine's lines
+(`packages/engine/src/pointers.ts`) gain an arrowhead at their end, a bow of any depth, a fade-in
+and a stop short of a box; the Tanakh's lines use none of them. A throwaway build drew the pictures below, before the arrowheads and
 the arcs; the PR has the current ones.
 
 Article 6, the default (11 references out, 17 in):
