@@ -94,6 +94,13 @@ describe('searchSheet', () => {
     expect(new Set(rows.map((r) => r.swatch)).size).toBe(5);
   });
 
+  it('draws every verse naming none of the terms in one color, varied by opacity', async () => {
+    const sheet = await searchSheet(structure, FIVE_NAMES_LINK, false);
+    const unmatched = sheet.verses.filter((v) => v.opacity !== undefined);
+    expect(new Set(unmatched.map((v) => v.fills.join())).size).toBe(1);
+    expect(new Set(unmatched.map((v) => v.opacity)).size).toBeGreaterThan(1);
+  });
+
   it('keys the terms alone, under the last book of the Writings', async () => {
     const sheet = await searchSheet(structure, FIVE_NAMES_LINK, false);
     expect(sheet.key.notes).toEqual([]);

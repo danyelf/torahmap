@@ -63,18 +63,34 @@ export function readingColors(count: number): string[] {
   return Array.from({ length: count }, (_, i) => oklch(0.64, 0.16, 29 + (i / count) * 360));
 }
 
-// Unread verses vary in depth by verse, as the site's gray does, from the same seed.
+/**
+ * The color of every verse in no reading or search, and how much of it each
+ * verse shows over the paper. Unmatched verses vary in depth by verse, as the
+ * site's gray does, from the same seed. One color with a varying opacity,
+ * rather than a color per verse, so Figma lists it once to edit.
+ */
+export interface Unmatched {
+  fill: string;
+  opacity: (verseIndex: number) => number;
+}
+
 const vary = (verseIndex: number) => seededRandom(verseIndex * 3);
 
-/** A verse in no reading, on the haftarah print. */
-export function walnut(verseIndex: number): string {
-  return hex(hslToRgb({ h: 31, s: 0.28, l: 0.34 + vary(verseIndex) * 0.13 }));
+/** HSL lightness `darkest` to `darkest + spread`, as an opacity over the paper. */
+function unmatched(h: number, s: number, darkest: number, spread: number): Unmatched {
+  const paper = [1, 3, 5].map((i) => parseInt(PAPER.slice(i, i + 2), 16) / 255);
+  const paperLightness = (Math.max(...paper) + Math.min(...paper)) / 2;
+  return {
+    fill: hex(hslToRgb({ h, s, l: darkest })),
+    opacity: (i) => 1 - (vary(i) * spread) / (paperLightness - darkest),
+  };
 }
 
-/** A verse naming no one, on the search print. */
-export function paleTaupe(verseIndex: number): string {
-  return hex(hslToRgb({ h: 37, s: 0.13, l: 0.66 + vary(verseIndex) * 0.07 }));
-}
+/** Dark brown, on the haftarah print. */
+export const WALNUT = unmatched(31, 0.28, 0.34, 0.13);
+
+/** Pale, on the search print. */
+export const PALE_TAUPE = unmatched(37, 0.13, 0.66, 0.07);
 
 /**
  * One ink per search term, in the link's order. The site gives the fifth term

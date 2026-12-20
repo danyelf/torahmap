@@ -29,9 +29,10 @@ import {
   termInk,
   TERM_HUES,
   PAPER,
-  paleTaupe,
+  PALE_TAUPE,
   readingColors,
-  walnut,
+  WALNUT,
+  type Unmatched,
 } from './color.ts';
 import { HEBREW, LATIN } from './fonts.ts';
 import { printLayout } from './layout.ts';
@@ -100,7 +101,9 @@ function titles(verses: TanakhLayout[], books: Book[]) {
 function sheet(
   layout: TanakhLayout[],
   structure: TorahData,
-  fillsOf: (v: TanakhLayout, i: number) => string[],
+  /** A verse's colors; none for a verse in no reading or search. */
+  fillsOf: (v: TanakhLayout) => string[],
+  unmatched: Unmatched,
   key: Key,
   credits: string,
   marks: boolean,
@@ -109,12 +112,15 @@ function sheet(
     kind: 'sheet',
     palette: PALETTE,
     fonts: FONTS,
-    verses: layout.map((v, i) => ({
-      x: v.x + (v.jitter?.x ?? 0),
-      y: v.y + (v.jitter?.y ?? 0),
-      side: v.size - SQUARE_GAP,
-      fills: fillsOf(v, i),
-    })),
+    verses: layout.map((v, i) => {
+      const fills = fillsOf(v);
+      return {
+        x: v.x + (v.jitter?.x ?? 0),
+        y: v.y + (v.jitter?.y ?? 0),
+        side: v.size - SQUARE_GAP,
+        ...(fills.length ? { fills } : { fills: [unmatched.fill], opacity: unmatched.opacity(i) }),
+      };
+    }),
     ...titles(layout, structure.books),
     logoSvg: readFileSync('apps/tanakh/src/mapTitle.svg', 'utf8'),
     key,
@@ -198,16 +204,17 @@ export async function haftarahSheet(structure: TorahData, marks: boolean): Promi
   const colorOf = (item: HaftarahItem) => colors[derived.items.indexOf(item)];
   // As colorAt in apps/tanakh/src/overlays/haftarah.ts: a Torah verse shows its portion,
   // any other verse every reading it is part of.
-  const fillsOf = (v: TanakhLayout, i: number) => {
+  const fillsOf = (v: TanakhLayout) => {
     const key = v.id;
     const parsha = derived.torahVerseToParsha.get(key);
     const items = parsha ? [parsha] : (derived.haftarahVerseToItem.get(key) ?? []);
-    return items.length ? items.map(colorOf) : [walnut(i)];
+    return items.map(colorOf);
   };
   return sheet(
     printLayout(structure),
     structure,
     fillsOf,
+    WALNUT,
     haftarahKey(
       derived,
       colors,
@@ -271,10 +278,7 @@ export async function searchSheet(
 ): Promise<SheetInput> {
   const terms = linkTerms(await loadDictionary(), link);
   const inks = terms.map((_, i) => termInk(i));
-  const fillsOf = (v: TanakhLayout, i: number) => {
-    const found = inks.filter((_, k) => terms[k].verses.has(v.id));
-    return found.length ? found : [paleTaupe(i)];
-  };
+  const fillsOf = (v: TanakhLayout) => inks.filter((_, k) => terms[k].verses.has(v.id));
   // The terms alone: no title, no notes.
   const key: Key = {
     he: '',
@@ -294,6 +298,7 @@ export async function searchSheet(
       printLayout(structure),
       structure,
       fillsOf,
+      PALE_TAUPE,
       key,
       'torahmap.org · Text of the Tanakh from Sefaria · Dictionary from the ETCBC BHSA',
       marks,
@@ -355,8 +360,8 @@ export function proofInput(
       ['paper', PAPER],
       ['ink', INK],
       ['quiet ink', INK_SOFT],
-      ...[0, 1, 2].map((i) => ['unread', walnut(i)]),
-      ...[0, 1, 2].map((i) => ['unnamed', paleTaupe(i)]),
+      ['unread', WALNUT.fill],
+      ['unnamed', PALE_TAUPE.fill],
       ...names.map((r) => [r.en, r.swatch]),
       ...readings.map((r) => [r.en, r.swatch]),
     ].map(([name, value]) => ({ fill: value, name, value })),

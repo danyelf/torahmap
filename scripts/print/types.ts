@@ -8,6 +8,8 @@ export interface PrintVerse {
   side: number;
   /** One color, or one per band. */
   fills: string[];
+  /** A verse in no search or reading: its one color shows the paper through. */
+  opacity?: number;
 }
 
 export interface BookTitle {
