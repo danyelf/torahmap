@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  nameInk,
-  NAME_HUES,
+  termInk,
+  TERM_HUES,
   oklabLightness,
   oklch,
   paleTaupe,
@@ -52,10 +52,10 @@ describe('unread verses', () => {
   });
 });
 
-describe('nameInk', () => {
+describe('termInk', () => {
   it('gives each name a distinct dark ink', () => {
-    const inks = NAME_HUES.map((_, i) => nameInk(i));
-    expect(new Set(inks).size).toBe(NAME_HUES.length);
+    const inks = TERM_HUES.map((_, i) => termInk(i));
+    expect(new Set(inks).size).toBe(TERM_HUES.length);
     for (const ink of inks) expect(oklabLightness(ink)).toBeLessThan(0.55);
   });
 });

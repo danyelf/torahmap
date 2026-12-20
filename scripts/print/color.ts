@@ -77,12 +77,12 @@ export function paleTaupe(verseIndex: number): string {
 }
 
 /**
- * Abraham, Isaac, Jacob, Moses, David. The site gives the fifth term yellow;
- * yellow darkened for print turns olive, too close to Jacob's green, so David
- * is plum.
+ * One ink per search term, in the link's order. The site gives the fifth term
+ * yellow; yellow darkened for print turns olive, too close to the third's
+ * green, so the fifth is plum.
  */
-export const NAME_HUES = [215, 50, 135, 355, 320] as const;
+export const TERM_HUES = [215, 50, 135, 355, 320] as const;
 
-export function nameInk(i: number): string {
-  return oklch(0.5, 0.15, NAME_HUES[i]);
+export function termInk(i: number): string {
+  return oklch(0.5, 0.15, TERM_HUES[i]);
 }

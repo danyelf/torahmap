@@ -176,6 +176,18 @@ export function withTermAdded(
 /** Terms that search on nothing: one empty box to type in. */
 const noTerms = (): SearchTerm[] => addTerm([], '');
 
+/** The terms a link describes, with its modes and the extra mode's choices laid over them. */
+export function termsFromUrl<X, D>(params: UrlParamValues, extra?: ExtraMode<X, D>): SearchTerm[] {
+  let terms = parseSearchTerms(params.search ?? '').reduce(
+    (list, text) => addTerm(list, text),
+    [] as SearchTerm[],
+  );
+  if (params.mode) terms = applyModes(terms, params.mode, extra);
+  const chosen = extra?.param && params[extra.param.key];
+  if (extra?.param && chosen) terms = extra.param.read(terms, chosen);
+  return terms;
+}
+
 /** Whether the search has a term it searches on. */
 export function isSearching(settings: TermSettings): boolean {
   return activeTerms(settings).length > 0;
@@ -549,17 +561,9 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     return colors.length === 1 ? colors[0] : colors;
   }
 
-  /** The term list a link describes, with its modes and the extra mode's choices laid over it. */
   function settingsFromUrl(params: UrlParamValues): TermSettings {
-    let terms = parseSearchTerms(params.search ?? '').reduce(
-      (list, text) => addTerm(list, text),
-      [] as SearchTerm[],
-    );
-    if (terms.length === 0) terms = noTerms();
-    if (params.mode) terms = applyModes(terms, params.mode, extra);
-    const chosen = extra?.param && params[extra.param.key];
-    if (extra?.param && chosen) terms = extra.param.read(terms, chosen);
-    return { terms };
+    const terms = termsFromUrl(params, extra);
+    return { terms: terms.length > 0 ? terms : noTerms() };
   }
 
   const tool: SearchTool<I, TermSettings, D> = {

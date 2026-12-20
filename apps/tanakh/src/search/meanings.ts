@@ -27,6 +27,7 @@ import {
 import type { Dictionary } from './search.ts';
 import { TANAKH_LANGUAGES } from './languages.ts';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
+import { MEANINGS_KEY } from '@torahmap/overlay-catalog';
 
 /**
  * How a term is matched. Meanings resolves a written form to the dictionary words
@@ -280,6 +281,7 @@ export const meaningsMode: ExtraMode<MeaningsData> = {
   offered: (_term, language) => language.id === HEBREW,
   possible: (x, term) => meaningsPossible(x?.dictionary ?? null, term),
   isDefault: (_term, language) => language.id === HEBREW,
+  param: { key: MEANINGS_KEY, write: encodeMeanings, read: applyMeanings },
 };
 
 /**

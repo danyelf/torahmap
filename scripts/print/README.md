@@ -6,7 +6,12 @@ names, as `docs/plans/2026-09-29-wall-print-design.md` describes.
 ```bash
 npm run print             # scripts/print/out/: haftarah and search as .svg, .pdf, .png; proof.pdf
 npm run print -- --marks  # the same, with crop marks on a slug outside the bleed
+npm run print -- --link '<site link>'  # search.svg, .pdf, .png of the link's search alone
 ```
+
+A link's search terms must be single Hebrew words searched by meaning, the
+site's default for Hebrew, at most five of them. Its view (zoom, x, y) is
+ignored: a print is the whole map.
 
 It needs network access for the fonts (David Libre from Google Fonts, Inter
 from jsDelivr) and `pdftoppm` (Poppler) for the PNGs. The PDFs are what go to

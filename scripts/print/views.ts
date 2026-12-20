@@ -12,20 +12,22 @@ import {
   type HaftarahDerivation,
   type HaftarahItem,
 } from '@torahmap/tanakh/overlays/haftarah/readings.ts';
-import {
-  buildDictionary,
-  findLexemesForWord,
-  getLexeme,
-  searchByLexemes,
-  type Dictionary,
-} from '@torahmap/tanakh/search/search.ts';
+import { buildDictionary, type Dictionary } from '@torahmap/tanakh/search/search.ts';
 import { DICTIONARY_FILES, type DictionaryFiles } from '@torahmap/tanakh/search/data.ts';
+import { versesFor } from '@torahmap/tanakh/search/dictionary.ts';
+import {
+  chosenMeanings,
+  meaningsMode,
+  phraseMeanings,
+  selectedKeys,
+} from '@torahmap/tanakh/search/meanings.ts';
+import { termsFromUrl } from '@torahmap/search';
 import type { Book, TanakhLayout, TorahData } from '@torahmap/tanakh/types.ts';
 import {
   INK,
   INK_SOFT,
-  nameInk,
-  NAME_HUES,
+  termInk,
+  TERM_HUES,
   PAPER,
   paleTaupe,
   readingColors,
@@ -216,41 +218,64 @@ export async function haftarahSheet(structure: TorahData, marks: boolean): Promi
   );
 }
 
-const NAMES = [
-  { he: 'אברהם', en: 'Abraham' },
-  { he: 'יצחק', en: 'Isaac' },
-  { he: 'יעקב', en: 'Jacob' },
-  { he: 'משה', en: 'Moses' },
-  { he: 'דוד', en: 'David' },
-];
+/** Abraham, Isaac, Jacob, Moses and David, each narrowed to the person, so יצחק never marks "laugh". */
+export const FIVE_NAMES_LINK =
+  'https://torahmap.org/?' +
+  new URLSearchParams({
+    search: 'אברהם, יצחק, יעקב, משה, דוד',
+    m: '>BRHM/@heb,JYXQ/@heb,J<QB/@heb,MCH=/@heb|MCH/@arc,DWD==/@heb',
+  });
 
 /** Search's dictionary, from its three files loaded as the site loads them. */
 export async function loadDictionary(): Promise<Dictionary> {
   return buildDictionary(await loadNamedFiles<DictionaryFiles>(DICTIONARY_FILES));
 }
 
-/**
- * The verses naming a person: only the dictionary entries for the written
- * form glossed as the name, so יצחק marks Isaac and never "laugh".
- */
-export function nameVerses(dictionary: Dictionary, he: string, gloss: string): Set<string> {
-  const ids = (findLexemesForWord(dictionary, he) ?? []).filter(
-    (id) => getLexeme(dictionary, id)?.gloss === gloss,
-  );
-  if (ids.length === 0) throw new Error(`No dictionary entry for ${he} glossed "${gloss}".`);
-  return searchByLexemes(dictionary, ids);
+export interface LinkTerm {
+  he: string;
+  /** The glosses of the meanings the link keeps. */
+  en: string;
+  verses: Set<string>;
 }
 
-export async function searchSheet(structure: TorahData, marks: boolean): Promise<SheetInput> {
-  const dictionary = await loadDictionary();
-  const sets = NAMES.map((n) => nameVerses(dictionary, n.he, n.en));
-  const inks = NAME_HUES.map((_, i) => nameInk(i));
+/**
+ * Each term a site link searches, read as the site reads the link. The print
+ * draws single Hebrew words searched by meaning, the site's default for Hebrew.
+ */
+export function linkTerms(dictionary: Dictionary, link: string): LinkTerm[] {
+  const terms = termsFromUrl(Object.fromEntries(new URL(link).searchParams), meaningsMode);
+  if (terms.length === 0) throw new Error(`The link searches for nothing: ${link}`);
+  if (terms.length > TERM_HUES.length) {
+    throw new Error(
+      `The print has inks for ${TERM_HUES.length} terms; the link has ${terms.length}.`,
+    );
+  }
+  return terms.map((term) => {
+    if ((term.mode ?? meaningsMode.id) !== meaningsMode.id || phraseMeanings(dictionary, term)) {
+      throw new Error(`"${term.text}": the print draws single words searched by meaning.`);
+    }
+    const meanings = chosenMeanings(dictionary, term);
+    if (meanings.length === 0) throw new Error(`"${term.text}" is not in the dictionary.`);
+    return {
+      he: term.text,
+      en: [...new Set(meanings.map((m) => m.gloss))].join(', '),
+      verses: versesFor(dictionary, selectedKeys(dictionary, term)),
+    };
+  });
+}
+
+export async function searchSheet(
+  structure: TorahData,
+  link: string,
+  marks: boolean,
+): Promise<SheetInput> {
+  const terms = linkTerms(await loadDictionary(), link);
+  const inks = terms.map((_, i) => termInk(i));
   const fillsOf = (v: TanakhLayout, i: number) => {
-    const key = v.id;
-    const named = inks.filter((_, k) => sets[k].has(key));
-    return named.length ? named : [paleTaupe(i)];
+    const found = inks.filter((_, k) => terms[k].verses.has(v.id));
+    return found.length ? found : [paleTaupe(i)];
   };
-  // The names alone: no title, no notes.
+  // The terms alone: no title, no notes.
   const key: Key = {
     he: '',
     en: '',
@@ -258,10 +283,10 @@ export async function searchSheet(structure: TorahData, marks: boolean): Promise
     columns: [
       {
         width: 400,
-        groups: [{ rows: NAMES.map((n, k) => ({ swatch: inks[k], he: n.he, en: n.en })) }],
+        groups: [{ rows: terms.map((t, k) => ({ swatch: inks[k], he: t.he, en: t.en })) }],
       },
     ],
-    // Five names are the print's caption, not a table to look things up in.
+    // A few terms are the print's caption, not a table to look things up in.
     scale: 2,
   };
   return {

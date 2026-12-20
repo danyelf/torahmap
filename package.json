@@ -33,7 +33,7 @@
     "generate:text-dating": "tsx scripts/generate-text-dating.ts",
     "report:click-resolution": "tsx scripts/search/click-resolution-report.ts",
     "report:english-letters": "tsx scripts/search/english-letters-report.ts",
-    "print": "node scripts/print/print.ts",
+    "print": "node --import ./scripts/print/no-css.ts scripts/print/print.ts",
     "generate:echoes": "tsx scripts/overlays/echoes/generate.ts",
     "report:echoes": "tsx scripts/overlays/echoes/report.ts"
   },
