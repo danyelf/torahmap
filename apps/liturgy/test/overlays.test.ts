@@ -46,7 +46,7 @@ describe('the liturgy overlays', () => {
   });
 
   it('colors each source part its own way and leaves an unquoted square its base color', () => {
-    const parts = ['torah', 'prophets', 'psalms', 'writings'];
+    const parts = ['torah', 'prophets', 'psalms', 'writings'] as const;
     const colors = colorsOf('sources', [
       ...parts.map((part, n) => item(n, { source: { part, ref: 'Genesis 1:1' } })),
       item(9, {}),

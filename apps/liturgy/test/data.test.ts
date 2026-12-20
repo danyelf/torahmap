@@ -42,6 +42,10 @@ describe.each(DAYS)('the shipped $slug', ({ slug }) => {
     for (const { square } of squares) expect(texts.pieces[square.piece]).toBeDefined();
   });
 
+  it('ends every piece’s reference in the number its link uses', () => {
+    for (const { ref } of texts.pieces) expect(ref).toMatch(/ \d+$/);
+  });
+
   it('counts repeats and days from 1 to 5', () => {
     for (const { square } of squares) {
       expect(square.repeats).toBeGreaterThanOrEqual(1);

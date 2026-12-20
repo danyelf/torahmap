@@ -43,3 +43,11 @@ test('picking Yom Kippur from the title keeps the search', async ({ page }) => {
   expect(params.get('search')).toBe('ברוך');
   expect(errors).toEqual([]);
 });
+
+test('the day button stays tappable at Yom Kippur’s fitted zoom', async ({ page }) => {
+  await asReturningReader(page);
+  const errors = await openMap(page, 'day=yom-kippur', LITURGY_PATH);
+  const box = await page.locator('.day-button').boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(16);
+  expect(errors).toEqual([]);
+});

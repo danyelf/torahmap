@@ -4,6 +4,14 @@ import { fillDayPicker } from './dayPicker.ts';
 import { type DaySlug } from './days.ts';
 import { TITLE_CORNER, TITLE_HEIGHT } from './layout.ts';
 
+// Smaller than this the day button is too small to read or tap, as on a phone fitted to Yom Kippur.
+const MIN_TITLE_PX = 16;
+
+/** The title's font size in screen pixels: its height on the map, but never below the minimum. */
+export function titleFontSize(zoom: number): number {
+  return Math.max(MIN_TITLE_PX, TITLE_HEIGHT * zoom);
+}
+
 /** Draws `day`'s name, as the day picker, into `container`; the function returned moves it with the map. */
 export function createMapTitle(
   day: DaySlug,
@@ -19,8 +27,10 @@ export function createMapTitle(
   container.append(title);
 
   return (offset, zoom) => {
-    title.style.fontSize = `${TITLE_HEIGHT * zoom}px`;
+    const fontSize = titleFontSize(zoom);
+    title.style.fontSize = `${fontSize}px`;
     title.style.left = `${(TITLE_CORNER.x + offset.x) * zoom}px`;
-    title.style.top = `${(TITLE_CORNER.y + offset.y) * zoom}px`;
+    // Its bottom edge stays on the map, so a title held at its minimum size grows upward.
+    title.style.top = `${(TITLE_CORNER.y + offset.y + TITLE_HEIGHT) * zoom - fontSize}px`;
   };
 }

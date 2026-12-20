@@ -42,7 +42,7 @@ const wholeDay = (name: string): Story => ({
     stops: [
       {
         id: 'start',
-        text: `${name}’s prayer services, a square for each sentence.`,
+        text: `${name}’s prayer services.`,
         camera: 'initial',
         overlay: null,
       },

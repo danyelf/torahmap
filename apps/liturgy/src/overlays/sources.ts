@@ -1,6 +1,7 @@
+import type { SourcePart } from '../data.ts';
 import { swatches, swatchOverlay } from './swatchOverlay.ts';
 
-const PARTS = ['torah', 'prophets', 'psalms', 'writings'];
+const PARTS: readonly SourcePart[] = ['torah', 'prophets', 'psalms', 'writings'];
 
 export const sourcesOverlay = swatchOverlay(
   {
@@ -13,7 +14,7 @@ export const sourcesOverlay = swatchOverlay(
     ['Torah', 'Prophets', 'Psalms', 'Other Writings'],
   ),
   (item) => {
-    const at = PARTS.indexOf(item.square.source?.part ?? '');
+    const at = PARTS.findIndex((part) => part === item.square.source?.part);
     return at < 0 ? null : at;
   },
 );

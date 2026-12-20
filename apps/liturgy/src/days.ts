@@ -19,6 +19,10 @@ export function dayFrom(search: string): DaySlug {
   return DAYS.find((day) => day.slug === named)?.slug ?? DAYS[0].slug;
 }
 
+const NAMES: Record<DaySlug, string> = Object.fromEntries(
+  DAYS.map((d) => [d.slug, d.name]),
+) as Record<DaySlug, string>;
+
 export function dayName(slug: DaySlug): string {
-  return DAYS.find((day) => day.slug === slug)!.name;
+  return NAMES[slug];
 }

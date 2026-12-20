@@ -5,13 +5,13 @@ import { LITURGY_PATH } from './page.ts';
 import { DAY_KEY, DAYS, dayName, type DaySlug } from './days.ts';
 import './liturgy.css';
 
-/** The link's keys that place the camera; the overlay is not one. */
-const CAMERA_KEYS: readonly string[] = VIEW_KEYS.filter((key) => key !== 'overlay');
+/** The link's keys a day change drops: the camera, square and story; the overlay stays. */
+const DROPPED_KEYS: readonly string[] = VIEW_KEYS.filter((key) => key !== 'overlay');
 
 /** The query that opens `day` with the same search and overlay and a fresh camera. */
 export function dayLink(search: string, day: DaySlug, squareKey: string): string {
   const params = new URLSearchParams(search);
-  for (const key of [squareKey, ...CAMERA_KEYS]) params.delete(key);
+  for (const key of [squareKey, ...DROPPED_KEYS]) params.delete(key);
   params.set(DAY_KEY, day);
   return `?${params}`;
 }

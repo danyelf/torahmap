@@ -301,7 +301,7 @@ READING = re.compile(r'^After the reading, the oleh says')
 READING_ROWS = {'shacharit': 2, 'minha': 1}
 READING_TEXT = re.compile(r'^(TORAH READING|MAFTIR|HAFTARA)\b')
 OTHER_DAYS = ('Sunday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Shabbat')
-# The width of a prayer, in squares.
+# The width of a prayer, in squares; PRAYER_WIDTH in apps/liturgy/src/layout.ts must match.
 WIDTH = 12
 
 HEADER = re.compile(r'<b>(.*?)</b>')

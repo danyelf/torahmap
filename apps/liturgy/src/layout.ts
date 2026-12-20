@@ -9,7 +9,7 @@ import type { Prayer, Section, Service, Square, Structure } from './data.ts';
 const SQUARE_SIZE = 6;
 const POSITION_JITTER = 0.7;
 
-const PRAYER_WIDTH = 12; // squares across every prayer
+const PRAYER_WIDTH = 12; // squares across every prayer; WIDTH in scripts/liturgy/build.py must match
 const MAX_ROWS = 48; // a column holds this many rows before it breaks between prayers
 const COLUMN_WIDTH = PRAYER_WIDTH * SQUARE_SIZE;
 const TAB_ROOM = 5 * SQUARE_SIZE; // beside each column, for a section's name

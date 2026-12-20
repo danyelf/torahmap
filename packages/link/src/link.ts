@@ -117,7 +117,7 @@ function writeKeys<K extends string, V>(
   }
 }
 
-/** The query string for a view, with its leading "?", or "" for the default view. */
+/** The query string for a view, with its leading "?", or just the fixed keys for the default view. */
 export function writeLink(state: UrlState, keys: LinkKeys): string {
   const params = new URLSearchParams(keys.fixed);
   if (linkKind(state) === 'stop') {

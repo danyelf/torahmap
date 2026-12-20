@@ -1,6 +1,6 @@
 # The liturgy map
 
-**Status:** Design approved by Danyel; the plan is next. Issue #770, branch `worktree-liturgy-770`. Preview
+**Status:** Built, awaiting Danyel's review. Issue #770, branch `worktree-liturgy-770`. Preview
 only: the live site does not build this page.
 
 A map of the prayer service, one map per kind of day: a weekday, Shabbat, a festival day, the first

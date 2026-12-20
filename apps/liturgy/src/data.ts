@@ -10,6 +10,9 @@ export const LITURGY_DATA_DIR = LITURGY.dataDir;
 export const structureFile = (day: DaySlug): string => `${LITURGY_DATA_DIR}/${day}/structure.json`;
 export const textsFile = (day: DaySlug): string => `${LITURGY_DATA_DIR}/${day}/texts.json`;
 
+/** Where in the Tanakh a quoted verse stands. */
+export type SourcePart = 'torah' | 'prophets' | 'psalms' | 'writings';
+
 export interface Square {
   /** `<service slug>.<n>`, n from 0 within the service. */
   id: string;
@@ -22,7 +25,7 @@ export interface Square {
   /** Starts a new row. */
   row?: true;
   /** The Tanakh verse it quotes. */
-  source?: { part: string; ref: string };
+  source?: { part: SourcePart; ref: string };
   /** A Torah reading, whose text the map does not hold. */
   reading?: true;
 }
