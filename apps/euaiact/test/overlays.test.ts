@@ -3,7 +3,14 @@ import { pointAlong, type Pointer, squareCenter } from '@torahmap/engine';
 import type { ActRef } from '../src/data.ts';
 import type { ActItem } from '../src/layout.ts';
 import { amendmentOverlay } from '../src/overlays/amendment.ts';
-import { referencesOverlay, CITES, CITED_BY, FOCUS, QUIET } from '../src/overlays/references.ts';
+import {
+  referencesOverlay,
+  CITES,
+  CITED_BY,
+  FOCUS,
+  QUIET,
+  type ReferenceSettings,
+} from '../src/overlays/references.ts';
 
 const item = (id: string, over: Partial<ActItem> = {}): ActItem => ({
   id,
@@ -82,11 +89,30 @@ describe('the what-points-here overlay', () => {
     expect(colors([item('Recital.3', { layer: 'recital' })])[0]).toEqual(QUIET);
   });
 
-  it('reads its article from a link and writes it back, with none when the link has none', () => {
+  it('reads its article from a link and writes it back', () => {
     expect(referencesOverlay.settingsFromUrl!({ article: '9' })).toEqual({ article: '9' });
-    expect(referencesOverlay.settingsFromUrl!({})).toEqual({ article: '' });
     expect(referencesOverlay.settingsToUrl!({ article: '9' })).toEqual({ article: '9' });
     expect(referencesOverlay.settingsToUrl!({ article: '' })).toEqual({});
+  });
+
+  describe('with no article in the link', () => {
+    const intro = referencesOverlay.settingsFromUrl!({});
+    const hovered = (settings: ReferenceSettings) =>
+      referencesOverlay.settingsOnHover!(item('9(3)'), settings, { refs, texts: null });
+
+    it('shows an article, which it leaves out of the link', () => {
+      expect(intro.article).not.toBe('');
+      expect(referencesOverlay.settingsToUrl!(intro)).toEqual({});
+    });
+
+    it('shows none once the pointer rests on a square', () => {
+      expect(hovered(intro).article).toBe('');
+    });
+
+    it('keeps a linked article when the pointer rests on a square', () => {
+      const linked = referencesOverlay.settingsFromUrl!({ article: '9' });
+      expect(hovered(linked)).toBe(linked);
+    });
   });
 
   describe('while the pointer is on a square', () => {

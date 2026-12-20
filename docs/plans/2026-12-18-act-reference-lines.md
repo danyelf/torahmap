@@ -32,16 +32,19 @@ cites it.
   to the square cited, so the growth says the direction as well as the shape. A line into the
   focused article ends in an arrowhead, as does an arc inside it.
 - **Near the article, lines keep clear of it,** so they do not crowd there: a line into it stops
-  about 25 screen pixels outside the article's box, in its arrowhead, and a line out of it fades in
-  over its first 100 pixels. A line whose far end is less than twice that from the article does so
-  halfway. The arcs inside the
+  outside the article's box, in its arrowhead, and a line out of it fades in over its first 100
+  pixels. The stop is 25 screen pixels from zoom 2 in, and shrinks with the square root of the zoom
+  below that, down to 5, so that zoomed out an arrowhead does not sit in the next article. A line
+  whose far end is less than twice that from the article does so halfway. The arcs inside the
   article do neither. This is the rule for directed lines; undirected ones, like Echoes', may
   differ.
 - **Bowed** as in #728: to the left going from the citing square to the cited one, so a pair
   draws the same curve whichever end is focused.
 - **No line at rest.** Lines show only while grown, as the commentator lines do (a pointer with
   no `length`). The link's article's lines are grown whenever nothing is hovered or pinned, so a
-  link to an article (`article=6`) shows its lines; with none, nothing shows.
+  link to an article (`article=9`) shows its lines. With none in the link, Article 6 shows, to
+  introduce the view, until the pointer first rests on a square; after that, nothing shows while
+  nothing is hovered or pinned.
 - Nothing else dims: the picture already turns every square the article does not touch to
   `QUIET`.
 

@@ -1021,8 +1021,17 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
   const restHover = restingHover<I>((square) => {
     const focusBefore = focusNow();
     litHoverItem = square;
+    if (square) followHover(square);
     if (!sameItem(focusBefore.hovered, square)) repaint(focusBefore);
   });
+
+  /** Lets the overlay bring its settings in step with the square the pointer rests on. */
+  function followHover(item: I): void {
+    const overlay = overlayOn();
+    const data = overlay && dataFor(overlay, loader.loaded());
+    if (!overlay?.settingsOnHover || !data) return;
+    changeSettings(overlay, (current) => overlay.settingsOnHover!(item, current, data));
+  }
 
   /** The square under a pointer the story moved the map beneath. Not setHover: the frame draws it. */
   function followPointer(): void {

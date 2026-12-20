@@ -1,5 +1,6 @@
 // What one article cites, and what cites it: the article pinned, else the one under the pointer, else
-// the one in the link.
+// the one in the link. With none in the link, Article 6 introduces the view until the pointer first
+// rests on a square.
 
 import { entersBox, type Pointer, SQUARE_GAP, squareCenter } from '@torahmap/engine';
 import type { UrlParamSpec } from '@torahmap/link';
@@ -21,7 +22,11 @@ export const CITED_BY = hex('#c2257a');
 
 export interface ReferenceSettings {
   readonly article: string;
+  // Whether `article` is the introduction, which the link leaves out and a hover clears.
+  readonly intro?: boolean;
 }
+
+const INTRO: ReferenceSettings = { article: '6', intro: true };
 export interface ReferenceData {
   refs: readonly ActRef[];
   texts: ActTexts | null;
@@ -52,8 +57,10 @@ export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceDat
     'Point at or click an article: it shows white, what it cites in green, and what cites it in magenta.',
   data: { refs: REFS_FILE, texts: optional(TEXTS_FILE) },
   urlParams: REFERENCE_PARAMS,
-  settingsFromUrl: (params) => ({ article: params.article ?? '' }),
-  settingsToUrl: ({ article }): Record<string, string> => (article ? { article } : {}),
+  settingsFromUrl: (params) => (params.article ? { article: params.article } : INTRO),
+  settingsToUrl: ({ article, intro }): Record<string, string> =>
+    article && !intro ? { article } : {},
+  settingsOnHover: (_item, settings) => (settings.intro ? { article: '' } : settings),
 
   pictureFor: ({ items, settings, data, focus }) => ({
     colors: colorsOf(items, focusedOn(focus, settings), data),

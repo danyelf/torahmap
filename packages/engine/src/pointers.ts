@@ -88,6 +88,10 @@ const FADE_TO = 0.7;
 // each at most half its length.
 const FADE_IN = 100;
 const STOP_SHORT = 25;
+// Below this zoom the stop shrinks with the square root of the zoom, down to STOP_SHORT_MIN at
+// zoom 0.08: zoomed out, a full stop would leave the arrowhead in a neighbouring article.
+const STOP_SHORT_FULL_ZOOM = 2;
+const STOP_SHORT_MIN = 5;
 // Steps along a pointer to find where it enters a box, before narrowing down on it.
 const ENTER_STEPS = 64;
 // How far along a grown pointer reaches the hairline: a quarter of its length, at most so many
@@ -432,7 +436,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
         FLARE_MAX * dpr,
       );
       gl.uniform2f(uniforms.arrow, ARROW_LENGTH * dpr, ARROW_HALF_WIDTH * dpr);
-      gl.uniform2f(uniforms.near, FADE_IN * dpr, STOP_SHORT * dpr);
+      gl.uniform2f(uniforms.near, FADE_IN * dpr, stopShortAt(zoom) * dpr);
       gl.bindVertexArray(vertexArray);
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
@@ -446,3 +450,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
     },
   };
 }
+
+/** How far, in CSS pixels, a pointer that stops short stops before its end's box at `zoom`. */
+export const stopShortAt = (zoom: number): number =>
+  Math.max(STOP_SHORT_MIN, STOP_SHORT * Math.sqrt(Math.min(1, zoom / STOP_SHORT_FULL_ZOOM)));

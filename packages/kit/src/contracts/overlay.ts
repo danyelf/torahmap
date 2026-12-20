@@ -235,6 +235,9 @@ interface OverlayMembers<T, S, D> {
   // beside the pin follows it. Absent, pinning leaves the settings alone.
   settingsOnPin?(item: SpatialItem<T>, settings: S, data: D): S;
 
+  // The same once the pointer comes to rest on `item`.
+  settingsOnHover?(item: SpatialItem<T>, settings: S, data: D): S;
+
   renderSidebarInfo?(
     item: SpatialItem<T>,
     isPinned: boolean,

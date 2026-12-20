@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createPointerRenderer, entersBox, pointAlong, type Pointer } from '../src/pointers.ts';
+import {
+  createPointerRenderer,
+  entersBox,
+  pointAlong,
+  stopShortAt,
+  type Pointer,
+} from '../src/pointers.ts';
 import { createMockWebGL2Context } from './mocks.ts';
 
 const color = [0.5, 0.5, 0.5] as Pointer['color'];
@@ -45,5 +51,16 @@ describe('where a pointer enters a box', () => {
 
   it('is its end when it ends outside', () => {
     expect(entersBox({ from: { x: 0, y: 0 }, to: { x: 6, y: 0 }, color }, box)).toBe(1);
+  });
+});
+
+describe('how far a pointer stops short of its end', () => {
+  it('stops nearer as the map zooms out, by less than the zoom, and never closer than at its least', () => {
+    const [far, mid, near] = [8, 1, 0.25].map(stopShortAt);
+    expect(far).toBeGreaterThan(mid);
+    expect(mid).toBeGreaterThan(near);
+    expect(far / near).toBeLessThan(8 / 0.25);
+    expect(stopShortAt(0.01)).toBe(stopShortAt(0.001));
+    expect(stopShortAt(100)).toBe(stopShortAt(8));
   });
 });

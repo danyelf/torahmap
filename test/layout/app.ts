@@ -4,6 +4,7 @@ import { openFirstTerm, viaMenu } from '../browser/page.ts';
 import { hoverIn, mapPart } from './page.ts';
 import { CITING, SEARCHED } from './visTexts.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
+import { HOVER_REST_MS } from '../../packages/shell/src/restingHover.ts';
 
 const GO_TO_BOX = `#${GO_TO_BOX_ID}`;
 
@@ -716,7 +717,23 @@ export const ACT_STATES: State[] = [
     link: 'overlay=references&article=6&zoom=0.6',
     shown: ['#map-legend'],
   },
-  { name: 'act-references-none', link: 'overlay=references&zoom=0.6', shown: ['#map-legend'] },
+  {
+    // With no article in the link, Article 6 introduces the view.
+    name: 'act-references-intro',
+    link: 'overlay=references&zoom=0.6',
+    shown: ['#map-legend'],
+  },
+  {
+    // Once the pointer has rested on a square and left the map, nothing is marked.
+    name: 'act-references-after-hover',
+    link: 'overlay=references&zoom=0.6',
+    then: async (page) => {
+      await hoverIn(page, await mapPart(page, 0.6, 0.9, 0.3, 0.7));
+      await page.waitForTimeout(2 * HOVER_REST_MS);
+      await page.locator('#map-legend').hover();
+    },
+    shown: ['#map-legend'],
+  },
   { name: 'act-references-inside', link: 'overlay=references&article=5&zoom=4&x=105&y=203' },
   {
     // Lines into a pinned article stop clear of its box on every side.
