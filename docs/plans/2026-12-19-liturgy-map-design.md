@@ -26,10 +26,12 @@ and they hold here:
   half-line (Koren's ` / `) is its own square.
 - **Rows.** A prayer is 12 squares wide. A row starts at each paragraph (a piece of four or more
   sentences, or one that follows one), where verse meets prose, and at each stanza of a piyut; a
-  refrain of six words or fewer between stanzas counts as verse. A service flows down columns of 48
+  refrain of six words or fewer between stanzas counts as verse, though one right after a stanza of
+  four or more half-lines still starts a row, as any piece after a paragraph does. A service flows down columns of 48
   rows and breaks only between prayers; a column may run past 48 rows when a single prayer is longer.
 - **Leaving out.** The daily psalm is Monday's only. The Torah reading and haftarah are a small
-  solid placeholder block (two rows at Shacharit, one at Minha), not their text.
+  solid placeholder block (two rows at Shacharit, one at Minha), not their text, on the days whose
+  services read the Torah. The weekday leaves its reading out, as Danyel chose.
 - **Labels are English.**
 - **Sources.** A sentence counts as quoting the Tanakh when at least 60% of its words match one
   verse in runs of four, after spelling is evened out (ketiv and qere, vowel letters, Koren's large

@@ -1,6 +1,6 @@
 """Tests for the liturgy data script.
 
-Run with:  python3 -m pytest scripts/liturgy/test_build.py
+Run with:  uvx pytest scripts/liturgy/test_build.py
 """
 
 import importlib.util
@@ -111,7 +111,17 @@ def test_source_reads_ketiv_and_vowel_letters(index):
         'ref': 'Psalms 145:16',
         'part': 'psalms',
     }
+    # Ps 6:4 prints the ketiv ואת before the qere ואתה; the siddur has only the qere.
+    assert build.source('וְנַפְשִׁי נִבְהֲלָה מְאֹד וְאַתָּה יהוה עַד מָתָי', index)['ref'] == 'Psalms 6:4'
+    # The end of Ps 117:2, where the Tanakh writes הללו־יה as two words.
+    assert build.source('וֶאֱמֶת יהוה לְעוֹלָם הַלְלוּיָהּ', index)['ref'] == 'Psalms 117:2'
     phrase, (book, chapter, verse) = next(iter(build.QUOTES.items()))
-    assert build.source(f'ככתוב {phrase}', index)['ref'] == f'{book} {chapter}:{verse}'
+    assert build.source(phrase, index)['ref'] == f'{book} {chapter}:{verse}'
     blessing = 'ברוך אתה יהוה אלהינו מלך העולם אשר קדשנו במצותיו וצונו להניח תפילין'
     assert build.source(blessing, index) is None
+
+
+def test_source_counts_the_words_after_a_lead_in(index):
+    # Without the lead-in dropped, the verse covers too little of the sentence to count.
+    sentence = 'וְעַל יְדֵי עֲבָדֶיךָ הַנְּבִיאִים כָּתוּב לֵאמֹר פֹּתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכָל חַי רָצוֹן'
+    assert build.source(sentence, index)['ref'] == 'Psalms 145:16'
