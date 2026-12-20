@@ -47,3 +47,4 @@ public/data/ieeevis/p.bin
 
 # The IEEE VIS papers' figures, written by the ieeevis-scrape project; their copyright varies.
 public/data/ieeevis/figures/
+*.tsbuildinfo

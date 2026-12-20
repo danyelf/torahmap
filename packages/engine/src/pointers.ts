@@ -85,7 +85,7 @@ const FADE_TO = 0.7;
 const FADE_IN = 100;
 const STOP_SHORT = 25;
 // Below this zoom the stop shrinks with the square root of the zoom, down to STOP_SHORT_MIN at
-// zoom 0.08: zoomed out, a full stop would leave the arrowhead in a neighbouring article.
+// zoom 0.08: zoomed out, a full stop would leave the arrowhead in a neighbouring box.
 const STOP_SHORT_FULL_ZOOM = 2;
 const STOP_SHORT_MIN = 5;
 // Steps along a pointer to find where it enters a box, before narrowing down on it.

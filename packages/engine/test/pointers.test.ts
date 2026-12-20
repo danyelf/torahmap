@@ -55,11 +55,11 @@ describe('where a pointer enters a box', () => {
 });
 
 describe('how far a pointer stops short of its end', () => {
-  it('stops nearer as the map zooms out, by less than the zoom, and never closer than at its least', () => {
+  it('stops nearer as the map zooms out, by the square root of the zoom, and never closer than at its least', () => {
     const [far, mid, near] = [8, 1, 0.25].map(stopShortAt);
     expect(far).toBeGreaterThan(mid);
     expect(mid).toBeGreaterThan(near);
-    expect(far / near).toBeLessThan(8 / 0.25);
+    expect(stopShortAt(1) / stopShortAt(0.25)).toBeCloseTo(Math.sqrt(1 / 0.25));
     expect(stopShortAt(0.01)).toBe(stopShortAt(0.001));
     expect(stopShortAt(100)).toBe(stopShortAt(8));
   });
