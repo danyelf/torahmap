@@ -3,7 +3,7 @@
 
 import type { MapItem } from '@torahmap/engine';
 import { idHash, positionJitter } from '@torahmap/utils';
-import type { BookBox } from '@torahmap/kit/labels/mapLabels.ts';
+import { sectionLabelReach, type BookBox, type BookTab } from '@torahmap/kit/labels/mapLabels.ts';
 import type { Prayer, Section, Service, Square, Structure } from './data.ts';
 
 const SQUARE_SIZE = 6;
@@ -15,6 +15,24 @@ const COLUMN_WIDTH = PRAYER_WIDTH * SQUARE_SIZE;
 const TAB_ROOM = 5 * SQUARE_SIZE; // beside each column, for a section's name
 const COLUMN_GAP = TAB_ROOM + 2 * SQUARE_SIZE;
 const SERVICE_GAP = COLUMN_GAP + 6 * SQUARE_SIZE;
+
+/** A service's name, above its first column. */
+export const SERVICE_LABEL_SIZE = { fontSize: 14, gapEm: 0.5 };
+/** A section's or prayer's name, in the room right of its column, level with its first row. */
+export const TAB: BookTab = {
+  fontSize: 5, // its line, 1.2em, is one row tall
+  above: 0,
+  inset: COLUMN_WIDTH + SQUARE_SIZE / 2,
+  minPx: 3.5,
+};
+
+// The map's title stands this tall above the services' names, this far clear of them.
+export const TITLE_HEIGHT = 8 * SQUARE_SIZE;
+const TITLE_GAP = 2 * SQUARE_SIZE;
+export const TITLE_CORNER = {
+  x: 0,
+  y: -sectionLabelReach(SERVICE_LABEL_SIZE) - TITLE_GAP - TITLE_HEIGHT,
+};
 
 export interface SentenceItem extends MapItem {
   square: Square;
@@ -49,6 +67,8 @@ export function computeLayout({ services }: Structure): Layout {
   for (const service of services) {
     let column = 0;
     let row = 0; // the next free row of the column
+    // A service of one section has the service's name for its own; its prayers are named instead.
+    const tabsArePrayers = service.sections.length === 1;
     service.sections.forEach((section, s) => {
       section.prayers.forEach((prayer, p) => {
         const rows = rowsOf(prayer);
@@ -59,9 +79,9 @@ export function computeLayout({ services }: Structure): Layout {
           row = 0;
         } else row += gap;
         const x = left + column * (COLUMN_WIDTH + COLUMN_GAP);
-        if (p === 0)
+        if (tabsArePrayers || p === 0)
           books.push({
-            name: section.name,
+            name: tabsArePrayers ? prayer.name : section.name,
             hebrewName: '',
             section: service.name,
             minX: x,
@@ -90,4 +110,9 @@ export function computeLayout({ services }: Structure): Layout {
     left += (column + 1) * (COLUMN_WIDTH + COLUMN_GAP) - COLUMN_GAP + SERVICE_GAP;
   }
   return { items, books, bounds: { width: left - SERVICE_GAP, height: tallest * SQUARE_SIZE } };
+}
+
+/** The whole day with its title and the last column's tabs: the box the map opens fitted to. */
+export function dayBox({ bounds }: Layout) {
+  return { minX: 0, minY: TITLE_CORNER.y, maxX: bounds.width + TAB_ROOM, maxY: bounds.height };
 }

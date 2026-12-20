@@ -7,11 +7,13 @@
   },
   "dependencies": {
     "@torahmap/engine": "*",
+    "@torahmap/hebrew": "*",
     "@torahmap/kit": "*",
     "@torahmap/link": "*",
     "@torahmap/search": "*",
     "@torahmap/shell": "*",
     "@torahmap/site": "*",
+    "@torahmap/stories": "*",
     "@torahmap/utils": "*"
   }
 }

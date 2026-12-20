@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
+import { structureFile, textsFile, type Structure, type Texts } from '../src/data.ts';
+import { liturgyText } from '../src/text.ts';
+
+const structure: Structure = {
+  day: 'shabbat',
+  services: [
+    {
+      name: 'Shacharit',
+      slug: 'shacharit',
+      sections: [
+        {
+          name: 'Pesukei DeZimra',
+          prayers: [
+            {
+              name: 'Ashrei',
+              squares: [
+                { id: 'shacharit.0', piece: 0, repeats: 1, days: 5 },
+                { id: 'shacharit.1', piece: 0, repeats: 1, days: 5 },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'Reading of the Torah',
+          prayers: [
+            {
+              name: 'Torah reading',
+              squares: [{ id: 'shacharit.2', piece: 1, repeats: 1, days: 1, reading: true }],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const texts: Texts = {
+  he: { 'shacharit.0': 'אַשְׁרֵי יוֹשְׁבֵי בֵיתֶךָ', 'shacharit.1': 'עוֹד יְהַלְלוּךָ סֶּלָה' },
+  pieces: [
+    {
+      en: 'Happy are those who dwell in Your house.',
+      ref: 'The Koren Shalem Siddur; Ashkenaz, Shabbat, Ashrei 3',
+    },
+    {
+      en: 'After the reading, the oleh says:',
+      ref: 'The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 9',
+    },
+  ],
+};
+
+const text = liturgyText('shabbat');
+const open = text.open(new Map([[structureFile('shabbat'), structure]]));
+const loaded = new Map<string, unknown>([[textsFile('shabbat'), texts]]);
+const item = (id: string) => open.items.find((i) => i.id === id)!;
+
+describe('the liturgy as a text', () => {
+  it('writes its day into every link and loads that day’s structure first', () => {
+    expect(text.link.fixed).toEqual({ day: 'shabbat' });
+    expect(text.files.first).toEqual([structureFile('shabbat')]);
+  });
+
+  it('gives a square’s text from that day’s texts, in Hebrew and English', () => {
+    expect(text.languages).toEqual([HEBREW, ENGLISH]);
+    for (const language of text.languages)
+      expect(text.files.popup(item('shacharit.0'), language)).toBe(textsFile('shabbat'));
+  });
+
+  it('shows a sentence’s Hebrew, its piece’s English, where it stands, and its piece on Sefaria', () => {
+    const popup = open.popupText(item('shacharit.1'), loaded, null);
+    expect(popup.hebrew).toBe(texts.he['shacharit.1']);
+    expect(popup.english).toBe(texts.pieces[0].en);
+    expect(popup.ref).toContain('Pesukei DeZimra');
+    expect(popup.ref).toContain('Ashrei');
+    expect(popup.link).toBe(
+      'https://www.sefaria.org/The_Koren_Shalem_Siddur;_Ashkenaz,_Shabbat,_Ashrei.3',
+    );
+  });
+
+  it('shows no text for a reading square, under a reference unlike a sentence’s', () => {
+    const popup = open.popupText(item('shacharit.2'), loaded, null);
+    expect(popup.hebrew).toBe('');
+    expect(popup.english).toBe('');
+    expect(popup.ref).not.toBe(open.popupText(item('shacharit.0'), loaded, null).ref);
+  });
+
+  it('shows no text before the texts file is in', () => {
+    const popup = open.popupText(item('shacharit.0'), new Map(), null);
+    expect(popup.hebrew).toBe('');
+    expect(popup.english).toBe('');
+  });
+
+  it('rings reading squares and no others', () => {
+    const ring = (id: string) => open.baseRing!(item(id), open.items.indexOf(item(id)));
+    expect(ring('shacharit.2')).not.toBeNull();
+    expect(ring('shacharit.0')).toBeNull();
+  });
+});

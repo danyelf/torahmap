@@ -1,6 +1,7 @@
 // A day's data files in public/data/liturgy/<day>/, which scripts/liturgy/build.py writes, and their shapes.
 
 import { LITURGY } from '@torahmap/site';
+import type { Loaded } from '@torahmap/kit/data/files.ts';
 import type { DaySlug } from './days.ts';
 
 /** The liturgy's folder in public/data/. */
@@ -53,3 +54,13 @@ export interface Texts {
   /** The siddur's pieces: their English, and where they stand in the siddur. */
   pieces: { en: string; ref: string }[];
 }
+
+export function structureFrom(loaded: Loaded, day: DaySlug): Structure {
+  const structure = loaded.get(structureFile(day)) as Structure | undefined;
+  if (!structure) throw new Error(`Could not load ${structureFile(day)}`);
+  return structure;
+}
+
+/** Where a sentence stands, as its popup and search name it. */
+export const placeOf = (section: Section, prayer: Prayer): string =>
+  `${section.name} › ${prayer.name}`;

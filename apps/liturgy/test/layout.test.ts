@@ -112,6 +112,16 @@ describe('computeLayout', () => {
     expect(items.every((i) => i.id === i.square.id)).toBe(true);
   });
 
+  it('labels each prayer of a service that is a single section', () => {
+    const one = (name: string): Prayer => ({ ...prayer(3), name });
+    const { books } = laid(structure(service('a', section('S', one('P'), one('Q'), one('R')))));
+    expect(books.map((b) => [b.name, b.section])).toEqual([
+      ['P', 'a'],
+      ['Q', 'a'],
+      ['R', 'a'],
+    ]);
+  });
+
   it('labels each section once, under its service', () => {
     const { books } = laid(
       structure(service('a', section('S', prayer(3)), section('T', prayer(3)))),
