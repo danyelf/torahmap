@@ -50,22 +50,24 @@ export function computeLayout({ services }: Structure): Layout {
     let column = 0;
     let row = 0; // the next free row of the column
     service.sections.forEach((section, s) => {
-      if (s > 0) row += 1;
-      books.push({
-        name: section.name,
-        hebrewName: '',
-        section: service.name,
-        minX: left + column * (COLUMN_WIDTH + COLUMN_GAP),
-        maxX: left + column * (COLUMN_WIDTH + COLUMN_GAP) + COLUMN_WIDTH,
-        minY: row * SQUARE_SIZE,
-      });
-      for (const prayer of section.prayers) {
+      section.prayers.forEach((prayer, p) => {
         const rows = rowsOf(prayer);
-        if (row > 0 && row + rows.length > MAX_ROWS) {
+        // A blank row before a section, dropped when its first prayer starts a column.
+        const gap = p === 0 && s > 0 ? 1 : 0;
+        if (row + gap > 0 && row + gap + rows.length > MAX_ROWS) {
           column += 1;
           row = 0;
-        }
+        } else row += gap;
         const x = left + column * (COLUMN_WIDTH + COLUMN_GAP);
+        if (p === 0)
+          books.push({
+            name: section.name,
+            hebrewName: '',
+            section: service.name,
+            minX: x,
+            maxX: x + COLUMN_WIDTH,
+            minY: row * SQUARE_SIZE,
+          });
         rows.forEach((squares, r) =>
           squares.forEach((square, n) =>
             items.push({
@@ -83,7 +85,7 @@ export function computeLayout({ services }: Structure): Layout {
         );
         row += rows.length;
         tallest = Math.max(tallest, row);
-      }
+      });
     });
     left += (column + 1) * (COLUMN_WIDTH + COLUMN_GAP) - COLUMN_GAP + SERVICE_GAP;
   }

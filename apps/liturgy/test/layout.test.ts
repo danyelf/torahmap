@@ -5,17 +5,17 @@ import { computeLayout, type SentenceItem } from '../src/layout.ts';
 const WIDTH = 12;
 const MAX_ROWS = 48;
 
-const squares = (slug: string, count: number, rowAt: number[] = []): Square[] =>
+const squares = (count: number, rowAt: number[] = []): Square[] =>
   Array.from({ length: count }, (_, n) => ({
-    id: `${slug}.${n}`,
+    id: '',
     piece: 0,
     repeats: 1,
     days: 1,
     ...(rowAt.includes(n) ? { row: true as const } : {}),
   }));
-const prayer = (slug: string, count: number, rowAt: number[] = []): Prayer => ({
+const prayer = (count: number, rowAt: number[] = []): Prayer => ({
   name: '',
-  squares: squares(slug, count, rowAt),
+  squares: squares(count, rowAt),
 });
 const section = (name: string, ...prayers: Prayer[]): Section => ({ name, prayers });
 const service = (slug: string, ...sections: Section[]): Service => ({
@@ -25,7 +25,7 @@ const service = (slug: string, ...sections: Section[]): Service => ({
 });
 const structure = (...services: Service[]): Structure => ({ day: 'weekday', services });
 
-// Ids are numbered within a service, so a test numbers its squares by building prayers in order.
+// Ids are numbered within a service, in the order the prayers are built.
 const renumbered = (s: Structure): Structure => {
   for (const sv of s.services) {
     let n = 0;
@@ -41,7 +41,7 @@ const columnsOf = (items: SentenceItem[]) =>
 
 describe('computeLayout', () => {
   it('fills rows of 12, and starts a new row at a square marked row', () => {
-    const { items } = laid(structure(service('a', section('S', prayer('a', 30, [5])))));
+    const { items } = laid(structure(service('a', section('S', prayer(30, [5])))));
     const perRow = new Map<number, number>();
     for (const i of items) perRow.set(i.y, (perRow.get(i.y) ?? 0) + 1);
     // 5 squares, then a new row of 12, 12, and 1.
@@ -51,12 +51,7 @@ describe('computeLayout', () => {
   it('breaks a column only between prayers, at the first that would pass 48 rows', () => {
     const rows = (n: number) => n * WIDTH;
     const { items } = laid(
-      structure(
-        service(
-          'a',
-          section('S', prayer('a', rows(30)), prayer('a', rows(15)), prayer('a', rows(10))),
-        ),
-      ),
+      structure(service('a', section('S', prayer(rows(30)), prayer(rows(15)), prayer(rows(10))))),
     );
     const firstX = Math.min(...items.map((i) => i.x));
     const third = items.filter((i) => Number(i.id.split('.')[1]) >= rows(45));
@@ -68,7 +63,7 @@ describe('computeLayout', () => {
 
   it('keeps a prayer of 60 rows whole in one column', () => {
     const { items } = laid(
-      structure(service('a', section('S', prayer('a', 5 * WIDTH), prayer('a', 60 * WIDTH)))),
+      structure(service('a', section('S', prayer(5 * WIDTH), prayer(60 * WIDTH)))),
     );
     const long = items.filter((i) => Number(i.id.split('.')[1]) >= 5 * WIDTH);
     expect(columnsOf(long)).toHaveLength(WIDTH);
@@ -78,7 +73,7 @@ describe('computeLayout', () => {
 
   it('starts each later section one row below where its predecessor ended', () => {
     const { items } = laid(
-      structure(service('a', section('S', prayer('a', 30)), section('T', prayer('a', 12)))),
+      structure(service('a', section('S', prayer(30)), section('T', prayer(12)))),
     );
     const rows = rowsOf(items);
     const step = rows[1] - rows[0];
@@ -89,11 +84,23 @@ describe('computeLayout', () => {
     );
   });
 
+  it('puts a section’s label where its first prayer lands, with no gap row above a new column', () => {
+    const { items, books } = laid(
+      structure(service('a', section('S', prayer(40 * WIDTH)), section('T', prayer(20 * WIDTH)))),
+    );
+    const first = items.find((i) => i.section.name === 'T')!;
+    const label = books.find((b) => b.name === 'T')!;
+    expect(label.minX).toBe(first.x);
+    expect(label.minY).toBe(first.y);
+    expect(first.y).toBe(Math.min(...items.map((i) => i.y)));
+    expect(first.x).toBeGreaterThan(Math.min(...items.map((i) => i.x)));
+  });
+
   it('puts the second service to the right of every column of the first', () => {
     const { items } = laid(
       structure(
-        service('a', section('S', prayer('a', 40 * WIDTH), prayer('a', 40 * WIDTH))),
-        service('b', section('S', prayer('b', 12))),
+        service('a', section('S', prayer(40 * WIDTH), prayer(40 * WIDTH))),
+        service('b', section('S', prayer(12))),
       ),
     );
     const right = (slug: string) => items.filter((i) => i.service.slug === slug).map((i) => i.x);
@@ -101,13 +108,13 @@ describe('computeLayout', () => {
   });
 
   it('gives every item its square’s id', () => {
-    const { items } = laid(structure(service('a', section('S', prayer('a', 20)))));
+    const { items } = laid(structure(service('a', section('S', prayer(20)))));
     expect(items.every((i) => i.id === i.square.id)).toBe(true);
   });
 
   it('labels each section once, under its service', () => {
     const { books } = laid(
-      structure(service('a', section('S', prayer('a', 3)), section('T', prayer('a', 3)))),
+      structure(service('a', section('S', prayer(3)), section('T', prayer(3)))),
     );
     expect(books.map((b) => [b.name, b.section])).toEqual([
       ['S', 'a'],
