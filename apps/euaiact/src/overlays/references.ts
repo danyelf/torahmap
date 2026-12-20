@@ -1,12 +1,17 @@
-// What one article cites, and what cites it: the article under the pointer, or else the one typed.
+// What one article cites, and what cites it: the article pinned, else the one under the pointer, else
+// the one in the link. With none in the link, Article 6 introduces the view until the pointer first
+// rests on a square.
 
+import { groupLines } from '@torahmap/engine';
 import type { UrlParamSpec } from '@torahmap/link';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
-import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
-import { CONTROL } from '@torahmap/kit/controls/controls.ts';
-import { hex, type Color } from '@torahmap/utils';
-import { REFS_FILE, type ActRef } from '../data.ts';
-import { layerOf, ownerOf } from '../ids.ts';
+import type { Focus, Overlay } from '@torahmap/kit/contracts/overlay.ts';
+import { optional } from '@torahmap/kit/data/files.ts';
+import { needsDrawing } from '@torahmap/kit/panel/needsDrawing.ts';
+import { placeList } from '@torahmap/kit/panel/placeList.ts';
+import { hex, memoByValue, type Color } from '@torahmap/utils';
+import { REFS_FILE, TEXTS_FILE, type ActRef, type ActTexts } from '../data.ts';
+import { actRef, layerOf, ownerOf } from '../ids.ts';
 import type { ActItem } from '../layout.ts';
 
 // For the map's dark ground: the article bright, what it does not touch dim.
@@ -17,46 +22,81 @@ export const CITED_BY = hex('#c2257a');
 
 export interface ReferenceSettings {
   readonly article: string;
+  // Whether `article` is the introduction, which the link leaves out and a hover clears.
+  readonly intro?: boolean;
 }
+
+const INTRO: ReferenceSettings = { article: '6', intro: true };
 export interface ReferenceData {
   refs: readonly ActRef[];
+  texts: ActTexts | null;
 }
 
 export const REFERENCE_PARAMS = [
-  { key: 'article', kind: 'text', default: '6' },
+  { key: 'article', kind: 'text' },
 ] as const satisfies readonly UrlParamSpec[];
 
 /** Whether `unit` is `target` or inside it: "5(1)(h)" is inside "5(1)" and "5". */
 const inside = (unit: string, target: string): boolean =>
   unit === target || unit.startsWith(`${target}(`);
 
-/** The article or annex whose references a hover on `item` shows; null for a recital or nothing. */
-const hoverTarget = (item: ActItem | null): string | null =>
+/** The article or annex whose references a focus on `item` shows; null for a recital or nothing. */
+const targetOf = (item: ActItem | null): string | null =>
   item && layerOf(item.id) !== 'recital' ? ownerOf(item.id) : null;
+
+const targetChanged = (before: ActItem | null, after: ActItem | null): boolean =>
+  targetOf(before) !== targetOf(after);
+
+const focusedOn = ({ pinned, hovered }: Focus<ActItem>, { article }: ReferenceSettings): string =>
+  targetOf(pinned) ?? targetOf(hovered) ?? article;
 
 export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceData> = {
   id: 'references',
   name: 'What points here',
   description:
-    'Point at an article, or type one: it shows white, what it cites in green, and what cites it in magenta.',
-  data: { refs: REFS_FILE },
+    'Point at or click an article: it shows white, what it cites in green, and what cites it in magenta.',
+  data: { refs: REFS_FILE, texts: optional(TEXTS_FILE) },
   urlParams: REFERENCE_PARAMS,
-  settingsFromUrl: (params) => ({ article: params.article ?? '6' }),
-  settingsToUrl: ({ article }): Record<string, string> => (article === '6' ? {} : { article }),
+  settingsFromUrl: (params) => (params.article ? { article: params.article } : INTRO),
+  settingsToUrl: ({ article, intro }): Record<string, string> =>
+    article && !intro ? { article } : {},
+  settingsOnHover: (_item, settings) => (settings.intro ? { article: '' } : settings),
 
   pictureFor: ({ items, settings, data, focus }) => ({
-    colors: colorsOf(items, settings, focus.hovered, data),
+    colors: colorsOf(items, focusedOn(focus, settings), data),
   }),
-  hoverChangesPicture: (before, after) => hoverTarget(before) !== hoverTarget(after),
+  hoverChangesPicture: targetChanged,
+  pinChangesPicture: targetChanged,
 
-  renderControls(container, settings, onChange) {
-    let box = container.querySelector<HTMLInputElement>('input');
-    if (!box) {
-      container.innerHTML = `<label>Article <input class="${CONTROL.input}" type="text" size="6"></label>`;
-      box = container.querySelector('input')!;
-      box.addEventListener('input', () => onChange(() => ({ article: box!.value.trim() })));
-    }
-    if (box.value !== settings.article) box.value = settings.article;
+  pointersFor: ({ items, data }) => referenceLines(items)(data).pointers,
+  grownPointersFor: ({ items, settings, data, focus }) =>
+    referenceLines(items)(data).grownFor(focusedOn(focus, settings)),
+
+  renderFocus(container, hovered, pinned, settings, data, travelTo) {
+    const target = focusedOn({ hovered, pinned }, settings);
+    if (!needsDrawing(container, [target, data, travelTo])) return;
+    const name = unitName(target);
+    // Until the texts land, a whole article or annex has no square to go to.
+    const first = firstSquares(Object.keys(data.texts ?? {}).sort(actOrder));
+    const list = (heading: string, units: string[]) =>
+      units.length
+        ? [
+            placeList(
+              `${heading} (${units.length})`,
+              units.map((unit) => ({
+                id: first.get(unit) ?? unit,
+                ref: unitName(unit),
+                quote: data.texts?.[unit] ?? '',
+              })),
+              travelTo,
+            ),
+          ]
+        : [];
+    const { cites, citedBy } = referencesOf(target, data.refs);
+    container.replaceChildren(
+      ...list(`What ${name} cites`, cites),
+      ...list(`What cites ${name}`, citedBy),
+    );
   },
 
   renderLegend(container) {
@@ -70,13 +110,51 @@ export const referencesOverlay: Overlay<ActItem, ReferenceSettings, ReferenceDat
   },
 };
 
-function colorsOf(
-  items: ActItem[],
-  { article }: ReferenceSettings,
-  hovered: ActItem | null,
-  { refs }: ReferenceData,
-): Color[] {
-  const focus = hoverTarget(hovered) ?? article;
+/** A unit as readers cite it: "Annex III", "Article 6", "Article 5(1)(h)". */
+const unitName = (unit: string): string => (unit.startsWith('Annex') ? unit : actRef(unit));
+
+const actOrder = (a: string, b: string): number => a.localeCompare(b, 'en', { numeric: true });
+
+/**
+ * The square a reference to each unit ends at, from square ids in the Act's order: the unit's
+ * first, so a whole article's or annex's line ends where its number is written. "5(1)(h)" is a
+ * square of "5(1)(h)", "5(1)" and "5".
+ */
+function firstSquares(ids: readonly string[]): Map<string, string> {
+  const first = new Map<string, string>();
+  for (const id of ids) {
+    if (layerOf(id) === 'recital') continue;
+    const parts = [...id.matchAll(/\(/g)].map((m) => id.slice(0, m.index));
+    for (const unit of [ownerOf(id), ...parts, id]) {
+      if (!first.has(unit)) first.set(unit, id);
+    }
+  }
+  return first;
+}
+
+/** The lines for every article and annex; each one's grow while it is focused. */
+const referenceLines = memoByValue((items: ActItem[]) =>
+  memoByValue(({ refs }: ReferenceData) => {
+    const first = firstSquares(items.map(({ id }) => id));
+    const squares = refs.flatMap(([f, t]) => {
+      const [from, to] = [first.get(f), first.get(t)];
+      return from && to ? [[from, to] as const] : [];
+    });
+    return groupLines(items, targetOf, squares, { out: CITES, into: CITED_BY, within: FOCUS });
+  }),
+);
+
+/** What `target` cites outside itself, and the squares outside it that cite it, in the Act's order. */
+function referencesOf(target: string, refs: readonly ActRef[]) {
+  const sorted = (units: string[]) => [...new Set(units)].sort(actOrder);
+  const across = refs.filter(([f, t]) => (ownerOf(f) === target) !== (ownerOf(t) === target));
+  return {
+    cites: sorted(across.filter(([f]) => ownerOf(f) === target).map(([, t]) => t)),
+    citedBy: sorted(across.filter(([, t]) => ownerOf(t) === target).map(([f]) => f)),
+  };
+}
+
+function colorsOf(items: ActItem[], focus: string, { refs }: ReferenceData): Color[] {
   if (!focus) return items.map(() => QUIET);
 
   const mine = (unit: string) => ownerOf(unit) === focus;

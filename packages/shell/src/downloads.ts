@@ -81,6 +81,7 @@ export interface LandingView<T> {
 export interface Stale {
   map: ColorSource | null;
   overlayPanel: boolean;
+  overlayFocus: boolean;
   searchPanel: boolean;
   popup: boolean;
 }
@@ -88,8 +89,9 @@ export interface Stale {
 /**
  * What a file landing put out of date: whatever is drawn from a tool whose
  * data it changed. The overlay's panel is drawn from the files a tool
- * requires; the map and the search panel also from its optional ones, and the
- * popup from both tools' optional ones and the files its square's text is in.
+ * requires; the map, what the overlay says about the focused square and the
+ * search panel also from its optional ones, and the popup from both tools'
+ * optional ones and the files its square's text is in.
  */
 export function staleAfterLanding<T>(before: Loaded, after: Loaded, view: LandingView<T>): Stale {
   const drawn = (tool: Overlay<T>): boolean => changed(tool, before, after, requiredFiles(tool));
@@ -97,6 +99,7 @@ export function staleAfterLanding<T>(before: Loaded, after: Loaded, view: Landin
   return {
     map: view.map.some(read) ? view.source : null,
     overlayPanel: view.panel !== null && drawn(view.panel),
+    overlayFocus: view.panel !== null && read(view.panel),
     searchPanel: read(view.search),
     popup:
       view.popup.length > 0 &&

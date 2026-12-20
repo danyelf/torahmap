@@ -1,7 +1,7 @@
 // Build the per-square buffer from spatial items (identity-agnostic)
 
 import type { Color } from '@torahmap/utils';
-import type { SpatialItem, ItemColor } from './types.ts';
+import type { ItemColor, MapItem, SpatialItem } from './types.ts';
 import { HIGHLIGHT_CONSTANTS } from './constants.ts';
 
 // Helper to check if color is an array of colors (a square split between them)
@@ -28,6 +28,36 @@ export function squareCenter(item: SpatialItem<unknown>): { x: number; y: number
     x: item.x + (item.jitter?.x ?? 0) + ((item.width ?? item.size) - SQUARE_GAP) / 2,
     y: item.y + (item.jitter?.y ?? 0) + (item.size - SQUARE_GAP) / 2,
   };
+}
+
+/** A rectangle on the map, in map units. */
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** The box around each group's squares as drawn, without their jitter; null leaves a square out. */
+export function groupBoxes<I extends MapItem>(
+  items: readonly I[],
+  groupOf: (item: I) => string | null,
+): Map<string, Box> {
+  const boxes = new Map<string, Box>();
+  for (const item of items) {
+    const group = groupOf(item);
+    if (group === null) continue;
+    const right = item.x + (item.width ?? item.size) - SQUARE_GAP;
+    const bottom = item.y + item.size - SQUARE_GAP;
+    const box = boxes.get(group) ?? { left: item.x, top: item.y, right, bottom };
+    boxes.set(group, {
+      left: Math.min(box.left, item.x),
+      top: Math.min(box.top, item.y),
+      right: Math.max(box.right, right),
+      bottom: Math.max(box.bottom, bottom),
+    });
+  }
+  return boxes;
 }
 
 // World units a square with several colors grows on every side, so it stands

@@ -5,14 +5,18 @@
 // dimmed.
 
 import type { Color } from '@torahmap/utils';
+import type { Box } from './geometry.ts';
 import { easingFunctions } from './interpolation.ts';
 import { compileProgram } from './webgl.ts';
 
 /**
  * A tapered line from one map point toward another, `length` map units long at rest; with no
- * `length`, it shows only while grown. Grown, it reaches `reach` of the way, halfway if unsaid. Going from its start to its
- * end, it bows to the left when `bow` is 1, to the right when -1, and runs straight when unsaid.
- * With `fadesAtStart`, a grown one fades out toward its start.
+ * `length`, it shows only while grown. Grown, it reaches `reach` of the way, halfway if unsaid.
+ * Going from its start to its end, it bows to the left by `bow` times a slight bow, to the right
+ * when `bow` is negative, and runs straight when unsaid. With `fadesAtStart`, a grown one fades out
+ * over most of its length toward its start; with `fadesIn`, it fades in over a fixed distance on
+ * screen from its start. With `stopsShortOf`, it stops a fixed distance on screen before it last
+ * enters that box. With `arrowAtEnd`, it ends in an arrowhead.
  */
 export interface Pointer {
   from: { x: number; y: number };
@@ -20,8 +24,40 @@ export interface Pointer {
   length?: number;
   color: Color;
   reach?: number;
-  bow?: -1 | 0 | 1;
+  bow?: number;
   fadesAtStart?: boolean;
+  fadesIn?: boolean;
+  stopsShortOf?: Box;
+  arrowAtEnd?: boolean;
+}
+
+/** Where `pointer` is `t` of the way along: the curve the shader draws, in map units. */
+export function pointAlong({ from, to, bow = 0 }: Pointer, t: number): { x: number; y: number } {
+  const [dx, dy] = [to.x - from.x, to.y - from.y];
+  const out = bow * BOW * 4 * t * (1 - t);
+  return { x: from.x + dx * t + dy * out, y: from.y + dy * t - dx * out };
+}
+
+/** How far along `pointer`, from 0 to 1, it last enters `box`; 1 when it ends outside. */
+export function entersBox(pointer: Pointer, box: Box): number {
+  const inBox = (t: number) => {
+    const { x, y } = pointAlong(pointer, t);
+    return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+  };
+  if (!inBox(1)) return 1;
+  let [outside, inside] = [0, 1];
+  for (let step = ENTER_STEPS - 1; step >= 0; step--) {
+    if (!inBox(step / ENTER_STEPS)) {
+      [outside, inside] = [step / ENTER_STEPS, (step + 1) / ENTER_STEPS];
+      break;
+    }
+  }
+  for (let i = 0; i < 12; i++) {
+    const mid = (outside + inside) / 2;
+    if (inBox(mid)) inside = mid;
+    else outside = mid;
+  }
+  return inside;
 }
 
 /** A pointer grown, by its place in the list of pointers, drawn at `opacity`. */
@@ -35,12 +71,25 @@ export interface GrownPointer {
 const HALF_WIDTH = 0.9;
 const HALF_WIDTH_GROWN = 1.4;
 const HALF_WIDTH_HAIRLINE = 0.3;
+// An arrowhead's length and half width, in CSS pixels.
+const ARROW_LENGTH = 7;
+const ARROW_HALF_WIDTH = 3;
 // How far a bowed pointer strays from the straight line at its middle, as a share of the distance
 // between its ends, and how many straight pieces draw the curve.
 const BOW = 0.1;
 const PIECES = 16;
 // A pointer that fades at its start is clear from this share of the distance on.
 const FADE_TO = 0.7;
+// How far, in CSS pixels, a pointer fades in from its start, and stops before entering its end's box;
+// each at most half its length.
+const FADE_IN = 100;
+const STOP_SHORT = 25;
+// Below this zoom the stop shrinks with the square root of the zoom, down to STOP_SHORT_MIN at
+// zoom 0.08: zoomed out, a full stop would leave the arrowhead in a neighbouring box.
+const STOP_SHORT_FULL_ZOOM = 2;
+const STOP_SHORT_MIN = 5;
+// Steps along a pointer to find where it enters a box, before narrowing down on it.
+const ENTER_STEPS = 64;
 // How far along a grown pointer reaches the hairline: a quarter of its length, at most so many
 // CSS pixels.
 const FLARE_MAX = 40;
@@ -52,7 +101,9 @@ const FADE_MS = 150;
 const REST_OPACITY = 0.5;
 const REST_OPACITY_MIN = 0.08;
 
-const FLOATS_PER_POINTER = 11; // from, to, length, color, reach, bow, fadesAtStart
+// from, to, length, color, reach, bow, fadesAtStart, fadesIn, stopsShort, where it enters the box,
+// arrowAtEnd
+const FLOATS_PER_POINTER = 15;
 const FLOATS_PER_STATE = 4; // grown and opacity, then the same for the copy fading out
 
 const VERTEX_SHADER = `#version 300 es
@@ -61,6 +112,10 @@ const VERTEX_SHADER = `#version 300 es
   uniform float u_zoom;
   // Half widths in device pixels: at rest, grown, the hairline; then the longest flare.
   uniform vec4 u_widths;
+  // An arrowhead's length and half width in device pixels.
+  uniform vec2 u_arrow;
+  // How far a pointer fades in, and how far one stops short, in device pixels.
+  uniform vec2 u_near;
   // Which pass this is: 0 the pointers at rest, 1 the copies fading out over them, 2 the grown.
   uniform int u_pass;
   uniform float u_restOpacity;
@@ -72,6 +127,10 @@ const VERTEX_SHADER = `#version 300 es
   in float a_reach;
   in float a_bow;
   in float a_fadesAtStart;
+  in float a_fadesIn;
+  in float a_stopsShort;
+  in float a_entersEndAt;
+  in float a_arrowAtEnd;
   // How far it has grown, 0 at rest and 1 at its reach.
   in float a_grown;
   in float a_opacity;
@@ -92,6 +151,11 @@ const VERTEX_SHADER = `#version 300 es
   flat out vec4 v_color;
   flat out float v_distance;
   flat out float v_fadesAtStart;
+  flat out float v_arrowAtEnd;
+  // How far it fades in from its start, 0 when it does not.
+  flat out float v_fadeIn;
+  // Where it ends: its end, or short of its end's box.
+  flat out float v_tip;
 
   void main() {
     vec2 from = (a_from + u_pan) * u_zoom;
@@ -115,10 +179,14 @@ const VERTEX_SHADER = `#version 300 es
     v_color = vec4(a_color, opacity);
     v_distance = d;
     v_fadesAtStart = a_fadesAtStart;
+    v_arrowAtEnd = a_arrowAtEnd;
+    v_fadeIn = a_fadesIn * min(u_near.x, d * 0.5);
+    float enters = a_entersEndAt * d;
+    v_tip = a_stopsShort > 0.0 ? enters - min(u_near.y, enters * 0.5) : d;
     // A pixel past each end and each side, to hold the antialiasing.
     vec2 corner = CORNERS[gl_VertexID % 6];
     float piece = float(gl_VertexID / 6) + corner.x;
-    float halfWidth = max(u_widths.x, u_widths.y) + 1.0;
+    float halfWidth = max(max(u_widths.x, u_widths.y), a_arrowAtEnd * u_arrow.y) + 1.0;
     v_place = vec2(mix(-1.0, v_reach + 1.0, piece / ${PIECES}.0), corner.y * halfWidth);
     float t = v_place.x / d;
     vec2 tangent = normalize(along * d + left * bow * 4.0 * (1.0 - 2.0 * t));
@@ -132,12 +200,16 @@ const VERTEX_SHADER = `#version 300 es
 const FRAGMENT_SHADER = `#version 300 es
   precision highp float;
   uniform vec4 u_widths;
+  uniform vec2 u_arrow;
   in vec2 v_place;
   flat in float v_reach;
   flat in float v_grown;
   flat in vec4 v_color;
   flat in float v_distance;
   flat in float v_fadesAtStart;
+  flat in float v_arrowAtEnd;
+  flat in float v_fadeIn;
+  flat in float v_tip;
   out vec4 fragColor;
 
   // How much of the span from a to b a pixel centered on p covers.
@@ -147,6 +219,8 @@ const FRAGMENT_SHADER = `#version 300 es
 
   void main() {
     float s = v_place.x;
+    float arrow = v_arrowAtEnd * u_arrow.x;
+    bool inArrow = arrow > 0.0 && s > v_tip - arrow;
     // At rest, a wedge narrowing to its tip.
     float wedge = u_widths.x * max(0.0, 1.0 - s / v_reach);
     // Grown, it curves in to the hairline a short way out and runs on as one: the quadratic from
@@ -157,8 +231,10 @@ const FRAGMENT_SHADER = `#version 300 es
     float t = (-0.6 + sqrt(0.36 + 1.6 * x)) / 0.8;
     float grown = hair + (1.0 - t) * (1.0 - t) * (u_widths.y - hair);
     float halfWidth = mix(wedge, grown, smoothstep(0.0, 0.3, v_grown));
-    float alpha = covered(v_place.y, -halfWidth, halfWidth) * covered(s, 0.0, v_reach);
+    if (inArrow) halfWidth = u_arrow.y * (v_tip - s) / arrow * smoothstep(0.0, 0.3, v_grown);
+    float alpha = covered(v_place.y, -halfWidth, halfWidth) * covered(s, 0.0, min(v_reach, v_tip));
     if (v_fadesAtStart > 0.0) alpha *= clamp(s / (v_distance * ${FADE_TO}), 0.0, 1.0);
+    if (v_fadeIn > 0.0) alpha *= clamp(s / v_fadeIn, 0.0, 1.0);
     if (alpha <= 0.0) discard;
     fragColor = vec4(v_color.rgb, v_color.a * alpha);
   }
@@ -172,6 +248,10 @@ const ATTRIBUTES = {
   a_reach: { size: 1, offset: 8 },
   a_bow: { size: 1, offset: 9 },
   a_fadesAtStart: { size: 1, offset: 10 },
+  a_fadesIn: { size: 1, offset: 11 },
+  a_stopsShort: { size: 1, offset: 12 },
+  a_entersEndAt: { size: 1, offset: 13 },
+  a_arrowAtEnd: { size: 1, offset: 14 },
 } as const;
 
 /**
@@ -188,6 +268,8 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
     widths: uniform('u_widths'),
     pass: uniform('u_pass'),
     restOpacity: uniform('u_restOpacity'),
+    arrow: uniform('u_arrow'),
+    near: uniform('u_near'),
   };
   const pointerBuffer = gl.createBuffer();
   const stateBuffer = gl.createBuffer();
@@ -254,10 +336,18 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       slot = new Uint32Array(count);
       shownAtRest = pointers.filter(({ length }) => length).length;
       const next = [0, shownAtRest];
-      pointers.forEach(({ from, to, length = 0, color, reach = 0.5, bow = 0, fadesAtStart }, i) => {
+      pointers.forEach((pointer, i) => {
+        const { from, to, length = 0, color, reach = 0.5, bow = 0 } = pointer;
         slot[i] = next[length ? 0 : 1]++;
-        const fades = fadesAtStart ? 1 : 0;
-        const values = [from.x, from.y, to.x, to.y, length, ...color, reach, bow, fades];
+        const { stopsShortOf } = pointer;
+        const flags = [
+          pointer.fadesAtStart ? 1 : 0,
+          pointer.fadesIn ? 1 : 0,
+          stopsShortOf ? 1 : 0,
+          stopsShortOf ? entersBox(pointer, stopsShortOf) : 1,
+          pointer.arrowAtEnd ? 1 : 0,
+        ];
+        const values = [from.x, from.y, to.x, to.y, length, ...color, reach, bow, ...flags];
         data.set(values, slot[i] * FLOATS_PER_POINTER);
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, pointerBuffer);
@@ -343,6 +433,8 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
         HALF_WIDTH_HAIRLINE * dpr,
         FLARE_MAX * dpr,
       );
+      gl.uniform2f(uniforms.arrow, ARROW_LENGTH * dpr, ARROW_HALF_WIDTH * dpr);
+      gl.uniform2f(uniforms.near, FADE_IN * dpr, stopShortAt(zoom) * dpr);
       gl.bindVertexArray(vertexArray);
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
@@ -356,3 +448,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
     },
   };
 }
+
+/** How far, in CSS pixels, a pointer that stops short stops before its end's box at `zoom`. */
+export const stopShortAt = (zoom: number): number =>
+  Math.max(STOP_SHORT_MIN, STOP_SHORT * Math.sqrt(Math.min(1, zoom / STOP_SHORT_FULL_ZOOM)));

@@ -19,6 +19,8 @@
     "./labels/rowNumbers.ts": "./src/labels/rowNumbers.ts",
     "./labels/typography.ts": "./src/labels/typography.ts",
     "./legend/swatchList.ts": "./src/legend/swatchList.ts",
+    "./panel/needsDrawing.ts": "./src/panel/needsDrawing.ts",
+    "./panel/placeList.ts": "./src/panel/placeList.ts",
     "./picks/finder.ts": "./src/picks/finder.ts",
     "./picks/palette.ts": "./src/picks/palette.ts",
     "./picks/picks.ts": "./src/picks/picks.ts",
