@@ -1977,7 +1977,8 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
   function restoreFromUrl(link: UrlState): void {
     const next = resolveViewState(
       link,
-      { ...initialCamera, zoom: zoomRange.start },
+      initialCamera,
+      zoomRange.start,
       (id) => getOverlay(id) !== undefined,
     );
     applyingExternalState(() =>
