@@ -19,7 +19,7 @@ and they hold here:
 - **Days.** A weekday (Monday) runs Ma'ariv, Shacharit, Minha. Shabbat runs Kabbalat Shabbat to
   Havdalah. The festival day is the first day of Sukkot falling on a weekday. Rosh Hashanah is its
   first day. Yom Kippur runs Kol Nidrei to Havdalah. The exact sections of each are `DAYS` in
-  `render.py`.
+  `scripts/liturgy/build.py`.
 - **Text.** The Koren Shalem Siddur and the Koren Rosh Hashana and Yom Kippur machzorim (Ashkenaz),
   from Sefaria's export. Sefaria's cross-links are given up for Koren's cleaner text.
 - **A square is a sentence** of the Hebrew, split at sof pasuq, period and colon. In a piyut, each

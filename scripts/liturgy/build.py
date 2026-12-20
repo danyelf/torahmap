@@ -1,20 +1,22 @@
-"""Draw days of the Koren siddur as maps of squares, one per sentence.
+"""Write the liturgy map's data: each day of the Koren siddur, a square per sentence.
 
-    python3 -I experiments/liturgy/render.py <raw-dir> <out-dir> [paragraph|piece|header] [sentences]
+    python3 -I scripts/liturgy/build.py [raw-dir]
 
-<raw-dir> holds Sefaria's merged.json of the Koren siddur and its Rosh HaShana and Yom Kippur
-machzorim, Hebrew and English, as BOOKS names them. Each day is a band of services, evening
-first. Writes repeats.svg (how often the day says a sentence), shared.svg (on how many of the
-days it is said) and sources.svg (the part of the Tanakh it quotes, matched against the repo's
-public/data). The English edition is read alongside the Hebrew, piece for piece: it names
-each prayer and carries the rubrics.
+<raw-dir> (default ~/data/torahmap/liturgy/raw, filled by download.sh) holds Sefaria's merged
+Koren siddur and its Rosh HaShana and Yom Kippur machzorim, Hebrew and English, as BOOKS names
+them. Writes public/data/liturgy/<day>/structure.json and texts.json, and prints each day's
+squares, words and how much of it quotes the Tanakh. The English edition is read alongside the
+Hebrew, piece for piece: it names each prayer and carries the rubrics.
 """
 
+import html
 import json
 import re
 import sys
-from collections import Counter
+from collections import Counter, namedtuple
 from difflib import SequenceMatcher
+from functools import cache
+from itertools import count
 from pathlib import Path
 
 SIDDUR_MORNING = [
@@ -39,15 +41,38 @@ SHABBAT_MORNING = [
     'Shabbat/Nishmat',
     'Shabbat/Blessings of the Shema',
 ]
-# A day: (title, book, [(service, sections)]). A section is a path into the book, or
-# (path, start, stop) for the pieces of it said that day.
-DAYS = [
-    (
-        'Weekday (Monday)',
+MACHZOR_MORNING = [
+    'Shaharit/' + s
+    for s in [
+        'On Waking',
+        'Blessings over the Torah',
+        'Tallit',
+        'Preparation for Prayer',
+        'Daily Psalm',
+        'Morning Blessings',
+        'The Binding of Isaac',
+        'Accepting the Sovereignty of Heaven',
+        'Offerings',
+        'The Interpretive Principles of Rabbi Yishmael',
+        "The Rabbis' Kaddish",
+        'A Psalm Before Verses of Praise',
+        'Pesukei DeZimra',
+        'Nishmat',
+        'HaMelekh',
+        'Blessings of the Shema',
+        'The Amida',
+    ]
+]
+# {day: (book, [(service, its name, sections)])}, services in the order said, evening first. A
+# section is a path into the book, or (path, start, stop) for the pieces of it said that day.
+DAYS = {
+    # A Monday.
+    'weekday': (
         'siddur',
         [
-            ("Ma'ariv", ["Weekdays/Ma'ariv for Weekdays"]),
+            ('maariv', "Ma'ariv", ["Weekdays/Ma'ariv for Weekdays"]),
             (
+                'shacharit',
                 'Shacharit',
                 SIDDUR_MORNING
                 + [
@@ -66,15 +91,19 @@ DAYS = [
                     ]
                 ],
             ),
-            ('Minha', ['Weekdays/Minha for Weekdays']),
+            ('minha', 'Minha', ['Weekdays/Minha for Weekdays']),
         ],
     ),
-    (
-        'Shabbat',
+    'shabbat': (
         'siddur',
         [
-            ('Friday night', ['Shabbat/Kabbalat Shabbat', "Shabbat/Ma'ariv for Shabbat and Yom Tov"]),
             (
+                'friday-night',
+                'Friday night',
+                ['Shabbat/Kabbalat Shabbat', "Shabbat/Ma'ariv for Shabbat and Yom Tov"],
+            ),
+            (
+                'shacharit',
                 'Shacharit',
                 SIDDUR_MORNING
                 + SHABBAT_MORNING
@@ -89,20 +118,22 @@ DAYS = [
                     ]
                 ],
             ),
-            ('Musaf', ['Shabbat/Musaf for Shabbat']),
-            ('Minha', ['Shabbat/Minha for Shabbat and Yom Tov']),
+            ('musaf', 'Musaf', ['Shabbat/Musaf for Shabbat']),
+            ('minha', 'Minha', ['Shabbat/Minha for Shabbat and Yom Tov']),
             (
+                'motzaei-shabbat',
                 "Motza'ei Shabbat",
                 ["Shabbat/Ma'ariv for Motza'ei Shabbat", 'Shabbat/Havdala at Home'],
             ),
         ],
     ),
-    # The Shabbat services, with the festival Amida in place of Shabbat's (Koren's page jumps).
-    (
-        'Yom Tov (first day of Sukkot, on a weekday)',
+    # The first day of Sukkot, on a weekday: the Shabbat services with the festival Amida in place
+    # of Shabbat's (Koren's page jumps).
+    'yom-tov': (
         'siddur',
         [
             (
+                'maariv',
                 "Ma'ariv",
                 [
                     ("Shabbat/Ma'ariv for Shabbat and Yom Tov", 0, 32),
@@ -111,6 +142,7 @@ DAYS = [
                 ],
             ),
             (
+                'shacharit',
                 'Shacharit',
                 SIDDUR_MORNING
                 + SHABBAT_MORNING
@@ -125,6 +157,7 @@ DAYS = [
                 ],
             ),
             (
+                'musaf',
                 'Musaf',
                 [
                     ('Shabbat/Musaf for Shabbat', 0, 22),
@@ -135,6 +168,7 @@ DAYS = [
                 ],
             ),
             (
+                'minha',
                 'Minha',
                 [
                     ('Shabbat/Minha for Shabbat and Yom Tov', 0, 17),
@@ -144,35 +178,15 @@ DAYS = [
             ),
         ],
     ),
-    (
-        'Rosh Hashanah (first day)',
+    # The first day.
+    'rosh-hashanah': (
         'rh',
         [
-            ("Ma'ariv", ["Ma'ariv for Rosh HaShana"]),
+            ('maariv', "Ma'ariv", ["Ma'ariv for Rosh HaShana"]),
             (
+                'shacharit',
                 'Shacharit',
-                [
-                    'Shaharit/' + s
-                    for s in [
-                        'On Waking',
-                        'Blessings over the Torah',
-                        'Tallit',
-                        'Preparation for Prayer',
-                        'Daily Psalm',
-                        'Morning Blessings',
-                        'The Binding of Isaac',
-                        'Accepting the Sovereignty of Heaven',
-                        'Offerings',
-                        'The Interpretive Principles of Rabbi Yishmael',
-                        "The Rabbis' Kaddish",
-                        'A Psalm Before Verses of Praise',
-                        'Pesukei DeZimra',
-                        'Nishmat',
-                        'HaMelekh',
-                        'Blessings of the Shema',
-                        'The Amida',
-                    ]
-                ]
+                MACHZOR_MORNING
                 + [
                     'First Day/' + s
                     for s in [
@@ -184,22 +198,20 @@ DAYS = [
                 ],
             ),
             (
+                'musaf',
                 'Musaf',
                 ["First Day/Leader's Prayer", 'First Day/Musaf', "First Day/Leader's Repetition for Musaf"],
             ),
             # On a weekday Minha has no Torah reading.
-            ('Minha', [('Minha', 0, 15), ('Minha', 63, None), 'Tashlikh']),
+            ('minha', 'Minha', [('Minha', 0, 15), ('Minha', 63, None), 'Tashlikh']),
         ],
     ),
-    (
-        'Yom Kippur',
+    'yom-kippur': (
         'yk',
         [
+            ('kol-nidrei', 'Kol Nidrei', ['Yom Kippur Eve/Tefilla Zaka', 'Yom Kippur Eve/Kol Nidrei']),
             (
-                'Kol Nidrei',
-                ['Yom Kippur Eve/Tefilla Zaka', 'Yom Kippur Eve/Kol Nidrei'],
-            ),
-            (
+                'maariv',
                 "Ma'ariv",
                 [
                     'Yom Kippur Evening/' + s
@@ -207,27 +219,12 @@ DAYS = [
                 ],
             ),
             (
+                'shacharit',
                 'Shacharit',
-                [
+                MACHZOR_MORNING
+                + [
                     'Shaharit/' + s
                     for s in [
-                        'On Waking',
-                        'Blessings over the Torah',
-                        'Tallit',
-                        'Preparation for Prayer',
-                        'Daily Psalm',
-                        'Morning Blessings',
-                        'The Binding of Isaac',
-                        'Accepting the Sovereignty of Heaven',
-                        'Offerings',
-                        'The Interpretive Principles of Rabbi Yishmael',
-                        "The Rabbis' Kaddish",
-                        'A Psalm Before Verses of Praise',
-                        'Pesukei DeZimra',
-                        'Nishmat',
-                        'HaMelekh',
-                        'Blessings of the Shema',
-                        'The Amida',
                         "Leader's Repetition for Shaharit",
                         'Avinu Malkenu',
                         'Reading of the Torah',
@@ -237,6 +234,7 @@ DAYS = [
                 ],
             ),
             (
+                'musaf',
                 'Musaf',
                 [
                     'Musaf/' + s
@@ -252,6 +250,7 @@ DAYS = [
                 ],
             ),
             (
+                'minha',
                 'Minha',
                 [
                     'Mincha/' + s
@@ -264,6 +263,7 @@ DAYS = [
                 ],
             ),
             (
+                'neila',
                 "Ne'ila",
                 [
                     "Ne'ila/" + s
@@ -275,21 +275,21 @@ DAYS = [
                     ]
                 ],
             ),
-            ("Motza'ei Yom Kippur", ["Ma'ariv for Motza'ei Yom Kippur", 'Havdala']),
+            (
+                'motzaei-yom-kippur',
+                "Motza'ei Yom Kippur",
+                ["Ma'ariv for Motza'ei Yom Kippur", 'Havdala'],
+            ),
         ],
     ),
-]
-# Where a prayer starts a new row: at each of Koren's pieces ('piece'), at a piece of at least
-# PARAGRAPH sentences or the one after it ('paragraph'), or only at Koren's headers ('header').
-# With 'paragraph', a row also starts where verse (a piyut's stanzas, whose half-lines are split
-# by ' / ') meets prose, and at verse after a rubric: the machzorim give piyutim no headers.
-# A piece of at most REFRAIN words after verse is the piyut's refrain, and counts as verse.
-ROWS = 'paragraph'
+}
+# A row starts at a piece of at least PARAGRAPH sentences and at the one after it, where verse (a
+# piyut's stanzas, whose half-lines are split by ' / ') meets prose, and at verse after a rubric:
+# the machzorim give piyutim no headers. A piece of at most REFRAIN words after verse is the
+# piyut's refrain, and counts as verse.
 PARAGRAPH = 4
 VERSE = ' / '
 REFRAIN = 6
-# Whether each stanza starts a row (True), or a piyut's stanzas run on as one block.
-STANZA_ROWS = True
 BOOKS = {
     'siddur': 'koren',
     'rh': 'koren-rh',
@@ -298,17 +298,11 @@ BOOKS = {
 # A solid block of this many rows stands for the Torah reading, at the rubric that follows it.
 # The machzorim print the reading and Haftara: those prayers are left out.
 READING = re.compile(r'^After the reading, the oleh says')
-READING_ROWS = {'Shacharit': 2, 'Minha': 1}
+READING_ROWS = {'shacharit': 2, 'minha': 1}
 READING_TEXT = re.compile(r'^(TORAH READING|MAFTIR|HAFTARA)\b')
 OTHER_DAYS = ('Sunday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Shabbat')
-
-S, GAP = 6, 1
-STEP = S + GAP
+# The width of a prayer, in squares.
 WIDTH = 12
-HEIGHT = 48
-COLUMN_GAP = 16 * STEP
-SERVICE_GAP = 8 * STEP
-DAY_GAP = 60
 
 HEADER = re.compile(r'<b>(.*?)</b>')
 INSTRUCTION = re.compile(r'<i class="instruction">(.*?)</i>')
@@ -320,6 +314,17 @@ INLINE = re.compile(r'</?(b|big|strong)>')
 NOT_LETTER = re.compile(r'[^\u05d0-\u05ea ]+')
 KADDISH_REFERENCE = re.compile(r"^Mourner[’']s Kaddish \(\s*(page \d+|(on )?previous page)\)$")
 MOURNERS_KADDISH = "Mourner's Kaddish"
+
+REPO = Path(__file__).parents[2]
+TANAKH = REPO / 'public' / 'data'
+OUT = TANAKH / 'liturgy'
+# A sentence quotes the Tanakh when runs of RUN words found there cover at least QUOTED of it.
+RUN = 4
+QUOTED = 0.6
+
+# One square: its Hebrew sentence (None for the Torah reading), the piece it is in as (Sefaria
+# ref, English), and whether it starts a row.
+Sentence = namedtuple('Sentence', 'text piece row')
 
 
 def normal(text):
@@ -333,7 +338,12 @@ def sentences(piece):
     text = TAG.sub(' ', INSTRUCTION.sub(' ', INLINE.sub('', piece.replace('<br>', ' '))))
     for s in SENTENCE_END.split(text):
         if normal(s):
-            yield s.strip()
+            yield ' '.join(s.split())
+
+
+def english(piece):
+    """A piece's English as plain text."""
+    return ' '.join(html.unescape(TAG.sub('', piece.replace('<br>', ' '))).split())
 
 
 def rubric(en):
@@ -375,16 +385,16 @@ def aligned(he_pieces, en_pieces):
     return pairs
 
 
-def prayers(pairs, kaddish, service=''):
-    """A section's prayers under Koren's headers, from its aligned (Hebrew, English) pieces:
-    [(name, [(text, sometimes, new_row)])].
+def prayers(pieces, kaddish, service=''):
+    """A section's prayers under Koren's headers, from its (Hebrew, English, ref) pieces:
+    [(name, [Sentence])].
 
     Keeps only Monday's daily psalm, and writes out the Mourner's Kaddish where the book only
     points to it.
     """
     out, skipping, reading, previous = [('', [])], False, False, 0
     was_verse, after_rubric = False, False
-    for he, en in pairs:
+    for he, en, ref in pieces:
         r = rubric(en) if not normal(he) else None
         kaddish_here = bool(r and KADDISH_REFERENCE.match(r))
         if r and r.split(':')[0] in OTHER_DAYS:
@@ -403,160 +413,73 @@ def prayers(pairs, kaddish, service=''):
         elif kaddish_here:
             out += [(MOURNERS_KADDISH, list(kaddish)), ('', [])]
         elif r and READING.match(r) and service in READING_ROWS:
-            out += [('Torah reading', [('', False, False)] * WIDTH * READING_ROWS[service]), ('', [])]
+            block = [Sentence(None, (ref, en), False)] * WIDTH * READING_ROWS[service]
+            out += [('Torah reading', block), ('', [])]
         else:
             said = list(sentences(he))
             if not said:
                 after_rubric = True
                 continue
-            sometimes = he.lstrip().startswith('<small>')
             verse = VERSE in he or (was_verse and len(normal(he).split()) <= REFRAIN)
-            new_row = ROWS == 'piece' or (
-                ROWS == 'paragraph'
-                and (
-                    (max(len(said), previous) >= PARAGRAPH and (STANZA_ROWS or not (verse and was_verse)))
-                    or verse != was_verse
-                    or (verse and after_rubric)
-                )
+            new_row = (
+                max(len(said), previous) >= PARAGRAPH
+                or verse != was_verse
+                or (verse and after_rubric)
             )
-            out[-1][1].extend((s, sometimes, new_row and i == 0) for i, s in enumerate(said))
+            out[-1][1].extend(Sentence(s, (ref, en), new_row and i == 0) for i, s in enumerate(said))
             previous, was_verse, after_rubric = len(said), verse, False
     return [p for p in out if p[1]]
 
 
 def books(raw):
-    """Each book's (Hebrew, English) texts."""
-    return {
-        b: tuple(json.loads((raw / f'{name}.{lang}.json').read_text())['text'] for lang in ('he', 'en'))
-        for b, name in BOOKS.items()
-    }
+    """Each book's (Hebrew, English, title)."""
+    out = {}
+    for b, name in BOOKS.items():
+        he, en = (json.loads((raw / f'{name}.{lang}.json').read_text()) for lang in ('he', 'en'))
+        out[b] = (he['text'], en['text'], he['title'])
+    return out
 
 
-def mourners_kaddish(he, en):
-    for section, pieces in he['Weekdays'].items():
-        for name, said in prayers(aligned(pieces, en['Weekdays'][section]), []):
+def pairs(he, en, book, section):
+    """A section's (Hebrew, English, ref) pieces; a range of them counts the Hebrew pieces."""
+    path, start, stop = section if isinstance(section, tuple) else (section, None, None)
+    keys = path.split('/')
+    for key in keys:
+        he, en = he[key], en[key]
+    # sefaria.org loads a piece as '<book>, <section>, <subsection> <n>', n counted from 1.
+    ref = ', '.join([book, *keys])
+    return [(h, e, f'{ref} {n}') for n, (h, e) in enumerate(aligned(he, en), 1)][start:stop]
+
+
+def mourners_kaddish(he, en, book):
+    for section in he['Weekdays']:
+        for name, said in prayers(pairs(he, en, book, f'Weekdays/{section}'), []):
             if name == 'קדיש יתום' or name.lower().replace('’', "'") == MOURNERS_KADDISH.lower():
                 return said
     raise SystemExit("no Mourner's Kaddish printed")
 
 
-def pairs(he, en, section):
-    """A section's aligned pieces; a range of them counts the Hebrew pieces."""
-    path, start, stop = section if isinstance(section, tuple) else (section, None, None)
-    for key in path.split('/'):
-        he, en = he[key], en[key]
-    return aligned(he, en)[start:stop]
-
-
-def day(he, en, services, kaddish):
-    """[(service, [(section name, prayers)])]."""
+def day(he, en, book, services, kaddish):
+    """[(service, its name, [(section name, prayers)])]."""
     return [
         (
             service,
+            name,
             [
                 (
                     (s[0] if isinstance(s, tuple) else s).split('/')[-1],
-                    prayers(pairs(he, en, s), kaddish, service),
+                    prayers(pairs(he, en, book, s), kaddish, service),
                 )
                 for s in sections
             ],
         )
-        for service, sections in services
+        for service, name, sections in services
     ]
 
 
-def cells_of(said):
-    """Each sentence's cell in a prayer WIDTH wide, starting a row where a sentence asks."""
-    cells, i = [], 0
-    for _, _, new_row in said:
-        if new_row and i % WIDTH:
-            i += WIDTH - i % WIDTH
-        cells.append(i)
-        i += 1
-    return cells
-
-
-def place(services, top):
-    """Each sentence's square, (x, y, text, sometimes), and the labels, (x, y, text, size).
-
-    A service flows down columns of at most HEIGHT rows, breaking only between prayers; a
-    section starts after a one-row gap. Labels name the sections, or the prayers when a service
-    is a single section.
-    """
-    squares, labels, x = [], [], 0
-    for service, sections in services:
-        labels.append((x, top - 8, service, 13))
-        row = 0
-        for section, ps in sections:
-            if row:
-                row += 1
-            for n, (prayer, said) in enumerate(ps):
-                cells = cells_of(said)
-                rows = cells[-1] // WIDTH + 1
-                if row and row + rows > HEIGHT:
-                    x += WIDTH * STEP + COLUMN_GAP
-                    row = 0
-                y = top + row * STEP
-                if n == 0 and len(sections) > 1:
-                    labels.append((x, y, section, 7))
-                elif len(sections) == 1 and prayer and rows > 1:
-                    labels.append((x, y, prayer, 7))
-                for i, (text, sometimes, _) in zip(cells, said):
-                    squares.append(
-                        (x + (i % WIDTH) * STEP, y + (i // WIDTH) * STEP, text, sometimes)
-                    )
-                row += rows
-        x += WIDTH * STEP + COLUMN_GAP + SERVICE_GAP
-    return squares, labels
-
-
-def svg(days, color, legend):
-    """days: [(title, squares, labels)], drawn one above the other."""
-    w = max(x for _, sq, _ in days for x, *_ in sq) + 140
-    h = max(y for _, sq, _ in days for _, y, *_ in sq) + 50
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
-        f'font-family="Helvetica"><rect width="100%" height="100%" fill="white"/>'
-    ]
-    for name, squares, labels in days:
-        top = min(y for _, y, *_ in squares)
-        out.append(f'<text x="0" y="{top - 30}" font-size="18" font-weight="bold">{name}</text>')
-        for x, y, label, size in labels:
-            if size > 10:
-                out.append(f'<text x="{x}" y="{y}" font-size="{size}">{label}</text>')
-            else:
-                out.append(
-                    f'<text x="{x + WIDTH * STEP + 3}" y="{y + 6}" font-size="{size}" '
-                    f'fill="#555">{label}</text>'
-                )
-        for sq in squares:
-            if sq[2]:
-                out.append(
-                    f'<rect x="{sq[0]}" y="{sq[1]}" width="{S}" height="{S}" fill="{color(sq)}"/>'
-                )
-            else:
-                out.append(
-                    f'<rect x="{sq[0]}" y="{sq[1]}" width="{STEP}" height="{STEP}" fill="#4f5963"/>'
-                )
-    for i, (label, c) in enumerate(legend):
-        out.append(f'<rect x="{i * 190}" y="{h - 22}" width="9" height="9" fill="{c}"/>')
-        out.append(f'<text x="{i * 190 + 13}" y="{h - 14}" font-size="11">{label}</text>')
-    out.append('</svg>')
-    return '\n'.join(out)
-
-
-REPEAT_COLORS = ['#c9ced4', '#e6c229', '#e8833a', '#c2257a', '#5b2a86']
-SHARED_COLORS = ['#c9ced4', '#b5e0cc', '#6cc3a0', '#1b9e77', '#0b5a43']
-SOURCE_COLORS = {
-    'Torah': '#c2412d',
-    'Prophets': '#2f6db5',
-    'Psalms': '#e6a817',
-    'Other Writings': '#7a4fa3',
-}
-TANAKH = Path(__file__).parents[2] / 'public' / 'data'
-# A sentence quotes the Tanakh when runs of RUN words found there cover at least QUOTED of it.
-RUN = 4
-QUOTED = 0.6
+def said_in(services):
+    """Every sentence of a day's services, in order."""
+    return [s for _, _, sections in services for _, ps in sections for _, said in ps for s in said]
 
 
 # The Tanakh prints a word as written, in parentheses, before how it is read; the siddur has
@@ -597,18 +520,17 @@ def tanakh_index():
     return index
 
 
-def canon(cache={}):
+@cache
+def canon():
     """{book: (its place in the Tanakh, its section)}."""
-    if not cache:
-        structure = json.loads((TANAKH / 'tanakh-structure.json').read_text())
-        cache.update((b['name'], (i, b['section'])) for i, b in enumerate(structure['books']))
-    return cache
+    structure = json.loads((TANAKH / 'tanakh-structure.json').read_text())
+    return {b['name']: (i, b['section']) for i, b in enumerate(structure['books'])}
 
 
 def part(book):
     if book == 'Psalms':
-        return 'Psalms'
-    return {'torah': 'Torah', 'neviim': 'Prophets', 'ketuvim': 'Other Writings'}[canon()[book][1]]
+        return 'psalms'
+    return {'torah': 'torah', 'neviim': 'prophets', 'ketuvim': 'writings'}[canon()[book][1]]
 
 
 def match(text, index):
@@ -628,7 +550,7 @@ def match(text, index):
     return (len(covered) / len(w) if w else 0), refs
 
 
-def source(text, index):
+def verse(text, index):
     """The verse a sentence quotes, (book, ch, v), or None."""
     n = normal(text)
     for phrase, ref in QUOTES.items():
@@ -642,82 +564,104 @@ def source(text, index):
     return max(refs, key=lambda r: (refs[r], -canon()[r[0]][0], -int(r[1]), -int(r[2])))
 
 
+def source(text, index):
+    """The verse a sentence quotes, as {ref, part}, or None."""
+    found = verse(text, index)
+    if not found:
+        return None
+    book, ch, v = found
+    return {'ref': f'{book} {ch}:{v}', 'part': part(book)}
+
+
 def key(text):
-    """A sentence's text for matching, or None when it is too short to count as a repeat."""
-    k = normal(text)
+    """A sentence's text for matching, or None when it is too short to count as a repeat (or is
+    the Torah reading)."""
+    k = normal(text or '')
     return k if len(k.split()) >= 3 else None
 
 
+def day_data(slug, services, days, index):
+    """A day's structure.json and texts.json. days: the keys of the sentences each day says."""
+    counts = Counter(key(s.text) for s in said_in(services))
+    pieces, he = {}, {}
+
+    def square(id, s):
+        k = key(s.text)
+        sq = {
+            'id': id,
+            'piece': pieces.setdefault(s.piece, len(pieces)),
+            'repeats': min(counts[k], 5) if k else 1,
+            'days': sum(k in d for d in days) if k else 1,
+        }
+        if s.row:
+            sq['row'] = True
+        if s.text is None:
+            sq['reading'] = True
+            return sq
+        he[id] = s.text
+        found = source(s.text, index)
+        if found:
+            sq['source'] = found
+        return sq
+
+    structure = {'day': slug, 'services': []}
+    for service, name, sections in services:
+        n = count()
+        structure['services'].append(
+            {
+                'slug': service,
+                'name': name,
+                'sections': [
+                    {
+                        'name': section,
+                        'prayers': [
+                            {'name': prayer, 'squares': [square(f'{service}.{next(n)}', s) for s in said]}
+                            for prayer, said in ps
+                        ],
+                    }
+                    for section, ps in sections
+                ],
+            }
+        )
+    texts = {'he': he, 'pieces': [{'en': english(en), 'ref': ref} for ref, en in pieces]}
+    return structure, texts
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n')
+
+
+def report(slug, structure, texts):
+    squares = [
+        sq
+        for service in structure['services']
+        for section in service['sections']
+        for prayer in section['prayers']
+        for sq in prayer['squares']
+    ]
+    words = sum(len(normal(t).split()) for t in texts['he'].values())
+    quoted = [sq['source']['part'] for sq in squares if 'source' in sq]
+    spread = sorted(Counter(sq['days'] for sq in squares).items())
+    print(
+        f'{slug}: {len(squares)} squares, {words} words; {len(quoted)} quote the Tanakh '
+        f'({len(quoted) / len(squares):.0%}) {dict(Counter(quoted).most_common())}; '
+        f'days saying each: {spread}'
+    )
+
+
 def main():
-    global ROWS, PARAGRAPH
-    ROWS = sys.argv[3] if len(sys.argv) > 3 else ROWS
-    PARAGRAPH = int(sys.argv[4]) if len(sys.argv) > 4 else PARAGRAPH
-    texts = books(Path(sys.argv[1]))
-    out = Path(sys.argv[2])
-    out.mkdir(parents=True, exist_ok=True)
+    raw = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / 'data/torahmap/liturgy/raw'
+    texts = books(raw)
     kaddish = mourners_kaddish(*texts['siddur'])
-
-    placed, top = [], 60
-    for name, book, services in DAYS:
-        squares, labels = place(day(*texts[book], services, kaddish), top)
-        counts = Counter(key(sq[2]) for sq in squares)
-        placed.append((name, squares, labels, counts))
-        top = max(y for _, y, *_ in squares) + DAY_GAP + 40
-
-    def days_saying(sq):
-        k = key(sq[2])
-        return sum(k in c for *_, c in placed) if k else 1
-
-    colored = [(name, squares, labels) for name, squares, labels, _ in placed]
-    by_day = {id(sq): c for _, squares, _, c in placed for sq in squares}
-
-    def repeats(sq):
-        k = key(sq[2])
-        return REPEAT_COLORS[min(by_day[id(sq)][k] if k else 1, 5) - 1]
-
-    (out / 'repeats.svg').write_text(
-        svg(
-            colored,
-            repeats,
-            [
-                ('said once that day', REPEAT_COLORS[0]),
-                ('twice', REPEAT_COLORS[1]),
-                ('3 times', REPEAT_COLORS[2]),
-                ('4 times', REPEAT_COLORS[3]),
-                ('5 or more', REPEAT_COLORS[4]),
-            ],
-        )
-    )
+    built = {slug: day(*texts[book], services, kaddish) for slug, (book, services) in DAYS.items()}
+    days = [{key(s.text) for s in said_in(services)} for services in built.values()]
     index = tanakh_index()
-    quoted = {id(sq): source(sq[2], index) for _, squares, _ in colored for sq in squares}
-    (out / 'sources.svg').write_text(
-        svg(
-            colored,
-            lambda sq: SOURCE_COLORS[part(quoted[id(sq)][0])] if quoted[id(sq)] else '#c9ced4',
-            [(f'quotes {p}', c) for p, c in SOURCE_COLORS.items()] + [('not a quotation', '#c9ced4')],
-        )
-    )
-    for name, squares, _ in colored:
-        refs = [quoted[id(sq)] for sq in squares if quoted[id(sq)]]
-        parts = Counter(part(r[0]) for r in refs)
-        print(f'{name}: {len(refs)} of {len(squares)} squares quote the Tanakh; {dict(parts)}')
-        print('  ', Counter(r[0] for r in refs).most_common(6))
-    (out / 'shared.svg').write_text(
-        svg(
-            colored,
-            lambda sq: SHARED_COLORS[days_saying(sq) - 1],
-            [('only on this day', SHARED_COLORS[0])]
-            + [(f'on {n} of the days', SHARED_COLORS[n - 1]) for n in range(2, len(DAYS))]
-            + [('on every day', SHARED_COLORS[-1])],
-        )
-    )
-    for name, squares, _, counts in placed:
-        words = sum(len(normal(sq[2]).split()) for sq in squares)
-        spread = Counter(days_saying(sq) for sq in squares)
-        print(f'{name}: {len(squares)} squares, {words} words; days saying each: {sorted(spread.items())}')
-        for k, n in counts.most_common(5):
-            if k:
-                print(f'  {n}x {k[:50]}')
+    for slug, services in built.items():
+        structure, day_texts = day_data(slug, services, days, index)
+        write(OUT / slug / 'structure.json', structure)
+        write(OUT / slug / 'texts.json', day_texts)
+        report(slug, structure, day_texts)
 
 
 if __name__ == '__main__':
