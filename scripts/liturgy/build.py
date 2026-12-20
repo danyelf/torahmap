@@ -394,6 +394,8 @@ def prayers(pieces, kaddish, service=''):
     """
     out, skipping, reading, previous = [('', [])], False, False, 0
     was_verse, after_rubric = False, False
+    # A letter Koren prints apart from the rest of its word, as the ו before an insert.
+    prefix = ''
     for he, en, ref in pieces:
         r = rubric(en) if not normal(he) else None
         kaddish_here = bool(r and KADDISH_REFERENCE.match(r))
@@ -419,6 +421,11 @@ def prayers(pieces, kaddish, service=''):
             said = list(sentences(he))
             if not said:
                 after_rubric = True
+                continue
+            said[0], prefix = prefix + said[0], ''
+            if len(normal(said[-1])) == 1:
+                prefix = said.pop()
+            if not said:
                 continue
             verse = VERSE in he or (was_verse and len(normal(he).split()) <= REFRAIN)
             new_row = (

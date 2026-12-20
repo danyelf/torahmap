@@ -41,6 +41,11 @@ def test_half_lines_are_squares():
     assert len(list(build.sentences('א ב ג / ד ה ו<br>ז ח ט / י כ ל'))) == 4
 
 
+def test_a_lone_letter_starts_the_next_sentence():
+    said = [s.text for _, ss in build.prayers(pieces('אא בב. וְ', 'חָנֵּנוּ גג.'), []) for s in ss]
+    assert said == ['אא בב', 'וְחָנֵּנוּ גג']
+
+
 def test_row_starts():
     paragraph = 'אא בב גג. דד הה וו. זז חח טט. יי כך לל.'
     short = 'אא בב גג.'
