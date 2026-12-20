@@ -1,0 +1,199 @@
+# The liturgy map
+
+**Status:** Design, awaiting Danyel's approval. Issue #770, branch `worktree-liturgy-770`. Preview
+only: the live site does not build this page.
+
+A map of the prayer service, one map per kind of day: a weekday, Shabbat, a festival day, the first
+day of Rosh Hashanah, and Yom Kippur. The reader picks a day and explores that day alone. Each
+square is one sentence of the service, in a fixed place within its day. The map shows the day's
+shape: how long each service is, where the piyutim stand apart from the prayers, what the day says
+more than once, and what it quotes from the Tanakh.
+
+## What the sketch settled
+
+`experiments/liturgy/render.py` drew every picture on #770. Danyel decided these questions there,
+and they hold here:
+
+- **One map per day, read alone.** The days are not shown together, and they may be very different
+  lengths: Yom Kippur is about 6,200 squares, a weekday about 1,700.
+- **Days.** A weekday (Monday) runs Ma'ariv, Shacharit, Minha. Shabbat runs Kabbalat Shabbat to
+  Havdalah. The festival day is the first day of Sukkot falling on a weekday. Rosh Hashanah is its
+  first day. Yom Kippur runs Kol Nidrei to Havdalah. The exact sections of each are `DAYS` in
+  `render.py`.
+- **Text.** The Koren Shalem Siddur and the Koren Rosh Hashana and Yom Kippur machzorim (Ashkenaz),
+  from Sefaria's export. Sefaria's cross-links are given up for Koren's cleaner text.
+- **A square is a sentence** of the Hebrew, split at sof pasuq, period and colon. In a piyut, each
+  half-line (Koren's ` / `) is its own square.
+- **Rows.** A prayer is 12 squares wide. A row starts at each paragraph (a piece of four or more
+  sentences, or one that follows one), where verse meets prose, and at each stanza of a piyut; a
+  refrain of six words or fewer between stanzas counts as verse. A service flows down columns of 48
+  rows and breaks only between prayers; a column may run past 48 rows when a single prayer is longer.
+- **Leaving out.** The daily psalm is Monday's only. The Torah reading and haftarah are a small
+  solid placeholder block (two rows at Shacharit, one at Minha), not their text.
+- **Labels are English.**
+- **Sources.** A sentence counts as quoting the Tanakh when at least 60% of its words match one
+  verse in runs of four, after spelling is evened out (ketiv and qere, vowel letters, Koren's large
+  letters, lead-ins like ככתוב), plus seven verses matched by hand. Allusions are not counted.
+
+## Goals
+
+- A page at `/liturgy/` that opens one day's map, with a control to change days.
+- The same shell and tools as the other texts: popup, search, overlays, links that name a view.
+- Three overlays from the sketch (see Overlays): how often the day repeats a sentence, the part of
+  the Tanakh it quotes, and on how many of the five days it is said.
+
+## Non-goals
+
+- Comparing days side by side, or keeping a sentence's place from one day to the next.
+- Which services or seasons a sentence is said in ("when is this said"), the other days' psalms,
+  allusions, the Torah reading's text. Each may come later.
+- English per sentence. Koren's English is aligned with the Hebrew per piece (a paragraph), not
+  per sentence.
+
+## Anti-goals
+
+- Animating from one day to another as if squares kept their places. They don't, so a cross-fade
+  would show a relationship that isn't there.
+- Changing the shell's rendering or camera for this one text.
+
+## Approaches
+
+1. **One page; the link names the day; changing days loads the page again.** (Chosen.) Each load
+   has one fixed layout, so the shell works as it does for every other text. Changing days blinks
+   and starts the camera over.
+2. **One page that swaps its layout in place.** The shell would gain a way for a text to replace its
+   squares and labels while running: the camera, hit testing, the search index, the cross-fade and
+   links would all have to follow. It is smooth, but it changes shared code for this text alone,
+   and the cross-fade between days would mean nothing (see Anti-goals).
+3. **A page per day** (`/liturgy/weekday/`, ...). Five page entries, five copies of the setup, and
+   search and links split five ways, for nothing that 1 lacks.
+
+Danyel chose 1, to start with. If changing days feels clunky, 2 can come later with little change
+inside `apps/liturgy/`.
+
+## Design
+
+### The page
+
+`apps/liturgy/`, laid out like `apps/ieeevis/` and `apps/euaiact/`: `main.ts`, `text.ts`,
+`layout.ts`, `data.ts`, `files.ts`, `page.ts`, `site.ts`, `search.ts`, `baseColor.ts`,
+`overlays/`. A `LITURGY` entry in `packages/site/src/pages.ts` with `path: '/liturgy/'`,
+`dataDir: 'liturgy'`, `live: false`, and no host of its own (`hosts: []`). `wrangler.jsonc` gains
+`/liturgy` and `/liturgy/*` in `run_worker_first`, which `test/wrangler.test.ts` requires of every
+page.
+
+### The day in the link
+
+The link names the day as `?day=weekday`, `shabbat`, `yom-tov`, `rosh-hashanah` or `yom-kippur`.
+With no day, or an unknown one, the page opens the weekday.
+
+The shell writes the address from the keys it knows (`writeLink` in `packages/link/src/link.ts`),
+so it drops any other key on the first pan or zoom. IEEE VIS's `?fill=` experiment was lost this
+way. So `LinkKeys` gains `fixed`, key and value pairs the text writes into every link it makes
+(`{ day: 'yom-kippur' }`). `writeLink` writes them before its early return for a story stop, and
+`takenKeys` reserves them against overlay keys. The value comes from `liturgyText(day)`, so the
+shell never reads it back. This is the one change to shared code, kept small: it says nothing about
+days. I chose this over putting the day in the path
+(`/liturgy/yom-kippur/`), which would also need the Worker and the dev server to serve the same
+page at five paths.
+
+`main.ts` reads the day before `createApp` and builds the text for it: `createApp(liturgyText(day))`.
+Everything that depends on the day (`files.first`, the layout, labels, the map's title) comes from
+that one value.
+
+### Changing days
+
+The map's title, above the first service, names the day and opens a list of the five days. Picking
+one goes to that day's link and keeps the search and the overlay, which mean the same thing on
+every day. It drops the pinned square, the pan and the zoom, which don't. The picker builds that
+link from the address as it stands (`window.location.search`, with `day` swapped and the square,
+pan and zoom keys removed), which the shell keeps current; the shell gains no way to read its state.
+
+The map's labels take no pointer events (`#map-labels` in `frame.css`), so the title is a button
+that takes them itself and can be reached from the keyboard. If it gets in the way of dragging the
+map, the list moves into the ☰ menu instead. How it looks is shown to Danyel in screenshots.
+
+### Data
+
+`scripts/liturgy/build.py` replaces `experiments/liturgy/render.py`. It keeps the reading, the row
+rules and the source match, drops the SVG drawing, and writes for each day, to
+`public/data/liturgy/<day>/`:
+
+- `structure.json`: the services, their sections and prayers, each prayer's squares in order with
+  a flag where a row starts, and each square's overlay values: how often the day says it, on how
+  many days it is said, and the verse it quotes (book, chapter, verse) or none. The Torah reading
+  placeholder is marked as such.
+- `texts.json`: each square's Hebrew sentence, and each piece's English and its Sefaria reference.
+
+It reads the Koren files from `~/data/torahmap/liturgy/raw/`, which `scripts/liturgy/download.sh`
+fetches from Sefaria's export bucket (`json/Liturgy/...`; `scripts/download-texts.sh` names the
+Tanakh's editions and stays as it is), and the Tanakh from `public/data/all-texts.json`. The data
+files go in git, as the AI Act's do; CI does not run the script, and the tests check the files as
+committed. Running the script twice gives identical files.
+
+Square ids are `<service>.<n>`, n counting the service's squares from 0 (`shacharit.212`), so a link
+to a square survives a change in another service. The services' slugs come from the sketch's
+service names: `friday-night`, `maariv`, `kol-nidrei`, `shacharit`, `musaf`, `minha`, `neila`,
+`motzaei-shabbat`, `motzaei-yom-kippur`.
+
+### Layout
+
+`layout.ts` places what `structure.json` says, as the sketch does: services left to right with a
+gap between them, each flowing down columns 12 squares wide and up to 48 rows tall, a column
+breaking only between prayers, a one-row gap before each section. Rows start where the data says;
+the rules for where are in the script alone. The Torah reading placeholder's squares are items
+like any other, as IEEE VIS's pieces of a paper with no text are: they count in the ids, are drawn
+dark with a ring, and their popup says "Torah reading". Search does not index them.
+
+### Labels
+
+The service's name above its first column, as a section label. Koren's section names (Pesukei
+DeZimra, the Amida, Selihot) as tabs beside their first row, and prayer names when a service is a
+single section, as in the sketch. All English. `createMapLabels` from the kit, as IEEE VIS uses it.
+
+### Popup
+
+The section and prayer as the reference, the square's Hebrew sentence, and the English of the
+whole piece it is in, with a link to the piece on Sefaria. The languages are Hebrew and English.
+With the Sources overlay on, the popup also names the verse quoted.
+
+### Overlays
+
+Proposed for the first version; Danyel decides:
+
+- **Repeats.** How many times the day says the sentence: once, twice, three times, four, five or
+  more. A sentence of fewer than three words counts as said once. The sketch's `repeats` picture.
+- **Sources.** The part of the Tanakh quoted: Torah, Prophets, Psalms, the other Writings; unquoted
+  squares stay gray. The sketch's `sources` picture.
+- **Days.** On how many of the five days the sentence is said, one to five. A sentence of fewer
+  than three words counts as said on this day only. The sketch's `shared` picture.
+
+Each is a fixed set of colors with a swatch legend, like IEEE VIS's Sections overlay. The colors
+from the sketch are a starting point.
+
+### Search
+
+A term search over the Hebrew and the English, built with `createTermSearch` as the AI Act's is,
+using the Hebrew search language from `packages/hebrew` (`hebrew()`) for the Hebrew.
+
+### Stories and Go to
+
+No story and no Go to in the first version, as long as the shell takes an empty list (IEEE VIS's Go
+to is already empty). The About panel says what the map is and credits Koren and Sefaria.
+
+### Tests
+
+- The link keeps the text's own keys through `writeLink` and `readLink`, story stops included.
+- The layout: a column breaks only between prayers; a row starts where the data says; a prayer
+  longer than 48 rows stays whole.
+- The shipped data is valid: square ids are unique within a day, every square has its Hebrew, every
+  quoted verse exists in the Tanakh.
+- The day picker keeps the search and overlay and drops the square.
+- The script's numbers per day (squares, words, how much is quoted) are a report printed beside it,
+  not a test.
+
+## Left to the builder
+
+The JSON field names, the exact colors and label sizes, how the day list looks, the opening camera
+(the whole day fitted, as IEEE VIS does), and the About text. Screenshots of each day and each
+overlay go on the pull request for Danyel to see.
