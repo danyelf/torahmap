@@ -66,7 +66,7 @@ describe('the liturgy overlays', () => {
     for (const { id } of LITURGY_OVERLAYS) expect(colorsOf(id, [reading])).toEqual([null]);
   });
 
-  it('marks only the words that quote the verse', () => {
+  it('marks only the words that quote the verse, in a color', () => {
     const text = 'ככתוב בתורתך צוה יהוה לעשת';
     const quoted = item(0, { source: { part: 'torah', ref: 'Leviticus 8:34', words: [2, 5] } });
     const marked = overlay('sources').highlightItemText!(
@@ -80,5 +80,6 @@ describe('the liturgy overlays', () => {
     div.append(marked);
     expect([...div.querySelectorAll('mark')].map((m) => m.textContent)).toEqual(['צוה יהוה לעשת']);
     expect(div.textContent).toBe(text);
+    expect(div.querySelector('mark')!.style.background).not.toBe('');
   });
 });

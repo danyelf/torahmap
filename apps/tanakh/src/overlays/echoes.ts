@@ -17,7 +17,6 @@ import { optional } from '@torahmap/kit/data/files.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { legendCaption } from './legend.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
-import { markRanges, type MarkedRange } from '@torahmap/kit/text/marks.ts';
 import { needsDrawing } from '@torahmap/kit/panel/needsDrawing.ts';
 import { placeList, placeRows } from '@torahmap/kit/panel/placeList.ts';
 import { UNFOCUSED_BRIGHTNESS } from './unfocused.ts';
@@ -490,10 +489,29 @@ function markStretches(
   return markRanges(text, ranges);
 }
 
+interface MarkedRange extends TextRange {
+  mark: string;
+}
+
 /** Where stretches, as start, end pairs of word numbers, fall in the Hebrew. */
 function stretchRanges(hebrew: string, stretches: readonly number[]): TextRange[] {
   const read = stretches.length ? wordsRead(hebrew) : [];
   return stretches.flatMap((first, i) =>
     i % 2 ? [] : [{ start: read[first].start, end: read[stretches[i + 1] - 1].end }],
   );
+}
+
+/** The text with each range, in order, in its mark. */
+function markRanges(text: string, ranges: readonly MarkedRange[]): DocumentFragment {
+  const fragment = document.createDocumentFragment();
+  let at = 0;
+  for (const { start, end, mark: className } of ranges) {
+    const mark = document.createElement('mark');
+    mark.className = className;
+    mark.textContent = text.slice(start, end);
+    fragment.append(text.slice(at, start), mark);
+    at = end;
+  }
+  fragment.append(text.slice(at));
+  return fragment;
 }

@@ -183,7 +183,8 @@ service's name.
 The section and prayer as the reference and the square's Hebrew sentence, with a link to its piece
 on Sefaria. Hebrew is the only language.
 With the Sources overlay on, the popup also names the verse quoted and marks the words that quote
-it, in the Echoes overlay's yellow, leaving a lead-in such as כַּכָּתוּב בְּתוֹרָתֶֽךָ unmarked.
+it as search marks a term, in the color of the verse's part (Danyel's choice over the Echoes
+overlay's yellow), leaving a lead-in such as כַּכָּתוּב בְּתוֹרָתֶֽךָ unmarked.
 
 ### Overlays
 

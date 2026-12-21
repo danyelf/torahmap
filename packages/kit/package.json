@@ -26,7 +26,6 @@
     "./picks/picks.ts": "./src/picks/picks.ts",
     "./text/credits.ts": "./src/text/credits.ts",
     "./text/links.ts": "./src/text/links.ts",
-    "./text/marks.ts": "./src/text/marks.ts",
     "./text/references.ts": "./src/text/references.ts",
     "./text/runs.ts": "./src/text/runs.ts",
     "./text/styles.ts": "./src/text/styles.ts",

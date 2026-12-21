@@ -62,11 +62,3 @@
   color: #bbb;
   font-weight: 400;
 }
-
-/* The words of a sentence that quote its verse, in the Echoes overlay's yellow. */
-.quoted-words {
-  background: #ffea46;
-  color: #1a1a1a;
-  border-radius: 2px;
-  padding: 0 1px;
-}
