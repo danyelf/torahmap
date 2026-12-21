@@ -1,7 +1,7 @@
 // Pointers: thin wedges from a square toward another square, drawn over the squares. A pointer
 // can grow from its resting length toward the other square, flaring in to a hairline as it goes.
 // Let go, it is back at rest at once, while a copy of it as grown fades out over it. While any is
-// grown, those at rest are dimmed.
+// grown, those at rest are dimmed. Or a page sets just what each draws, frame by frame.
 
 import type { Color } from '@torahmap/utils';
 import type { Box } from './geometry.ts';
@@ -10,12 +10,12 @@ import { compileProgram } from './webgl.ts';
 
 /**
  * A tapered line from one map point toward another, `length` map units long at rest; with no
- * `length`, it shows only while grown. Grown, it reaches `reach` of the way, all of it if unsaid.
- * Going from its start to its end, it bows to the left by `bow` times a slight bow, to the right
- * when `bow` is negative, and runs straight when unsaid. With `fadesAtStart`, a grown one fades out
- * over most of its length toward its start; with `fadesIn`, it fades in over a fixed distance on
- * screen from its start. With `stopsShortOf`, it stops a fixed distance on screen before it last
- * enters that box. With `arrowAtEnd`, it ends in an arrowhead.
+ * `length`, it shows only while grown or set. Grown, it reaches `reach` of the way, all of it if
+ * unsaid. Going from its start to its end, it bows to the left by `bow` times a slight bow, to the
+ * right when `bow` is negative, and runs straight when unsaid. With `fadesAtStart`, a grown one
+ * fades out over most of its length toward its start; with `fadesIn`, it fades in over a fixed
+ * distance on screen from its start. With `stopsShortOf`, it stops a fixed distance on screen
+ * before it last enters that box. With `arrowAtEnd`, it ends in an arrowhead.
  */
 export interface Pointer {
   from: { x: number; y: number };
@@ -65,6 +65,20 @@ export interface GrownPointer {
   opacity: number;
 }
 
+/** A pointer drawn as given, by its place in the list of pointers. */
+export interface SetPointer {
+  index: number;
+  opacity: number;
+  /**
+   * Where the line starts and ends, as shares of the way it reaches when grown. This cuts the line:
+   * its fades, its bow and its arrowhead stay where they are on the whole of it.
+   */
+  start: number;
+  end: number;
+  /** The arrowhead's strength, 0 to 1. */
+  arrow: number;
+}
+
 // Half widths in CSS pixels: a pointer where it leaves its square, at rest and grown, and the
 // hairline a grown one narrows to, never to nothing.
 const HALF_WIDTH = 0.9;
@@ -100,10 +114,10 @@ const FADE_MS = 150;
 const REST_OPACITY = 0.5;
 const REST_OPACITY_MIN = 0.08;
 
-// from, to, length, color, reach, bow, fadesAtStart, fadesIn, stopsShort, where it enters the box,
-// arrowAtEnd
-const FLOATS_PER_POINTER = 15;
-const FLOATS_PER_STATE = 4; // grown and opacity, then the same for the copy fading out
+// from, to, length, color, reach, bow, fadesAtStart, fadesIn, stopsShort, where it enters the box
+const FLOATS_PER_POINTER = 14;
+// grown, opacity, start, arrow, then grown and opacity for the copy fading out
+const FLOATS_PER_STATE = 6;
 
 const VERTEX_SHADER = `#version 300 es
   uniform vec2 u_resolution;
@@ -129,10 +143,12 @@ const VERTEX_SHADER = `#version 300 es
   in float a_fadesIn;
   in float a_stopsShort;
   in float a_entersEndAt;
-  in float a_arrowAtEnd;
   // How far it has grown, 0 at rest and 1 at its reach.
   in float a_grown;
   in float a_opacity;
+  // Where the line starts, as a share of its reach, and its arrowhead's strength.
+  in float a_start;
+  in float a_arrow;
   in float a_fadeGrown;
   in float a_fadeOpacity;
 
@@ -145,12 +161,13 @@ const VERTEX_SHADER = `#version 300 es
 
   // Along the pointer and across it, in device pixels.
   out vec2 v_place;
+  flat out float v_start;
   flat out float v_reach;
   flat out float v_grown;
   flat out vec4 v_color;
   flat out float v_distance;
   flat out float v_fadesAtStart;
-  flat out float v_arrowAtEnd;
+  flat out float v_arrow;
   // How far it fades in from its start, 0 when it does not.
   flat out float v_fadeIn;
   // Where it ends: its end, or short of its end's box.
@@ -169,7 +186,9 @@ const VERTEX_SHADER = `#version 300 es
       return;
     }
     float rest = min(a_length * u_zoom, d);
-    v_reach = mix(rest, max(d * a_reach, rest), grown);
+    float reach = max(d * a_reach, rest);
+    v_start = a_start * reach;
+    v_reach = mix(rest, reach, grown);
     vec2 along = (to - from) / d;
     vec2 left = vec2(along.y, -along.x);
     // How far the curve strays to the left at its middle: a parabola over the straight line.
@@ -178,15 +197,15 @@ const VERTEX_SHADER = `#version 300 es
     v_color = vec4(a_color, opacity);
     v_distance = d;
     v_fadesAtStart = a_fadesAtStart;
-    v_arrowAtEnd = a_arrowAtEnd;
+    v_arrow = a_arrow;
     v_fadeIn = a_fadesIn * min(u_near.x, d * 0.5);
     float enters = a_entersEndAt * d;
     v_tip = a_stopsShort > 0.0 ? enters - min(u_near.y, enters * 0.5) : d;
     // A pixel past each end and each side, to hold the antialiasing.
     vec2 corner = CORNERS[gl_VertexID % 6];
     float piece = float(gl_VertexID / 6) + corner.x;
-    float halfWidth = max(max(u_widths.x, u_widths.y), a_arrowAtEnd * u_arrow.y) + 1.0;
-    v_place = vec2(mix(-1.0, v_reach + 1.0, piece / ${PIECES}.0), corner.y * halfWidth);
+    float halfWidth = max(max(u_widths.x, u_widths.y), a_arrow > 0.0 ? u_arrow.y : 0.0) + 1.0;
+    v_place = vec2(mix(v_start - 1.0, v_reach + 1.0, piece / ${PIECES}.0), corner.y * halfWidth);
     float t = v_place.x / d;
     vec2 tangent = normalize(along * d + left * bow * 4.0 * (1.0 - 2.0 * t));
     vec2 across = vec2(-tangent.y, tangent.x);
@@ -201,12 +220,13 @@ const FRAGMENT_SHADER = `#version 300 es
   uniform vec4 u_widths;
   uniform vec2 u_arrow;
   in vec2 v_place;
+  flat in float v_start;
   flat in float v_reach;
   flat in float v_grown;
   flat in vec4 v_color;
   flat in float v_distance;
   flat in float v_fadesAtStart;
-  flat in float v_arrowAtEnd;
+  flat in float v_arrow;
   flat in float v_fadeIn;
   flat in float v_tip;
   out vec4 fragColor;
@@ -218,8 +238,6 @@ const FRAGMENT_SHADER = `#version 300 es
 
   void main() {
     float s = v_place.x;
-    float arrow = v_arrowAtEnd * u_arrow.x;
-    bool inArrow = arrow > 0.0 && s > v_tip - arrow;
     // At rest, a wedge narrowing to its tip.
     float wedge = u_widths.x * max(0.0, 1.0 - s / v_reach);
     // Grown, it curves in to the hairline a short way out and runs on as one: the quadratic from
@@ -229,9 +247,15 @@ const FRAGMENT_SHADER = `#version 300 es
     float x = clamp(s / flare, 0.0, 1.0);
     float t = (-0.6 + sqrt(0.36 + 1.6 * x)) / 0.8;
     float grown = hair + (1.0 - t) * (1.0 - t) * (u_widths.y - hair);
-    float halfWidth = mix(wedge, grown, smoothstep(0.0, 0.3, v_grown));
-    if (inArrow) halfWidth = u_arrow.y * (v_tip - s) / arrow * smoothstep(0.0, 0.3, v_grown);
-    float alpha = covered(v_place.y, -halfWidth, halfWidth) * covered(s, 0.0, min(v_reach, v_tip));
+    float flared = smoothstep(0.0, 0.3, v_grown);
+    float halfWidth = mix(wedge, grown, flared);
+    float across = covered(v_place.y, -halfWidth, halfWidth);
+    if (s > v_tip - u_arrow.x) {
+      // A fading arrowhead leaves the line under it.
+      float head = u_arrow.y * (v_tip - s) / u_arrow.x * flared;
+      across = mix(across, covered(v_place.y, -head, head), v_arrow);
+    }
+    float alpha = across * covered(s, v_start, min(v_reach, v_tip));
     if (v_fadesAtStart > 0.0) alpha *= clamp(s / (v_distance * ${FADE_TO}), 0.0, 1.0);
     if (v_fadeIn > 0.0) alpha *= clamp(s / v_fadeIn, 0.0, 1.0);
     if (alpha <= 0.0) discard;
@@ -250,12 +274,12 @@ const ATTRIBUTES = {
   a_fadesIn: { size: 1, offset: 11 },
   a_stopsShort: { size: 1, offset: 12 },
   a_entersEndAt: { size: 1, offset: 13 },
-  a_arrowAtEnd: { size: 1, offset: 14 },
 } as const;
 
 /**
  * Draws pointers with `gl`. The pointers are given once, at rest; `grow` says which of them grow,
- * and `draw` moves each a step toward that and says whether any is still moving.
+ * and `draw` moves each a step toward that and says whether any is still moving. `set` instead says
+ * outright what each draws.
  */
 export function createPointerRenderer(gl: WebGL2RenderingContext) {
   const program = compileProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
@@ -289,8 +313,10 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
   gl.bindBuffer(gl.ARRAY_BUFFER, stateBuffer);
   attribute('a_grown', 1, FLOATS_PER_STATE, 0);
   attribute('a_opacity', 1, FLOATS_PER_STATE, 1);
-  attribute('a_fadeGrown', 1, FLOATS_PER_STATE, 2);
-  attribute('a_fadeOpacity', 1, FLOATS_PER_STATE, 3);
+  attribute('a_start', 1, FLOATS_PER_STATE, 2);
+  attribute('a_arrow', 1, FLOATS_PER_STATE, 3);
+  attribute('a_fadeGrown', 1, FLOATS_PER_STATE, 4);
+  attribute('a_fadeOpacity', 1, FLOATS_PER_STATE, 5);
   gl.bindVertexArray(null);
 
   let count = 0;
@@ -298,6 +324,10 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
   // each pointer's place there, and how many are shown at rest.
   let slot = new Uint32Array(0);
   let shownAtRest = 0;
+  // Each pointer's own arrowhead, 0 or 1.
+  let ownArrow = new Float32Array(0);
+  // What the state buffer holds, kept to be filled again.
+  let state = new Float32Array(0);
   // Each pointer's progress toward grown before easing, whether it is growing, and its opacity
   // grown: fully opaque at rest, it reaches that opacity as it reaches halfway.
   let progress = new Float32Array(0);
@@ -312,17 +342,21 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
   let dimming = 0;
   const ease = easingFunctions['ease-out'];
   const opacityAt = (i: number) => 1 + (grownOpacity[i] - 1) * progress[i];
+  const uploadState = () => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, stateBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, state, gl.DYNAMIC_DRAW);
+  };
   const upload = () => {
-    const out = new Float32Array(count * FLOATS_PER_STATE);
     for (let i = 0; i < count; i++) {
       const at = slot[i] * FLOATS_PER_STATE;
-      out[at] = ease(progress[i]);
-      out[at + 1] = opacityAt(i);
-      out[at + 2] = fadeGrown[i];
-      out[at + 3] = fadeOpacity[i] * fadeLeft[i];
+      state[at] = ease(progress[i]);
+      state[at + 1] = opacityAt(i);
+      state[at + 2] = 0;
+      state[at + 3] = ownArrow[i];
+      state[at + 4] = fadeGrown[i];
+      state[at + 5] = fadeOpacity[i] * fadeLeft[i];
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER, stateBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
+    uploadState();
   };
   let moving = false;
   let lastStep = 0;
@@ -344,13 +378,14 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
           pointer.fadesIn ? 1 : 0,
           stopsShortOf ? 1 : 0,
           stopsShortOf ? entersBox(pointer, stopsShortOf) : 1,
-          pointer.arrowAtEnd ? 1 : 0,
         ];
         const values = [from.x, from.y, to.x, to.y, length, ...color, reach, bow, ...flags];
         data.set(values, slot[i] * FLOATS_PER_POINTER);
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, pointerBuffer);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      ownArrow = Float32Array.from(pointers, ({ arrowAtEnd }) => (arrowAtEnd ? 1 : 0));
+      state = new Float32Array(count * FLOATS_PER_STATE);
       progress = new Float32Array(count);
       growing = new Uint8Array(count);
       grownOpacity = new Float32Array(count).fill(1);
@@ -391,6 +426,21 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       }
       if (!moving) lastStep = performance.now();
       moving = true;
+    },
+
+    /** Draws exactly `shown`, at once, and every other pointer at rest, undimmed. */
+    set(shown: readonly SetPointer[]): void {
+      progress.fill(0);
+      growing.fill(0);
+      fadeLeft.fill(0);
+      dimmed = dimming = 0;
+      moving = false;
+      state.fill(0);
+      for (let i = 0; i < count; i++) state[slot[i] * FLOATS_PER_STATE + 3] = ownArrow[i];
+      for (const { index, opacity, start, end, arrow } of shown) {
+        state.set([end, opacity, start, arrow], slot[index] * FLOATS_PER_STATE);
+      }
+      uploadState();
     },
 
     /** Draws the pointers at the map's offset and zoom; true while some are still growing or shrinking. */
