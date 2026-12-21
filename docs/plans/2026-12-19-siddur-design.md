@@ -67,8 +67,8 @@ What carries over from its branch (`issue-762`):
 ## Approaches
 
 1. **A slim page of its own** (chosen). `/siddur/` with its own entry script, built on the engine
-   and on a map view pulled out of `createApp` (below). It owns one state, where in the service it
-   is. Nothing else bends for it. Cost: the map view has to come out of `createApp` first.
+   and on two small pieces pulled out of `createApp` (below). It owns one state, where in the
+   service it is. Nothing else bends for it.
 2. **A third mode of the app.** `createApp` gets a "player" mode beside explore and story. Free
    camera, loading and links, but it is #771's problem again in a bigger file: player branches
    through code made for panels and stories.
@@ -164,14 +164,14 @@ changes:
 
 ## How it is built
 
-- **A map view out of `createApp`.** The canvas and its WebGL check, the render context, screen
-  density and resizing, the render state, the base colors and the far-out passage look, the
-  labels, the lines, the render loop, the camera and its glide, and the map gestures. Both
-  `createApp` and the siddur page use it. These are woven through `createApp`
-  (`packages/shell/src/main.ts`) as shared variables, so this is the riskiest step;
-  `npm run test:browser` and `npm run test:loading` guard the Tanakh page through it. The camera
-  fit uses the existing `cameraToFit` and `animateCameraTo`.
-- **The siddur page** on that view, the Tanakh's layout, base colors and labels, and its own
+- **Shared pieces hold no state.** The page keeps its state (clock, camera, fade, canvas origin) as
+  plain values and passes them in, as the engine's drawing and camera functions already work. Only
+  two pieces have to come out of `createApp` (`packages/shell/src/main.ts`), both into the engine:
+  sizing the canvas, and a cross-fade as a value, with a function giving what it shows at a moment.
+  Considered and dropped: a map view object that owns the canvas, camera and loops behind methods.
+  It hides state in a shared module, and would have moved about 250 lines of `createApp` to share
+  what the engine mostly offers already.
+- **The siddur page** on the engine, the Tanakh's layout, base colors and labels, and its own
   modules: the hops of a service (pure: the file in, the ordered hops out), the picture at a
   position (pure: which verses are in which state, which hops at what opacity), the camera box at
   a position (pure), the player clock (play, pause, scrub, catch-up), and the bar and caption.
@@ -185,9 +185,8 @@ changes:
 
 ## Settled after a builder's read (my calls)
 
-- **Order of work.** First a PR that only pulls the map view out of `createApp`, with no change to
-  the Tanakh page, gated by its browser tests. Then the siddur, built on #766's branch and merged
-  after it. If #773 changes `pointers.ts` first, #771's opacity change is rebased onto it.
+- **Order of work.** One PR. The two pieces out of `createApp` are its first commit, with no change
+  to the Tanakh page, gated by its browser and loading tests.
 - **The hops as pointers.** All 391 hops go to the pointer renderer once, none of them shown at
   rest (it already takes a count shown at rest); the player grows the live ones each frame at their
   opacity. So nothing hop-shaped is drawn faintly at rest.

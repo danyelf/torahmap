@@ -8,10 +8,11 @@
 three hops moving through every place the service quotes, in the order said, with ▶, a scrubber
 and a one-line caption.
 
-**Architecture:** Two PRs. The first pulls a map view (canvas, render loop, colors, lines, camera
-and glide) out of `createApp` with no change to any page. The second builds the siddur page on that
-view, the Tanakh's layout, and its own pure modules: the service file, the snake and the picture
-at a position, the camera box, the player clock, the bar.
+**Architecture:** One PR. The siddur page holds its own state (clock, camera, fade, canvas origin)
+as plain values in its `main.ts` and passes them to the engine, as the engine's functions already
+expect. Two small pure pieces move from `createApp` to the engine so both pages use them; the rest
+is the siddur's own pure modules: the service file, the snake and the picture at a position, the
+camera box, the player clock, the bar.
 
 **Tech Stack:** TypeScript, WebGL 2 (`packages/engine`), Vite, Vitest, Playwright
 (`test/layout`), npm workspaces.
@@ -32,8 +33,11 @@ at a position, the camera box, the player clock, the bar.
 - One service ships: `shabbat-morning`. The link carries `service=` and `at=` (a place number).
 - Hop time about 0.8 s. Snake levels: newest hop 1, the one before 0.5, the oldest 0.2 (to tune).
   Catch-up: any seek reaches its target within 1.5 s, passing every place.
-- Before each PR: `npm run format`, `npm run typecheck`, `npm test`, `npm run test:browser`; for
-  PR 1 also `npm run test:loading`.
+- Before each PR: `npm run format`, `npm run typecheck`, `npm test`, `npm run test:browser`,
+  `npm run test:loading`.
+- **Shared modules hold no state.** A function takes the state it needs and returns the next value,
+  or changes an object the page passed it (`Camera`, `RenderState`). No module-level `let`, and no
+  new `createX()` that hides state in a closure. Only a page's `main.ts` holds state.
 
 ## Review Focus
 
@@ -48,76 +52,69 @@ at a position, the camera box, the player clock, the bar.
 
 ---
 
-## PR 1: the map view (branch `map-view-762`, from main)
+Rebase `siddur-762` on main before Task 1.
 
-### Task 1: `createMapView` out of `createApp`
+### Task 1: the pieces both pages use
+
+What a map on a page needs, and where its state lives:
+
+| Piece | State | Today | Change |
+|---|---|---|---|
+| Drawing | `RenderContext`, `RenderState`, held by the page | engine, passed in | none |
+| Camera and glide | `Camera`, held by the page | engine, passed in (`animateCameraTo`) | none |
+| Lines | the pointer renderer | engine, `createPointerRenderer` | Task 2 |
+| Canvas size and origin | the origin, held by the page | inside `createApp` | `fitCanvas` |
+| Cross-fade | a `Fade` value, held by the page | inside `createApp` | `Fade`, `fadeAt` |
+| Tanakh's squares, colors, labels | none | inside `tanakhText.open` | `tanakhMap` |
 
 **Files:**
 
-- Create: `packages/shell/src/mapView.ts`
-- Modify: `packages/shell/src/main.ts` (map setup at lines ~190–440, `render` ~830, glide ~860–930,
-  the pan and zoom intents ~1043)
-- Modify: `apps/tanakh/src/text.ts`: move what draws the map out of `open` into
-  `apps/tanakh/src/map.ts` (`tanakhMap(loaded)`), and have `open` spread it.
+- Modify: `packages/engine/src/mapPoint.ts` (`fitCanvas`), `packages/engine/src/colorBlending.ts`
+  (`Fade`, `fadeAt`)
+- Modify: `packages/shell/src/main.ts`: `resizeCanvas` and `canvasOrigin` use `fitCanvas`; `fadeMap`
+  uses `fadeAt`. Its frame loop, `settle` and `cancelFade` stay.
+- Create: `apps/tanakh/src/map.ts`; modify `apps/tanakh/src/text.ts` to spread it in `open`.
+- Test: `packages/engine/test/colorBlending.test.ts`
 
 **Interfaces:**
 
-- Produces, in `packages/shell/src/mapView.ts`:
+- Produces, in the engine:
 
 ```ts
-/** What a page needs of a text to draw it: a part of OpenText. */
-export type MapOf<I extends MapItem> = Pick<
-  OpenText<I, unknown>,
-  'items' | 'baseColor' | 'baseRing' | 'ringsFrom' | 'labels' | 'startCamera'
->;
+/** Sizes the canvas's pixels to its box on the page, and returns that box: the origin `mapPoint`
+ *  measures from. Call when the canvas resizes. */
+export function fitCanvas(canvas: HTMLCanvasElement, dpr: number): DOMRect;
 
-export interface MapView<I extends MapItem> {
-  readonly items: readonly I[];
-  readonly camera: Camera; // changed in place
-  viewport(): Viewport;
-  /** Where a pointer event is on the map. */
-  onMap(e: { clientX: number; clientY: number }): ScreenPoint;
-  render(): void;
-  /** Runs before each frame draws, after the camera has moved. */
-  beforeFrame(hook: () => void): void;
-  setColorLayer(layer: ColorLayer<ItemColor | null>, far?: { from: boolean; to: boolean }): void;
-  /** Cross-fades to `to` over `ms` (snaps under reduced motion), then calls `settle`. */
-  fadeTo(to: Picture, settle: () => void, ms?: number): void;
-  readonly pointers: ReturnType<typeof createPointerRenderer>;
-  glideTo(target: Camera): void;
-  cancelGlide(): void;
-  panBy(dx: number, dy: number): void;
-  zoomAt(point: ScreenPoint, factor: number): void;
-  readonly renderState: RenderState<ItemColor>;
+/** A cross-fade between two pictures, begun at `since`. */
+export interface Fade {
+  readonly from: Picture;
+  readonly to: Picture;
+  readonly since: number;
+  readonly ms: number;
+  readonly easing: EasingName;
 }
-
-/** Null, having said so on the page, where the map cannot draw. */
-export async function openMapView<I extends MapItem>(
-  canvas: HTMLCanvasElement,
-  files: readonly string[],
-  open: (loaded: Loaded) => MapOf<I>,
-  zoomRange: ZoomRange,
-): Promise<{ view: MapView<I>; loaded: Loaded } | null>;
+/** What the map shows at `now`: `t` is 1 once the fade is over. */
+export function fadeAt(fade: Fade, now: number): ColorLayer;
 ```
 
-- `apps/tanakh/src/map.ts`: `export function tanakhMap(loaded: Loaded): MapOf<TanakhLayout>`.
+- Produces, in `apps/tanakh/src/map.ts`:
 
-`createApp` keeps everything about tools, stories, panels, hover, pin and gestures' other intents;
-it calls `view.beforeFrame` for its rings and pointers sync. Names inside may differ from these if
-the code reads better; the interface above is what Task 8 uses.
+```ts
+/** The Tanakh's squares, and what draws them, with its books for the rest of the text. */
+export function tanakhMap(loaded: Loaded): {
+  data: ReturnType<typeof structureFrom>;
+  map: Pick<OpenText<TanakhLayout, unknown>, 'items' | 'startCamera' | 'baseColor' | 'labels'>;
+};
+```
 
-- [ ] **Step 1:** Move the code; no behavior changes. Run `npm run typecheck && npm test`.
-      Expected: both pass.
-- [ ] **Step 2:** Run `npm run test:browser -- --all` and `npm run test:loading`. Expected: all
-      pass, no layout differs.
-- [ ] **Step 3:** Commit, push, open PR "Map view out of createApp" with `Refs #762`; record it on
-      the board as implementation handed off. It merges before PR 2 starts Task 8.
-
----
-
-## PR 2: the siddur (branch `siddur-762`, rebased on main once PR 1 merges)
-
-Tasks 2–7 do not need PR 1 and can start at once.
+- [ ] **Step 1: Failing tests** for `fadeAt`, with `since: 100, ms: 200`: at 100, `t` is 0; at 200
+      with `linear` easing, 0.5; at 300 and at 1000, 1; at 50, 0; `from` and `to` are the pictures
+      given; with `ms: 0`, `t` is 1.
+- [ ] **Step 2:** Run `npx vitest run packages/engine/test/colorBlending.test.ts`. Expected: fail.
+- [ ] **Step 3:** Implement, and switch `main.ts` and `text.ts` over; no behavior changes.
+- [ ] **Step 4:** Run `npm run typecheck && npm test`, `npm run test:browser -- --all` and
+      `npm run test:loading`. Expected: all pass, no layout differs.
+- [ ] **Step 5:** Commit on its own, so it can be read apart from the siddur.
 
 ### Task 2: lines that pull in from their tail and are set, not animated
 
@@ -358,6 +355,12 @@ export const seek = (clock: Clock, target: number): Clock; // pauses
 - Modify: `packages/site/src/pages.ts`: `SIDDUR = { name: 'siddur', path: '/siddur/', dataDir:
   'siddur', live: false, hosts: [] }`, added to `TEXT_PAGES`; `packages/site/src/index.ts` exports
   it.
+- Create: `apps/siddur/index.html`, the canvas, zoom buttons and `#no-webgl` only, and give a
+  `TextPage` an optional template that `vite.config.ts` reads in place of the root `index.html`,
+  whose markup is the panels and popup of `createApp`.
+- Modify: `packages/shell/package.json` exports `./mapGestures.ts`; in `mapGestures.ts` `find`
+  becomes optional, and without it the Find keys stay the browser's.
+- Modify: `test/package-imports.test.ts`: the siddur may import the Tanakh's code.
 - Create: `apps/siddur/package.json` (as `apps/ieeevis/package.json`, depending on
   `@torahmap/engine`, `kit`, `shell`, `site`, `tanakh`, `utils`), `apps/siddur/src/page.ts`
   (`SIDDUR_PAGE: PageCopy`, its share card image redrawn by `npm run shots`), and add it to
@@ -370,7 +373,9 @@ export const seek = (clock: Clock, target: number): Clock; // pauses
 
 **Interfaces:**
 
-- Consumes: `openMapView`, `MapView` (Task 1), `tanakhMap` (Task 1), Tasks 3–7.
+- Consumes: `fitCanvas`, `Fade`, `fadeAt`, `tanakhMap` (Task 1), Tasks 3–7; the engine's
+  `createRenderContext`, `createRenderState`, `rebuildGeometry`, `render`, `animateCameraTo`;
+  `createMapGestures` from the shell.
 - Produces:
   - `link.ts`: `readLink(search: string): { service: string; at: number }` (unknown service or bad
     `at` falls back to `shabbat-morning`, 0) and `writeLink(state): string`.
@@ -379,11 +384,28 @@ export const seek = (clock: Clock, target: number): Clock; // pauses
     its width evenly over the stops, so each line is as wide as its places; its track is the
     stops' line colors. The caption shows the part, section and the head's first verse, then the
     place's words, marked words bright, with … where cut.
-  - `main.ts` wires it: map view from `tanakhMap`; `pointers.setPointers(hopPointers(...))`; each
-    frame `pointers.grow(snakeAt(...), false)`; when the head changes, `view.fadeTo(pictureAt(...))`
-    over `min(HOP_MS, the time to the next stop)`; `cameraFor` after each step while playing or
-    seeking, through `view.glideTo`; map gestures pan and zoom through the view, and any of them
-    pauses; the link is written on pause.
+  - `main.ts` is the only module with state:
+
+```ts
+/** What changes while the page is open. */
+interface Player {
+  clock: Clock;
+  camera: Camera;
+  /** The picture on the map, or the fade between two. */
+  shown: Picture | Fade;
+  origin: DOMRect;
+  stopGlide: (() => void) | null;
+}
+```
+
+    `hopPointers(...)` goes to `setPointers` once. One frame function, requested at most once per
+    frame: `tick` the clock; `grow(snakeAt(...), false)`; when the head changes, start a `Fade`
+    from `flatten` of what is shown to `pictureAt(...)` over `min(HOP_MS, the time to the next
+    stop)` and call `rebuildGeometry` with its two pictures; set `renderState.fade` from `fadeAt`;
+    `render`; move the labels. It asks for another frame while the clock, the fade or the lines are
+    moving. `cameraFor` after each step while playing or seeking, through `animateCameraTo`, whose
+    `onFrame` only requests a frame. Every pan, zoom or grab stops the glide and pauses. The link
+    is written on pause. Under reduced motion fades and glides snap.
 
 - [ ] **Step 1: Failing unit tests:** `readLink('?at=12')` gives `shabbat-morning`, 12;
       `readLink('?service=nope&at=x')` gives `shabbat-morning`, 0; the bar: clicking ▶ calls
