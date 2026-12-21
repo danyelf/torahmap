@@ -32,25 +32,29 @@ export function verseColors(stops: Stop[], colorOf: (line: number) => Color): Ma
 }
 
 /**
- * The map with its verses in these states: `unheard`'s gray, a verse's own color once heard, that
- * color as a standout in the line being said, and nearly white, tinted with it, at the head.
+ * The map with its verses in these states: `unheard`'s gray, the color of the first line that
+ * says a verse once heard, the color of the line being said as a standout while it says it, and
+ * nearly white, tinted with that color and large, at the head.
  */
 export function pictureAt(
   states: Map<string, VerseState>,
   items: readonly TanakhLayout[],
-  colorOf: (verse: string) => Color,
+  heardColor: (verse: string) => Color,
+  lineColor: Color,
   unheard: (i: number) => Color,
 ): Picture<ItemColor> {
+  const head = headColor(lineColor);
   const colors = items.map(({ id }, i) => {
     const state = states.get(id);
     if (!state) return unheard(i);
-    return state === 'head' ? headColor(colorOf(id)) : colorOf(id);
+    return state === 'heard' ? heardColor(id) : state === 'head' ? head : lineColor;
   });
   const standsOut = items.map(({ id }) => {
     const state = states.get(id);
     return state === 'line' || state === 'head';
   });
-  return { colors, standout: standsOut, halo: standsOut };
+  const large = items.map(({ id }) => states.get(id) === 'head');
+  return { colors, standout: standsOut, halo: standsOut, large };
 }
 
 /**

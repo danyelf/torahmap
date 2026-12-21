@@ -903,7 +903,7 @@ export const TALMUD_STATES: State[] = [
 ];
 
 // Hodu, the longest line, at its fifth place.
-const HODU = 'at=93';
+const HODU = 'at=89';
 
 /** The siddur's page, at /siddur/ (siddur.spec.ts). */
 export const SIDDUR_STATES: State[] = [

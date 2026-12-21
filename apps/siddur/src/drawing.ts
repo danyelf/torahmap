@@ -35,6 +35,7 @@ export function drawingOf(
         statesAt(stop, stops),
         items,
         (verse) => colors.get(verse)!,
+        colorOfLine(stops[stop].line),
         (i) => unheard[i],
       ),
   };

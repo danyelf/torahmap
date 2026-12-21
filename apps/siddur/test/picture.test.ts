@@ -70,6 +70,7 @@ describe('pictureAt', () => {
   const items = ['unheard', 'heard', 'line', 'head'].map((id, i): TanakhLayout => {
     return { id, book: 'Psalms', chapter: 1, verse: i + 1, x: i, y: 0, size: 6 };
   });
+  // Every verse was heard first in red; the line being said is blue.
   const picture = pictureAt(
     new Map([
       ['heard', 'heard'],
@@ -78,21 +79,29 @@ describe('pictureAt', () => {
     ]),
     items,
     () => RED,
+    BLUE,
     () => GRAY,
   );
 
-  it('colors a verse once it is heard, and the head whiter with the same tint', () => {
-    expect(picture.colors.slice(0, 3)).toEqual([GRAY, RED, RED]);
+  it('colors a verse heard before in its first color, and the line being said in its own', () => {
+    expect(picture.colors.slice(0, 3)).toEqual([GRAY, RED, BLUE]);
+  });
+
+  it('makes the head whiter, with the tint of the line being said', () => {
     const [r, g, b] = picture.colors[3] as Color;
-    expect(r).toBe(1);
-    expect(g).toBeGreaterThan(0.5);
-    expect(g).toBeLessThan(1);
-    expect(b).toBe(g);
+    expect(b).toBe(1);
+    expect(r).toBeGreaterThan(0.5);
+    expect(r).toBeLessThan(1);
+    expect(g).toBe(r);
   });
 
   it('makes the line being said stand out with a halo, and nothing else', () => {
     expect(picture.standout).toEqual([false, false, true, true]);
     expect(picture.halo).toEqual([false, false, true, true]);
+  });
+
+  it('draws the head large', () => {
+    expect(picture.large).toEqual([false, false, false, true]);
   });
 });
 

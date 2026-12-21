@@ -88,6 +88,8 @@ export interface Picture<C = ItemColor> {
   standout?: boolean[];
   /** The standouts that keep a faint halo at every zoom, not only as a dot when small. */
   halo?: boolean[];
+  /** The standouts drawn STANDOUT_LARGE times their size, over the other standouts. */
+  large?: boolean[];
 }
 
 const NO_COLORS: Picture = { colors: [] };
@@ -139,6 +141,7 @@ export const SHAPE_FLAGS = {
   HALO: 4,
   ROUND: 8,
   FADING_RING: 16,
+  LARGE: 32,
 } as const;
 
 const SLOTS = {
@@ -178,6 +181,7 @@ export function buildItemGeometry<T>(
       (picture.uncolored?.[i] ? SHAPE_FLAGS.UNCOLORED : 0) |
       (picture.standout?.[i] ? SHAPE_FLAGS.STANDOUT : 0) |
       (picture.halo?.[i] ? SHAPE_FLAGS.HALO : 0) |
+      (picture.large?.[i] ? SHAPE_FLAGS.LARGE : 0) |
       (picture.fadingRings?.[i] ? SHAPE_FLAGS.FADING_RING : 0) |
       (items[i].round ? SHAPE_FLAGS.ROUND : 0);
   };

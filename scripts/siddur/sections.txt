@@ -27,6 +27,10 @@ Shacharit, Preparatory Prayers, Korbanot, Korban HaTamid
 Shacharit, Preparatory Prayers, Korbanot, Ketoret
 Shacharit, Preparatory Prayers, Korbanot, Order of the Temple Service
 - Shacharit, Preparatory Prayers, Korbanot, Order of the Temple Service, line 14  # Rosh Chodesh only
+- Shacharit, Preparatory Prayers, Korbanot, Order of the Temple Service, line 15  # Rosh Chodesh only
+- Shacharit, Preparatory Prayers, Korbanot, Order of the Temple Service, line 16  # Rosh Chodesh only
+- Shacharit, Preparatory Prayers, Korbanot, Order of the Temple Service, line 17  # Rosh Chodesh only
+- Shacharit, Preparatory Prayers, Korbanot, Order of the Temple Service, line 18  # Rosh Chodesh only
 Shacharit, Preparatory Prayers, Korbanot, Laws of Sacrifices
 Shacharit, Preparatory Prayers, Korbanot, Baraita of Rabbi Yishmael
 Shacharit, Preparatory Prayers, Korbanot, Kaddish DeRabbanan
@@ -68,6 +72,7 @@ Shacharit, Pesukei Dezimra, Half Kaddish
 Shacharit, Blessings of the Shema, Barchu
 > Shacharit, Blessings of the Shema, Barchu, line 2, I Chronicles 17:27: ברוך ה' המברך לעולם ועד
 Shacharit, Blessings of the Shema, First Blessing before Shema
+- Shacharit, Blessings of the Shema, First Blessing before Shema, line 5  # a festival on a weekday only
 Shacharit, Blessings of the Shema, Second Blessing before Shema
 Shacharit, Blessings of the Shema, Shema
 Shacharit, Blessings of the Shema, Blessing after Shema
@@ -82,6 +87,8 @@ Shacharit, Amidah, Sanctity of the Day
 Shacharit, Amidah, Temple Service
 - Shacharit, Amidah, Temple Service, line 2  # Rosh Chodesh and Chol Hamoed only
 Shacharit, Amidah, Thanksgiving
+- Shacharit, Amidah, Thanksgiving, line 4  # Al HaNissim, Hanukkah only
+- Shacharit, Amidah, Thanksgiving, line 5  # Al HaNissim, Purim only
 Shacharit, Amidah, Birkat Kohanim
 Shacharit, Amidah, Peace
 Shacharit, Amidah, Concluding Passage
@@ -131,6 +138,9 @@ Musaf LeShabbat, Amidah, Sanctity of the Day, For Shabbat
 - Musaf LeShabbat, Amidah, Sanctity of the Day, For Shabbat Rosh Chodesh  # Rosh Chodesh only
 Musaf LeShabbat, Amidah, Temple Service
 Musaf LeShabbat, Amidah, Thanksgiving
+- Musaf LeShabbat, Amidah, Thanksgiving, line 11  # Al HaNissim, Hanukkah only
+- Musaf LeShabbat, Amidah, Thanksgiving, line 15  # Al HaNissim, Purim only
+- Musaf LeShabbat, Amidah, Thanksgiving, line 16  # Al HaNissim, Purim only
 Musaf LeShabbat, Amidah, Birkat Kohanim
 Musaf LeShabbat, Amidah, Peace
 Musaf LeShabbat, Amidah, Concluding Passage

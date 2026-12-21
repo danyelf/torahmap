@@ -256,12 +256,32 @@ describe('rendering', () => {
 
       const draws = vi.mocked(context.gl.drawArraysInstanced).mock.invocationCallOrder;
       const { calls, invocationCallOrder } = vi.mocked(context.gl.uniform1i).mock;
-      // What the last integer uniform set before a draw held: drawingStandouts's value
+      // What the last integer uniform set before a draw held: the pass
       const setBefore = (draw: number) =>
         calls.filter((_, k) => invocationCallOrder[k] < draw).at(-1)?.[1];
       expect(draws).toHaveLength(2);
       expect(setBefore(draws[0])).toBe(0);
       expect(setBefore(draws[1])).toBe(1);
+    });
+
+    it('draws the large standouts over the other standouts, blended', () => {
+      const colors = state.items.map((): [number, number, number] => [1, 0, 0]);
+      const standout = state.items.map((_, i) => i < 2);
+      rebuildGeometry(context.gl, state, {
+        colors,
+        standout,
+        large: standout.map((_, i) => i === 0),
+      });
+      vi.clearAllMocks();
+      render(context, state, camera, null, null);
+
+      const draws = vi.mocked(context.gl.drawArraysInstanced).mock.invocationCallOrder;
+      const { calls, invocationCallOrder } = vi.mocked(context.gl.uniform1i).mock;
+      const setBefore = (draw: number) =>
+        calls.filter((_, k) => invocationCallOrder[k] < draw).at(-1)?.[1];
+      expect(draws.map(setBefore)).toEqual([0, 1, 2]);
+      const disabled = vi.mocked(context.gl.disable).mock.invocationCallOrder;
+      expect(disabled.some((at) => at > draws[1] && at < draws[2])).toBe(false);
     });
 
     it('blends the standouts over the other squares, and nothing else', () => {

@@ -395,7 +395,7 @@ describe('createProgram', () => {
       expect(uniformKeys).toContain('ring');
       expect(uniformKeys).toContain('hovered');
       expect(uniformKeys).toContain('standoutSide');
-      expect(uniformKeys).toContain('drawingStandouts');
+      expect(uniformKeys).toContain('pass');
     });
   });
 
