@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBar } from '../src/bar.ts';
-import { clockAt, play, seek } from '../src/clock.ts';
+import { clockAt, seek } from '../src/clock.ts';
 import { stopsOf } from '../src/hops.ts';
 import { serviceOf } from './helpers/serviceFixture.ts';
 
@@ -12,17 +12,18 @@ file.lines[0].places[0] = {
   cutBefore: true,
   cutAfter: true,
 };
+file.lines[0].places[1] = { ...file.lines[0].places[1], words: ['e', 'f'] };
 const LAST = 4;
 
 describe('the bar', () => {
   let container: HTMLElement;
-  let on: Record<'play' | 'pause' | 'seek', ReturnType<typeof vi.fn<(at?: number) => void>>>;
+  let on: Record<'toggle' | 'seek', ReturnType<typeof vi.fn<(at?: number) => void>>>;
   let bar: ReturnType<typeof createBar>;
 
   beforeEach(() => {
     document.body.innerHTML = '';
     container = document.body.appendChild(document.createElement('div'));
-    on = { play: vi.fn(), pause: vi.fn(), seek: vi.fn() };
+    on = { toggle: vi.fn(), seek: vi.fn() };
     bar = createBar(container, file, stopsOf(file), on);
     bar.show(clockAt(0));
   });
@@ -42,21 +43,18 @@ describe('the bar', () => {
     track.dispatchEvent(new PointerEvent(type, { clientX, pointerId: 1, button: 0 }));
   }
 
-  it('plays on a click, and pauses on one while playing', () => {
+  it('plays or pauses on a click', () => {
     button().click();
-    expect(on.play).toHaveBeenCalledOnce();
-    bar.show(play(clockAt(0), LAST));
-    button().click();
-    expect(on.pause).toHaveBeenCalledOnce();
+    expect(on.toggle).toHaveBeenCalledOnce();
   });
 
   it('plays and pauses on Space, unless a button has the focus', () => {
     expect(press(document.body, ' ').defaultPrevented).toBe(true);
-    expect(on.play).toHaveBeenCalledOnce();
+    expect(on.toggle).toHaveBeenCalledOnce();
     press(slider(), ' ');
-    expect(on.play).toHaveBeenCalledTimes(2);
+    expect(on.toggle).toHaveBeenCalledTimes(2);
     expect(press(button(), ' ').defaultPrevented).toBe(false);
-    expect(on.play).toHaveBeenCalledTimes(2);
+    expect(on.toggle).toHaveBeenCalledTimes(2);
   });
 
   it('seeks to the stop under a drag, and stays inside the service past its ends', () => {
@@ -95,5 +93,7 @@ describe('the bar', () => {
     expect(marked).toEqual(['b', 'd']);
     bar.show(clockAt(1));
     expect(container.querySelector('b')).toBeNull();
+    const words = container.querySelector('[lang=he]')!.textContent;
+    expect(words.trim().split(/\s+/)).toEqual(['e', 'f']);
   });
 });

@@ -81,20 +81,28 @@ async function start(): Promise<void> {
   pointers.setPointers(hops);
 
   let clock = clockAt(Math.min(at, last));
-  // The position the map was last drawn at.
+  // The position the map was last drawn at, which the trail reaches back to; a jump moves it along.
   let drawn = clock.position;
   // The stops whose pictures the square buffer holds, and the pictures.
   let built = { from: -1, to: -1, pictures: new Map<number, Picture<ItemColor>>() };
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const player = document.getElementById('player')!;
   const bar = createBar(player, file, stops, {
-    play() {
+    toggle() {
+      if (clock.playing) return pausePlaying();
+      const from = clock.position;
       clock = play(clock, last);
+      if (clock.position !== from) drawn = clock.position;
       requestFrame();
     },
-    pause: pausePlaying,
-    seek(position) {
-      clock = seek(clock, position);
+    seek(stop) {
+      if (reducedMotion.matches) {
+        clock = clockAt(stop);
+        drawn = stop;
+      } else {
+        clock = seek(clock, stop);
+      }
       requestFrame();
     },
   });
@@ -130,8 +138,6 @@ async function start(): Promise<void> {
     };
   }
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
   function draw(): void {
     const position = reducedMotion.matches ? Math.floor(clock.position) : clock.position;
     showPictures(position);
@@ -165,9 +171,9 @@ async function start(): Promise<void> {
   }
 
   function rememberPlace(): void {
-    const { search, pathname } = window.location;
+    const { search, pathname, hash } = window.location;
     const query = writeLink({ service, at: clock.position }, search);
-    if (query !== search) history.replaceState(null, '', pathname + query);
+    if (query !== search) history.replaceState(null, '', pathname + query + hash);
   }
 
   new ResizeObserver(() => {

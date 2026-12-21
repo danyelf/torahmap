@@ -157,9 +157,67 @@ describe('clock', () => {
     expect(resumed.playing).toBe(true);
   });
 
-  it('play during a seek carries on from the position', () => {
+  it('goes on from a mid-hop pause at the same pace, through the stop', () => {
+    let clock = play(pause(tick(play(clockAt(10), LAST), 300, LAST)), LAST);
+    for (let ms = 300; ms < 2 * HOP_MS; ms += 20) clock = tick(clock, 20, LAST);
+    expect(clock.position).toBeCloseTo(12);
+    expect(clock.playing).toBe(true);
+  });
+
+  it.each([
+    [0, 300],
+    [300, 100],
+  ])('play during a seek from %i to %i arrives there first, then goes on', (from, to) => {
+    let clock = play(tick(seek(clockAt(from), to), 200, LAST), LAST);
+    const ahead = to > from;
+    while (clock.position !== clock.target) {
+      expect(ahead ? clock.position < to : clock.position > to).toBe(true);
+      expect(clock.target).toBe(to);
+      clock = tick(clock, FRAME, LAST);
+    }
+    expect(clock.position).toBeGreaterThanOrEqual(to);
+    expect(clock.position).toBeLessThan(to + 1);
+    for (let ms = 0; ms < HOP_MS; ms += FRAME) clock = tick(clock, FRAME, LAST);
+    expect(clock.playing).toBe(true);
+    expect(clock.position).toBeGreaterThan(to);
+    expect(clock.target).toBe(clock.position);
+  });
+
+  it('play during a seek arrives as soon as the seek alone would', () => {
     const mid = tick(seek(clockAt(0), 300), 200, LAST);
-    expect(play(mid, LAST).position).toBe(mid.position);
+    const { elapsed } = run(mid, 5000);
+    let clock = play(mid, LAST);
+    for (let ms = 0; ms < elapsed; ms += FRAME) clock = tick(clock, FRAME, LAST);
+    expect(clock.position).toBeGreaterThanOrEqual(300);
+  });
+
+  it('play then pause during a seek stops at the next stop on its way', () => {
+    for (const [from, to] of [
+      [0, 300],
+      [300, 0],
+    ]) {
+      const mid = tick(play(tick(seek(clockAt(from), to), 203, LAST), LAST), FRAME, LAST);
+      expect(mid.position % 1).not.toBe(0);
+      const { clock: end } = run(pause(mid), 2000);
+      const next = to > from ? Math.ceil(mid.position) : Math.floor(mid.position);
+      expect(end).toMatchObject({ position: next, playing: false });
+    }
+  });
+
+  it('play during a seek to the last stop arrives there and stops', () => {
+    const mid = tick(seek(clockAt(0), LAST), 200, LAST);
+    const { clock: end } = run(play(mid, LAST), 5000);
+    expect(end).toEqual(clockAt(LAST));
+  });
+
+  it('play during a seek away from the last stop does not start over', () => {
+    const { clock } = run(play(seek(clockAt(LAST), 380), LAST), 1000);
+    expect(clock.position).toBeGreaterThanOrEqual(380);
+  });
+
+  it('a seek stops playing that is on its way to an earlier one', () => {
+    const { clock: end } = run(seek(play(seek(clockAt(0), 300), LAST), 40), 5000);
+    expect(end).toMatchObject({ position: 40, playing: false });
   });
 
   it('pausing twice changes nothing more', () => {

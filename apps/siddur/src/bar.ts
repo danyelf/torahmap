@@ -55,22 +55,20 @@ export function createBar(
   container: HTMLElement,
   file: ServiceFile,
   stops: Stop[],
-  on: { play(): void; pause(): void; seek(position: number): void },
+  on: { toggle(): void; seek(stop: number): void },
 ): { show(clock: Clock): void } {
   const last = stops.length - 1;
-  let playing = false;
 
   const button = make('button', 'player-play');
   button.type = 'button';
   button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>';
   const icon = button.querySelector('path')!;
-  const toggle = () => (playing ? on.pause() : on.play());
-  button.addEventListener('click', toggle);
+  button.addEventListener('click', on.toggle);
   window.addEventListener('keydown', (e) => {
     if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
     if ((e.target as HTMLElement | null)?.closest?.(USES_SPACE)) return;
     e.preventDefault();
-    if (!e.repeat) toggle();
+    if (!e.repeat) on.toggle();
   });
 
   const slider = make('input', '');
@@ -123,13 +121,11 @@ export function createBar(
 
   return {
     show(clock) {
-      playing = clock.playing;
-      icon.setAttribute('d', playing ? ICONS.pause : ICONS.play);
-      button.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      icon.setAttribute('d', clock.playing ? ICONS.pause : ICONS.play);
+      button.setAttribute('aria-label', clock.playing ? 'Pause' : 'Play');
 
-      // Where a seek is heading rather than how far the map has got, so the thumb stays under the
-      // finger.
-      const thumb = Math.floor(playing ? clock.position : clock.target);
+      // Where the clock is heading, not where it has got to, so the thumb stays under the finger.
+      const thumb = Math.floor(clock.target);
       slider.value = String(thumb);
       slider.setAttribute('aria-valuetext', namesOf(stops[thumb]).join(', '));
 

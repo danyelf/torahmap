@@ -102,6 +102,13 @@ describe('fadeAt', () => {
     expect(fadeAt(4.25, 4.5, 9)).toEqual({ from: 4, to: 5, fade: 0.25 });
   });
 
+  it('moves on to the pair behind when it goes back across a stop', () => {
+    expect(fadeAt(5, 5.02, 9)).toEqual({ from: 5, to: 6, fade: 0 });
+    const { from, to, fade } = fadeAt(4.98, 5, 9);
+    expect([from, to]).toEqual([4, 5]);
+    expect(fade).toBeCloseTo(0.98);
+  });
+
   it('has no stop after the last', () => {
     expect(fadeAt(9, 8.9, 9)).toEqual({ from: 9, to: 9, fade: 0 });
   });
