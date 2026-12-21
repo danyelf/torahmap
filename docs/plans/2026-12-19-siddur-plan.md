@@ -45,7 +45,7 @@ pictures, the clock, the camera. The engine gains one verb on its pointer render
 2. Reversing mid-hop: lines and colors both run backwards, with no flash. Tasks 3 and 6.
 3. A pan during playback: the camera must not move under the reader's hand while the last hop
    finishes. Task 9.
-4. A line with one place, a line with 47, and two places at the same verse. Task 6.
+4. A line with one place, a line with 19, and two places at the same verse. Task 6.
 5. The phone turning while playing keeps playing and refits the camera. Task 10.
 
 ---
@@ -288,7 +288,7 @@ At `h + f`, the page blends the picture at stop `h` into the one at `h + 1` by `
   - at 0 there are no lines; at 1, one; at the last stop, three, all whole;
   - `statesAt`: the head's first verse is `head`; the rest of its line `line`; earlier lines'
     verses `heard`; later ones absent; a stop 5 after a stop 10 un-hears;
-  - a one-place line, a 47-place line, and two consecutive stops at the same verse.
+  - a one-place line, a 19-place line, and two consecutive stops at the same verse.
 - [ ] **Step 2–4:** fail, implement, pass. **Step 5:** commit.
 
 ### Task 7: the clock

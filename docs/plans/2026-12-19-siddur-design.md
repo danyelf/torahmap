@@ -29,7 +29,7 @@ What carries over from its branch (`issue-762`):
 - **The data.** `scripts/overlays/liturgy/` (download, `sections.txt`, the generator) writes
   `shabbat-morning.json`: 209 lines of the service, each with its part, section, opening Hebrew
   and the verses it quotes. It handles the lines left out, a whole chapter linked to one line, and
-  the Akedah as one block. 391 hops in all: 155 lines are one place, Hodu is 19, one line is 47.
+  the Akedah as one block. 358 hops in all: 156 lines are one place, and Hodu, the longest, is 19.
 - **The colors.** Six parts, each on a ramp of hue and lightness (`liturgy/colors.ts`).
 - **The look of a hop.** The hop just made is bright, the one before it fades, older ones go;
   this design grows that into the trail below. Hops are #766's curved one-way lines with an arrowhead at
@@ -186,7 +186,7 @@ changes:
 - **Order of work.** One PR. First the Tanakh's map apart from its tools, with no change to the
   Tanakh page; then a bare gray page at `/siddur/`, passing every test a page must; then playback;
   the camera last, since it moves only for a reader who has zoomed in.
-- **The hops as pointers.** All 391 hops go to the pointer renderer once, none of them shown at
+- **The hops as pointers.** All 358 hops go to the pointer renderer once, none of them shown at
   rest (it already takes a count shown at rest); the player sets the live ones each frame. So nothing hop-shaped is drawn faintly at rest.
 - **Reduced motion.** Playback steps from place to place with nothing moving between, and the camera
   goes straight to its target.
