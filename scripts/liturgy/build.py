@@ -9,7 +9,6 @@ squares, words and how much of it quotes the Tanakh. The English edition is read
 Hebrew, piece for piece: it names each prayer and carries the rubrics.
 """
 
-import html
 import json
 import re
 import sys
@@ -341,11 +340,6 @@ def sentences(piece):
             yield ' '.join(s.split())
 
 
-def english(piece):
-    """A piece's English as plain text."""
-    return ' '.join(html.unescape(TAG.sub('', piece.replace('<br>', ' '))).split())
-
-
 def rubric(en):
     """The English instruction a piece is made of, or None."""
     m = INSTRUCTION.match(en.strip())
@@ -630,7 +624,8 @@ def day_data(slug, services, days, index):
                 ],
             }
         )
-    texts = {'he': he, 'pieces': [{'en': english(en), 'ref': ref} for ref, en in pieces]}
+    # No English: Koren's is aligned with the Hebrew by piece, and not always rightly.
+    texts = {'he': he, 'pieces': [{'ref': ref} for ref, _ in pieces]}
     return structure, texts
 
 

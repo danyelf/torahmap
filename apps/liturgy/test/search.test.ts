@@ -35,10 +35,7 @@ const texts: Texts = {
     'shacharit.1': 'עוֹד יְהַלְלוּךָ סֶּלָה',
     'shacharit.2': 'וְ',
   },
-  pieces: [
-    { en: 'Happy are those who dwell.', ref: 'Siddur, Ashrei 3' },
-    { en: 'Happy', ref: 'X 1' },
-  ],
+  pieces: [{ ref: 'Siddur, Ashrei 3' }, { ref: 'X 1' }],
 };
 const data = { structure, texts };
 const items = computeLayout(structure).items;
@@ -59,10 +56,6 @@ describe('what liturgy search finds', () => {
   it('finds a Hebrew word in the squares whose sentence holds it, ignoring vowels', () => {
     expect(found('אשרי')).toEqual(['shacharit.0']);
     expect(found('יהללוך')).toEqual(['shacharit.1']);
-  });
-
-  it('finds an English word in every square of the piece that holds it', () => {
-    expect(found('dwell')).toEqual(['shacharit.0', 'shacharit.1']);
   });
 
   it('never makes a reading square an entry, though its piece holds the word', () => {

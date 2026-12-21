@@ -54,8 +54,8 @@ export interface Structure {
 export interface Texts {
   /** Each square's Hebrew by id; a reading has none. */
   he: Readonly<Record<string, string>>;
-  /** The siddur's pieces: their English, and where they stand in the siddur. */
-  pieces: { en: string; ref: string }[];
+  /** The siddur's pieces: where each stands in the siddur. */
+  pieces: { ref: string }[];
 }
 
 export function structureFrom(loaded: Loaded, day: DaySlug): Structure {

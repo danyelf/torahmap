@@ -1,8 +1,8 @@
-// Every sentence's Hebrew, and the English of the piece it is in.
+// Every sentence's Hebrew.
 import { memoByValue } from '@torahmap/utils';
 import { TERM_SEARCH_PARAMS } from '@torahmap/link';
 import { hebrew } from '@torahmap/hebrew';
-import { buildTextIndex, createTermSearch, english, type SearchEntry } from '@torahmap/search';
+import { buildTextIndex, createTermSearch, type SearchEntry } from '@torahmap/search';
 import { placeOf, structureFile, textsFile, type Structure, type Texts } from './data.ts';
 import type { DaySlug } from './days.ts';
 import type { SentenceItem } from './layout.ts';
@@ -13,7 +13,7 @@ export interface LiturgySearchData {
 }
 
 const HEBREW = hebrew();
-const LANGUAGES = [HEBREW, english];
+const LANGUAGES = [HEBREW];
 
 /** One entry for each sentence; a Torah reading's squares have no text to find. */
 export function* sentenceEntries({ structure, texts }: LiturgySearchData): Iterable<SearchEntry> {
@@ -25,10 +25,7 @@ export function* sentenceEntries({ structure, texts }: LiturgySearchData): Itera
           yield {
             id: square.id,
             ref: placeOf(section, prayer),
-            text: {
-              [HEBREW.id]: texts.he[square.id] ?? '',
-              [english.id]: texts.pieces[square.piece].en,
-            },
+            text: { [HEBREW.id]: texts.he[square.id] ?? '' },
           };
         }
 }
@@ -44,6 +41,6 @@ export const liturgySearch = (day: DaySlug) =>
     index: indexes,
     noun: { one: 'sentence', many: 'sentences' },
     placeholder: 'Search the services…',
-    description: 'Finds a word or phrase in the Hebrew of any sentence, or in its English.',
+    description: 'Finds a word or phrase in the Hebrew of any sentence.',
     urlParams: TERM_SEARCH_PARAMS,
   });

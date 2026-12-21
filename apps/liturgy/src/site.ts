@@ -17,7 +17,7 @@ export const liturgySite: Site = {
     {
       source: 'The Koren Siddur and machzorim, on Sefaria',
       url: LITURGY_PAGE.textUrl,
-      note: 'Hebrew and English of the services.',
+      note: 'The Hebrew of the services.',
       collected: collectedMonth(collected['koren-siddur']),
     },
   ],

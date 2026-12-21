@@ -4,7 +4,7 @@ import { cameraToFit } from '@torahmap/engine';
 import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
 import type { MapText } from '@torahmap/kit/contracts/text.ts';
-import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
+import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import { createMapLabels } from '@torahmap/kit/labels/mapLabels.ts';
 import type { Story } from '@torahmap/stories';
 import { sefariaUrl } from '@torahmap/utils';
@@ -64,7 +64,7 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
   return {
     site: liturgySite,
     link,
-    languages: [HEBREW, ENGLISH],
+    languages: [HEBREW],
     files: liturgyFiles(day),
 
     open(loaded) {
@@ -102,7 +102,7 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
           return {
             ref: reading ? 'Torah reading' : placeOf(item.section, item.prayer),
             hebrew: reading ? '' : (texts?.he[item.id] ?? ''),
-            english: reading ? '' : (piece?.en ?? ''),
+            english: '',
             link: piece ? pieceUrl(piece.ref) : '',
             refDetail: overlay?.tool.id === SOURCES_OVERLAY_ID ? sourceLine(item) : undefined,
           };
@@ -121,7 +121,7 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
           resolve: (stops, camera) => stops.map((stop) => ({ ...stop, camera: { ...camera } })),
         },
 
-        goTo: { examples: [], read: () => null, complete: () => [], languageOf: () => ENGLISH },
+        goTo: { examples: [], read: () => null, complete: () => [], languageOf: () => HEBREW },
 
         area: (item) => ({ area: item.service.name, section: item.section.name }),
       };

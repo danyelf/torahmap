@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
+import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import { structureFile, textsFile, type Structure, type Texts } from '../src/data.ts';
 import { liturgyText } from '../src/text.ts';
 
@@ -39,14 +39,8 @@ const structure: Structure = {
 const texts: Texts = {
   he: { 'shacharit.0': 'אַשְׁרֵי יוֹשְׁבֵי בֵיתֶךָ', 'shacharit.1': 'עוֹד יְהַלְלוּךָ סֶּלָה' },
   pieces: [
-    {
-      en: 'Happy are those who dwell in Your house.',
-      ref: 'The Koren Shalem Siddur; Ashkenaz, Shabbat, Ashrei 3',
-    },
-    {
-      en: 'After the reading, the oleh says:',
-      ref: 'The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 9',
-    },
+    { ref: 'The Koren Shalem Siddur; Ashkenaz, Shabbat, Ashrei 3' },
+    { ref: 'The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 9' },
   ],
 };
 
@@ -61,16 +55,15 @@ describe('the liturgy as a text', () => {
     expect(text.files.first).toEqual([structureFile('shabbat')]);
   });
 
-  it('gives a square’s text from that day’s texts, in Hebrew and English', () => {
-    expect(text.languages).toEqual([HEBREW, ENGLISH]);
+  it('gives a square’s text from that day’s texts, in Hebrew alone', () => {
+    expect(text.languages).toEqual([HEBREW]);
     for (const language of text.languages)
       expect(text.files.popup(item('shacharit.0'), language)).toBe(textsFile('shabbat'));
   });
 
-  it('shows a sentence’s Hebrew, its piece’s English, where it stands, and its piece on Sefaria', () => {
+  it('shows a sentence’s Hebrew, where it stands, and its piece on Sefaria', () => {
     const popup = open.popupText(item('shacharit.1'), loaded, null);
     expect(popup.hebrew).toBe(texts.he['shacharit.1']);
-    expect(popup.english).toBe(texts.pieces[0].en);
     expect(popup.ref).toContain('Pesukei DeZimra');
     expect(popup.ref).toContain('Ashrei');
     expect(popup.link).toBe(

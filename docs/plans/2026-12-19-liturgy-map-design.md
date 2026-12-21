@@ -49,8 +49,10 @@ and they hold here:
 - Comparing days side by side, or keeping a sentence's place from one day to the next.
 - Which services or seasons a sentence is said in ("when is this said"), the other days' psalms,
   allusions, the Torah reading's text. Each may come later.
-- English per sentence. Koren's English is aligned with the Hebrew per piece (a paragraph), not
-  per sentence.
+- English. Koren's English is aligned with the Hebrew per piece (a paragraph), not per sentence,
+  and Sefaria's pieces are sometimes off by one: a sentence of ברכו showed the rubric before it, and
+  a run of piyut half-lines showed one English sentence for four. Danyel dropped it after seeing it
+  built.
 
 ## Anti-goals
 
@@ -129,7 +131,7 @@ rules and the source match, drops the SVG drawing, and writes for each day, to
   a flag where a row starts, and each square's overlay values: how often the day says it, on how
   many days it is said, and the verse it quotes (book, chapter, verse) or none. The Torah reading
   placeholder is marked as such.
-- `texts.json`: each square's Hebrew sentence, and each piece's English and its Sefaria reference.
+- `texts.json`: each square's Hebrew sentence, and each piece's Sefaria reference.
 
 It reads the Koren files from `~/data/torahmap/liturgy/raw/`, which `scripts/liturgy/download.sh`
 fetches from Sefaria's export bucket (`json/Liturgy/...`; `scripts/download-texts.sh` names the
@@ -161,8 +163,8 @@ single section, as in the sketch. All English. `createMapLabels` from the kit, a
 
 ### Popup
 
-The section and prayer as the reference, the square's Hebrew sentence, and the English of the
-whole piece it is in, with a link to the piece on Sefaria. The languages are Hebrew and English.
+The section and prayer as the reference and the square's Hebrew sentence, with a link to its piece
+on Sefaria. Hebrew is the only language.
 With the Sources overlay on, the popup also names the verse quoted.
 
 ### Overlays
@@ -181,8 +183,8 @@ from the sketch are a starting point.
 
 ### Search
 
-A term search over the Hebrew and the English, built with `createTermSearch` as the AI Act's is,
-using the Hebrew search language from `packages/hebrew` (`hebrew()`) for the Hebrew.
+A term search over the Hebrew, built with `createTermSearch` as the AI Act's is, using the Hebrew
+search language from `packages/hebrew` (`hebrew()`).
 
 ### Stories and Go to
 

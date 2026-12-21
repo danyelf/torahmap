@@ -42,3 +42,9 @@
 .day-list a[aria-current] {
   font-weight: 700;
 }
+
+/* The text is Hebrew alone, but the map's labels are English. */
+body.hebrew-only #book-labels .book-label-en,
+body.hebrew-only #book-labels .section-label-en {
+  display: inline;
+}
