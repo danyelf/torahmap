@@ -909,6 +909,21 @@ describe('References overlay', () => {
       expect(outgoing.color).not.toEqual(incoming.color);
     });
 
+    it('grows both lines between two verses whose comments cite each other', () => {
+      testData.Isaiah['1']['1'].citedBy = {
+        Rashi: { text: 'Rashi on Genesis', from: ['Rashi on Genesis 1:1:1'] },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const fromTo = (p: ReturnType<typeof grownFor>[number]) => [p.from.x, p.to.x];
+      const [genesis, isaiah] = [genesis1, isaiah1].map((v) => squareCenter(v).x);
+      const both = [
+        [isaiah, genesis],
+        [genesis, isaiah],
+      ];
+      expect(grownFor(isaiah1).map(fromTo)).toEqual(expect.arrayContaining(both));
+      expect(grownFor(isaiah1)).toHaveLength(2);
+    });
+
     it('draws a line to a comment in the same chapter', () => {
       const [line] = grownFor(genesis2);
       expect(line.to).toEqual(squareCenter(genesis1));

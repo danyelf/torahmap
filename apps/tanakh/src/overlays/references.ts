@@ -174,8 +174,8 @@ const pairKey = (from: string, to: string) => `${from} ${to}`;
 const BUSY_LINES = 10;
 
 /**
- * The pointers between each cited verse and every verse it is cited on. `at` holds where each sits
- * by the focused end, then the far one; `stubs` holds each verse's pointers at rest. The cited
+ * The pointers between each cited verse and every verse it is cited on. `at` holds where each pair's
+ * three sit, by the cited verse, then the comment; `stubs` holds each verse's pointers at rest. The cited
  * verse's stub is its own pointer, never grown: the engine grows a line from its start.
  */
 const citationPointers = memoByValue((items: TanakhLayout[]) =>
@@ -202,7 +202,6 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
       if (!from || !to) continue;
       at.set(pairKey(cited, comment), pointers.length);
       pointers.push({ ...shown, from, to, color: cites });
-      at.set(pairKey(comment, cited), pointers.length);
       addStub(comment);
       pointers.push({
         ...shown,
@@ -229,10 +228,16 @@ function grownCitationPointers(
   if (!found) return [];
   const { at } = citationPointers(items)(data, name);
   const focused = found.verse.id;
-  return [...found.sources, ...found.cited].flatMap(({ verse }) => {
-    const index = verse ? at.get(pairKey(focused, verse)) : undefined;
-    return index === undefined ? [] : [{ index, opacity: 1 }];
-  });
+  // Focused on the cited verse, the pair's line grows; on the comment, the comment's stub after it.
+  const grown = (rows: Row[], key: (verse: string) => string, offset: number) =>
+    rows.flatMap(({ verse }) => {
+      const index = verse ? at.get(key(verse)) : undefined;
+      return index === undefined ? [] : [{ index: index + offset, opacity: 1 }];
+    });
+  return [
+    ...grown(found.sources, (verse) => pairKey(focused, verse), 0),
+    ...grown(found.cited, (verse) => pairKey(verse, focused), 1),
+  ];
 }
 
 /** The stubs of the verses at the far ends of the focused verse's lines, which stay bright. */
@@ -317,20 +322,20 @@ const citedScaleFor = memoByValueAndKey((data: ReferencesData, name: Commentator
   };
 });
 
-/** A verse's color for the commentator; the bands for a role `lit` leaves out are dimmed. */
+/** A verse's color for the commentator; the bands for a role `bright` leaves out are dimmed. */
 function commentatorColorAt(
   data: ReferencesData,
   entry: VerseReferences | undefined,
   commentator: Commentator,
-  lit = { comments: true, cites: true },
+  bright = { comments: true, cites: true },
 ): Color | Color[] {
   const colors = COMMENTATOR_COLORS[commentator];
   const { comments, cites } = roleOf(entry, commentator);
   const shade = (color: Color, on: boolean) => (on ? color : brighten(color, UNFOCUSED_BRIGHTNESS));
   const cited = cites && citedScaleFor(data, commentator).scale.colorOf(cites.from.length);
   const shown = [
-    ...(comments ? [shade(colors.comments, lit.comments)] : []),
-    ...(cited ? [shade(cited, lit.cites)] : []),
+    ...(comments ? [shade(colors.comments, bright.comments)] : []),
+    ...(cited ? [shade(cited, bright.cites)] : []),
   ];
   if (shown.length === 0) return NEVER_LINKED;
   return shown.length === 1 ? shown[0] : shown;
@@ -388,8 +393,8 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
       colors: items.map((item) => {
         const entry = entryAt(data, item);
         if (item.id === found.verse.id) return commentatorColorAt(data, entry, name);
-        const lit = { comments: sources.has(item.id), cites: cited.has(item.id) };
-        if (lit.comments || lit.cites) return commentatorColorAt(data, entry, name, lit);
+        const bright = { comments: sources.has(item.id), cites: cited.has(item.id) };
+        if (bright.comments || bright.cites) return commentatorColorAt(data, entry, name, bright);
         return brightenBands(commentatorColorAt(data, entry, name), UNFOCUSED_BRIGHTNESS);
       }),
     };
