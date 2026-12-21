@@ -145,7 +145,7 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   rest.
 - `public/data/` — bundled verse texts, structure, and a directory for what only one part of the
   app reads: `overlays/commentary`, `overlays/haftarah`, `search/` for the lexeme index,
-  `talmud/` for Talmud text.
+  `talmud/` for Talmud text, `siddur/` for the services the siddur's page plays.
 - `data/` — see DATA_REGENERATION.md.
 - `scripts/` — besides the data tooling, `demo/`, `talmud/` and the `telemetry/` queries.
 - `experiments/` — prototypes that never shipped.

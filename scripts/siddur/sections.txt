@@ -1,0 +1,140 @@
+# The sections of Siddur Ashkenaz's Shabbat Shacharit and Musaf, in Sefaria's order (its index of
+# the book), under the part of the service each belongs to. A section marked '-' is left out, and
+# so is a single line marked '-' and given as "<section>, line <n>". A section marked '=' is said as
+# one block, as a psalm said whole is: all its verses are one line, its first.
+
+## Morning blessings
+Shacharit, Preparatory Prayers, Modeh Ani
+Shacharit, Preparatory Prayers, Netilat Yadayim
+Shacharit, Preparatory Prayers, Asher Yatzar
+Shacharit, Preparatory Prayers, Elokai Neshama
+Shacharit, Preparatory Prayers, Tzitzit
+Shacharit, Preparatory Prayers, Tallit
+Shacharit, Preparatory Prayers, Ma Tovu
+Shacharit, Preparatory Prayers, Adon Olam
+Shacharit, Preparatory Prayers, Yigdal
+Shacharit, Preparatory Prayers, Morning Blessings
+- Shacharit, Preparatory Prayers, Morning Blessings, line 16  # an instruction, not said
+= Shacharit, Preparatory Prayers, Akedah
+Shacharit, Preparatory Prayers, Sovereignty of Heaven
+Shacharit, Preparatory Prayers, Korbanot, Kiyor
+Shacharit, Preparatory Prayers, Korbanot, Terumat HaDeshen
+Shacharit, Preparatory Prayers, Korbanot, Korban HaTamid
+Shacharit, Preparatory Prayers, Korbanot, Ketoret
+Shacharit, Preparatory Prayers, Korbanot, Order of the Temple Service
+- Shacharit, Preparatory Prayers, Korbanot, Order of the Temple Service, line 14  # Rosh Chodesh only
+Shacharit, Preparatory Prayers, Korbanot, Laws of Sacrifices
+Shacharit, Preparatory Prayers, Korbanot, Baraita of Rabbi Yishmael
+Shacharit, Preparatory Prayers, Korbanot, Kaddish DeRabbanan
+
+## Pesukei Dezimra
+Shacharit, Pesukei Dezimra, Mizmor Shir
+Shacharit, Pesukei Dezimra, Mourner's Kaddish
+Shacharit, Pesukei Dezimra, Barukh She'amar
+Shacharit, Pesukei Dezimra, Hodu
+Shacharit, Pesukei Dezimra, Mizmor Letoda
+Shacharit, Pesukei Dezimra, Psalm 19
+Shacharit, Pesukei Dezimra, Psalm 34
+Shacharit, Pesukei Dezimra, Psalm 90
+Shacharit, Pesukei Dezimra, Psalm 91
+Shacharit, Pesukei Dezimra, Psalm 135
+Shacharit, Pesukei Dezimra, Psalm 136
+Shacharit, Pesukei Dezimra, Psalm 33
+Shacharit, Pesukei Dezimra, Psalm 92
+Shacharit, Pesukei Dezimra, Psalm 93
+Shacharit, Pesukei Dezimra, Yehi Chevod
+Shacharit, Pesukei Dezimra, Ashrei
+Shacharit, Pesukei Dezimra, Psalm 146
+Shacharit, Pesukei Dezimra, Psalm 147
+Shacharit, Pesukei Dezimra, Psalm 148
+Shacharit, Pesukei Dezimra, Psalm 149
+Shacharit, Pesukei Dezimra, Psalm 150
+Shacharit, Pesukei Dezimra, Baruch Hashem
+Shacharit, Pesukei Dezimra, Vayevarech David
+Shacharit, Pesukei Dezimra, Shirat HaYam
+Shacharit, Pesukei Dezimra, Nishmat Kol Chai
+Shacharit, Pesukei Dezimra, Shochen Ad
+- Shacharit, Pesukei Dezimra, Shochen Ad, line 1  # festivals only
+Shacharit, Pesukei Dezimra, Yishtabach
+- Shacharit, Pesukei Dezimra, Psalm 130  # said only between Rosh Hashanah and Yom Kippur
+Shacharit, Pesukei Dezimra, Half Kaddish
+
+## Shema and its blessings
+Shacharit, Blessings of the Shema, Barchu
+Shacharit, Blessings of the Shema, First Blessing before Shema
+Shacharit, Blessings of the Shema, Second Blessing before Shema
+Shacharit, Blessings of the Shema, Shema
+Shacharit, Blessings of the Shema, Blessing after Shema
+
+## Amidah
+Shacharit, Amidah, Patriarchs
+Shacharit, Amidah, Divine Might
+Shacharit, Amidah, Kedushah
+Shacharit, Amidah, Holiness of God
+Shacharit, Amidah, Sanctity of the Day
+Shacharit, Amidah, Temple Service
+- Shacharit, Amidah, Temple Service, line 2  # Rosh Chodesh and Chol Hamoed only
+Shacharit, Amidah, Thanksgiving
+Shacharit, Amidah, Birkat Kohanim
+Shacharit, Amidah, Peace
+Shacharit, Amidah, Concluding Passage
+Shacharit, Amidah, Kaddish Shalem
+
+## Torah service
+Shacharit, Torah Reading, Removing the Torah from the Ark, Ein Kamocha
+Shacharit, Torah Reading, Removing the Torah from the Ark, Vayehi Binsoa
+- Shacharit, Torah Reading, Removing the Torah from the Ark, Vayehi Binsoa, line 2  # festivals on a weekday only
+- Shacharit, Torah Reading, Removing the Torah from the Ark, Vayehi Binsoa, line 3  # festivals only
+Shacharit, Torah Reading, Removing the Torah from the Ark, Berich Shmei
+Shacharit, Torah Reading, Removing the Torah from the Ark, Shema Yisrael (Gadlu)
+Shacharit, Torah Reading, Removing the Torah from the Ark, Lecha Hashem
+Shacharit, Torah Reading, Removing the Torah from the Ark, Veyazor Veyagen
+Shacharit, Torah Reading, Reading from Sefer, Birkat HaTorah
+- Shacharit, Torah Reading, Reading from Sefer, Birkat Hagomel  # for particular people
+- Shacharit, Torah Reading, Reading from Sefer, Mi Sheberach, For an Oleh  # for particular people
+- Shacharit, Torah Reading, Reading from Sefer, Mi Sheberach, For Sickness (includes man and woman)  # for particular people
+- Shacharit, Torah Reading, Reading from Sefer, Mi Sheberach, For Birth, Birth of a Son  # for particular people
+- Shacharit, Torah Reading, Reading from Sefer, Mi Sheberach, For Birth, Birth of Daughter  # for particular people
+- Shacharit, Torah Reading, Reading from Sefer, Mi Sheberach, Bar Mitzvah  # for particular people
+- Shacharit, Torah Reading, Reading from Sefer, Mi Sheberach, Bat Mitzvah  # for particular people
+Shacharit, Torah Reading, Reading from Sefer, Half Kaddish
+Shacharit, Torah Reading, Reading from Sefer, Raising the Torah
+Shacharit, Torah Reading, Reading from Sefer, Haftarah
+- Shacharit, Torah Reading, Reading from Sefer, Haftarah, line 8  # festivals only
+- Shacharit, Torah Reading, Reading from Sefer, Haftarah, line 9  # Rosh Hashanah only
+Shacharit, Communal Prayers, Yekum Purkan
+- Shacharit, Communal Prayers, Prayer of the State of Israel  # said in some congregations only
+- Shacharit, Communal Prayers, Prayer for Israeli Soldiers  # said in some congregations only
+- Shacharit, Communal Prayers, Prayer for Those Being Held in Captivity  # said in some congregations only
+- Shacharit, Communal Prayers, Birkat Hachodesh  # the Shabbat before Rosh Chodesh only
+Shacharit, Communal Prayers, Av HaRachamim
+Shacharit, Ashrei
+Shacharit, Returning Sefer to Aron
+- Shacharit, Returning Sefer to Aron, line 5  # festivals on a weekday only
+Shacharit, Half Kaddish
+
+## Musaf
+Musaf LeShabbat, Amidah, Patriarchs
+Musaf LeShabbat, Amidah, Divine Might
+Musaf LeShabbat, Amidah, Kedushah
+Musaf LeShabbat, Amidah, Holiness of God
+Musaf LeShabbat, Amidah, Sanctity of the Day, For Shabbat
+- Musaf LeShabbat, Amidah, Sanctity of the Day, For Shabbat Rosh Chodesh  # Rosh Chodesh only
+Musaf LeShabbat, Amidah, Temple Service
+Musaf LeShabbat, Amidah, Thanksgiving
+Musaf LeShabbat, Amidah, Birkat Kohanim
+Musaf LeShabbat, Amidah, Peace
+Musaf LeShabbat, Amidah, Concluding Passage
+Musaf LeShabbat, Amidah, Kaddish Shalem
+Musaf LeShabbat, Kaddish Shalem
+Musaf LeShabbat, Ein Keloheinu
+Musaf LeShabbat, Pitum Haketoret
+Musaf LeShabbat, Kaddish Derabbanan
+Musaf LeShabbat, Alenu
+Musaf LeShabbat, Mourner's Kaddish
+Musaf LeShabbat, Mizmor Shir L'Yom HaShabbat
+Musaf LeShabbat, Mourner's Kaddish
+- Musaf LeShabbat, LeDavid  # Psalm 27, said in Elul and the High Holidays only
+Musaf LeShabbat, Shir HaKavod
+Musaf LeShabbat, Mourner's Kaddish
+Musaf LeShabbat, Adon Olam

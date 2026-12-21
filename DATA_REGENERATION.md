@@ -18,9 +18,9 @@ The Hebrew lexeme index behind meanings-mode search comes from the
 Every source named here is also credited in the app, in the Credits tab of the
 help modal. The month each was collected comes from the map's
 `apps/<map>/src/collected.json`. The scripts that download on their own write it:
-`download-texts.sh`, the commentary `refresh.sh` and the Talmud's
-`verify-coverage.ts`. **For a source you take by hand, record the date
-yourself:**
+`download-texts.sh`, the commentary `refresh.sh`, the Talmud's
+`verify-coverage.ts` and the siddur's `download.sh`. **For a source you take by
+hand, record the date yourself:**
 
 ```bash
 node scripts/stamp-collected.ts <map> <source> [YYYY-MM-DD]   # date defaults to today
@@ -333,6 +333,31 @@ apart from the Hebrew, in `english/`, one file per tractate, which only a reader
 showing English downloads. Its HTML becomes plain text with `*` around bold and
 `_` around italic (`scripts/talmud/english.ts`), and the bundle fails on a tag it
 does not know or one left open. Hadran lines get none.
+
+## Siddur
+
+The siddur's page plays one file, `public/data/siddur/shabbat-morning.json`: each line of the
+Shabbat morning service that quotes the Tanakh, with the places it quotes in the order said.
+
+```bash
+bash scripts/siddur/download.sh        # the siddur's Hebrew, to data/siddur/siddur-daat.json
+node scripts/siddur/generate.ts        # builds the file
+```
+
+The generator reads three sources:
+
+- **The links** between the siddur and the Tanakh, from the export that
+  `scripts/overlays/commentary/refresh.sh` downloads; run that first in a fresh clone.
+- **The siddur's Hebrew**: *Daat Siddur Ashkenaz* (public domain, from
+  [Daat](http://www.daat.ac.il/daat/sidurim/tohen3.htm)), in the same Sefaria bucket. Why this
+  edition is in `download.sh`. It records the edition's date.
+- **`all-texts.json`**, so rerun it when the verse texts change.
+
+Which sections are said, in what order and in which part of the service is kept by hand in
+`scripts/siddur/sections.txt`; the generator stops at a section that file does not list. How a
+place is found in a line's words, and so the order, is in `scripts/siddur/words.ts`. The generator
+prints how many places it did not find; those go last in their line, so a count that jumps means
+the order needs reading.
 
 ## AI Act
 
