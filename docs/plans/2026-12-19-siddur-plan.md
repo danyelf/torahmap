@@ -35,9 +35,10 @@ camera box, the player clock, the bar.
   Catch-up: any seek reaches its target within 1.5 s, passing every place.
 - Before each PR: `npm run format`, `npm run typecheck`, `npm test`, `npm run test:browser`,
   `npm run test:loading`.
-- **Shared modules hold no state.** A function takes the state it needs and returns the next value,
-  or changes an object the page passed it (`Camera`, `RenderState`). No module-level `let`, and no
-  new `createX()` that hides state in a closure. Only a page's `main.ts` holds state.
+- **Shared modules hold no app state.** A function takes the state it needs, or changes an object the
+  page passed it (`Camera`, `RenderState`). A small object may keep one well-defined thing of its
+  own behind a few verbs, as the fader keeps its timer. No module-level `let`. What the page shows
+  and where it is live only in its `main.ts`.
 
 ## Review Focus
 
@@ -64,17 +65,17 @@ What a map on a page needs, and where its state lives:
 | Camera and glide | `Camera`, held by the page | engine, passed in (`animateCameraTo`) | none |
 | Lines | the pointer renderer | engine, `createPointerRenderer` | Task 2 |
 | Canvas size and origin | the origin, held by the page | inside `createApp` | `fitCanvas` |
-| Cross-fade | a `Fade` value, held by the page | inside `createApp` | `Fade`, `fadeAt` |
+| Cross-fade | its timer, inside the fader; the colors shown, held by the page | inside `createApp` | `createFader` |
 | Tanakh's squares, colors, labels | none | inside `tanakhText.open` | `tanakhMap` |
 
 **Files:**
 
-- Modify: `packages/engine/src/mapPoint.ts` (`fitCanvas`), `packages/engine/src/colorBlending.ts`
-  (`Fade`, `fadeAt`)
+- Modify: `packages/engine/src/mapPoint.ts` (`fitCanvas`)
+- Create: `packages/engine/src/fader.ts`, exported from the engine's `index.ts`
 - Modify: `packages/shell/src/main.ts`: `resizeCanvas` and `canvasOrigin` use `fitCanvas`; `fadeMap`
-  uses `fadeAt`. Its frame loop, `settle` and `cancelFade` stay.
+  starts the fader and `cancelFade` stops it, so `fadeFrame` and the frame loop go. `settle` stays.
 - Create: `apps/tanakh/src/map.ts`; modify `apps/tanakh/src/text.ts` to spread it in `open`.
-- Test: `packages/engine/test/colorBlending.test.ts`
+- Test: `packages/engine/test/fader.test.ts`
 
 **Interfaces:**
 
@@ -85,16 +86,15 @@ What a map on a page needs, and where its state lives:
  *  measures from. Call when the canvas resizes. */
 export function fitCanvas(canvas: HTMLCanvasElement, dpr: number): DOMRect;
 
-/** A cross-fade between two pictures, begun at `since`. */
-export interface Fade {
-  readonly from: Picture;
-  readonly to: Picture;
-  readonly since: number;
-  readonly ms: number;
-  readonly easing: EasingName;
+export interface Fader {
+  /** Fades between two pictures, in place of any fade still running. With `ms` 0 it is done at once. */
+  start(from: Picture, to: Picture, options: { ms: number; easing: EasingName; onDone?: () => void }): void;
+  /** Ends the fade where it is, without `onDone`. */
+  stop(): void;
 }
-/** What the map shows at `now`: `t` is 1 once the fade is over. */
-export function fadeAt(fade: Fade, now: number): ColorLayer;
+/** Runs one cross-fade at a time, giving `show` what the map shows on each frame. It keeps only its
+ *  timer: the caller holds the colors. */
+export function createFader(show: (layer: ColorLayer) => void): Fader;
 ```
 
 - Produces, in `apps/tanakh/src/map.ts`:
@@ -107,10 +107,12 @@ export function tanakhMap(loaded: Loaded): {
 };
 ```
 
-- [ ] **Step 1: Failing tests** for `fadeAt`, with `since: 100, ms: 200`: at 100, `t` is 0; at 200
-      with `linear` easing, 0.5; at 300 and at 1000, 1; at 50, 0; `from` and `to` are the pictures
-      given; with `ms: 0`, `t` is 1.
-- [ ] **Step 2:** Run `npx vitest run packages/engine/test/colorBlending.test.ts`. Expected: fail.
+- [ ] **Step 1: Failing tests**, with fake timers and animation frames: halfway through a `linear`
+      fade `show` gets `t` 0.5 and the two pictures given; at the end `onDone` is called once and no
+      frame is left waiting; `stop` midway means no more `show` and no `onDone`; `start` during a
+      fade drops the first, whose `onDone` never comes; `ms: 0` calls `onDone` before `start`
+      returns, and never `show`.
+- [ ] **Step 2:** Run `npx vitest run packages/engine/test/fader.test.ts`. Expected: fail.
 - [ ] **Step 3:** Implement, and switch `main.ts` and `text.ts` over; no behavior changes.
 - [ ] **Step 4:** Run `npm run typecheck && npm test`, `npm run test:browser -- --all` and
       `npm run test:loading`. Expected: all pass, no layout differs.
@@ -373,7 +375,7 @@ export const seek = (clock: Clock, target: number): Clock; // pauses
 
 **Interfaces:**
 
-- Consumes: `fitCanvas`, `Fade`, `fadeAt`, `tanakhMap` (Task 1), Tasks 3–7; the engine's
+- Consumes: `fitCanvas`, `createFader`, `tanakhMap` (Task 1), Tasks 3–7; the engine's
   `createRenderContext`, `createRenderState`, `rebuildGeometry`, `render`, `animateCameraTo`;
   `createMapGestures` from the shell.
 - Produces:
@@ -391,19 +393,19 @@ export const seek = (clock: Clock, target: number): Clock; // pauses
 interface Player {
   clock: Clock;
   camera: Camera;
-  /** The picture on the map, or the fade between two. */
-  shown: Picture | Fade;
+  /** The colors on the map, kept up to date by the fader. */
+  shown: ColorLayer;
   origin: DOMRect;
   stopGlide: (() => void) | null;
 }
 ```
 
     `hopPointers(...)` goes to `setPointers` once. One frame function, requested at most once per
-    frame: `tick` the clock; `grow(snakeAt(...), false)`; when the head changes, start a `Fade`
-    from `flatten` of what is shown to `pictureAt(...)` over `min(HOP_MS, the time to the next
-    stop)` and call `rebuildGeometry` with its two pictures; set `renderState.fade` from `fadeAt`;
-    `render`; move the labels. It asks for another frame while the clock, the fade or the lines are
-    moving. `cameraFor` after each step while playing or seeking, through `animateCameraTo`, whose
+    frame: `tick` the clock; `grow(snakeAt(...), false)`; when the head changes, call `rebuildGeometry` with `flatten(shown)` and `pictureAt(...)` and
+    start the fader between them over `min(HOP_MS, the time to the next stop)`; its `show` keeps
+    `shown`, sets `renderState.fade` and requests a frame, and `onDone` rests on the new picture;
+    `render`; move the labels. It asks for another frame while the clock or the lines are moving.
+    `cameraFor` after each step while playing or seeking, through `animateCameraTo`, whose
     `onFrame` only requests a frame. Every pan, zoom or grab stops the glide and pauses. The link
     is written on pause. Under reduced motion fades and glides snap.
 

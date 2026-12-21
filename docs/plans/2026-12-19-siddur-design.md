@@ -164,10 +164,11 @@ changes:
 
 ## How it is built
 
-- **Shared pieces hold no state.** The page keeps its state (clock, camera, fade, canvas origin) as
-  plain values and passes them in, as the engine's drawing and camera functions already work. Only
-  two pieces have to come out of `createApp` (`packages/shell/src/main.ts`), both into the engine:
-  sizing the canvas, and a cross-fade as a value, with a function giving what it shows at a moment.
+- **Shared pieces hold no app state.** The page keeps its state (clock, camera, colors shown, canvas
+  origin) as plain values and passes them in, as the engine's drawing and camera functions already
+  work. Only two pieces have to come out of `createApp` (`packages/shell/src/main.ts`), both into the
+  engine: sizing the canvas, and a small fader that starts and stops a cross-fade and keeps only its
+  own timer.
   Considered and dropped: a map view object that owns the canvas, camera and loops behind methods.
   It hides state in a shared module, and would have moved about 250 lines of `createApp` to share
   what the engine mostly offers already.
