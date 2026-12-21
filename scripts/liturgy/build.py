@@ -317,9 +317,8 @@ MOURNERS_KADDISH = "Mourner's Kaddish"
 REPO = Path(__file__).parents[2]
 TANAKH = REPO / 'public' / 'data'
 OUT = TANAKH / 'liturgy'
-# A sentence quotes the Tanakh when runs of RUN words found there cover at least QUOTED of it.
+# A sentence quotes a verse when it shares a run of RUN words with it.
 RUN = 4
-QUOTED = 0.6
 
 # What a service, section or prayer is called, in English and Hebrew.
 Name = namedtuple('Name', 'en he')
@@ -533,10 +532,8 @@ def said_in(services):
 # the reading. It writes הללו־יה as two words, the siddur as one.
 KETIV = re.compile(r'\([^)]*\)')
 HALLELUYAH = re.compile(r'(?<!\S)הללו יה(?!\S)')
-# The words that introduce a quotation; coverage counts only the words after the last of them.
-CITATION = {'ככתוב', 'וכתוב', 'כתוב', 'שנאמר', 'ונאמר', 'כאמור'}
-# Whole verses the runs miss, behind a lead-in or spelt a letter apart: a sentence containing
-# one of these is that verse.
+# Whole verses the runs miss, spelt a letter apart: a sentence containing one of these quotes
+# that verse.
 QUOTES = {
     'בידך אפקיד רוחי פדיתה אותי': ('Psalms', '31', '6'),
     'מזמור שיר ליום השבת': ('Psalms', '92', '1'),
@@ -580,68 +577,60 @@ def part(book):
     return {'torah': 'torah', 'neviim': 'prophets', 'ketuvim': 'writings'}[canon()[book][1]]
 
 
-def match(text, index):
-    """How much of a sentence runs found in the Tanakh cover, how many runs each verse has, and
-    which of its normal() words they cover."""
-    w = normal(text).split()
-    start = 0
-    cited = [i for i, word in enumerate(w) if word in CITATION]
-    if cited:
-        start = cited[-1] + 1
-        start += w[start : start + 1] == ['לאמר']
-    w = skeleton(' '.join(w[start:]))
-    covered, refs = set(), Counter()
-    for i in range(len(w) - RUN + 1):
-        found = index.get(tuple(w[i : i + RUN]))
-        if found:
-            covered.update(range(i, i + RUN))
-            refs.update(set(found))
-    return (len(covered) / len(w) if w else 0), refs, {start + i for i in covered}
-
-
-def verse(text, index):
-    """The verse a sentence quotes, (book, ch, v), and which of its normal() words quote it; or
-    None."""
+def quoted(text, index):
+    """The verses a sentence quotes, each as ((book, ch, v), the normal() words it alone quotes),
+    the one quoting most words first. A verse counts when it quotes RUN words no verse before it
+    in the list does: of parallel verses, such as Psalms 105 and I Chronicles 16, only one."""
     n = normal(text).split()
+    found = []
     for phrase, ref in QUOTES.items():
         p = phrase.split()
         at = next((i for i in range(len(n) - len(p) + 1) if n[i : i + len(p)] == p), None)
         if at is not None:
-            return ref, set(range(at, at + len(p)))
-    coverage, refs, covered = match(text, index)
-    if coverage < QUOTED:
-        return None
-    # Between verses that match equally, the earlier in the Tanakh: a phrase in both the Torah
-    # and the Psalms is the Torah's.
-    best = max(refs, key=lambda r: (refs[r], -canon()[r[0]][0], -int(r[1]), -int(r[2])))
-    return best, covered
+            found.append((ref, set(range(at, at + len(p)))))
+    w = skeleton(' '.join(n))
+    words = {}
+    for i in range(len(w) - RUN + 1):
+        for ref in set(index.get(tuple(w[i : i + RUN]), ())):
+            words.setdefault(ref, set()).update(range(i, i + RUN))
+    for ref, _ in found:
+        words.pop(ref, None)
+    taken = set().union(*(covered for _, covered in found))
+    while words:
+        # Between verses that quote as many words, the earlier in the Tanakh: a phrase in both
+        # the Torah and the Psalms is the Torah's.
+        ref = max(words, key=lambda r: (len(words[r] - taken), -canon()[r[0]][0], -int(r[1]), -int(r[2])))
+        if len(words[ref] - taken) < RUN:
+            break
+        found.append((ref, words.pop(ref) - taken))
+        taken |= found[-1][1]
+    return found
 
 
 def stretches(text, covered):
     """The runs of a sentence's words (split at spaces) that hold a covered normal() word, as
     start, end pairs of word numbers."""
-    quoted = []
+    marked = []
     at = 0
     for word in text.split():
         n = len(normal(word).split())
-        quoted.append(any(i in covered for i in range(at, at + n)))
+        marked.append(any(i in covered for i in range(at, at + n)))
         at += n
     pairs = []
-    for i, q in enumerate(quoted):
-        if q and (i == 0 or not quoted[i - 1]):
+    for i, q in enumerate(marked):
+        if q and (i == 0 or not marked[i - 1]):
             pairs.append(i)
-        if q and (i + 1 == len(quoted) or not quoted[i + 1]):
+        if q and (i + 1 == len(marked) or not marked[i + 1]):
             pairs.append(i + 1)
     return pairs
 
 
-def source(text, index):
-    """The verse a sentence quotes, as {ref, part}, or None."""
-    found = verse(text, index)
-    if not found:
-        return None
-    (book, ch, v), covered = found
-    return {'ref': f'{book} {ch}:{v}', 'part': part(book), 'words': stretches(text, covered)}
+def sources(text, index):
+    """The verses a sentence quotes, as [{ref, part, words}]."""
+    return [
+        {'ref': f'{book} {ch}:{v}', 'part': part(book), 'words': stretches(text, covered)}
+        for (book, ch, v), covered in quoted(text, index)
+    ]
 
 
 def key(text):
@@ -674,9 +663,9 @@ def day_data(slug, services, days, index):
             sq['reading'] = True
             return sq
         he[id] = s.text
-        found = source(s.text, index)
+        found = sources(s.text, index)
         if found:
-            sq['source'] = found
+            sq['sources'] = found
         return sq
 
     structure = {'day': slug, 'services': []}
@@ -723,7 +712,7 @@ def report(slug, structure, texts):
         for sq in prayer['squares']
     ]
     words = sum(len(normal(t).split()) for t in texts['he'].values())
-    quoted = [sq['source']['part'] for sq in squares if 'source' in sq]
+    quoted = [sq['sources'][0]['part'] for sq in squares if 'sources' in sq]
     spread = sorted(Counter(sq['days'] for sq in squares).items())
     print(
         f'{slug}: {len(squares)} squares, {words} words; {len(quoted)} quote the Tanakh '

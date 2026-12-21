@@ -57,6 +57,6 @@ describe.each(DAYS)('the shipped $slug', ({ slug }) => {
 
   it('quotes only verses that are in the Tanakh', () => {
     for (const { square } of squares)
-      if (square.source) expect(verseExists(square.source.ref), square.source.ref).toBe(true);
+      for (const { ref } of square.sources ?? []) expect(verseExists(ref), ref).toBe(true);
   });
 });

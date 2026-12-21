@@ -122,7 +122,7 @@ describe('the sources line in the popup', () => {
                     piece: 0,
                     repeats: 1,
                     days: 5,
-                    source: { part: 'psalms', ref: 'Psalms 84:5' },
+                    sources: [{ part: 'psalms', ref: 'Psalms 84:5', words: [] }],
                   },
                 ],
               },

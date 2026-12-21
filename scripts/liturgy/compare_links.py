@@ -267,8 +267,8 @@ def compare(day, seg, links, tanakh, expanded, shared):
         result['aligned ' + how] += 1
         w = words(text)
         mine = None
-        if 'source' in sq:
-            b, c, v = re.fullmatch(r'(.+) (\d+):(\d+)', sq['source']['ref']).groups()
+        if 'sources' in sq:
+            b, c, v = re.fullmatch(r'(.+) (\d+):(\d+)', sq['sources'][0]['ref']).groups()
             mine = (b, c, v)
         found = {}
         linked = False

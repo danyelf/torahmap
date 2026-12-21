@@ -142,28 +142,39 @@ def test_ids_count_within_a_service():
 def index():
     return build.tanakh_index()
 
+def refs(text, index):
+    return [s['ref'] for s in build.sources(text, index)]
 
-def test_source_reads_ketiv_and_vowel_letters(index):
+
+def test_sources_read_ketiv_and_vowel_letters(index):
     # Ps 145:16 with a vowel letter left out of פותח and added to כל.
-    assert build.source('פֹּתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכוֹל חַי רָצוֹן', index) == {
-        'ref': 'Psalms 145:16',
-        'part': 'psalms',
-        'words': [0, 7],
-    }
+    assert build.sources('פֹּתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכוֹל חַי רָצוֹן', index) == [
+        {'ref': 'Psalms 145:16', 'part': 'psalms', 'words': [0, 7]}
+    ]
     # Ps 6:4 prints the ketiv ואת before the qere ואתה; the siddur has only the qere.
-    assert build.source('וְנַפְשִׁי נִבְהֲלָה מְאֹד וְאַתָּה יהוה עַד מָתָי', index)['ref'] == 'Psalms 6:4'
+    assert refs('וְנַפְשִׁי נִבְהֲלָה מְאֹד וְאַתָּה יהוה עַד מָתָי', index) == ['Psalms 6:4']
     # The end of Ps 117:2, where the Tanakh writes הללו־יה as two words.
-    assert build.source('וֶאֱמֶת יהוה לְעוֹלָם הַלְלוּיָהּ', index)['ref'] == 'Psalms 117:2'
+    assert refs('וֶאֱמֶת יהוה לְעוֹלָם הַלְלוּיָהּ', index) == ['Psalms 117:2']
     phrase, (book, chapter, verse) = next(iter(build.QUOTES.items()))
-    assert build.source(phrase, index)['ref'] == f'{book} {chapter}:{verse}'
+    assert refs(phrase, index) == [f'{book} {chapter}:{verse}']
     blessing = 'ברוך אתה יהוה אלהינו מלך העולם אשר קדשנו במצותיו וצונו להניח תפילין'
-    assert build.source(blessing, index) is None
+    assert build.sources(blessing, index) == []
 
 
-def test_source_counts_the_words_after_a_lead_in(index):
-    # Without the lead-in dropped, the verse covers too little of the sentence to count.
+def test_a_quote_inside_a_longer_sentence_marks_only_its_words(index):
     sentence = 'וְעַל יְדֵי עֲבָדֶיךָ הַנְּבִיאִים כָּתוּב לֵאמֹר פֹּתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכָל חַי רָצוֹן'
-    found = build.source(sentence, index)
-    assert found['ref'] == 'Psalms 145:16'
-    # Only the verse is marked: its seven words, after the lead-in's six.
-    assert found['words'] == [6, 13]
+    assert build.sources(sentence, index)[0]['words'] == [6, 13]
+    # Four words of Ps 51:12 in a sentence of nineteen; the siddur's לנו is the verse's לי.
+    long = 'ובכן לב טהור ברא לנו אלהים ורוח נכון חדש בקרבנו ורשפי התעוררות לבנו באהבתך ובתורתך יתמידו ויתרבו בלי הפסק'
+    assert build.sources(long, index) == [{'ref': 'Psalms 51:12', 'part': 'psalms', 'words': [5, 9]}]
+
+
+def test_a_sentence_quoting_two_verses_has_both(index):
+    sentence = 'העושה גדולות עד אין חקר ונפלאות עד אין מספר השם נפשנו בחיים ולא נתן למוט רגלנו'
+    found = build.sources(sentence, index)
+    assert [s['ref'] for s in found] == ['Job 9:10', 'Psalms 66:9']
+    assert [s['words'] for s in found] == [[1, 9], [9, 16]]
+
+
+def test_of_parallel_verses_only_the_first_is_a_source(index):
+    assert len(build.sources('הודו ליהוה קראו בשמו הודיעו בעמים עלילותיו', index)) == 1

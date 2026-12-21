@@ -17,28 +17,32 @@ const overlay = swatchOverlay(
   },
   SWATCHES,
   (item) => {
-    const at = PARTS.findIndex((part) => part === item.square.source?.part);
+    const at = PARTS.findIndex((part) => part === item.square.sources?.[0].part);
     return at < 0 ? null : at;
   },
 );
 
 export const sourcesOverlay: typeof overlay = {
   ...overlay,
-  // The words that quote the verse, marked as search marks a term, in the color of the verse's part.
+  // The words that quote each verse, marked as search marks a term, in the color of the verse's part.
   highlightItemText(item, text, language) {
     const fragment = document.createDocumentFragment();
-    const source = item.square.source;
-    const stretches = language === HEBREW && source ? source.words : [];
+    const sources = language === HEBREW ? (item.square.sources ?? []) : [];
+    const stretches = sources
+      .flatMap(({ part, words }) =>
+        words.flatMap((start, i) => (i % 2 ? [] : [{ start, end: words[i + 1], part }])),
+      )
+      .sort((a, b) => a.start - b.start);
     const words = [...text.matchAll(/\S+/g)];
     let at = 0;
-    for (let i = 0; i + 1 < stretches.length; i += 2) {
-      const first = words[stretches[i]];
-      const last = words[stretches[i + 1] - 1];
+    for (const { start, end, part } of stretches) {
+      const first = words[start];
+      const last = words[end - 1];
       if (!first || !last) break;
-      const end = last.index + last[0].length;
-      const color = SWATCHES[PARTS.indexOf(source!.part)].color;
-      fragment.append(text.slice(at, first.index), colorMark(text.slice(first.index, end), color));
-      at = end;
+      const color = SWATCHES[PARTS.indexOf(part)].color;
+      const stop = last.index + last[0].length;
+      fragment.append(text.slice(at, first.index), colorMark(text.slice(first.index, stop), color));
+      at = stop;
     }
     fragment.append(text.slice(at));
     return fragment;

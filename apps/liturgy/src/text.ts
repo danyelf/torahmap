@@ -24,11 +24,11 @@ function pieceUrl(ref: string): string {
   return sefariaUrl(ref.slice(0, at), [ref.slice(at + 1)]);
 }
 
-/** The verse a square quotes, for its popup, or nothing when it quotes none. */
+/** The verses a square quotes, for its popup, or nothing when it quotes none. */
 function sourceLine({ square }: SentenceItem): Node | undefined {
-  if (!square.source) return undefined;
+  if (!square.sources) return undefined;
   const line = document.createElement('div');
-  line.textContent = square.source.ref;
+  line.textContent = square.sources.map((s) => s.ref).join('; ');
   return line;
 }
 
