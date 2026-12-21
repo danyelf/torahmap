@@ -25,6 +25,8 @@ export function createMapNames(
 ): (offset: { x: number; y: number }, zoom: number) => void {
   const drawn = names.map((name) => {
     const el = nameElement(name);
+    // The labels layer stretches its children to its edges; a name is as big as its text.
+    el.style.right = el.style.bottom = 'auto';
     // A length, not a factor: the larger Hebrew inherits it as is, so a line stays one row tall.
     el.style.lineHeight = `${NAME_LINE_EM}em`;
     container.append(el);

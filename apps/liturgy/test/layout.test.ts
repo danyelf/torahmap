@@ -151,6 +151,26 @@ describe('computeLayout', () => {
     ).toBeGreaterThan(1);
   });
 
+  it('wraps a name between its Hebrew and English before inside either', () => {
+    const line = nameRows({ name: 'Kedusha', he: 'קדושה' });
+    expect(nameRows({ name: 'Reading of the Torah', he: 'קריאת התורה' })).toBe(2 * line);
+  });
+
+  it('names a service beside its band, right of the map, and starts the band at its name', () => {
+    const { items, names, bounds } = laid(
+      structure(
+        service('a', section('S', prayer(12))),
+        service('b', section('T', prayer(12)), section('U', prayer(12))),
+      ),
+    );
+    const name = names.find((n) => n.kind === 'service' && n.en === 'b')!;
+    const band = items.filter((i) => i.service.slug === 'b');
+    const sectionName = names.find((n) => n.en === 'T')!;
+    expect(name.x).toBeGreaterThan(bounds.width);
+    expect(name.y).toBe(sectionName.y);
+    expect(name.width).toBe(Math.max(...band.map((i) => i.y + i.size)) - name.y);
+  });
+
   it('puts the second service below the first, both starting at the right', () => {
     const { items } = laid(
       structure(

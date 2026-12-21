@@ -53,8 +53,18 @@
   transition: opacity 0.2s;
 }
 
+/* Each language wraps as a whole: the English goes to a line of its own before either breaks. */
+.map-name > span {
+  display: inline-block;
+}
+
+/* Turned about its top left to read down, its line right of that corner, as the Talmud map names an order. */
 .service-name {
   color: #aaa;
+  direction: ltr;
+  text-align: left;
+  transform-origin: 0 0;
+  transform: rotate(90deg) translateY(-100%);
 }
 
 /* A part of a section: lighter than the section's name. */

@@ -37,9 +37,12 @@ and they hold here:
   services read the Torah. The weekday leaves its reading out, as Danyel chose.
 - **Names are Hebrew and English**, set above what they name, as a siddur prints them (Danyel's
   choice after seeing English names beside the columns).
-- **Sources.** A sentence counts as quoting the Tanakh when at least 60% of its words match one
-  verse in runs of four, after spelling is evened out (ketiv and qere, vowel letters, Koren's large
-  letters, lead-ins like ככתוב), plus seven verses matched by hand. Allusions are not counted.
+- **Sources.** A sentence quotes a verse when it shares a run of four words with it, after spelling
+  is evened out (ketiv and qere, vowel letters, Koren's large letters), plus seven verses matched by
+  hand. A quote counts however short a part of its sentence it is (Danyel's choice, after Exodus
+  34:6 went unfound inside a long sentence), and a sentence keeps every verse that adds four quoted
+  words of its own, the one quoting most first; of parallel verses (Psalms 105 and I Chronicles 16)
+  only one.
 
 ## Goals
 
@@ -151,10 +154,11 @@ service names: `friday-night`, `maariv`, `kol-nidrei`, `shacharit`, `musaf`, `mi
 ### Layout
 
 `layout.ts` places what `structure.json` says, as the sketch does but read right to left, as the
-Hebrew is (Danyel's choice after seeing it built): services right to left with a gap between them,
-each flowing down columns 12 squares wide and up to 48 rows tall, a column
-breaking only between paragraphs, with a long section balanced over its columns. Rows fill from the right. A service's name takes the top rows of its
-first column; each section and each named prayer in it starts with a blank row and the rows its
+Hebrew is (Danyel's choice after seeing it built). Each service is a band below the one before, as
+the Talmud's map stacks its orders (Danyel's choice, to keep the day from running absurdly wide),
+each band starting at the right and flowing down columns 12 squares wide and up to 48 rows tall, a
+column breaking only between paragraphs, with a long section balanced over its columns. Rows fill
+from the right. Each section and each named prayer in it starts with a blank row and the rows its
 names wrap to (a prayer's name in plainer type than its section's, and left out when it repeats
 the section's). A piyut whose stanzas are each one sentence, with a refrain
 between them (Eleh Ezkerah), runs a row per turn of the poem: its stanzas, two blank squares, then
@@ -169,22 +173,27 @@ dark with a ring, and their popup says "Torah reading". Search does not index th
 
 ### Labels
 
-Each name is Hebrew then English, right-aligned and wrapping within its column, in rows the layout
-keeps for it: the service's at twice the size, then Koren's section names (Pesukei DeZimra, the
+A service's name stands sideways to the right of its band, reading down, at twice the size, as
+the Talmud's map names an order (Danyel's choice). The other names are Hebrew then English,
+right-aligned within their column, in rows the layout keeps for them; a name too long for one line
+puts its English on a line of its own, so neither language breaks unless it alone is too long
+(Danyel asked for smarter wrapping than "Reading of" beside the Hebrew and "the Torah" below).
+They are Koren's section names (Pesukei DeZimra, the
 Amida, Selihot), and the prayers' names inside them (the Amida's blessings, Divine Might among
 them), in plainer type; a service of a single section has its prayers' names as section names. Section names in Hebrew come
 from Sefaria's schema; prayer names from Koren's Hebrew headers; services' from a table in the
 script. The layout estimates how many lines a name wraps to from its letters. `mapNames.ts` draws
-them: the kit's tabs grow upward from a book's first row, where these need room kept below the
-service's name.
+them: the kit's tabs grow upward from a book's first row, where these need room kept above a
+section's first row.
 
 ### Popup
 
 The section and prayer as the reference and the square's Hebrew sentence, with a link to its piece
 on Sefaria. Hebrew is the only language.
-With the Sources overlay on, the popup also names the verse quoted and marks the words that quote
-it as search marks a term, in the color of the verse's part (Danyel's choice over the Echoes
-overlay's yellow), leaving a lead-in such as כַּכָּתוּב בְּתוֹרָתֶֽךָ unmarked.
+With the Sources overlay on, the popup also names the verses quoted and marks the words that quote
+each as search marks a term, in the color of the verse's part (Danyel's choice over the Echoes
+overlay's yellow), leaving a lead-in such as כַּכָּתוּב בְּתוֹרָתֶֽךָ unmarked. The overlay colors
+a square by its first verse.
 
 ### Overlays
 

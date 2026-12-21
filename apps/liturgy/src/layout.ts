@@ -1,7 +1,8 @@
-// Where every sentence stands: services side by side, a service's prayers in columns of up to 48
-// rows, each prayer in rows 12 wide, so a prayer's height alone shows its length. All of it reads
-// right to left, as the Hebrew does. A service's name, then a section's, or in a service of one
-// section each prayer's, stands in the rows above its first row, as a siddur prints it.
+// Where every sentence stands: each service a band below the one before, its prayers in columns of
+// up to 48 rows, each prayer in rows 12 wide, so a prayer's height alone shows its length. All of
+// it reads right to left, as the Hebrew does. A section's name, or in a service of one section
+// each prayer's, stands in the rows above its first row, as a siddur prints it; a service's name
+// stands sideways to the right of its band, as the Talmud's map names an order.
 
 import type { MapItem } from '@torahmap/engine';
 import { idHash, positionJitter } from '@torahmap/utils';
@@ -23,6 +24,9 @@ export const NAME_LINE_EM = 1.2;
 // Each line of a section's or prayer's name is one row tall; of a service's, two.
 const NAME_SIZE = SQUARE_SIZE / NAME_LINE_EM;
 const SERVICE_NAME_SIZE = 2 * NAME_SIZE;
+const SERVICE_NAME_GAP = 2 * SQUARE_SIZE;
+/** How far right of the map a service's name reaches. */
+export const SERVICE_NAME_REACH = SERVICE_NAME_GAP + SERVICE_NAME_SIZE * NAME_LINE_EM;
 
 // How wide a name sets, in ems a letter: a rough mean for David Libre's Hebrew and the bold sans
 // English. The layout keeps rows for as many lines as this says the name wraps to.
@@ -41,8 +45,10 @@ export interface SentenceItem extends MapItem {
   prayer: Prayer;
 }
 
-/** A name set on the map, Hebrew then English, in a box `width` wide whose top left is `x`, `y`. */
-/** A name set on the map, Hebrew then English, in a box `width` wide whose top left is `x`, `y`. */
+/**
+ * A name set on the map, Hebrew then English, in a box `width` wide whose top left is `x`, `y`. A
+ * service's name is turned a quarter clockwise about that corner, to read down beside its band.
+ */
 export interface MapName {
   he: string;
   en: string;
@@ -77,11 +83,17 @@ function rowsOf(prayer: Prayer): (Square | null)[][] {
   return rows;
 }
 
-/** How many rows a name takes, wrapped to its column, at `size`. */
-export function nameRows({ name, he }: { name: string; he: string }, size = NAME_SIZE): number {
-  const ems = he.length * HEBREW_EM + 1 + name.length * ENGLISH_EM;
-  const lines = Math.ceil((ems * size) / COLUMN_WIDTH);
-  return (lines * size * NAME_LINE_EM) / SQUARE_SIZE;
+/**
+ * How many rows a name takes in its column. It sets on one line if it fits; if not, its English
+ * starts a line of its own, so each language wraps only when it alone is too long for a line.
+ */
+export function nameRows({ name, he }: { name: string; he: string }): number {
+  const line = COLUMN_WIDTH / NAME_SIZE; // ems
+  const hebrew = he.length * HEBREW_EM;
+  const english = name.length * ENGLISH_EM;
+  const lines =
+    hebrew + 1 + english <= line ? 1 : Math.ceil(hebrew / line) + Math.ceil(english / line);
+  return (lines * NAME_SIZE * NAME_LINE_EM) / SQUARE_SIZE;
 }
 
 type Named = { name: string; he: string };
@@ -132,22 +144,14 @@ function blocksOf(section: Section, prayersAreSections: boolean): Block[] {
 export function computeLayout({ services }: Structure): Layout {
   const items: SentenceItem[] = [];
   const names: MapName[] = [];
+  const serviceNames: MapName[] = [];
   let bandTop = 0; // the first row of the service's band
   let width = 0;
 
   for (const service of services) {
-    names.push({
-      he: service.he,
-      en: service.name,
-      kind: 'service',
-      size: SERVICE_NAME_SIZE,
-      x: 0,
-      y: bandTop * SQUARE_SIZE,
-      width: COLUMN_WIDTH,
-    });
     let column = 0;
     let tallest = 0; // the band's rows
-    let top = nameRows(service, SERVICE_NAME_SIZE); // the column's first row below the service's name
+    let top = 0; // the column's first row
     let row = top; // the next free row of the column
     const nextColumn = () => {
       column += 1;
@@ -207,17 +211,29 @@ export function computeLayout({ services }: Structure): Layout {
       }
     }
     width = Math.max(width, (column + 1) * (COLUMN_WIDTH + COLUMN_GAP) - COLUMN_GAP);
+    serviceNames.push({
+      he: service.he,
+      en: service.name,
+      kind: 'service',
+      size: SERVICE_NAME_SIZE,
+      x: 0,
+      y: bandTop * SQUARE_SIZE,
+      width: tallest * SQUARE_SIZE,
+    });
     bandTop += tallest + SERVICE_GAP / SQUARE_SIZE;
   }
   // Laid out left to right above, then turned around, so each band starts at the right.
   return {
     items: items.map((item) => ({ ...item, x: width - item.x - SQUARE_SIZE })),
-    names: names.map((name) => ({ ...name, x: width - name.x - name.width })),
+    names: [
+      ...serviceNames.map((name) => ({ ...name, x: width + SERVICE_NAME_GAP })),
+      ...names.map((name) => ({ ...name, x: width - name.x - name.width })),
+    ],
     bounds: { width, height: bandTop * SQUARE_SIZE - SERVICE_GAP },
   };
 }
 
-/** The whole day with its title: the box the map opens fitted to. */
+/** The whole day with its title and service names: the box the map opens fitted to. */
 export function dayBox({ bounds }: Layout) {
-  return { minX: 0, minY: TITLE_TOP, maxX: bounds.width, maxY: bounds.height };
+  return { minX: 0, minY: TITLE_TOP, maxX: bounds.width + SERVICE_NAME_REACH, maxY: bounds.height };
 }
