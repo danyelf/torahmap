@@ -9,7 +9,7 @@ const MIN_PX = 3.5;
 
 function nameElement(name: MapName): HTMLDivElement {
   const el = document.createElement('div');
-  el.className = name.service ? 'map-name service-name' : 'map-name';
+  el.className = `map-name ${name.kind}-name`;
   el.append(hebrewSpan(name.he, 'map-name-he'), ' ');
   const en = document.createElement('span');
   en.textContent = name.en;

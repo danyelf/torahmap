@@ -67,6 +67,18 @@ def test_a_refrain_ends_its_row():
     assert said[3].row and not said[2].row
 
 
+def test_an_opener_is_marked_at_its_last_line():
+    said = [s for _, ss in build.prayers(pieces('לְיוֹשֵׁב תְּהִלּוֹת. לְרוֹכֵב עֲרָבוֹת. קָדוֹשׁ וּבָרוּךְ. אא בב.'), []) for s in ss]
+    assert [s.opener for s in said] == [False, False, True, False]
+
+
+def test_stretches_are_the_words_holding_a_quoted_word():
+    text = 'כַּכָּתוּב בְּתוֹרָתֶֽךָ: צִוָּה יהוה לַעֲשֹׂת־זֶה'
+    # Normal words: ככתוב בתורתך צוה יהוה לעשת זה; the last two share a written word.
+    assert build.stretches(text, {2, 3, 4}) == [2, 5]
+    assert build.stretches(text, {0, 5}) == [0, 1, 4, 5]
+
+
 def test_row_starts():
     paragraph = 'אא בב גג. דד הה וו. זז חח טט. יי כך לל.'
     short = 'אא בב גג.'
@@ -136,6 +148,7 @@ def test_source_reads_ketiv_and_vowel_letters(index):
     assert build.source('פֹּתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכוֹל חַי רָצוֹן', index) == {
         'ref': 'Psalms 145:16',
         'part': 'psalms',
+        'words': [0, 7],
     }
     # Ps 6:4 prints the ketiv ואת before the qere ואתה; the siddur has only the qere.
     assert build.source('וְנַפְשִׁי נִבְהֲלָה מְאֹד וְאַתָּה יהוה עַד מָתָי', index)['ref'] == 'Psalms 6:4'
@@ -150,4 +163,7 @@ def test_source_reads_ketiv_and_vowel_letters(index):
 def test_source_counts_the_words_after_a_lead_in(index):
     # Without the lead-in dropped, the verse covers too little of the sentence to count.
     sentence = 'וְעַל יְדֵי עֲבָדֶיךָ הַנְּבִיאִים כָּתוּב לֵאמֹר פֹּתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכָל חַי רָצוֹן'
-    assert build.source(sentence, index)['ref'] == 'Psalms 145:16'
+    found = build.source(sentence, index)
+    assert found['ref'] == 'Psalms 145:16'
+    # Only the verse is marked: its seven words, after the lead-in's six.
+    assert found['words'] == [6, 13]

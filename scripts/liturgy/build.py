@@ -340,10 +340,20 @@ SERVICE_HE = {
 # The refrains of piyutim whose stanzas are each one sentence, picked by hand from what refrains.py
 # lists: each ends a row of its piyut, set apart from the stanzas before it.
 REFRAINS = {'חטאנו צורנו סלח לנו יוצרנו'}
+# The words, a line or a few, that open each stanza of a piyut, picked by hand from the same list:
+# a gap follows them on the stanza's row.
+OPENERS = [
+    ('אמרו לאלהים',),
+    ('מעשה אלהינו',),
+    ('ליושב תהלות', 'לרוכב ערבות', 'קדוש וברוך'),
+    ('אשר אימתך',),
+    ('ואבית תהלה',),
+    ('מלך עליון',),
+]
 
 # One square: its Hebrew sentence (None for the Torah reading), the piece it is in as (Sefaria
 # ref, English), and whether it starts a row.
-Sentence = namedtuple('Sentence', 'text piece row refrain', defaults=(False,))
+Sentence = namedtuple('Sentence', 'text piece row refrain opener', defaults=(False, False))
 
 
 def normal(text):
@@ -462,8 +472,11 @@ def prayers(pieces, kaddish, service=''):
                 or (verse and after_rubric)
                 or after_refrain
             )
+            plain = [normal(s) for s in said]
+            opened = next((len(o) - 1 for o in OPENERS if tuple(plain[: len(o)]) == o), None)
             out[-1][1].extend(
-                Sentence(s, (ref, en), new_row and i == 0, refrain) for i, s in enumerate(said)
+                Sentence(s, (ref, en), new_row and i == 0, refrain, i == opened)
+                for i, s in enumerate(said)
             )
             previous, was_verse, after_rubric, after_refrain = len(said), verse, False, refrain
     return [p for p in out if p[1]]
@@ -568,34 +581,58 @@ def part(book):
 
 
 def match(text, index):
-    """How much of a sentence runs found in the Tanakh cover, and how many runs each verse has."""
+    """How much of a sentence runs found in the Tanakh cover, how many runs each verse has, and
+    which of its normal() words they cover."""
     w = normal(text).split()
+    start = 0
     cited = [i for i, word in enumerate(w) if word in CITATION]
     if cited:
-        w = w[cited[-1] + 1 :]
-        w = w[1:] if w[:1] == ['לאמר'] else w
-    w = skeleton(' '.join(w))
+        start = cited[-1] + 1
+        start += w[start : start + 1] == ['לאמר']
+    w = skeleton(' '.join(w[start:]))
     covered, refs = set(), Counter()
     for i in range(len(w) - RUN + 1):
         found = index.get(tuple(w[i : i + RUN]))
         if found:
             covered.update(range(i, i + RUN))
             refs.update(set(found))
-    return (len(covered) / len(w) if w else 0), refs
+    return (len(covered) / len(w) if w else 0), refs, {start + i for i in covered}
 
 
 def verse(text, index):
-    """The verse a sentence quotes, (book, ch, v), or None."""
-    n = normal(text)
+    """The verse a sentence quotes, (book, ch, v), and which of its normal() words quote it; or
+    None."""
+    n = normal(text).split()
     for phrase, ref in QUOTES.items():
-        if phrase in n:
-            return ref
-    coverage, refs = match(text, index)
+        p = phrase.split()
+        at = next((i for i in range(len(n) - len(p) + 1) if n[i : i + len(p)] == p), None)
+        if at is not None:
+            return ref, set(range(at, at + len(p)))
+    coverage, refs, covered = match(text, index)
     if coverage < QUOTED:
         return None
     # Between verses that match equally, the earlier in the Tanakh: a phrase in both the Torah
     # and the Psalms is the Torah's.
-    return max(refs, key=lambda r: (refs[r], -canon()[r[0]][0], -int(r[1]), -int(r[2])))
+    best = max(refs, key=lambda r: (refs[r], -canon()[r[0]][0], -int(r[1]), -int(r[2])))
+    return best, covered
+
+
+def stretches(text, covered):
+    """The runs of a sentence's words (split at spaces) that hold a covered normal() word, as
+    start, end pairs of word numbers."""
+    quoted = []
+    at = 0
+    for word in text.split():
+        n = len(normal(word).split())
+        quoted.append(any(i in covered for i in range(at, at + n)))
+        at += n
+    pairs = []
+    for i, q in enumerate(quoted):
+        if q and (i == 0 or not quoted[i - 1]):
+            pairs.append(i)
+        if q and (i + 1 == len(quoted) or not quoted[i + 1]):
+            pairs.append(i + 1)
+    return pairs
 
 
 def source(text, index):
@@ -603,8 +640,8 @@ def source(text, index):
     found = verse(text, index)
     if not found:
         return None
-    book, ch, v = found
-    return {'ref': f'{book} {ch}:{v}', 'part': part(book)}
+    (book, ch, v), covered = found
+    return {'ref': f'{book} {ch}:{v}', 'part': part(book), 'words': stretches(text, covered)}
 
 
 def key(text):
@@ -631,6 +668,8 @@ def day_data(slug, services, days, index):
             sq['row'] = True
         if s.refrain:
             sq['refrain'] = True
+        if s.opener:
+            sq['opener'] = True
         if s.text is None:
             sq['reading'] = True
             return sq

@@ -1031,6 +1031,12 @@ export const LITURGY_STATES: State[] = [
     link: 'day=yom-kippur&at=musaf.1500&zoom=2.5',
     then: (page) => page.locator('#popup .close-btn').click(),
   },
+  { name: 'liturgy-quote', link: 'day=yom-kippur&overlay=sources&at=musaf.948&zoom=2.23' },
+  {
+    name: 'liturgy-openers',
+    link: 'day=yom-kippur&at=musaf.392&zoom=2.5',
+    then: (page) => page.locator('#popup .close-btn').click(),
+  },
   {
     name: 'liturgy-picker-open',
     link: 'day=weekday',

@@ -12,10 +12,10 @@ const SQUARE_SIZE = 6;
 const POSITION_JITTER = 0.7;
 
 const PRAYER_WIDTH = 12; // squares across every prayer; WIDTH in scripts/liturgy/build.py must match
-const MAX_ROWS = 48; // a column holds this many rows before it breaks between prayers
+const MAX_ROWS = 48; // a column holds this many rows before it breaks between paragraphs
 const COLUMN_WIDTH = PRAYER_WIDTH * SQUARE_SIZE;
 const COLUMN_GAP = 3 * SQUARE_SIZE;
-const REFRAIN_GAP = 2; // blank squares before a refrain, on its stanzas' row
+const REFRAIN_GAP = 2; // blank squares between a stanza and its refrain or opener
 const SERVICE_GAP = COLUMN_GAP + 6 * SQUARE_SIZE;
 
 /** A name's line height, in ems. */
@@ -42,14 +42,15 @@ export interface SentenceItem extends MapItem {
 }
 
 /** A name set on the map, Hebrew then English, in a box `width` wide whose top left is `x`, `y`. */
+/** A name set on the map, Hebrew then English, in a box `width` wide whose top left is `x`, `y`. */
 export interface MapName {
   he: string;
   en: string;
+  kind: 'service' | 'section' | 'prayer';
   size: number;
   x: number;
   y: number;
   width: number;
-  service?: true;
 }
 
 export interface Layout {
@@ -59,16 +60,19 @@ export interface Layout {
 }
 
 /**
- * The rows of a prayer's squares, breaking at a square marked `row` and at 12. A refrain stands
- * after a blank gap, where it fits; a gap is a null.
+ * The rows of a prayer's squares, breaking at a square marked `row` and at 12. A blank gap sets
+ * a refrain apart from the stanza before it, and an opener from the stanza after; a gap is a null.
  */
 function rowsOf(prayer: Prayer): (Square | null)[][] {
   const rows: (Square | null)[][] = [];
+  const gap = (): null[] => Array(REFRAIN_GAP).fill(null);
   for (const square of prayer.squares) {
     const last = rows[rows.length - 1];
-    const gap: null[] = square.refrain ? Array(REFRAIN_GAP).fill(null) : [];
-    if (!last || square.row || last.length + gap.length + 1 > PRAYER_WIDTH) rows.push([square]);
-    else last.push(...gap, square);
+    const before = square.refrain ? gap() : [];
+    if (!last || square.row || last.length + before.length + 1 > PRAYER_WIDTH) rows.push([square]);
+    else last.push(...before, square);
+    const row = rows[rows.length - 1];
+    if (square.opener && row.length + REFRAIN_GAP < PRAYER_WIDTH) row.push(...gap());
   }
   return rows;
 }
@@ -80,6 +84,51 @@ export function nameRows({ name, he }: { name: string; he: string }, size = NAME
   return (lines * size * NAME_LINE_EM) / SQUARE_SIZE;
 }
 
+type Named = { name: string; he: string };
+
+/**
+ * A paragraph as the layout places it: the names above it, if it opens its prayer, then its rows.
+ * A column breaks only between paragraphs.
+ */
+interface Block {
+  prayer: Prayer;
+  heads: { named: Named; kind: MapName['kind']; rows: number }[];
+  rows: (Square | null)[][];
+  /** Its rows, with its names and the blank row above them. */
+  height: number;
+}
+
+/** A prayer's rows, cut where a paragraph starts. */
+function paragraphsOf(prayer: Prayer): (Square | null)[][][] {
+  const paragraphs: (Square | null)[][][] = [];
+  for (const row of rowsOf(prayer)) {
+    if (!paragraphs.length || row[0]?.row) paragraphs.push([row]);
+    else paragraphs[paragraphs.length - 1].push(row);
+  }
+  return paragraphs;
+}
+
+function blocksOf(section: Section, prayersAreSections: boolean): Block[] {
+  return section.prayers.flatMap((prayer, p) => {
+    const heads: Block['heads'] = [];
+    if (!prayersAreSections && p === 0)
+      heads.push({ named: section, kind: 'section', rows: nameRows(section) });
+    if (prayer.name && !(heads.length && prayer.name === section.name))
+      heads.push({
+        named: prayer,
+        kind: prayersAreSections ? 'section' : 'prayer',
+        rows: nameRows(prayer),
+      });
+    const headRows = heads.reduce((sum, h) => sum + h.rows, 0);
+    return paragraphsOf(prayer).map((rows, i) => ({
+      prayer,
+      heads: i ? [] : heads,
+      rows,
+      height: (i ? 0 : headRows && 1 + headRows) + rows.length,
+    }));
+  });
+}
+
 export function computeLayout({ services }: Structure): Layout {
   const items: SentenceItem[] = [];
   const names: MapName[] = [];
@@ -87,45 +136,55 @@ export function computeLayout({ services }: Structure): Layout {
   let tallest = 0;
 
   for (const service of services) {
-    let column = 0;
-    const serviceNameRows = nameRows(service, SERVICE_NAME_SIZE);
     names.push({
       he: service.he,
       en: service.name,
+      kind: 'service',
       size: SERVICE_NAME_SIZE,
       x: left,
       y: 0,
       width: COLUMN_WIDTH,
-      service: true,
     });
-    let top = serviceNameRows; // the first row of the column below the service's name
+    let column = 0;
+    let top = nameRows(service, SERVICE_NAME_SIZE); // the column's first row below the service's name
     let row = top; // the next free row of the column
+    const nextColumn = () => {
+      column += 1;
+      row = top = 0;
+    };
     // A service of one section has the service's name for its own; its prayers are named instead.
-    const prayersNamed = service.sections.length === 1;
+    const prayersAreSections = service.sections.length === 1;
     for (const section of service.sections) {
-      section.prayers.forEach((prayer, p) => {
-        const rows = rowsOf(prayer);
-        const named = prayersNamed ? prayer : p === 0 ? section : null;
-        const nameHeight = named && named.name ? nameRows(named) : 0;
-        // A blank row, then its name; the blank row is dropped at the top of a column.
-        let above = nameHeight && 1 + nameHeight;
-        if (row > top && row + above + rows.length > MAX_ROWS) {
-          column += 1;
-          row = top = 0;
-          above = nameHeight;
+      const blocks = blocksOf(section, prayersAreSections);
+      const total = blocks.reduce((sum, b) => sum + b.height, 0);
+      // A section that does not fit what is left of a column starts the next; one longer than a
+      // column shares out its paragraphs evenly over as few columns as hold it.
+      if (row > top && row + total > MAX_ROWS) nextColumn();
+      const columns = row + total > MAX_ROWS ? Math.ceil(total / MAX_ROWS) : 1;
+      const share = total / columns;
+      let done = 0;
+      let filled = 1;
+      for (const block of blocks) {
+        if (filled < columns && done > 0 && done + block.height / 2 > filled * share) {
+          nextColumn();
+          filled += 1;
         }
         const x = left + column * (COLUMN_WIDTH + COLUMN_GAP);
-        row += above;
-        if (nameHeight)
+        // A blank row, then its names; the blank row is dropped at the top of a column.
+        if (block.heads.length && row > 0) row += 1;
+        for (const { named, kind, rows } of block.heads) {
           names.push({
-            he: named!.he,
-            en: named!.name,
+            he: named.he,
+            en: named.name,
+            kind,
             size: NAME_SIZE,
             x,
-            y: (row - nameHeight) * SQUARE_SIZE,
+            y: row * SQUARE_SIZE,
             width: COLUMN_WIDTH,
           });
-        rows.forEach((squares, r) =>
+          row += rows;
+        }
+        block.rows.forEach((squares, r) =>
           squares.forEach((square, n) => {
             if (square)
               items.push({
@@ -137,13 +196,14 @@ export function computeLayout({ services }: Structure): Layout {
                 square,
                 service,
                 section,
-                prayer,
+                prayer: block.prayer,
               });
           }),
         );
-        row += rows.length;
+        row += block.rows.length;
+        done += block.height;
         tallest = Math.max(tallest, row);
-      });
+      }
     }
     left += (column + 1) * (COLUMN_WIDTH + COLUMN_GAP) - COLUMN_GAP + SERVICE_GAP;
   }

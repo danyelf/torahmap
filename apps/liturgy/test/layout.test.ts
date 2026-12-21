@@ -67,20 +67,50 @@ describe('computeLayout', () => {
     expect(items.map((i) => i.x)).toEqual(columnsOf(items).reverse());
   });
 
-  it('breaks a column only between prayers, at the first that would pass 48 rows', () => {
+  it('shares a section longer than a column evenly over two, breaking between prayers', () => {
     const rows = (n: number) => n * WIDTH;
     const { items } = laid(
       structure(service('a', section('S', prayer(rows(30)), prayer(rows(15)), prayer(rows(10))))),
     );
-    const firstX = Math.max(...items.map((i) => i.x));
-    const third = items.filter((i) => Number(i.id.split('.')[1]) >= rows(45));
-    const stayed = items.filter((i) => i.x > firstX - WIDTH * 6);
-    expect(stayed).toHaveLength(rows(45));
-    expect(Math.max(...third.map((i) => i.x))).toBeLessThan(firstX - WIDTH * 6);
-    expect(Math.min(...third.map((i) => i.y))).toBe(Math.min(...items.map((i) => i.y)));
+    const firstColumn = Math.max(...items.map((i) => i.x));
+    const inFirst = items.filter((i) => i.x > firstColumn - WIDTH * 6);
+    expect(inFirst).toHaveLength(rows(30));
   });
 
-  it('keeps a prayer of 60 rows whole in one column', () => {
+  it('breaks a long prayer between its paragraphs to balance its columns', () => {
+    const long = prayer(60 * WIDTH);
+    long.squares.forEach((square, n) => {
+      if (n % (10 * WIDTH) === 0) square.row = true;
+    });
+    const { items } = laid(structure(service('a', section('S', long))));
+    const right = Math.max(...items.map((i) => i.x));
+    const inFirst = items.filter((i) => i.x > right - WIDTH * 6);
+    expect(inFirst).toHaveLength(30 * WIDTH);
+  });
+
+  it('starts a section that does not fit what is left of a column at the top of the next', () => {
+    const { items } = laid(
+      structure(service('a', section('S', prayer(40 * WIDTH)), section('T', prayer(20 * WIDTH)))),
+    );
+    const columnOf = (name: string) =>
+      new Set(
+        items
+          .filter((i) => i.section.name === name)
+          .map((i) => i.x > Math.max(...items.map((j) => j.x)) - WIDTH * 6),
+      );
+    expect([...columnOf('S')]).toEqual([true]);
+    expect([...columnOf('T')]).toEqual([false]);
+  });
+
+  it('sets an opener apart, two squares before the stanza it opens', () => {
+    const stanza = prayer(3);
+    stanza.squares[0].opener = true;
+    const [opener, first] = laid(structure(service('a', section('S', stanza)))).items;
+    expect(opener.y).toBe(first.y);
+    expect(opener.x - first.x).toBe(3 * 6);
+  });
+
+  it('keeps a paragraph of 60 rows whole in one column', () => {
     const { items } = laid(
       structure(service('a', section('S', prayer(5 * WIDTH), prayer(60 * WIDTH)))),
     );
@@ -143,9 +173,24 @@ describe('computeLayout', () => {
     expect(names.map((n) => n.en)).toEqual(['a', 'P', 'Q', 'R']);
   });
 
-  it('names each section once, and no unnamed prayer', () => {
+  it('names each section once, each named prayer in it, and no unnamed prayer', () => {
+    const named = { ...prayer(3), name: 'P', he: 'שם' };
     const { names } = laid(
-      structure(service('a', section('S', prayer(3), prayer(3)), section('T', prayer(3)))),
+      structure(service('a', section('S', prayer(3), named), section('T', prayer(3)))),
+    );
+    expect(names.map((n) => [n.en, n.kind])).toEqual([
+      ['a', 'service'],
+      ['S', 'section'],
+      ['P', 'prayer'],
+      ['T', 'section'],
+    ]);
+  });
+
+  it("does not name a section's first prayer again when it has the section's name", () => {
+    const { names } = laid(
+      structure(
+        service('a', section('S', { ...prayer(3), name: 'S', he: 'שם' }), section('T', prayer(3))),
+      ),
     );
     expect(names.map((n) => n.en)).toEqual(['a', 'S', 'T']);
   });

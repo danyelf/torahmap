@@ -1,9 +1,13 @@
+import { HEBREW } from '@torahmap/kit/controls/language.ts';
+import { markRanges } from '@torahmap/kit/text/marks.ts';
 import type { SourcePart } from '../data.ts';
 import { swatches, swatchOverlay } from './swatchOverlay.ts';
 
 const PARTS: readonly SourcePart[] = ['torah', 'prophets', 'psalms', 'writings'];
 
-export const sourcesOverlay = swatchOverlay(
+const QUOTED = 'quoted-words';
+
+const overlay = swatchOverlay(
   {
     id: 'sources',
     name: 'Sources',
@@ -18,3 +22,24 @@ export const sourcesOverlay = swatchOverlay(
     return at < 0 ? null : at;
   },
 );
+
+export const sourcesOverlay: typeof overlay = {
+  ...overlay,
+  // The words that quote the verse, each stretch marked whole.
+  highlightItemText(item, text, language) {
+    const stretches = language === HEBREW ? (item.square.source?.words ?? []) : [];
+    const words = [...text.matchAll(/\S+/g)];
+    const ranges = stretches.flatMap((first, i) =>
+      i % 2 || !words[stretches[i + 1] - 1]
+        ? []
+        : [
+            {
+              start: words[first].index,
+              end: words[stretches[i + 1] - 1].index + words[stretches[i + 1] - 1][0].length,
+              mark: QUOTED,
+            },
+          ],
+    );
+    return markRanges(text, ranges);
+  },
+};

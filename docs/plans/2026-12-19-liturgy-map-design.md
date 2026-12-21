@@ -28,7 +28,10 @@ and they hold here:
   sentences, or one that follows one), where verse meets prose, and at each stanza of a piyut; a
   refrain of six words or fewer between stanzas counts as verse, though one right after a stanza of
   four or more half-lines still starts a row, as any piece after a paragraph does. A service flows down columns of 48
-  rows and breaks only between prayers; a column may run past 48 rows when a single prayer is longer.
+  rows and breaks only between paragraphs. A section that does not fit what is left of a column
+  starts the next, and one longer than a column is shared out evenly over as few columns as hold it
+  (Danyel's choice, for the Leader's Repetition); a column runs past 48 rows only for a paragraph
+  that is longer.
 - **Leaving out.** The daily psalm is Monday's only. The Torah reading and haftarah are a small
   solid placeholder block (two rows at Shacharit, one at Minha), not their text, on the days whose
   services read the Torah. The weekday leaves its reading out, as Danyel chose.
@@ -150,12 +153,16 @@ service names: `friday-night`, `maariv`, `kol-nidrei`, `shacharit`, `musaf`, `mi
 `layout.ts` places what `structure.json` says, as the sketch does but read right to left, as the
 Hebrew is (Danyel's choice after seeing it built): services right to left with a gap between them,
 each flowing down columns 12 squares wide and up to 48 rows tall, a column
-breaking only between prayers. Rows fill from the right. A service's name takes the top rows of its
-first column; each section, or in a service of one section each named prayer, starts with a blank
-row and the rows its name wraps to. A piyut whose stanzas are each one sentence, with a refrain
+breaking only between paragraphs, with a long section balanced over its columns. Rows fill from the right. A service's name takes the top rows of its
+first column; each section and each named prayer in it starts with a blank row and the rows its
+names wrap to (a prayer's name in plainer type than its section's, and left out when it repeats
+the section's). A piyut whose stanzas are each one sentence, with a refrain
 between them (Eleh Ezkerah), runs a row per turn of the poem: its stanzas, two blank squares, then
 the refrain, so the refrains stand in a column of their own. The refrains are a hand-picked list in
-the script (Danyel's choice: few services are ever added), from what `refrains.py` finds. Rows start where the data says;
+the script (Danyel's choice: few services are ever added), from what `refrains.py` finds. A piyut
+whose stanzas each open with the same words (אמרו לאלהים) sets those words apart the other way:
+the opening words, two blank squares, then the stanza; those openers are a hand list beside the
+refrains. Rows start where the data says;
 the rules for where are in the script alone. The Torah reading placeholder's squares are items
 like any other, as IEEE VIS's pieces of a paper with no text are: they count in the ids, are drawn
 dark with a ring, and their popup says "Torah reading". Search does not index them.
@@ -164,7 +171,8 @@ dark with a ring, and their popup says "Torah reading". Search does not index th
 
 Each name is Hebrew then English, right-aligned and wrapping within its column, in rows the layout
 keeps for it: the service's at twice the size, then Koren's section names (Pesukei DeZimra, the
-Amida, Selihot), or prayer names when a service is a single section. Section names in Hebrew come
+Amida, Selihot), and the prayers' names inside them (the Amida's blessings, Divine Might among
+them), in plainer type; a service of a single section has its prayers' names as section names. Section names in Hebrew come
 from Sefaria's schema; prayer names from Koren's Hebrew headers; services' from a table in the
 script. The layout estimates how many lines a name wraps to from its letters. `mapNames.ts` draws
 them: the kit's tabs grow upward from a book's first row, where these need room kept below the
@@ -174,7 +182,8 @@ service's name.
 
 The section and prayer as the reference and the square's Hebrew sentence, with a link to its piece
 on Sefaria. Hebrew is the only language.
-With the Sources overlay on, the popup also names the verse quoted.
+With the Sources overlay on, the popup also names the verse quoted and marks the words that quote
+it, in the Echoes overlay's yellow, leaving a lead-in such as כַּכָּתוּב בְּתוֹרָתֶֽךָ unmarked.
 
 ### Overlays
 
@@ -203,8 +212,8 @@ showing the whole day, because the shell opens on a story and needs one. The Abo
 ### Tests
 
 - The link keeps the text's own keys through `writeLink` and `readLink`, story stops included.
-- The layout: a column breaks only between prayers; a row starts where the data says; a prayer
-  longer than 48 rows stays whole.
+- The layout: a column breaks only between paragraphs; a section longer than a column is balanced
+  over its columns; a row starts where the data says; a paragraph longer than 48 rows stays whole.
 - The shipped data is valid: square ids are unique within a day, every square has its Hebrew, every
   quoted verse exists in the Tanakh.
 - The day picker keeps the search and overlay and drops the square.

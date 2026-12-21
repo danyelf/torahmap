@@ -1,6 +1,6 @@
-"""Short sentences a section says three or more times, each a piece of its own: the refrains of
-its piyutim, or a litany's response. Reads the built data; prints each with its count and the
-sentence before its first time.
+"""Short sentences a section says three or more times, each a piece of its own (the refrains of
+its piyutim, or a litany's response) or each opening a piece (a piyut's opening words). Reads the
+built data; prints each with its count.
 
     python3 -I scripts/liturgy/refrains.py
 """
@@ -27,7 +27,11 @@ for day in ('weekday', 'shabbat', 'yom-tov', 'rosh-hashanah', 'yom-kippur'):
             squares = [sq for p in section['prayers'] for sq in p['squares'] if not sq.get('reading')]
             per_piece = Counter(sq['piece'] for sq in squares)
             alone = [sq for sq in squares if per_piece[sq['piece']] == 1]
-            said = Counter(plain(he[sq['id']]) for sq in alone)
-            for text, n in said.items():
-                if n >= 3 and len(text.split()) <= REFRAIN:
-                    print(f'{day:14} {service["slug"]:12} {section["name"][:34]:34} {n:3}x  {text}')
+            first = [sq for i, sq in enumerate(squares) if per_piece[sq['piece']] > 1
+                     and (i == 0 or squares[i - 1]['piece'] != sq['piece'])]
+            for kind, found in (('alone', alone), ('opens', first)):
+                said = Counter(plain(he[sq['id']]) for sq in found)
+                for text, n in said.items():
+                    if n >= 3 and len(text.split()) <= REFRAIN:
+                        name = section['name'][:34]
+                        print(f'{day:14} {service["slug"]:12} {name:34} {kind:5} {n:3}x  {text}')

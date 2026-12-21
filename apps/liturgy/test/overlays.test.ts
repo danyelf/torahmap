@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import type { Square } from '../src/data.ts';
 import type { SentenceItem } from '../src/layout.ts';
 import { LITURGY_OVERLAYS } from '../src/overlays/index.ts';
@@ -48,7 +49,7 @@ describe('the liturgy overlays', () => {
   it('colors each source part its own way and leaves an unquoted square its base color', () => {
     const parts = ['torah', 'prophets', 'psalms', 'writings'] as const;
     const colors = colorsOf('sources', [
-      ...parts.map((part, n) => item(n, { source: { part, ref: 'Genesis 1:1' } })),
+      ...parts.map((part, n) => item(n, { source: { part, ref: 'Genesis 1:1', words: [] } })),
       item(9, {}),
     ]);
     expect(distinctHues(colors.slice(0, 4))).toBe(4);
@@ -60,8 +61,24 @@ describe('the liturgy overlays', () => {
       reading: true,
       repeats: 3,
       days: 3,
-      source: { part: 'torah', ref: 'x' },
+      source: { part: 'torah', ref: 'x', words: [] },
     });
     for (const { id } of LITURGY_OVERLAYS) expect(colorsOf(id, [reading])).toEqual([null]);
+  });
+
+  it('marks only the words that quote the verse', () => {
+    const text = 'ככתוב בתורתך צוה יהוה לעשת';
+    const quoted = item(0, { source: { part: 'torah', ref: 'Leviticus 8:34', words: [2, 5] } });
+    const marked = overlay('sources').highlightItemText!(
+      quoted,
+      text,
+      HEBREW,
+      undefined,
+      undefined,
+    );
+    const div = document.createElement('div');
+    div.append(marked);
+    expect([...div.querySelectorAll('mark')].map((m) => m.textContent)).toEqual(['צוה יהוה לעשת']);
+    expect(div.textContent).toBe(text);
   });
 });

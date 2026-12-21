@@ -26,8 +26,10 @@ export interface Square {
   row?: true;
   /** A piyut's refrain, set apart at the end of its stanzas' row. */
   refrain?: true;
-  /** The Tanakh verse it quotes. */
-  source?: { part: SourcePart; ref: string };
+  /** The last of a piyut's opening words, set apart from the stanza after it on its row. */
+  opener?: true;
+  /** The Tanakh verse it quotes, and the words that quote it: start, end pairs of word numbers. */
+  source?: { part: SourcePart; ref: string; words: number[] };
   /** A Torah reading, whose text the map does not hold. */
   reading?: true;
 }
