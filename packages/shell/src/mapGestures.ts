@@ -38,8 +38,8 @@ export interface MapIntents<I extends MapItem> {
   step(by: 1 | -1): void;
   /** Escape, pressed in a field such as the search box or not. */
   escape(inField: boolean): void;
-  /** The browser's Find keys, taken over: opens the search box, its text selected. */
-  find(): void;
+  /** The browser's Find keys, taken over: opens the search box, its text selected. False on a map with no search, which leaves the key to the browser. */
+  find(): boolean;
   /** Find next / previous: steps to a search hit. False with no hit to go to, which leaves the key to the browser. */
   stepHit(by: 1 | -1): boolean;
   /** Opens the Go to box. False when this map has none. */
@@ -254,10 +254,7 @@ export function createMapGestures<I extends MapItem>(options: {
       let taken = false;
       switch (shortcutLetter(e)) {
         case SHORTCUT_KEYS.find:
-          if (!e.shiftKey) {
-            intents.find();
-            taken = true;
-          }
+          taken = !e.shiftKey && intents.find();
           break;
         case SHORTCUT_KEYS.next:
           taken = intents.stepHit(e.shiftKey ? -1 : 1);

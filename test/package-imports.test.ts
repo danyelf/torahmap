@@ -16,11 +16,12 @@ import { IMPORT } from './helpers/imports.ts';
 const ROOT = resolve(__dirname, '..');
 // The Tanakh's own code: a package's /tanakh entry, the catalog of its overlays, and its app.
 const TANAKH = /^@torahmap\/([^/]+\/tanakh(\.ts)?|overlay-catalog|tanakh)(\/|$)/;
-// What of it each package may import: all of it, for the Tanakh's app and the Worker that serves
-// its site; for the Talmud, which links the verses it cites to the Tanakh's map, only the catalog.
+// What of it each package may import: all of it, for the Tanakh's app, the Worker that serves its
+// site, and the siddur, which draws the Tanakh's map; for the Talmud, which links the verses it cites to the Tanakh's map, only the catalog.
 const TANAKH_IMPORTS: Readonly<Record<string, 'all' | readonly string[]>> = {
   '@torahmap/tanakh': 'all',
   '@torahmap/worker': 'all',
+  '@torahmap/siddur': 'all',
   '@torahmap/talmud': ['@torahmap/overlay-catalog'],
 };
 const TALMUD_MAY_IMPORT = TANAKH_IMPORTS['@torahmap/talmud'] as readonly string[];
@@ -242,6 +243,12 @@ describe('the code each page runs', () => {
   it('for the Tanakh and the Talmud, is none of the AI Act’s', () => {
     expect(reached('apps/tanakh/src/main.ts').filter(EUAIACT_CODE)).toEqual([]);
     expect(reached('apps/talmud/src/main.ts').filter(EUAIACT_CODE)).toEqual([]);
+  });
+
+  it('for the siddur, is none of the app shell’s entry, the Talmud’s or the AI Act’s', () => {
+    const files = reached('apps/siddur/src/main.ts');
+    expect(files).not.toContain('packages/shell/src/main.ts');
+    expect(files.filter((file) => TALMUD_CODE(file) || EUAIACT_CODE(file))).toEqual([]);
   });
 });
 

@@ -4,11 +4,15 @@
   "type": "module",
   "exports": {
     "./analytics.ts": "./src/analytics.ts",
+    "./cannotDraw.ts": "./src/cannotDraw.ts",
     "./frame.ts": "./src/frame.ts",
     "./itemColoring.ts": "./src/itemColoring.ts",
     "./main.ts": "./src/main.ts",
+    "./mapGestures.ts": "./src/mapGestures.ts",
     "./overlays/settings.ts": "./src/overlays/settings.ts",
-    "./sidebar.ts": "./src/sidebar.ts"
+    "./sidebar.ts": "./src/sidebar.ts",
+    "./styles/map.css": "./src/styles/map.css",
+    "./styles/zoom-buttons.css": "./src/styles/zoom-buttons.css"
   },
   "dependencies": {
     "@torahmap/engine": "*",

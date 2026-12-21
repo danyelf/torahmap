@@ -4,6 +4,7 @@ export {
   folderOf,
   IEEEVIS,
   PAGES_BESIDE_TANAKH,
+  SIDDUR,
   TALMUD,
   TANAKH,
   TEXT_PAGES,

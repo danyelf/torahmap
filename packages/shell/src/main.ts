@@ -88,6 +88,7 @@ import { resolveViewState, cameraForView, opensFolded, applyViewState } from './
 import { tabTitle } from './tabTitle.ts';
 import { linkForScreen, pushes } from './linkForScreen.ts';
 import { getSidebarElements, placePopup, setWordClickHandler, updateSidebar } from './sidebar.ts';
+import { showCannotDraw } from './cannotDraw.ts';
 import { createMapGestures, escapeDoes, tapDoes } from './mapGestures.ts';
 import { onMac } from './shortcuts.ts';
 import { restingHover } from './restingHover.ts';
@@ -160,6 +161,7 @@ import {
 import type { ResolvedStoryStop } from '@torahmap/kit/contracts/story.ts';
 import { showLegend, type LegendRow } from './mapLegend.ts';
 import './styles/zoom-buttons.css';
+import './styles/map.css';
 import './styles/frame.css';
 import './styles/popup.css';
 import './styles/phone.css';
@@ -176,11 +178,6 @@ const PHONE_STORY_FOCUS = 0.4;
 function showTitle({ site, link }: { site: Site; link: LinkKeys }): void {
   const title = tabTitle(site, parseUrlState(link), __LIVE__ ? null : __GIT_BRANCH__);
   if (document.title !== title) document.title = title;
-}
-
-function showCannotDraw(): void {
-  document.body.classList.add('no-webgl');
-  document.getElementById('no-webgl')!.hidden = false;
 }
 
 export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Promise<void> {
@@ -1104,6 +1101,7 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
       find() {
         openPanel('search');
         searchTool.focusBox();
+        return true;
       },
       stepHit(by) {
         const data = dataFor(searchTool, loader.loaded());

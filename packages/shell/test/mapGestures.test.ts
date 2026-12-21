@@ -26,6 +26,7 @@ let zoomOut: HTMLButtonElement;
 let heard: string[];
 let pinned: Square | null;
 let hitsExist: boolean;
+let searchExists = true;
 let gestures: MapGestures<Square>;
 
 const id = (square: Square | null): string => square?.id ?? 'none';
@@ -62,6 +63,7 @@ beforeEach(() => {
   heard = log;
   pinned = null;
   hitsExist = true;
+  searchExists = true;
   gestures = createMapGestures<Square>({
     mac: false,
     canvas,
@@ -81,7 +83,7 @@ beforeEach(() => {
       tap: (square) => log.push(`tap ${id(square)}`),
       step: (by) => log.push(`step ${by}`),
       escape: (inField) => log.push(inField ? 'escape from a field' : 'escape'),
-      find: () => log.push('find'),
+      find: () => (log.push('find'), searchExists),
       stepHit: (by) => (log.push(`hit ${by}`), hitsExist),
       goTo: () => (log.push('goTo'), true),
     },
@@ -311,6 +313,11 @@ describe('the keys', () => {
     it('leave find-next to the browser when there is no hit to go to', () => {
       hitsExist = false;
       expect(press({ key: 'g', ctrlKey: true })).toBe(true);
+    });
+
+    it('leave find to the browser on a map with no search', () => {
+      searchExists = false;
+      expect(press({ key: 'f', ctrlKey: true })).toBe(true);
     });
 
     it('work from a field too', () => {

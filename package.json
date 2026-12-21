@@ -58,6 +58,7 @@
     "@torahmap/link": "*",
     "@torahmap/overlay-catalog": "*",
     "@torahmap/shell": "*",
+    "@torahmap/siddur": "*",
     "@torahmap/site": "*",
     "@torahmap/stories": "*",
     "@torahmap/talmud": "*",

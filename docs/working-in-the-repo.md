@@ -99,11 +99,13 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
 ## Project structure in detail
 
 - `apps/` — each an npm workspace package with its own `test/`: `tanakh` (the Tanakh's map: its
-  layout, labels, title, verse texts, search and `overlays/`), `talmud`, `euaiact` and `worker`.
+  layout, labels, title, verse texts, search and `overlays/`), `talmud`, `euaiact`, `siddur` (which
+  draws the Tanakh's map straight on the engine, without the app shell's `createApp`) and `worker`.
   Each text's `src/main.ts` is its page's entry, and each text exports every module at its own
   path, as `@torahmap/tanakh/layout.ts`, for the tools that use them.
 - `index.html` — every text's page; where each is served, its hosts and whether the live site has it
-  are in `TEXT_PAGES` (`packages/site/src/pages.ts`). The dev server and every branch's preview
+  are in `TEXT_PAGES` (`packages/site/src/pages.ts`). An app's `body.html`, where it has one,
+  replaces the part between the `app` marks. The dev server and every branch's preview
   have every page.
 - `test/` — that each package and app keeps to its imports and each page runs only its own text's
   code, the saved telemetry queries, the shell's tests that need a text's data, and the browser
@@ -114,8 +116,8 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   - `engine` — drawing the squares, the camera, hit testing and the cross-fade, knowing nothing of
     any text. It touches the page only inside its functions and says `"sideEffects": false`, so
     the Worker, which reaches it through links and stories, bundles none of its drawing.
-  - `shell` — the app shell, `createApp(text)`: what every text's page runs. A text imports it
-    only in its `main.ts`.
+  - `shell` — the app shell, `createApp(text)`: what every text's page but the siddur's runs. An
+    app imports it only in its `main.ts`.
   - `kit` — what a text and search build with: the contracts the shell reads (`contracts/`),
     data files and reporting (`data/`), legend rows, picks, map labels, text helpers and the
     shared controls, a folder each. The modules it offers are the ones its `package.json`

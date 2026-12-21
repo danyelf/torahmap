@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import { execSync } from 'child_process';
+import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { resolve } from 'path';
 import { pathToFileURL } from 'url';
@@ -29,7 +30,8 @@ const PAGES = pathToFileURL(resolve(import.meta.dirname, 'pages.ts')).href;
 const pageAt = async (path: string) =>
   ((await import(PAGES)) as typeof import('./pages.ts')).pageAt(path);
 
-// index.html is every text's page, filled from its copy by address (pages.ts).
+// index.html is every text's page, filled from its copy by address (pages.ts), and from its
+// body.html where it has one.
 // Runs first, so Vite sees the filled-in entry script.
 function pagePlugin(): Plugin {
   return {
@@ -37,8 +39,10 @@ function pagePlugin(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       handler: async (html, { path }) => {
-        const { copy, entry } = await pageAt(path);
-        return fillPage(html, copy, entry);
+        const { copy, entry, body } = await pageAt(path);
+        const file = resolve(import.meta.dirname, body);
+        const own = existsSync(file) ? await readFile(file, 'utf8') : undefined;
+        return fillPage(html, copy, entry, own);
       },
     },
   };

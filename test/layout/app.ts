@@ -901,6 +901,9 @@ export const TALMUD_STATES: State[] = [
   },
 ];
 
+/** The siddur's page, at /siddur/ (siddur.spec.ts). */
+export const SIDDUR_STATES: State[] = [{ name: 'siddur', link: '', shown: ['#zoom-controls'] }];
+
 /** The VIS map's page, at /ieeevis/ (ieeevis.spec.ts). */
 export const IEEEVIS_STATES: State[] = [
   { name: 'vis-default', link: '', shown: ['#map-legend'] },

@@ -51,7 +51,15 @@ export const IEEEVIS = {
   ownHost: true,
 } as const satisfies TextPage;
 
-export const TEXT_PAGES = [TANAKH, TALMUD, EUAIACT, IEEEVIS] as const;
+export const SIDDUR = {
+  name: 'siddur',
+  path: '/siddur/',
+  dataDir: 'siddur',
+  live: false,
+  hosts: [],
+} as const satisfies TextPage;
+
+export const TEXT_PAGES = [TANAKH, TALMUD, EUAIACT, IEEEVIS, SIDDUR] as const;
 
 /** Every page but the Tanakh's, which is the site's root. */
 export const PAGES_BESIDE_TANAKH: readonly TextPage[] = TEXT_PAGES.filter(

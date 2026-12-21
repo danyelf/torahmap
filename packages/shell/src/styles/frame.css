@@ -1,12 +1,11 @@
 /* The frame. On a desktop everything left of the map is one --panel-width
    column in both modes — the story, or the open tool — headed by the ☰ that
    drops the menu, so the map never moves or changes width when the mode does;
-   closing the tool gives the column to the map. The map starts
-   at --map-left (main.css), which the canvas and the labels
-   read. What colors the map is named on the map, in the legend
-   card. On a phone the panel is a sheet along the bottom and the ☰ floats in
-   the top-left corner. The mode and the open panel are data- attributes on
-   <body>, set by main.ts from ../frame.ts. */
+   closing the tool gives the column to the map. What colors the map is named on
+   the map, in the legend card. On a phone the panel is a sheet along the bottom
+   and the ☰ floats in the top-left corner. The mode and the open panel are data-
+   attributes on <body>, set by main.ts from ../frame.ts. The canvas and the labels
+   are in map.css. */
 :root {
   /* A finger's worth: every control in the frame is at least this tall. */
   --tap: 44px;
@@ -30,48 +29,6 @@
   --accent: #6ab0f3;
   /* Fill behind white text. */
   --accent-fill: #2f5f8a;
-  /* On the about panel (#020202 once composited) the link reaches 11.3:1, above the body text's
-     10.8:1 (#bbb), so a link reads brighter than the prose around it; the accent reaches only
-     9.0:1. A map that sets its own link keeps it above the body text. */
-  --link: #8ec5f7;
-  --link-hover: #b6d9fa;
-}
-
-#canvas {
-  position: fixed;
-  top: 0;
-  left: var(--map-left);
-  width: calc(100vw - var(--map-left));
-  /* A canvas does not stretch between its edges; 100% is of the visible window. */
-  height: 100%;
-}
-
-/* The labels over the map, clipped to it, so a label beside it never shows
-   through the panel or the sheet. */
-#map-labels {
-  position: fixed;
-  left: var(--map-left);
-  right: 0;
-  top: 0;
-  bottom: var(--sheet-shown);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* Each text's labels, and the title, fill the layer. */
-#map-labels > * {
-  position: absolute;
-  inset: 0;
-}
-
-/* A text's own stylesheet may set these. */
-:root {
-  --text-font: system-ui, sans-serif;
-  --heading-font: system-ui, sans-serif;
-}
-
-body {
-  font-family: var(--text-font);
 }
 
 #panel {

@@ -1,0 +1,17 @@
+{
+  "name": "@torahmap/siddur",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@torahmap/engine": "*",
+    "@torahmap/kit": "*",
+    "@torahmap/overlay-catalog": "*",
+    "@torahmap/shell": "*",
+    "@torahmap/site": "*",
+    "@torahmap/tanakh": "*",
+    "@torahmap/utils": "*"
+  }
+}

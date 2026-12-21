@@ -1,0 +1,4 @@
+/* The siddur's page has no panel: its map starts at the window's edge. */
+:root {
+  --map-left: 0px;
+}
