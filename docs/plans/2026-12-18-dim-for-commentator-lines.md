@@ -46,6 +46,8 @@ Act's lines ([2026-12-18-act-reference-lines.md](2026-12-18-act-reference-lines.
 - **The focused verse's color.** A line in from a comment citing the focused verse is the commentator's
   "cites" color, a line out to a verse its comment cites is the "comments" color, so at a split
   square each line leaves from the half for why it is there (Danyel on #773, 2026-12-21).
+- **A line to the verse next door loops.** With the usual slight bow it would hide on the two
+  squares, so every line bows at least far enough to reach the gap between rows (`LEAST_BOW`).
 - **Stubs at both ends.** At rest, a comment shows a stub toward each verse it cites, in the
   "comments" color, and a cited verse a stub toward each comment citing it, in the "cites" color,
   so how each commentator works shows on the whole map, as Echoes' fans do. A verse with many

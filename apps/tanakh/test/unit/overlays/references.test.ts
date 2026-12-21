@@ -1,4 +1,4 @@
-import { MAP_BACKGROUND, squareCenter } from '@torahmap/engine';
+import { MAP_BACKGROUND, pointAlong, squareCenter } from '@torahmap/engine';
 import { colorToCss, type Color } from '@torahmap/utils';
 import { apart } from '@torahmap/kit/contracts/overlay.ts';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -927,6 +927,14 @@ describe('References overlay', () => {
     it('draws a line to a comment in the same chapter', () => {
       const [line] = grownFor(genesis2);
       expect(line.to).toEqual(squareCenter(genesis1));
+    });
+
+    it('bows a line to a verse next door clear of both squares', () => {
+      const [line] = grownFor(genesis2);
+      const below = Math.max(...[genesis1, genesis2].map((v) => v.y + v.size));
+      const above = Math.min(...[genesis1, genesis2].map((v) => v.y));
+      const { y } = pointAlong(line, 0.5);
+      expect(y < above || y > below).toBe(true);
     });
 
     it("fades a busy comment's lines toward it, but not the lines to comments citing it", () => {

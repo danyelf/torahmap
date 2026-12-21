@@ -37,6 +37,11 @@ export function pointAlong({ from, to, bow = 0 }: Pointer, t: number): { x: numb
   return { x: from.x + dx * t + dy * out, y: from.y + dy * t - dx * out };
 }
 
+/** A slight bow, or as deep a one as makes a line between these ends stray `least` map units. */
+export function bowStraying({ from, to }: Pick<Pointer, 'from' | 'to'>, least: number): number {
+  return Math.max(1, least / (BOW * Math.hypot(to.x - from.x, to.y - from.y)));
+}
+
 /** How far along `pointer`, from 0 to 1, it last enters `box`; 1 when it ends outside. */
 export function entersBox(pointer: Pointer, box: Box): number {
   const inBox = (t: number) => {
@@ -153,7 +158,8 @@ const VERTEX_SHADER = `#version 300 es
   flat out vec4 v_color;
   flat out float v_distance;
   flat out float v_fadesAtStart;
-  flat out float v_arrowAtEnd;
+  // How much of the straight line its arrowhead takes, 0 with none.
+  flat out float v_arrow;
   // How far it fades in from its start, 0 when it does not.
   flat out float v_fadeIn;
   // Where it ends: its end, or short of its end's box.
@@ -181,7 +187,8 @@ const VERTEX_SHADER = `#version 300 es
     v_color = vec4(a_color, opacity);
     v_distance = d;
     v_fadesAtStart = a_fadesAtStart;
-    v_arrowAtEnd = a_arrowAtEnd;
+    // Along the straight line, a head on a curve that comes in steeply takes less.
+    v_arrow = a_arrowAtEnd * u_arrow.x / length(vec2(1.0, 4.0 * ${BOW} * a_bow));
     v_fadeIn = a_fadesIn * min(u_near.x, d * 0.5);
     float enters = a_entersEndAt * d;
     v_tip = a_stopsShort > 0.0 ? enters - min(u_near.y, enters * 0.5) : d;
@@ -209,7 +216,7 @@ const FRAGMENT_SHADER = `#version 300 es
   flat in vec4 v_color;
   flat in float v_distance;
   flat in float v_fadesAtStart;
-  flat in float v_arrowAtEnd;
+  flat in float v_arrow;
   flat in float v_fadeIn;
   flat in float v_tip;
   out vec4 fragColor;
@@ -221,8 +228,7 @@ const FRAGMENT_SHADER = `#version 300 es
 
   void main() {
     float s = v_place.x;
-    float arrow = v_arrowAtEnd * u_arrow.x;
-    bool inArrow = arrow > 0.0 && s > v_tip - arrow;
+    bool inArrow = v_arrow > 0.0 && s > v_tip - v_arrow;
     // At rest, a wedge narrowing to its tip.
     float wedge = u_widths.x * max(0.0, 1.0 - s / v_reach);
     // Grown, it curves in to the hairline a short way out and runs on as one: the quadratic from
@@ -233,7 +239,7 @@ const FRAGMENT_SHADER = `#version 300 es
     float t = (-0.6 + sqrt(0.36 + 1.6 * x)) / 0.8;
     float grown = hair + (1.0 - t) * (1.0 - t) * (u_widths.y - hair);
     float halfWidth = mix(wedge, grown, smoothstep(0.0, 0.3, v_grown));
-    if (inArrow) halfWidth = u_arrow.y * (v_tip - s) / arrow * smoothstep(0.0, 0.3, v_grown);
+    if (inArrow) halfWidth = u_arrow.y * (v_tip - s) / v_arrow * smoothstep(0.0, 0.3, v_grown);
     float alpha = covered(v_place.y, -halfWidth, halfWidth) * covered(s, 0.0, min(v_reach, v_tip));
     float fadeAtStart = clamp(s / (v_distance * ${FADE_TO}), 0.0, 1.0);
     if (v_fadesAtStart > 0.0) alpha *= mix(1.0, fadeAtStart, smoothstep(0.0, 0.3, v_grown));

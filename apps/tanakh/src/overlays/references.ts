@@ -2,6 +2,7 @@ import {
   type GrownPointer,
   MAP_BACKGROUND,
   type Pointer,
+  bowStraying,
   brightenBands,
   squareCenter,
 } from '@torahmap/engine';
@@ -173,6 +174,10 @@ const pairKey = (from: string, to: string) => `${from} ${to}`;
 // toward it, where they pile up.
 const BUSY_LINES = 10;
 
+// How far a line bows at least, in map units: a line to the verse next door would otherwise hide
+// on the two squares, so it loops out into the gap between rows.
+const LEAST_BOW = 4.5;
+
 /**
  * The pointers between each cited verse and every verse it is cited on. `at` holds where each pair's
  * three sit, by the cited verse, then the comment; `stubs` holds each verse's pointers at rest. The cited
@@ -182,7 +187,7 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
   memoByValueAndKey((data: ReferencesData, name: Commentator) => {
     const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
     const { comments, cites } = COMMENTATOR_COLORS[name];
-    const shown = { reach: 1, bow: 1, arrowAtEnd: true } as const;
+    const shown = { reach: 1, arrowAtEnd: true } as const;
     const pairs: [cited: string, comment: string][] = [];
     for (const [cited, citations] of citationsOf(data, name).byCited) {
       for (const verse of new Set(citations.map(({ comment }) => comment.verse))) {
@@ -200,19 +205,21 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
       const from = centers.get(comment);
       const to = centers.get(cited);
       if (!from || !to) continue;
+      const bow = bowStraying({ from, to }, LEAST_BOW);
       at.set(pairKey(cited, comment), pointers.length);
-      pointers.push({ ...shown, from, to, color: cites });
+      pointers.push({ ...shown, from, to, bow, color: cites });
       addStub(comment);
       pointers.push({
         ...shown,
         from,
         to,
+        bow,
         length: stubLength(comment),
         color: comments,
         fadesAtStart: lines.get(comment)! > BUSY_LINES,
       });
       addStub(cited);
-      pointers.push({ from: to, to: from, bow: -1, length: stubLength(cited), color: cites });
+      pointers.push({ from: to, to: from, bow: -bow, length: stubLength(cited), color: cites });
     }
     return { pointers, at, stubs };
   }),

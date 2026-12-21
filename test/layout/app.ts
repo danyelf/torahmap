@@ -248,6 +248,12 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    // Radak cites this verse only in his comment on the verse next door.
+    name: 'explore-commentator-next-door-pinned',
+    link: 'overlay=references&category=Radak&zoom=4.95&verse=Genesis.27.28',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     name: 'explore-haftarah',
     link: 'overlay=haftarah',
     then: (page) => viaMenu(page, 'overlay'),
