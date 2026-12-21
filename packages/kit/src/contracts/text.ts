@@ -62,7 +62,7 @@ export interface MapText<I extends MapItem, S = unknown> {
 }
 
 /** A text once its first files are in. */
-interface OpenText<I extends MapItem, S = unknown> {
+export interface OpenText<I extends MapItem, S = unknown> {
   items: I[];
   startCamera(viewport: Viewport): Camera;
   /** A square's color while no tool colors it. */

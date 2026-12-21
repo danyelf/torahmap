@@ -2,6 +2,7 @@
 
 import {
   mapPoint,
+  fitCanvas,
   clampZoom,
   zoomAtPoint,
   centerForFocus,
@@ -262,22 +263,13 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
 
   const dpr = window.devicePixelRatio || 1;
 
-  function resizeCanvas(): void {
-    const width = canvas.clientWidth || window.innerWidth;
-    const height = canvas.clientHeight || window.innerHeight;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-  }
-  resizeCanvas();
-
   // Where the canvas starts, read when it resizes rather than per pointer
   // event: reading it then forces a layout on every hover and drag.
-  let canvasOrigin = canvas.getBoundingClientRect();
+  let canvasOrigin = fitCanvas(canvas, dpr);
   // The window resizing is not the only thing that resizes the map: on a phone
   // it grows as the sheet lowers.
   new ResizeObserver(() => {
-    canvasOrigin = canvas.getBoundingClientRect();
-    resizeCanvas();
+    canvasOrigin = fitCanvas(canvas, dpr);
     render();
   }).observe(canvas);
 

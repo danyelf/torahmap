@@ -1,16 +1,8 @@
 // The Tanakh as a text for the app shell.
 
-import { computeLayout, getLayoutBounds } from './layout.ts';
-import { createMapLabels } from '@torahmap/kit/labels/mapLabels.ts';
-import { SECTION_NAMES, SECTION_SIZE, bookBoxes } from './labels.ts';
-import { createMapTitle, updateMapTitlePosition } from './mapTitle.ts';
-import { structureFrom } from './verseTexts.ts';
-import { initBookData } from './books.ts';
-import { getDefaultColor } from './baseColor.ts';
+import { tanakhMap } from './map.ts';
 import { popupText } from './popup.ts';
 import { EXAMPLES, verseReader } from './references.ts';
-import { createCamera } from './camera.ts';
-import { reportError } from '@torahmap/kit/data/report.ts';
 import { STORIES } from '@torahmap/stories/tanakh';
 import { resolveStops } from './stories.ts';
 import { registerAllOverlays, getAllOverlays } from './overlays/index.ts';
@@ -31,30 +23,11 @@ export const tanakhText: MapText<TanakhLayout, SearchSettings> = {
 
   open(loaded) {
     registerAllOverlays();
-    const data = structureFrom(loaded);
-    initBookData(data);
+    const { data, map } = tanakhMap(loaded);
     const sections = new Map(data.books.map((b) => [b.name, b.section]));
-    const items = computeLayout(data, (message) => reportError('layout', message));
-    const bounds = getLayoutBounds(items);
 
     return {
-      items,
-
-      startCamera: (viewport) => createCamera(viewport, bounds, LINK_KEYS.zoom),
-
-      baseColor: (_, i) => getDefaultColor(i),
-
-      labels(container) {
-        const moveNames = createMapLabels(bookBoxes(items, data.books), container, {
-          sectionNames: SECTION_NAMES,
-          sectionSize: SECTION_SIZE,
-        });
-        const mapTitle = createMapTitle(items, container, (book) => sections.get(book) === 'torah');
-        return (offset, zoom) => {
-          moveNames(offset, zoom);
-          updateMapTitlePosition(mapTitle, offset, zoom);
-        };
-      },
+      ...map,
 
       popupText,
 
@@ -73,7 +46,7 @@ export const tanakhText: MapText<TanakhLayout, SearchSettings> = {
 
       start(shell) {
         // Most hits are off screen, so a result travels to its verse as well as pinning it.
-        configureSearch({ verses: items, callbacks: { onVerseClick: shell.pinAndGlide } });
+        configureSearch({ verses: map.items, callbacks: { onVerseClick: shell.pinAndGlide } });
         listenForWordClicks(shell);
         // An edited story reloads in place on the dev server, keeping the reader's scroll.
         if (import.meta.hot) {

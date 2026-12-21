@@ -12,3 +12,15 @@ export function mapPoint(
 ): ScreenPoint {
   return { x: clientX - origin.left, y: clientY - origin.top };
 }
+
+/**
+ * Sizes the canvas's pixels to its box on the page (the window's size where it has none), and
+ * returns that box: the origin `mapPoint` measures from.
+ */
+export function fitCanvas(canvas: HTMLCanvasElement, dpr: number): DOMRect {
+  const width = canvas.clientWidth || window.innerWidth;
+  const height = canvas.clientHeight || window.innerHeight;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  return canvas.getBoundingClientRect();
+}
