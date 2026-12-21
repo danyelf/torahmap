@@ -1095,6 +1095,8 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
       step(by) {
         const next = pinnedItem && squares.step(pinnedItem, by);
         if (next) {
+          // A pointer still resting on the square just left would keep the focus there.
+          setHover(null);
           pinItem(next);
           glideTo({
             zoom: camera.zoom,
