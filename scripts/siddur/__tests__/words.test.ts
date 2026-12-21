@@ -1,7 +1,57 @@
 import { describe, expect, it } from 'vitest';
-import { lettersOf, saidOrder, wordsFrom } from '../words.ts';
+import { lettersOf, quoteIn, saidOrder, wordsFrom, wordsOf } from '../words.ts';
 
 const split = (text: string) => text.split(' ');
+
+describe('wordsOf', () => {
+  it('leaves out the directions, and the marks around them', () => {
+    expect(
+      wordsOf('<em><small>חזן:</small></em> - אַנְעִים <br><em><small>כאן</small></em> זְמִירות'),
+    ).toEqual(['אַנְעִים', 'זְמִירות']);
+    expect(
+      wordsOf('<em><small>כְּשֶׁחָל יו"ט בְּיוֹם חֹל אוֹמְרִים:</small></em><br>הַמֵּאִיר'),
+    ).toEqual(['הַמֵּאִיר']);
+    expect(wordsOf('ג"פ - ה\' צְבָאות')).toEqual(["ה'", 'צְבָאות']);
+  });
+
+  it('keeps what a direction says to say', () => {
+    expect(wordsOf('רַבָּא. <small><em>ועונים: </em> אמן</small> בְּעָלְמָא')).toEqual([
+      'רַבָּא.',
+      'אמן',
+      'בְּעָלְמָא',
+    ]);
+    expect(wordsOf('<small><em>קהל:<em> קַבֵּל </em></em></small>תִּתְקַבַּל')).toEqual([
+      'קַבֵּל',
+      'תִּתְקַבַּל',
+    ]);
+    expect(wordsOf('<em><small>מודים דרבנן: מודִים אֲנַחְנוּ</small></em>')).toEqual([
+      'מודִים',
+      'אֲנַחְנוּ',
+    ]);
+  });
+
+  it('keeps small words that are said, and the place of a name', () => {
+    expect(wordsOf('שֶׁבַּשָּׁמַיִם <em><small>חַי וְקַיָּם</small></em>')).toEqual([
+      'שֶׁבַּשָּׁמַיִם',
+      'חַי',
+      'וְקַיָּם',
+    ]);
+    expect(wordsOf('יַעֲמד <em><small>פלוני בן פלוני</small></em> הַכּהֵן')).toEqual([
+      'יַעֲמד',
+      'פלוני',
+      'בן',
+      'פלוני',
+      'הַכּהֵן',
+    ]);
+  });
+
+  it('leaves out what is said only in the Ten Days of Repentance', () => {
+    expect(wordsOf('שָׁלום <small><em>בעשרת ימי תשובה: </em>השלום</small> בִּמְרומָיו')).toEqual([
+      'שָׁלום',
+      'בִּמְרומָיו',
+    ]);
+  });
+});
 
 describe('lettersOf', () => {
   it('reads a word alike however it is pointed or spelled, and the Name however it is written', () => {
@@ -80,5 +130,27 @@ describe('saidOrder', () => {
       ['other'],
       ['one', 'two'],
     ]);
+  });
+
+  it('puts a place whose words are named where they fall', () => {
+    const named = new Map([['C', 'ז ח']]);
+    const line = split('ק ר . ז ח . א ב');
+    expect(saidOrder(line, [['A'], ['C']], (id) => texts[id], named)).toEqual([['C'], ['A']]);
+  });
+
+  it('stops at words named for a verse that begins no place of the line', () => {
+    const named = new Map([['D', 'א ב']]);
+    expect(() => saidOrder(said, [['A']], (id) => texts[id], named)).toThrow('D');
+  });
+});
+
+describe('quoteIn', () => {
+  it('marks the words named and no others, however either is pointed', () => {
+    const quote = quoteIn(split("שֵׁם ה' . הַסּומֵךְ נופְלִים"), ['שם ה'], 'הסומך נפלים');
+    expect(quote).toEqual({ marked: [false, false, false, true, true], at: 3 });
+  });
+
+  it('stops at words named that the line does not hold', () => {
+    expect(() => quoteIn(split('א ב ג'), ['א ב'], 'ב ד')).toThrow('ב ד');
   });
 });

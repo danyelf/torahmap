@@ -15,9 +15,10 @@ do not follow them.
 The Hebrew lexeme index behind meanings-mode search comes from the
 [ETCBC BHSA](https://github.com/ETCBC/bhsa) database instead.
 
-Every source named here is also credited in the app, in the Credits tab of the
-help modal. The month each was collected comes from the map's
-`apps/<map>/src/collected.json`. The scripts that download on their own write it:
+Every source named here but the siddur's, whose page has no Credits tab, is also
+credited in the app, in the Credits tab of the help modal. The month each was
+collected comes from the map's `apps/<map>/src/collected.json`. The scripts
+that download on their own write it:
 `download-texts.sh`, the commentary `refresh.sh`, the Talmud's
 `verify-coverage.ts` and the siddur's `download.sh`. **For a source you take by
 hand, record the date yourself:**
@@ -354,7 +355,9 @@ The generator reads three sources:
 - **`all-texts.json`**, so rerun it when the verse texts change.
 
 Which sections are said, in what order and in which part of the service is kept by hand in
-`scripts/siddur/sections.txt`; the generator stops at a section that file does not list. How a
+`scripts/siddur/sections.txt`; the generator stops at a section that file does not list. The file also
+names the words that quote a verse where the generator finds others or none; it stops at such an
+entry whose line, verse or words are not there. How a
 place is found in a line's words, and so the order, is in `scripts/siddur/words.ts`. The generator
 prints how many places it did not find; those go last in their line, so a count that jumps means
 the order needs reading.

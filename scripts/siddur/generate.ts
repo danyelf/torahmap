@@ -5,7 +5,7 @@
  *
  * Reads the links export References downloads (scripts/overlays/commentary/refresh.sh); sections.txt
  * beside this file, which orders the sections, sorts them into the six parts of the service and
- * marks those left out; the Hebrew of Siddur Ashkenaz (download.sh beside this file); and the
+ * marks those left out, and names the words of a few quotes; the Hebrew of Siddur Ashkenaz (download.sh beside this file); and the
  * Hebrew of the Tanakh, to find the words a line takes from its verses. Every link from a kept line
  * to the Tanakh counts, whatever its type; a range counts every verse in it.
  *
@@ -23,7 +23,8 @@ import {
   type ServiceLine,
 } from '@torahmap/siddur/service.ts';
 import { STRUCTURE_FILE, TEXTS_FILE, getVerseText } from '@torahmap/tanakh/verseTexts.ts';
-import { saidAt, saidOrder, wordsFrom } from './words.ts';
+import { checkLines, readSections } from './sections.ts';
+import { quoteIn, saidOrder, wordsOf } from './words.ts';
 
 const SIDDUR = 'Siddur Ashkenaz, Shabbat, ';
 const ROOT = new URL('../../', import.meta.url);
@@ -35,44 +36,6 @@ const OUT = new URL(SERVICE_FILE('shabbat-morning'), PUBLIC);
 // How many words of a line a place keeps, and how many of them come before its verses' own.
 const EXCERPT_WORDS = 20;
 const LEAD_IN = 3;
-
-interface Section {
-  name: string;
-  part: number;
-  kept: boolean;
-  /** Said as one block: all its verses are its first line's. */
-  block: boolean;
-}
-
-/** The parts, the sections, and the single lines left out, as "<section> <line>". */
-function readSections(text: string): {
-  parts: string[];
-  sections: Section[];
-  leftOut: Set<string>;
-} {
-  const parts: string[] = [];
-  const sections: Section[] = [];
-  const leftOut = new Set<string>();
-  for (const raw of text.split('\n')) {
-    const line = raw.replace(/\s+#.*$/, '').trim();
-    const single = /^- (.+), line (\d+)$/.exec(line);
-    if (line.startsWith('## ')) parts.push(line.slice(3));
-    else if (single) {
-      if (!sections.some((s) => s.name === single[1]))
-        throw new Error(`sections.txt leaves out a line of "${single[1]}", which it does not list`);
-      leftOut.add(`${single[1]} ${single[2]}`);
-    } else if (line && !line.startsWith('#')) {
-      const [kept, block] = [!line.startsWith('- '), line.startsWith('= ')];
-      sections.push({
-        name: kept && !block ? line : line.slice(2),
-        part: parts.length - 1,
-        kept,
-        block,
-      });
-    }
-  }
-  return { parts, sections, leftOut };
-}
 
 /** The fields of one line of the export; no field in it spans lines. */
 function csvFields(line: string): string[] {
@@ -136,22 +99,6 @@ function wholeChapters(verses: string[], chapters: Chapters): string[] {
     .map(([chapter]) => chapter);
 }
 
-/**
- * The words of a line of the siddur, without its markup or the instruction some lines open with
- * ("קודם פתיחת הארון אומרים:", "ג"פ -", "קו"ח"), which is unpointed and ends in a colon, a dash or
- * an abbreviation; none for a line it lacks.
- */
-function wordsOf(text: unknown): string[] {
-  if (typeof text !== 'string') return [];
-  const all = text
-    .replace(/<[^>]*>/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean);
-  const said = all.findIndex((word) => /[\u05B0-\u05BC]/.test(word));
-  const instruction = all.slice(0, Math.max(said, 0)).findLastIndex((word) => /[:-]$|"/.test(word));
-  return all.slice(instruction + 1);
-}
-
 /** A line's verses in runs of consecutive verses of one chapter, so a psalm said whole is one. */
 function runsOf(verses: string[]): string[][] {
   const runs: string[][] = [];
@@ -166,22 +113,26 @@ function runsOf(verses: string[]): string[][] {
 }
 
 /** A place with the stretch of its line from just before its verses' words, or the line's start. */
-function placeIn(words: string[], verses: string[], hebrewOf: (id: string) => string): Place {
-  const texts = verses.map(hebrewOf);
-  const from = wordsFrom(words, texts);
-  const start = Math.max(0, saidAt(words, texts) - LEAD_IN);
+function placeIn(
+  words: string[],
+  verses: string[],
+  hebrewOf: (id: string) => string,
+  named?: string,
+): Place {
+  const { marked, at } = quoteIn(words, verses.map(hebrewOf), named);
+  const start = Math.max(0, at - LEAD_IN);
   const end = start + EXCERPT_WORDS;
   return {
     verses,
     words: words.slice(start, end),
-    marked: from.slice(start, end).flatMap((marked, i) => (marked ? [i] : [])),
+    marked: marked.slice(start, end).flatMap((mark, i) => (mark ? [i] : [])),
     cutBefore: start > 0,
     cutAfter: end < words.length,
   };
 }
 
 async function main(): Promise<void> {
-  const { parts, sections, leftOut } = readSections(await readFile(SECTIONS, 'utf-8'));
+  const { parts, sections, leftOut, named } = readSections(await readFile(SECTIONS, 'utf-8'));
   const sectionAt = new Map(sections.map((s, i) => [s.name, i]));
   const siddur = JSON.parse(await readFile(SIDDUR_TEXT, 'utf-8')).text.Shabbat;
   const sectionText = (section: string): unknown[] =>
@@ -265,6 +216,15 @@ async function main(): Promise<void> {
     throw new Error(`Sections not in sections.txt:\n  ${[...unplaced].join('\n  ')}`);
   }
 
+  checkLines(
+    named,
+    new Set(
+      [...quoted].flatMap(([at, bySection]) =>
+        [...bySection.keys()].map((line) => `${sections[at].name} ${line}`),
+      ),
+    ),
+  );
+
   const lines: ServiceLine[] = [...quoted.keys()]
     .sort((a, b) => a - b)
     .flatMap((at) => {
@@ -274,11 +234,12 @@ async function main(): Promise<void> {
         .map(([line, linked]) => {
           const words = block ? sectionText(name).flatMap(wordsOf) : wordsOf(lineText(name, line));
           const verses = [...linked].sort((a, b) => order.get(a)! - order.get(b)!);
+          const namedHere = named.get(`${name} ${line}`);
           return {
             part,
             section: name.split(', ').at(-1)!,
-            places: saidOrder(words, runsOf(verses), hebrewOf).map((run) =>
-              placeIn(words, run, hebrewOf),
+            places: saidOrder(words, runsOf(verses), hebrewOf, namedHere).map((run) =>
+              placeIn(words, run, hebrewOf, namedHere?.get(run[0])),
             ),
           };
         });

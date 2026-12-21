@@ -2,6 +2,10 @@
 # the book), under the part of the service each belongs to. A section marked '-' is left out, and
 # so is a single line marked '-' and given as "<section>, line <n>". A section marked '=' is said as
 # one block, as a psalm said whole is: all its verses are one line, its first.
+#
+# A line marked '>' gives the words that quote a verse, "<section>, line <n>, <verse>: <words>", where
+# the generator, which looks for the verse's words, finds others or none. The verse is the first of
+# its place.
 
 ## Morning blessings
 Shacharit, Preparatory Prayers, Modeh Ani
@@ -53,6 +57,7 @@ Shacharit, Pesukei Dezimra, Baruch Hashem
 Shacharit, Pesukei Dezimra, Vayevarech David
 Shacharit, Pesukei Dezimra, Shirat HaYam
 Shacharit, Pesukei Dezimra, Nishmat Kol Chai
+> Shacharit, Pesukei Dezimra, Nishmat Kol Chai, line 1, Psalms 145:14: והסומך נופלים והזוקף כפופים
 Shacharit, Pesukei Dezimra, Shochen Ad
 - Shacharit, Pesukei Dezimra, Shochen Ad, line 1  # festivals only
 Shacharit, Pesukei Dezimra, Yishtabach
@@ -61,10 +66,12 @@ Shacharit, Pesukei Dezimra, Half Kaddish
 
 ## Shema and its blessings
 Shacharit, Blessings of the Shema, Barchu
+> Shacharit, Blessings of the Shema, Barchu, line 2, I Chronicles 17:27: ברוך ה' המברך לעולם ועד
 Shacharit, Blessings of the Shema, First Blessing before Shema
 Shacharit, Blessings of the Shema, Second Blessing before Shema
 Shacharit, Blessings of the Shema, Shema
 Shacharit, Blessings of the Shema, Blessing after Shema
+> Shacharit, Blessings of the Shema, Blessing after Shema, line 3, Isaiah 44:6: אתה הוא ראשון ואתה הוא אחרון ומבלעדיך אין
 
 ## Amidah
 Shacharit, Amidah, Patriarchs
@@ -103,6 +110,7 @@ Shacharit, Torah Reading, Reading from Sefer, Haftarah
 - Shacharit, Torah Reading, Reading from Sefer, Haftarah, line 8  # festivals only
 - Shacharit, Torah Reading, Reading from Sefer, Haftarah, line 9  # Rosh Hashanah only
 Shacharit, Communal Prayers, Yekum Purkan
+> Shacharit, Communal Prayers, Yekum Purkan, line 3, Psalms 103:3: וירפא לכל גופם ויסלח לכל עונם
 - Shacharit, Communal Prayers, Prayer of the State of Israel  # said in some congregations only
 - Shacharit, Communal Prayers, Prayer for Israeli Soldiers  # said in some congregations only
 - Shacharit, Communal Prayers, Prayer for Those Being Held in Captivity  # said in some congregations only
@@ -119,6 +127,7 @@ Musaf LeShabbat, Amidah, Divine Might
 Musaf LeShabbat, Amidah, Kedushah
 Musaf LeShabbat, Amidah, Holiness of God
 Musaf LeShabbat, Amidah, Sanctity of the Day, For Shabbat
+> Musaf LeShabbat, Amidah, Sanctity of the Day, For Shabbat, line 3, Isaiah 58:13: שומרי שבת וקוראי ענג
 - Musaf LeShabbat, Amidah, Sanctity of the Day, For Shabbat Rosh Chodesh  # Rosh Chodesh only
 Musaf LeShabbat, Amidah, Temple Service
 Musaf LeShabbat, Amidah, Thanksgiving
