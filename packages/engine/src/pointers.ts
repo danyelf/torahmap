@@ -370,13 +370,16 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
 
     /**
      * Grows `grown` and puts every other pointer back at rest, fading; at once when `snap`. While
-     * any is grown, those at rest are dimmed, all but `brightened`, which change at once.
+     * any is grown, those at rest are dimmed, all but `brightened`, which change at once. When none
+     * is, the last `brightened` stay bright while the rest brighten back to them.
      */
     grow(grown: readonly GrownPointer[], snap: boolean, brightened: readonly number[] = []): void {
       const was = growing;
-      bright = new Uint8Array(count);
-      for (const index of brightened) bright[index] = 1;
-      anyBright = brightened.length > 0;
+      if (grown.length > 0) {
+        bright = new Uint8Array(count);
+        for (const index of brightened) bright[index] = 1;
+        anyBright = brightened.length > 0;
+      }
       growing = new Uint8Array(count);
       for (const { index, opacity } of grown) {
         growing[index] = 1;

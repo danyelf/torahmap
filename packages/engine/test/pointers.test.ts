@@ -47,6 +47,16 @@ describe('pointer renderer', () => {
     renderer.grow([{ index: 0, opacity: 1 }], true);
     expect(uploads().at(-1)![at * 5 + 4]).toBe(0);
   });
+
+  it('keeps the pointers named bright when let go, while the rest brighten back to them', () => {
+    const { renderer, uploads } = setUp();
+    const [ends] = uploads();
+    const at = ends.indexOf(atRest.from.x) / 11;
+    renderer.grow([{ index: 0, opacity: 1 }], true, [1]);
+    renderer.grow([], false);
+    renderer.draw({ x: 0, y: 0 }, 1, 1);
+    expect(uploads().at(-1)![at * 5 + 4]).toBe(1);
+  });
 });
 
 describe('where a pointer enters a box', () => {
