@@ -52,3 +52,21 @@ export function pictureAt(
   });
   return { colors, standout: standsOut, halo: standsOut };
 }
+
+/**
+ * The two stops whose pictures the map moves between at `position`, and how far it has gone from
+ * one to the other. When more than one stop has passed since `previous`, it is the nearer stop
+ * alone, since the next frame needs neither.
+ */
+export function fadeAt(
+  position: number,
+  previous: number,
+  last: number,
+): { from: number; to: number; fade: number } {
+  if (Math.abs(position - previous) > 1) {
+    const nearest = Math.round(position);
+    return { from: nearest, to: nearest, fade: 0 };
+  }
+  const from = Math.floor(position);
+  return { from, to: Math.min(from + 1, last), fade: position - from };
+}

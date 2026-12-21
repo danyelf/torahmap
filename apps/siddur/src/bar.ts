@@ -1,0 +1,144 @@
+// The player's bar: ▶, the scrubber, and the caption over them.
+
+import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
+import { colorToCss } from '@torahmap/utils';
+import { lineColor } from './colors.ts';
+import type { Clock } from './clock.ts';
+import type { Stop } from './hops.ts';
+import type { Place, ServiceFile } from './service.ts';
+
+const ICONS = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z' };
+// What Space already works, when it has the focus.
+const USES_SPACE =
+  'button, a, select, textarea, input:not([type="range"]), [contenteditable]:not([contenteditable="false"])';
+
+function make<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className: string,
+  ...children: (Node | string)[]
+): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.append(...children);
+  return element;
+}
+
+/** The track: each stop's share of the width in its line's color. */
+function trackColors(file: ServiceFile, stops: Stop[]): string {
+  const bands = stops.map(({ line }, i) => {
+    const [from, to] = [i, i + 1].map((k) => `${((100 * k) / stops.length).toFixed(3)}%`);
+    return `${colorToCss(lineColor(file, line))} ${from} ${to}`;
+  });
+  return `linear-gradient(to right, ${bands.join(', ')})`;
+}
+
+/**
+ * A place's words in two boxes, so that a narrow screen cuts what comes before the marked words
+ * first and the end of the line next (siddur.css).
+ */
+function wordBoxes({ words, marked, cutBefore, cutAfter }: Place): HTMLElement[] {
+  const nodes = words.map((word, i) => (marked.includes(i) ? make('b', '', word) : word));
+  const spaced = (some: (Node | string)[]) => some.flatMap((node) => [node, ' ']);
+  const start = marked[0] ?? 0;
+  const before = [...(cutBefore ? ['… '] : []), ...spaced(nodes.slice(0, start)).slice(0, -1)];
+  const rest = [...spaced(nodes.slice(start)), ...(cutAfter ? ['…'] : [])];
+  const boxes = [make('span', 'words-rest', ...rest)];
+  // Cut to nothing, a box still keeps the character next to the marked words: a space, not a letter.
+  const edge = '\u00a0';
+  if (before.length > 0) {
+    boxes.unshift(make('span', 'words-before', make('bdi', '', ...before, edge)));
+  }
+  return boxes;
+}
+
+export function createBar(
+  container: HTMLElement,
+  file: ServiceFile,
+  stops: Stop[],
+  on: { play(): void; pause(): void; seek(position: number): void },
+): { show(clock: Clock): void } {
+  const last = stops.length - 1;
+  let playing = false;
+
+  const button = make('button', 'player-play');
+  button.type = 'button';
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>';
+  const icon = button.querySelector('path')!;
+  const toggle = () => (playing ? on.pause() : on.play());
+  button.addEventListener('click', toggle);
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((e.target as HTMLElement | null)?.closest?.(USES_SPACE)) return;
+    e.preventDefault();
+    if (!e.repeat) toggle();
+  });
+
+  const slider = make('input', '');
+  slider.type = 'range';
+  slider.min = '0';
+  slider.max = String(last);
+  slider.setAttribute('aria-label', 'Place in the service');
+  slider.addEventListener('input', () => on.seek(slider.valueAsNumber));
+  const scrubber = make('div', 'player-scrubber', slider);
+  scrubber.style.setProperty('--track', trackColors(file, stops));
+
+  // The slider itself takes only keys: on a phone it moves only when its thin thumb is hit.
+  let dragging = false;
+  const seekTo = (e: PointerEvent) => {
+    const { left, width } = scrubber.getBoundingClientRect();
+    const share = Math.min(1, Math.max(0, (e.clientX - left) / width));
+    on.seek(Math.round(share * last));
+  };
+  scrubber.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    // Else the press takes the focus from the slider again.
+    e.preventDefault();
+    slider.focus({ preventScroll: true });
+    scrubber.setPointerCapture(e.pointerId);
+    dragging = true;
+    seekTo(e);
+  });
+  scrubber.addEventListener('pointermove', (e) => {
+    if (dragging) seekTo(e);
+  });
+  for (const end of ['pointerup', 'pointercancel']) {
+    scrubber.addEventListener(end, () => (dragging = false));
+  }
+
+  const [part, section, verse] = ['part', 'section', 'verse'].map((name) =>
+    make('span', `caption-${name}`),
+  );
+  const words = make('span', 'caption-words');
+  words.lang = 'he';
+  const caption = make('p', 'player-caption', make('span', 'caption-place', part, section, verse));
+  caption.append(words);
+  container.append(caption, button, scrubber);
+
+  const namesOf = ({ line, place }: Stop): string[] => {
+    const said = file.lines[line];
+    return [file.parts[said.part], said.section, verseRef(parseVerseId(place.verses[0])!)];
+  };
+
+  let captioned: Stop | null = null;
+
+  return {
+    show(clock) {
+      playing = clock.playing;
+      icon.setAttribute('d', playing ? ICONS.pause : ICONS.play);
+      button.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+
+      // Where a seek is heading rather than how far the map has got, so the thumb stays under the
+      // finger.
+      const thumb = Math.floor(playing ? clock.position : clock.target);
+      slider.value = String(thumb);
+      slider.setAttribute('aria-valuetext', namesOf(stops[thumb]).join(', '));
+
+      const reached = stops[Math.floor(clock.position)];
+      if (reached === captioned) return;
+      captioned = reached;
+      const names = namesOf(reached);
+      [part, section, verse].forEach((element, i) => (element.textContent = names[i]));
+      words.replaceChildren(...wordBoxes(reached.place));
+    },
+  };
+}

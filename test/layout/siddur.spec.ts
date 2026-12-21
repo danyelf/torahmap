@@ -1,7 +1,7 @@
 // The siddur's page, at /siddur/: the Tanakh's map with none of the app's panels.
 import { expect } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
-import { canvasShot, drawnPixels, openMap } from '../browser/page.ts';
+import { canvasShot, drawnPixels, openMap, param } from '../browser/page.ts';
 import { SIDDUR_STATES } from './app.ts';
 import { testStates } from './check.ts';
 import { boxes, desktopAndPhoneOnly, shown } from './page.ts';
@@ -19,6 +19,25 @@ test('opens on the whole map, from the window’s edge', async ({ page }) => {
   const names = (await shown(page, '#book-labels > *')).map((name) => name.full);
   expect(names).not.toEqual([]);
   expect(outsideOf(names, screen)).toEqual([]);
+});
+
+// On the real map, drawn in software, a hop takes several seconds.
+const PLAYING = { timeout: 20_000 };
+
+test('plays, and stops where a drag of the map finds it', async ({ page }) => {
+  desktopAndPhoneOnly();
+  await openMap(page, 'at=93', SIDDUR_PATH);
+  const place = () => page.locator('#player input').inputValue();
+  await page.locator('#player button').click();
+  await expect.poll(place, PLAYING).not.toBe('93');
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width / 2, height / 2);
+  await page.mouse.down();
+  await page.mouse.move(width / 2 + 60, height / 2);
+  await page.mouse.up();
+  // The link follows only once the service has stopped.
+  await expect.poll(() => param(page, 'at'), PLAYING).not.toBe('93');
+  expect(param(page, 'at')).toBe(await place());
 });
 
 test('says so, and downloads nothing, in a browser without WebGL 2', async ({ page }) => {

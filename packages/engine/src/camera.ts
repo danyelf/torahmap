@@ -114,24 +114,25 @@ export function boxAround(items: readonly ItemBox[]): WorldBox {
 export const FIT_MARGIN = 16;
 
 /**
- * The camera that centers `box` on a `width` × `height` canvas, `top` pixels clear above it, at
- * `zoom` or else the largest zoom that fits it inside the margins.
+ * The camera that centers `box` on a `width` × `height` canvas, `top` pixels clear above it and
+ * `bottom` below, at `zoom` or else the largest zoom that fits it inside the margins.
  */
 export function cameraToFit(
   box: WorldBox,
   width: number,
   height: number,
   range: ZoomRange,
-  { zoom, top = LABEL_MARGIN }: { zoom?: number; top?: number } = {},
+  {
+    zoom,
+    top = LABEL_MARGIN,
+    bottom = FIT_MARGIN,
+  }: { zoom?: number; top?: number; bottom?: number } = {},
 ): Camera {
   const boxWidth = box.maxX - box.minX;
   const boxHeight = box.maxY - box.minY;
-  const fitted = Math.min(
-    (width - 2 * FIT_MARGIN) / boxWidth,
-    (height - FIT_MARGIN - top) / boxHeight,
-  );
+  const fitted = Math.min((width - 2 * FIT_MARGIN) / boxWidth, (height - bottom - top) / boxHeight);
   const z = clampZoom(zoom ?? fitted, range);
-  const centerY = top + (height - FIT_MARGIN - top) / 2;
+  const centerY = top + (height - bottom - top) / 2;
   return {
     x: box.minX + boxWidth / 2,
     y: box.minY + boxHeight / 2 - (centerY - height / 2) / z,

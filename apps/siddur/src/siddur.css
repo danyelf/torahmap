@@ -1,4 +1,182 @@
 /* The siddur's page has no panel: its map starts at the window's edge. */
 :root {
   --map-left: 0px;
+  --player-height: calc(86px + env(safe-area-inset-bottom));
+}
+
+/* The bar lies over the map, which draws to the window's edges. */
+#player {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  height: var(--player-height);
+  padding: 4px max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(16px, env(safe-area-inset-left));
+  display: grid;
+  grid-template: 34px 44px / auto 1fr;
+  align-items: center;
+  column-gap: 14px;
+  background: rgba(12, 12, 14, 0.92);
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#zoom-controls {
+  bottom: calc(var(--player-height) + 10px);
+  right: max(16px, env(safe-area-inset-right));
+}
+
+.player-play {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+}
+
+.player-play svg {
+  display: block;
+  width: 22px;
+  margin: auto;
+  fill: currentColor;
+}
+
+.player-scrubber {
+  height: 44px;
+  display: grid;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.player-scrubber::before {
+  content: '';
+  grid-area: 1 / 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.player-scrubber input {
+  grid-area: 1 / 1;
+  min-width: 0;
+  height: 28px;
+  appearance: none;
+  background: none;
+  pointer-events: none;
+}
+
+.player-scrubber input::-webkit-slider-thumb {
+  appearance: none;
+  width: 4px;
+  height: 22px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px rgba(12, 12, 14, 0.9),
+    0 0 0 4px var(--thumb-ring, transparent);
+}
+
+.player-scrubber input::-moz-range-thumb {
+  width: 4px;
+  height: 22px;
+  border: 0;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px rgba(12, 12, 14, 0.9),
+    0 0 0 4px var(--thumb-ring, transparent);
+}
+
+.player-play:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Round the thumb alone: a drag gives the slider the focus too. */
+.player-scrubber input:focus-visible {
+  outline: 0;
+  --thumb-ring: var(--link);
+}
+
+/* One line, whatever is in it: each piece may be cut, but the verse never is. */
+.player-caption {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #aaa;
+}
+
+.caption-place {
+  display: flex;
+  max-width: 60%;
+}
+
+.caption-place > * {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.caption-place > .caption-part {
+  flex-shrink: 1000;
+}
+
+.caption-section {
+  color: #fff;
+  font-weight: 600;
+}
+
+.caption-place > .caption-verse {
+  flex-shrink: 0;
+}
+
+.caption-place > * + *::before {
+  content: '\00a0·\00a0';
+  color: #aaa;
+  font-weight: 400;
+}
+
+.caption-words {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  direction: rtl;
+  font:
+    18px/1.6 'SBL Hebrew',
+    'Ezra SIL',
+    'Times New Roman',
+    serif;
+  color: #808080;
+}
+
+.caption-words > * {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Left to right, so that the cut falls on its right, the end away from the marked words. */
+.caption-words > .words-before {
+  flex-shrink: 1000000;
+  min-width: 1.4em;
+  direction: ltr;
+}
+
+.caption-words bdi {
+  direction: rtl;
+}
+
+.caption-words b {
+  color: #fff;
+  font-weight: inherit;
 }

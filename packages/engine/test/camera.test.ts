@@ -76,6 +76,13 @@ describe('cameraToFit', () => {
     expect(onScreen(box.minX, box.minY, c, 4000, 286).y).toBeCloseTo(70);
     expect(onScreen(box.maxX, box.maxY, c, 4000, 286).y).toBeCloseTo(270);
   });
+
+  it('keeps a given room clear below a tall box', () => {
+    const c = cameraToFit(box, 4000, 340, ZOOM, { bottom: 100 });
+    expect(c.zoom).toBeCloseTo(1);
+    expect(onScreen(box.minX, box.minY, c, 4000, 340).y).toBeCloseTo(40);
+    expect(onScreen(box.maxX, box.maxY, c, 4000, 340).y).toBeCloseTo(240);
+  });
 });
 
 describe('map and screen', () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Color } from '@torahmap/utils';
 import type { TanakhLayout } from '@torahmap/tanakh/types.ts';
 import { stopsOf } from '../src/hops.ts';
-import { pictureAt, statesAt, verseColors } from '../src/picture.ts';
+import { fadeAt, pictureAt, statesAt, verseColors } from '../src/picture.ts';
 import type { ServiceFile } from '../src/service.ts';
 import { place, serviceOf } from './helpers/serviceFixture.ts';
 
@@ -93,5 +93,21 @@ describe('pictureAt', () => {
   it('makes the line being said stand out with a halo, and nothing else', () => {
     expect(picture.standout).toEqual([false, false, true, true]);
     expect(picture.halo).toEqual([false, false, true, true]);
+  });
+});
+
+describe('fadeAt', () => {
+  it('moves from the stop behind to the stop ahead, whichever way it is going', () => {
+    expect(fadeAt(4.25, 4, 9)).toEqual({ from: 4, to: 5, fade: 0.25 });
+    expect(fadeAt(4.25, 4.5, 9)).toEqual({ from: 4, to: 5, fade: 0.25 });
+  });
+
+  it('has no stop after the last', () => {
+    expect(fadeAt(9, 8.9, 9)).toEqual({ from: 9, to: 9, fade: 0 });
+  });
+
+  it('shows the nearer stop alone when several pass in a frame', () => {
+    expect(fadeAt(6.75, 3, 9)).toEqual({ from: 7, to: 7, fade: 0 });
+    expect(fadeAt(6.25, 9, 9)).toEqual({ from: 6, to: 6, fade: 0 });
   });
 });

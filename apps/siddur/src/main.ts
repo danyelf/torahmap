@@ -1,7 +1,9 @@
 // The siddur's page: the Tanakh's map, drawn straight on the engine.
 import {
+  FIT_MARGIN,
   cameraToFit,
   clampZoom,
+  createPointerRenderer,
   createRenderContext,
   createRenderState,
   fitCanvas,
@@ -10,6 +12,8 @@ import {
   rebuildGeometry,
   render,
   zoomAtPoint,
+  type ItemColor,
+  type Picture,
   type RenderContext,
   type Viewport,
 } from '@torahmap/engine';
@@ -23,15 +27,27 @@ import { createMapGestures } from '@torahmap/shell/mapGestures.ts';
 import { tanakhFiles } from '@torahmap/tanakh/files.ts';
 import { SECTION_SIZE } from '@torahmap/tanakh/labels.ts';
 import { tanakhMap } from '@torahmap/tanakh/map.ts';
+import { createBar } from './bar.ts';
+import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
+import { drawingOf } from './drawing.ts';
+import { stopsOf } from './hops.ts';
+import { readLink, writeLink } from './link.ts';
+import { fadeAt } from './picture.ts';
+import { SERVICE_FILE, type ServiceFile } from './service.ts';
+import { trailAt } from './trail.ts';
 import '@torahmap/shell/styles/zoom-buttons.css';
 import '@torahmap/shell/styles/map.css';
 import './siddur.css';
+
+/** The most one frame moves the clock: a page back from a hidden tab carries on from where it was. */
+const MAX_FRAME_MS = 100;
 
 async function start(): Promise<void> {
   const canvas = document.getElementById('canvas') as HTMLCanvasElement;
   // Before any download: without WebGL 2 the map cannot draw at all.
   if (!getWebGL2(canvas)) return showCannotDraw();
-  const files = loadFiles(tanakhFiles.first);
+  const { service, at } = readLink(window.location.search);
+  const files = loadFiles([...tanakhFiles.first, SERVICE_FILE(service)]);
   // Some browsers with WebGL 2 still fail to compile the shaders.
   let context: RenderContext;
   try {
@@ -42,8 +58,14 @@ async function start(): Promise<void> {
     return;
   }
 
-  const { map, bounds } = tanakhMap(await files);
+  const loaded = await files;
+  const { map, bounds } = tanakhMap(loaded);
   const zoomRange = LINK_KEYS.zoom;
+
+  const file = loaded.get(SERVICE_FILE(service)) as ServiceFile;
+  const stops = stopsOf(file);
+  const last = stops.length - 1;
+  const { hops, pictureOf } = drawingOf(file, stops, map.items);
 
   const labelLayer = document.createElement('div');
   labelLayer.id = 'map-labels';
@@ -55,25 +77,97 @@ async function start(): Promise<void> {
   const viewport = (): Viewport => ({ width: canvas.clientWidth, height: canvas.clientHeight });
 
   const renderState = createRenderState(context, map.items, dpr);
-  rebuildGeometry(context.gl, renderState, { colors: map.items.map(map.baseColor) });
+  const pointers = createPointerRenderer(context.gl);
+  pointers.setPointers(hops);
+
+  let clock = clockAt(Math.min(at, last));
+  // The position the map was last drawn at.
+  let drawn = clock.position;
+  // The stops whose pictures the square buffer holds, and the pictures.
+  let built = { from: -1, to: -1, pictures: new Map<number, Picture<ItemColor>>() };
+
+  const player = document.getElementById('player')!;
+  const bar = createBar(player, file, stops, {
+    play() {
+      clock = play(clock, last);
+      requestFrame();
+    },
+    pause: pausePlaying,
+    seek(position) {
+      clock = seek(clock, position);
+      requestFrame();
+    },
+  });
+
+  function pausePlaying(): void {
+    if (!clock.playing) return;
+    clock = pause(clock);
+    requestFrame();
+  }
 
   // The sections' names stand right of the squares.
   const maxX = bounds.width + sectionLabelReach(SECTION_SIZE);
   const wholeMap = { minX: 0, minY: 0, maxX, maxY: bounds.height };
   const { width, height } = viewport();
-  let camera = cameraToFit(wholeMap, width, height, zoomRange);
+  const bottom = player.offsetHeight + FIT_MARGIN;
+  let camera = cameraToFit(wholeMap, width, height, zoomRange, { bottom });
 
-  function draw(): void {
-    const offset = render(context, renderState, camera, null, null);
-    moveLabels(offset, camera.zoom);
+  /** Puts the pictures and the fade for `position` in place, both before the same draw. */
+  function showPictures(position: number): void {
+    const { from, to, fade } = fadeAt(position, drawn, last);
+    renderState.fade = fade;
+    if (from === built.from && to === built.to) return;
+    const first = built.pictures.get(from) ?? pictureOf(from);
+    const second = to === from ? first : (built.pictures.get(to) ?? pictureOf(to));
+    rebuildGeometry(context.gl, renderState, first, second);
+    built = {
+      from,
+      to,
+      pictures: new Map([
+        [from, first],
+        [to, second],
+      ]),
+    };
   }
 
-  let frame: number | null = null;
-  function requestDraw(): void {
-    frame ??= requestAnimationFrame(() => {
-      frame = null;
-      draw();
-    });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function draw(): void {
+    const position = reducedMotion.matches ? Math.floor(clock.position) : clock.position;
+    showPictures(position);
+    pointers.set(trailAt(position, drawn, last));
+    const offset = render(context, renderState, camera, null, null, (over) =>
+      pointers.draw(over, camera.zoom, dpr),
+    );
+    moveLabels(offset, camera.zoom);
+    bar.show(clock);
+    drawn = position;
+  }
+
+  let request: number | null = null;
+  // When the last frame was drawn, while the clock is moving.
+  let frameAt: number | null = null;
+
+  function requestFrame(): void {
+    request ??= requestAnimationFrame(frame);
+  }
+
+  function frame(now: number): void {
+    request = null;
+    if (frameAt !== null) clock = tick(clock, Math.min(now - frameAt, MAX_FRAME_MS), last);
+    const before = drawn;
+    draw();
+    const moving = isMoving(clock);
+    frameAt = moving ? now : null;
+    // One frame more once it stops, for a trail a fast scrub has stretched.
+    if (moving || drawn !== before) requestFrame();
+    else rememberPlace();
+  }
+
+  function rememberPlace(): void {
+    const { search, pathname } = window.location;
+    const query = writeLink({ service, at: clock.position }, search);
+    if (query !== search) history.replaceState(null, '', pathname + query);
   }
 
   new ResizeObserver(() => {
@@ -92,14 +186,16 @@ async function start(): Promise<void> {
     direction: 'rtl',
     intents: {
       pan(dx, dy) {
+        pausePlaying();
         camera = { ...camera, x: camera.x - dx / camera.zoom, y: camera.y - dy / camera.zoom };
-        requestDraw();
+        requestFrame();
       },
       zoom(factor, at) {
+        pausePlaying();
         camera = zoomAtPoint(camera, clampZoom(camera.zoom * factor, zoomRange), at, viewport());
-        requestDraw();
+        requestFrame();
       },
-      grab() {},
+      grab: pausePlaying,
       moveEnded() {},
       hover() {},
       leave() {},
