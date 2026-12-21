@@ -9,13 +9,16 @@ const structure: Structure = {
   services: [
     {
       name: 'Shacharit',
+      he: 'שם',
       slug: 'shacharit',
       sections: [
         {
           name: 'Pesukei DeZimra',
+          he: 'שם',
           prayers: [
             {
               name: 'Ashrei',
+              he: 'שם',
               squares: [
                 { id: 'shacharit.0', piece: 0, repeats: 1, days: 5 },
                 { id: 'shacharit.1', piece: 0, repeats: 1, days: 5 },

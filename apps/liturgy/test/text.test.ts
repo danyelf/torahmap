@@ -8,13 +8,16 @@ const structure: Structure = {
   services: [
     {
       name: 'Shacharit',
+      he: 'שם',
       slug: 'shacharit',
       sections: [
         {
           name: 'Pesukei DeZimra',
+          he: 'שם',
           prayers: [
             {
               name: 'Ashrei',
+              he: 'שם',
               squares: [
                 { id: 'shacharit.0', piece: 0, repeats: 1, days: 5 },
                 { id: 'shacharit.1', piece: 0, repeats: 1, days: 5 },
@@ -24,9 +27,11 @@ const structure: Structure = {
         },
         {
           name: 'Reading of the Torah',
+          he: 'שם',
           prayers: [
             {
               name: 'Torah reading',
+              he: 'שם',
               squares: [{ id: 'shacharit.2', piece: 1, repeats: 1, days: 1, reading: true }],
             },
           ],
@@ -106,9 +111,11 @@ describe('the sources line in the popup', () => {
         sections: [
           {
             name: 'S',
+            he: 'שם',
             prayers: [
               {
                 name: 'P',
+                he: 'שם',
                 squares: [
                   {
                     id: 'shacharit.0',

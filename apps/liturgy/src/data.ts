@@ -32,16 +32,22 @@ export interface Square {
 
 export interface Prayer {
   name: string;
+  /** Its name in Hebrew. */
+  he: string;
   squares: Square[];
 }
 
 export interface Section {
   name: string;
+  /** Its name in Hebrew. */
+  he: string;
   prayers: Prayer[];
 }
 
 export interface Service {
   name: string;
+  /** Its name in Hebrew. */
+  he: string;
   slug: string;
   sections: Section[];
 }

@@ -321,6 +321,22 @@ OUT = TANAKH / 'liturgy'
 RUN = 4
 QUOTED = 0.6
 
+# What a service, section or prayer is called, in English and Hebrew.
+Name = namedtuple('Name', 'en he')
+NO_NAME = Name('', '')
+# The services' Hebrew names, by slug; their English names are in DAYS.
+SERVICE_HE = {
+    'maariv': 'מעריב',
+    'shacharit': 'שחרית',
+    'musaf': 'מוסף',
+    'minha': 'מנחה',
+    'friday-night': 'ליל שבת',
+    'motzaei-shabbat': 'מוצאי שבת',
+    'kol-nidrei': 'כל נדרי',
+    'neila': 'נעילה',
+    'motzaei-yom-kippur': 'מוצאי יום הכיפורים',
+}
+
 # One square: its Hebrew sentence (None for the Torah reading), the piece it is in as (Sefaria
 # ref, English), and whether it starts a row.
 Sentence = namedtuple('Sentence', 'text piece row')
@@ -348,6 +364,19 @@ def rubric(en):
 
 def is_header(he):
     return bool(re.fullmatch(r'\s*<b>[^<]*</b>\s*', he))
+
+
+def unpointed(he):
+    """Hebrew markup as plain letters, without its vowels and marks."""
+    return ' '.join(MARKS.sub('', TAG.sub(' ', he)).split())
+
+
+def heading(schema, path):
+    """The Hebrew title of the schema node at `path`, a list of its nodes' English titles."""
+    node = schema
+    for key in path:
+        node = next(n for n in node['nodes'] if n.get('enTitle', n.get('title')) == key)
+    return node['heTitle']
 
 
 def title(name):
@@ -381,12 +410,12 @@ def aligned(he_pieces, en_pieces):
 
 def prayers(pieces, kaddish, service=''):
     """A section's prayers under Koren's headers, from its (Hebrew, English, ref) pieces:
-    [(name, [Sentence])].
+    [(Name, [Sentence])].
 
     Keeps only Monday's daily psalm, and writes out the Mourner's Kaddish where the book only
     points to it.
     """
-    out, skipping, reading, previous = [('', [])], False, False, 0
+    out, skipping, reading, previous = [(NO_NAME, [])], False, False, 0
     was_verse, after_rubric = False, False
     # A letter Koren prints apart from the rest of its word, as the ו before an insert.
     prefix = ''
@@ -403,14 +432,14 @@ def prayers(pieces, kaddish, service=''):
             name = TAG.sub('', m.group(1)) if m else TAG.sub('', he)
             reading = bool(READING_TEXT.match(name))
             if not reading:
-                out.append((title(name), []))
+                out.append((Name(title(name), unpointed(he)), []))
         elif reading:
             continue
         elif kaddish_here:
-            out += [(MOURNERS_KADDISH, list(kaddish)), ('', [])]
+            out += [(Name(MOURNERS_KADDISH, 'קדיש יתום'), list(kaddish)), (NO_NAME, [])]
         elif r and READING.match(r) and service in READING_ROWS:
             block = [Sentence(None, (ref, en), False)] * WIDTH * READING_ROWS[service]
-            out += [('Torah reading', block), ('', [])]
+            out += [(Name('Torah reading', 'קריאת התורה'), block), (NO_NAME, [])]
         else:
             said = list(sentences(he))
             if not said:
@@ -433,11 +462,11 @@ def prayers(pieces, kaddish, service=''):
 
 
 def books(raw):
-    """Each book's (Hebrew, English, title)."""
+    """Each book's (Hebrew, English, title, schema)."""
     out = {}
     for b, name in BOOKS.items():
         he, en = (json.loads((raw / f'{name}.{lang}.json').read_text()) for lang in ('he', 'en'))
-        out[b] = (he['text'], en['text'], he['title'])
+        out[b] = (he['text'], en['text'], he['title'], he['schema'])
     return out
 
 
@@ -452,28 +481,24 @@ def pairs(he, en, book, section):
     return [(h, e, f'{ref} {n}') for n, (h, e) in enumerate(aligned(he, en), 1)][start:stop]
 
 
-def mourners_kaddish(he, en, book):
+def mourners_kaddish(he, en, book, _schema):
     for section in he['Weekdays']:
         for name, said in prayers(pairs(he, en, book, f'Weekdays/{section}'), []):
-            if name == 'קדיש יתום' or name.lower().replace('’', "'") == MOURNERS_KADDISH.lower():
+            if name.he == 'קדיש יתום' or name.en.lower().replace('’', "'") == MOURNERS_KADDISH.lower():
                 return said
     raise SystemExit("no Mourner's Kaddish printed")
 
 
-def day(he, en, book, services, kaddish):
-    """[(service, its name, [(section name, prayers)])]."""
+def day(he, en, book, schema, services, kaddish):
+    """[(service, its Name, [(section Name, prayers)])]."""
+
+    def section(s, service):
+        path = (s[0] if isinstance(s, tuple) else s).split('/')
+        name = Name(path[-1], heading(schema, path))
+        return name, prayers(pairs(he, en, book, s), kaddish, service)
+
     return [
-        (
-            service,
-            name,
-            [
-                (
-                    (s[0] if isinstance(s, tuple) else s).split('/')[-1],
-                    prayers(pairs(he, en, book, s), kaddish, service),
-                )
-                for s in sections
-            ],
-        )
+        (service, Name(name, SERVICE_HE[service]), [section(s, service) for s in sections])
         for service, name, sections in services
     ]
 
@@ -611,12 +636,18 @@ def day_data(slug, services, days, index):
         structure['services'].append(
             {
                 'slug': service,
-                'name': name,
+                'name': name.en,
+                'he': name.he,
                 'sections': [
                     {
-                        'name': section,
+                        'name': section.en,
+                        'he': section.he,
                         'prayers': [
-                            {'name': prayer, 'squares': [square(f'{service}.{next(n)}', s) for s in said]}
+                            {
+                                'name': prayer.en,
+                                'he': prayer.he,
+                                'squares': [square(f'{service}.{next(n)}', s) for s in said],
+                            }
                             for prayer, said in ps
                         ],
                     }

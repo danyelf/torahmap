@@ -86,7 +86,7 @@ export interface MapLabelSettings {
   direction?: 'rtl' | 'ltr';
   /**
    * Where a section's name stands: right of its books, reading down, or above them, reading
-   * across from the edge the text starts at. Right unless said.
+   * across. Right unless said.
    */
   sectionSide?: 'right' | 'top';
 }
@@ -147,14 +147,7 @@ function sectionLabel(
   section: string,
   name: SectionName | undefined,
   side: 'right' | 'top',
-  direction: 'rtl' | 'ltr',
 ): HTMLDivElement {
-  const transform =
-    side === 'right'
-      ? 'rotate(90deg) translateY(-100%)'
-      : direction === 'rtl'
-        ? 'translateX(-100%)'
-        : 'none';
   const label = document.createElement('div');
   label.style.cssText = `
     position:absolute;
@@ -164,7 +157,7 @@ function sectionLabel(
     white-space:nowrap;
     line-height:${SECTION_LABEL_LINE_EM}em;
     transform-origin:0 0;
-    transform:${transform};
+    transform:${side === 'right' ? 'rotate(90deg) translateY(-100%)' : 'none'};
   `;
   // On the right it turns clockwise about its own top-left corner, so the text reads downward
   // from the top of the book labels and its line box sits right of the anchor.
@@ -221,7 +214,7 @@ export function createMapLabels(
     return { el, book };
   });
   const sectionLabels = [...sectionBoxes(books)].map(([section, box]) => {
-    const el = sectionLabel(section, sectionNames[section], sectionSide, direction);
+    const el = sectionLabel(section, sectionNames[section], sectionSide);
     container.appendChild(el);
     return { el, box };
   });
@@ -249,7 +242,7 @@ export function createMapLabels(
         el.style.left = (box.maxX + pan.x) * zoom + clear + 'px';
         el.style.top = (box.minY + pan.y) * zoom - rise + 'px';
       } else {
-        el.style.left = ((direction === 'rtl' ? box.maxX : box.minX) + pan.x) * zoom + 'px';
+        el.style.left = (box.minX + pan.x) * zoom + 'px';
         el.style.top =
           (box.minY + pan.y) * zoom - clear - sectionFontSize * SECTION_LABEL_LINE_EM + 'px';
       }

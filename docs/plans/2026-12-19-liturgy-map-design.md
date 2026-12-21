@@ -32,7 +32,8 @@ and they hold here:
 - **Leaving out.** The daily psalm is Monday's only. The Torah reading and haftarah are a small
   solid placeholder block (two rows at Shacharit, one at Minha), not their text, on the days whose
   services read the Torah. The weekday leaves its reading out, as Danyel chose.
-- **Labels are English.**
+- **Names are Hebrew and English**, set above what they name, as a siddur prints them (Danyel's
+  choice after seeing English names beside the columns).
 - **Sources.** A sentence counts as quoting the Tanakh when at least 60% of its words match one
   verse in runs of four, after spelling is evened out (ketiv and qere, vowel letters, Koren's large
   letters, lead-ins like ככתוב), plus seven verses matched by hand. Allusions are not counted.
@@ -149,17 +150,22 @@ service names: `friday-night`, `maariv`, `kol-nidrei`, `shacharit`, `musaf`, `mi
 `layout.ts` places what `structure.json` says, as the sketch does but read right to left, as the
 Hebrew is (Danyel's choice after seeing it built): services right to left with a gap between them,
 each flowing down columns 12 squares wide and up to 48 rows tall, a column
-breaking only between prayers, a one-row gap before each section. Rows fill from the right, and
-each section's name stands in the room left of its column. Rows start where the data says;
+breaking only between prayers. Rows fill from the right. A service's name takes the top rows of its
+first column; each section, or in a service of one section each named prayer, starts with a blank
+row and the rows its name wraps to. Rows start where the data says;
 the rules for where are in the script alone. The Torah reading placeholder's squares are items
 like any other, as IEEE VIS's pieces of a paper with no text are: they count in the ids, are drawn
 dark with a ring, and their popup says "Torah reading". Search does not index them.
 
 ### Labels
 
-The service's name above its first column, as a section label. Koren's section names (Pesukei
-DeZimra, the Amida, Selihot) as tabs beside their first row, and prayer names when a service is a
-single section, as in the sketch. All English. `createMapLabels` from the kit, as IEEE VIS uses it.
+Each name is Hebrew then English, right-aligned and wrapping within its column, in rows the layout
+keeps for it: the service's at twice the size, then Koren's section names (Pesukei DeZimra, the
+Amida, Selihot), or prayer names when a service is a single section. Section names in Hebrew come
+from Sefaria's schema; prayer names from Koren's Hebrew headers; services' from a table in the
+script. The layout estimates how many lines a name wraps to from its letters. `mapNames.ts` draws
+them: the kit's tabs grow upward from a book's first row, where these need room kept below the
+service's name.
 
 ### Popup
 

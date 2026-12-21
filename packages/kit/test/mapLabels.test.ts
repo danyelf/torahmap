@@ -188,18 +188,4 @@ describe('section labels', () => {
     move({ x: 0, y: 0 }, 10);
     expect(sections[0].style.fontSize).toBe('64px');
   });
-
-  it('set above its books, ends at their right edge in a text read right to left', () => {
-    const { move, sections } = labels(BOOKS, { ...SETTINGS, sectionSide: 'top' });
-    move({ x: 0, y: 0 }, 1);
-    expect(sections[0].style.left).toBe('106px');
-    expect(sections[0].style.transform).toBe('translateX(-100%)');
-  });
-
-  it('set above its books, starts at their left edge in a text read left to right', () => {
-    const { move, sections } = labels(BOOKS, { ...SETTINGS, sectionSide: 'top', direction: 'ltr' });
-    move({ x: 0, y: 0 }, 1);
-    expect(sections[0].style.left).toBe('0px');
-    expect(sections[0].style.transform).toBe('none');
-  });
 });

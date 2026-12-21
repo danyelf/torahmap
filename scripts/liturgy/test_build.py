@@ -46,6 +46,20 @@ def test_a_lone_letter_starts_the_next_sentence():
     assert said == ['אא בב', 'וְחָנֵּנוּ גג']
 
 
+def test_a_prayer_is_named_by_its_header_in_both_languages():
+    header = [('<b>קַדִּישׁ יָתוֹם</b>', "<b>MOURNER'S KADDISH</b>", 'Book, Section 1')]
+    [(name, said)] = build.prayers(header + pieces('אא בב גג.'), [])
+    assert name == build.Name("Mourner's Kaddish", 'קדיש יתום')
+    assert [s.text for s in said] == ['אא בב גג']
+
+
+def test_a_section_is_named_by_its_schema_node():
+    schema = {'nodes': [{'enTitle': 'Musaf', 'heTitle': 'מוסף', 'nodes': [
+        {'enTitle': 'Viduy', 'heTitle': 'וידוי'},
+    ]}]}
+    assert build.heading(schema, ['Musaf', 'Viduy']) == 'וידוי'
+
+
 def test_row_starts():
     paragraph = 'אא בב גג. דד הה וו. זז חח טט. יי כך לל.'
     short = 'אא בב גג.'
@@ -87,8 +101,8 @@ def test_ids_count_within_a_service():
         'shacharit',
     )
     services = [
-        ('maariv', "Ma'ariv", [('Evening', maariv)]),
-        ('shacharit', 'Shacharit', [('Morning', shacharit)]),
+        ('maariv', build.Name("Ma'ariv", 'מעריב'), [(build.Name('Evening', 'ערב'), maariv)]),
+        ('shacharit', build.Name('Shacharit', 'שחרית'), [(build.Name('Morning', 'בוקר'), shacharit)]),
     ]
     structure, texts = build.day_data('weekday', services, [], {})
     ids = {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Prayer, Section, Service, Square, Structure } from '../src/data.ts';
-import { computeLayout, type SentenceItem } from '../src/layout.ts';
+import { computeLayout, nameRows, type SentenceItem } from '../src/layout.ts';
 
 const WIDTH = 12;
 const MAX_ROWS = 48;
@@ -15,11 +15,13 @@ const squares = (count: number, rowAt: number[] = []): Square[] =>
   }));
 const prayer = (count: number, rowAt: number[] = []): Prayer => ({
   name: '',
+  he: '',
   squares: squares(count, rowAt),
 });
-const section = (name: string, ...prayers: Prayer[]): Section => ({ name, prayers });
+const section = (name: string, ...prayers: Prayer[]): Section => ({ name, he: 'שם', prayers });
 const service = (slug: string, ...sections: Section[]): Service => ({
   name: slug,
+  he: 'שם',
   slug,
   sections,
 });
@@ -76,29 +78,35 @@ describe('computeLayout', () => {
     expect(rowsOf(long).length).toBeGreaterThan(MAX_ROWS);
   });
 
-  it('starts each later section one row below where its predecessor ended', () => {
+  it('starts each later section below a blank row and the rows its name takes', () => {
     const { items } = laid(
       structure(service('a', section('S', prayer(30)), section('T', prayer(12)))),
     );
-    const rows = rowsOf(items);
-    const step = rows[1] - rows[0];
     const first = items.filter((i) => i.section.name === 'S');
     const second = items.filter((i) => i.section.name === 'T');
-    expect(Math.min(...second.map((i) => i.y))).toBeCloseTo(
-      Math.max(...first.map((i) => i.y)) + 2 * step,
+    const rows = 1 + nameRows(second[0].section);
+    expect(Math.min(...second.map((i) => i.y))).toBe(
+      Math.max(...first.map((i) => i.y)) + (rows + 1) * 6,
     );
   });
 
-  it('puts a section’s label where its first prayer lands, with no gap row above a new column', () => {
-    const { items, books } = laid(
+  it('sets a section’s name in the rows above its first, with no blank row atop a new column', () => {
+    const { items, names } = laid(
       structure(service('a', section('S', prayer(40 * WIDTH)), section('T', prayer(20 * WIDTH)))),
     );
     const first = items.find((i) => i.section.name === 'T')!;
-    const label = books.find((b) => b.name === 'T')!;
-    expect(label.maxX).toBe(first.x + first.size);
-    expect(label.minY).toBe(first.y);
-    expect(first.y).toBe(Math.min(...items.map((i) => i.y)));
+    const name = names.find((n) => n.en === 'T')!;
+    expect(name.x + name.width).toBe(first.x + first.size);
+    expect(name.y + nameRows(first.section) * 6).toBe(first.y);
+    expect(name.y).toBe(0);
     expect(first.x).toBeLessThan(Math.max(...items.map((i) => i.x)));
+  });
+
+  it('gives a longer name more rows', () => {
+    expect(nameRows({ name: 'Kedusha', he: 'קדושה' })).toBe(1);
+    expect(
+      nameRows({ name: 'The Interpretive Principles of Rabbi Yishmael', he: 'ברייתא דרבי ישמעאל' }),
+    ).toBeGreaterThan(1);
   });
 
   it('puts the second service to the left of every column of the first', () => {
@@ -117,23 +125,16 @@ describe('computeLayout', () => {
     expect(items.every((i) => i.id === i.square.id)).toBe(true);
   });
 
-  it('labels each prayer of a service that is a single section', () => {
-    const one = (name: string): Prayer => ({ ...prayer(3), name });
-    const { books } = laid(structure(service('a', section('S', one('P'), one('Q'), one('R')))));
-    expect(books.map((b) => [b.name, b.section])).toEqual([
-      ['P', 'a'],
-      ['Q', 'a'],
-      ['R', 'a'],
-    ]);
+  it('names each prayer of a service that is a single section, and the service', () => {
+    const one = (name: string): Prayer => ({ ...prayer(3), name, he: 'שם' });
+    const { names } = laid(structure(service('a', section('S', one('P'), one('Q'), one('R')))));
+    expect(names.map((n) => n.en)).toEqual(['a', 'P', 'Q', 'R']);
   });
 
-  it('labels each section once, under its service', () => {
-    const { books } = laid(
-      structure(service('a', section('S', prayer(3)), section('T', prayer(3)))),
+  it('names each section once, and no unnamed prayer', () => {
+    const { names } = laid(
+      structure(service('a', section('S', prayer(3), prayer(3)), section('T', prayer(3)))),
     );
-    expect(books.map((b) => [b.name, b.section])).toEqual([
-      ['S', 'a'],
-      ['T', 'a'],
-    ]);
+    expect(names.map((n) => n.en)).toEqual(['a', 'S', 'T']);
   });
 });

@@ -43,8 +43,16 @@
   font-weight: 700;
 }
 
-/* The text is Hebrew alone, but the map's labels are English. */
-body.hebrew-only #book-labels .book-label-en,
-body.hebrew-only #book-labels .section-label-en {
-  display: inline;
+.map-name {
+  position: absolute;
+  color: #eee;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  direction: rtl;
+  text-align: right;
+  transition: opacity 0.2s;
+}
+
+.service-name {
+  color: #aaa;
 }

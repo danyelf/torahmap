@@ -5,14 +5,14 @@ import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
 import type { MapText } from '@torahmap/kit/contracts/text.ts';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
-import { createMapLabels } from '@torahmap/kit/labels/mapLabels.ts';
 import type { Story } from '@torahmap/stories';
 import { sefariaUrl } from '@torahmap/utils';
 import { baseColor, isReading, READING_RING } from './baseColor.ts';
 import { placeOf, structureFrom, textsFile, type Texts } from './data.ts';
 import { DAY_KEY, dayName, type DaySlug } from './days.ts';
 import { liturgyFiles } from './files.ts';
-import { computeLayout, dayBox, SERVICE_LABEL_SIZE, TAB, type SentenceItem } from './layout.ts';
+import { computeLayout, dayBox, type SentenceItem } from './layout.ts';
+import { createMapNames } from './mapNames.ts';
 import { createMapTitle } from './mapTitle.ts';
 import { LITURGY_OVERLAYS, SOURCES_OVERLAY_ID } from './overlays/index.ts';
 import { liturgySearch } from './search.ts';
@@ -81,16 +81,9 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
 
         labels(container) {
           const moveTitle = createMapTitle(day, link.square, laid.bounds.width, container);
-          const moveLabels = createMapLabels(laid.books, container, {
-            sectionNames: Object.fromEntries(
-              laid.books.map((b) => [b.section, { he: '', en: b.section }]),
-            ),
-            sectionSize: SERVICE_LABEL_SIZE,
-            tab: TAB,
-            sectionSide: 'top',
-          });
+          const moveNames = createMapNames(laid.names, container);
           return (pan, zoom) => {
-            moveLabels(pan, zoom);
+            moveNames(pan, zoom);
             moveTitle(pan, zoom);
           };
         },
