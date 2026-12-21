@@ -43,10 +43,11 @@ Act's lines ([2026-12-18-act-reference-lines.md](2026-12-18-act-reference-lines.
 
 - **Tail to head.** A line grows from the comment, where it is wide, to the verse it cites, where
   it ends in an arrowhead, whichever end is focused. Growth and arrowhead say the direction twice.
-- **The far end's color.** A line in from a comment citing the focused verse is the commentator's
-  "comments" color, a line out to a verse its comment cites is the "cites" color.
+- **The focused verse's color.** A line in from a comment citing the focused verse is the commentator's
+  "cites" color, a line out to a verse its comment cites is the "comments" color, so at a split
+  square each line leaves from the half for why it is there (Danyel on #773, 2026-12-21).
 - **Stubs at both ends.** At rest, a comment shows a stub toward each verse it cites, in the
-  "cites" color, and a cited verse a stub toward each comment citing it, in the "comments" color,
+  "comments" color, and a cited verse a stub toward each comment citing it, in the "cites" color,
   so how each commentator works shows on the whole map, as Echoes' fans do. A verse with many
   stubs draws them shorter, by the rule Echoes uses (`apps/tanakh/src/overlays/stubs.ts`).
 - **While a verse's lines are grown,** the stubs of the verses at their far ends stay at full

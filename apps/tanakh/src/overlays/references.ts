@@ -201,7 +201,7 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
       const to = centers.get(cited);
       if (!from || !to) continue;
       at.set(pairKey(cited, comment), pointers.length);
-      pointers.push({ ...shown, from, to, color: comments });
+      pointers.push({ ...shown, from, to, color: cites });
       at.set(pairKey(comment, cited), pointers.length);
       addStub(comment);
       pointers.push({
@@ -209,11 +209,11 @@ const citationPointers = memoByValue((items: TanakhLayout[]) =>
         from,
         to,
         length: stubLength(comment),
-        color: cites,
+        color: comments,
         fadesAtStart: lines.get(comment)! > BUSY_LINES,
       });
       addStub(cited);
-      pointers.push({ from: to, to: from, bow: -1, length: stubLength(cited), color: comments });
+      pointers.push({ from: to, to: from, bow: -1, length: stubLength(cited), color: cites });
     }
     return { pointers, at, stubs };
   }),
