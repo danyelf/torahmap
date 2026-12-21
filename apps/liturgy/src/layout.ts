@@ -16,7 +16,7 @@ const MAX_ROWS = 48; // a column holds this many rows before it breaks between p
 const COLUMN_WIDTH = PRAYER_WIDTH * SQUARE_SIZE;
 const COLUMN_GAP = 3 * SQUARE_SIZE;
 const REFRAIN_GAP = 2; // blank squares between a stanza and its refrain or opener
-const SERVICE_GAP = COLUMN_GAP + 6 * SQUARE_SIZE;
+const SERVICE_GAP = COLUMN_GAP + 6 * SQUARE_SIZE; // between one service's band and the next
 
 /** A name's line height, in ems. */
 export const NAME_LINE_EM = 1.2;
@@ -132,8 +132,8 @@ function blocksOf(section: Section, prayersAreSections: boolean): Block[] {
 export function computeLayout({ services }: Structure): Layout {
   const items: SentenceItem[] = [];
   const names: MapName[] = [];
-  let left = 0;
-  let tallest = 0;
+  let bandTop = 0; // the first row of the service's band
+  let width = 0;
 
   for (const service of services) {
     names.push({
@@ -141,11 +141,12 @@ export function computeLayout({ services }: Structure): Layout {
       en: service.name,
       kind: 'service',
       size: SERVICE_NAME_SIZE,
-      x: left,
-      y: 0,
+      x: 0,
+      y: bandTop * SQUARE_SIZE,
       width: COLUMN_WIDTH,
     });
     let column = 0;
+    let tallest = 0; // the band's rows
     let top = nameRows(service, SERVICE_NAME_SIZE); // the column's first row below the service's name
     let row = top; // the next free row of the column
     const nextColumn = () => {
@@ -169,7 +170,7 @@ export function computeLayout({ services }: Structure): Layout {
           nextColumn();
           filled += 1;
         }
-        const x = left + column * (COLUMN_WIDTH + COLUMN_GAP);
+        const x = column * (COLUMN_WIDTH + COLUMN_GAP);
         // A blank row, then its names; the blank row is dropped at the top of a column.
         if (block.heads.length && row > 0) row += 1;
         for (const { named, kind, rows } of block.heads) {
@@ -179,7 +180,7 @@ export function computeLayout({ services }: Structure): Layout {
             kind,
             size: NAME_SIZE,
             x,
-            y: row * SQUARE_SIZE,
+            y: (bandTop + row) * SQUARE_SIZE,
             width: COLUMN_WIDTH,
           });
           row += rows;
@@ -190,7 +191,7 @@ export function computeLayout({ services }: Structure): Layout {
               items.push({
                 id: square.id,
                 x: x + n * SQUARE_SIZE,
-                y: (row + r) * SQUARE_SIZE,
+                y: (bandTop + row + r) * SQUARE_SIZE,
                 size: SQUARE_SIZE,
                 jitter: positionJitter(idHash(square.id), POSITION_JITTER),
                 square,
@@ -205,14 +206,14 @@ export function computeLayout({ services }: Structure): Layout {
         tallest = Math.max(tallest, row);
       }
     }
-    left += (column + 1) * (COLUMN_WIDTH + COLUMN_GAP) - COLUMN_GAP + SERVICE_GAP;
+    width = Math.max(width, (column + 1) * (COLUMN_WIDTH + COLUMN_GAP) - COLUMN_GAP);
+    bandTop += tallest + SERVICE_GAP / SQUARE_SIZE;
   }
-  // Laid out left to right above, then turned around.
-  const width = left - SERVICE_GAP;
+  // Laid out left to right above, then turned around, so each band starts at the right.
   return {
     items: items.map((item) => ({ ...item, x: width - item.x - SQUARE_SIZE })),
     names: names.map((name) => ({ ...name, x: width - name.x - name.width })),
-    bounds: { width, height: tallest * SQUARE_SIZE },
+    bounds: { width, height: bandTop * SQUARE_SIZE - SERVICE_GAP },
   };
 }
 

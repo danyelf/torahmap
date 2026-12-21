@@ -284,6 +284,8 @@ def compare(day, seg, links, tanakh, expanded, shared):
             kind = 'agree'
         elif mine and any(t[:2] == mine[:2] for t in theirs):
             kind = 'same chapter'
+        elif mine and any(shared_run(tanakh.words[mine], tanakh.words[t]) >= build.RUN for t in theirs):
+            kind = 'parallel verse'  # the same words in another book: Psalms 96 and I Chronicles 16
         elif mine and theirs:
             kind = 'disagree'
         elif theirs:
@@ -319,7 +321,7 @@ def main():
         return cache[cit]
 
     unresolved = [r for r in links if r not in seg.text]
-    kinds = ['agree', 'same chapter', 'disagree', 'only Sefaria', 'only ours', 'neither']
+    kinds = ['agree', 'same chapter', 'parallel verse', 'disagree', 'only Sefaria', 'only ours', 'neither']
     out = ['# Koren quote detection against Sefaria Ashkenaz links\n']
     out.append(
         f'Segments: {len(seg.text)}; linked segments: {len(links)} ({len(unresolved)} of them not in the '
@@ -351,6 +353,7 @@ def main():
         )
         if shared == build.RUN:
             break
+        loose = allrows
         for day in DAYS:
             mine = [r for r in allrows if r['day'] == day]
             unlinked = sum(1 for r in mine if r['kind'] == 'only ours' and not r['linked'])
@@ -362,8 +365,8 @@ def main():
         2,
         f'Link citations that expand to no verse: {sum(1 for c in cache if not cache[c])} of {len(cache)}.\n',
     )
-    for kind in ('only Sefaria', 'only ours', 'disagree', 'same chapter'):
-        rows = [r for r in allrows if r['kind'] == kind]
+    for kind in ('only Sefaria', 'only ours', 'disagree', 'parallel verse', 'same chapter'):
+        rows = [r for r in loose if r['kind'] == kind]
         out.append(f'\n## {kind} ({len(rows)}), every {max(1, len(rows) // n_examples)}th\n')
         for r in rows[:: max(1, len(rows) // n_examples)][:n_examples]:
             out.append(

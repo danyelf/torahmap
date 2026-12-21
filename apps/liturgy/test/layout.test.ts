@@ -151,15 +151,18 @@ describe('computeLayout', () => {
     ).toBeGreaterThan(1);
   });
 
-  it('puts the second service to the left of every column of the first', () => {
+  it('puts the second service below the first, both starting at the right', () => {
     const { items } = laid(
       structure(
         service('a', section('S', prayer(40 * WIDTH), prayer(40 * WIDTH))),
         service('b', section('S', prayer(12))),
       ),
     );
-    const xs = (slug: string) => items.filter((i) => i.service.slug === slug).map((i) => i.x);
-    expect(Math.max(...xs('b'))).toBeLessThan(Math.min(...xs('a')));
+    const of = (slug: string) => items.filter((i) => i.service.slug === slug);
+    expect(Math.min(...of('b').map((i) => i.y))).toBeGreaterThan(
+      Math.max(...of('a').map((i) => i.y)),
+    );
+    expect(Math.max(...of('b').map((i) => i.x))).toBe(Math.max(...of('a').map((i) => i.x)));
   });
 
   it('gives every item its square’s id', () => {
