@@ -1,6 +1,7 @@
 // The service's colors: one short ramp of hue and lightness for each part, so a part reads from
 // here to there.
 
+import { lerpColor } from '@torahmap/engine';
 import { type Color, maxChroma, memoByValue, oklchToRgb } from '@torahmap/utils';
 import type { ServiceFile } from './service.ts';
 
@@ -37,3 +38,10 @@ const placeInPart = memoByValue((file: ServiceFile) => {
 /** The color of the file's line `line`, where it falls in its part. */
 export const lineColor = (file: ServiceFile, line: number): Color =>
   partColor(file.lines[line].part, placeInPart(file)[line]);
+
+const WHITE: Color = [1, 1, 1];
+// How far toward white the current verse's color goes.
+const HEAD_WHITE = 0.7;
+
+/** The color of the current verse, on a line of color `color`. */
+export const headColor = (color: Color): Color => lerpColor(color, WHITE, HEAD_WHITE);

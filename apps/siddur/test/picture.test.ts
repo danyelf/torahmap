@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+import type { Color } from '@torahmap/utils';
+import type { TanakhLayout } from '@torahmap/tanakh/types.ts';
+import { stopsOf } from '../src/hops.ts';
+import { pictureAt, statesAt, verseColors } from '../src/picture.ts';
+import type { ServiceFile } from '../src/service.ts';
+import { place, serviceOf } from './helpers/serviceFixture.ts';
+
+const statesIn = (file: ServiceFile, stop: number) =>
+  Object.fromEntries(statesAt(stop, stopsOf(file)));
+
+describe('statesAt', () => {
+  const file = serviceOf(['A', 'B'], ['C', 'D', 'E'], ['F']);
+
+  it('tells the head, the rest of its line, and what was heard before it', () => {
+    expect(statesIn(file, 3)).toEqual({ A: 'heard', B: 'heard', C: 'line', D: 'head', E: 'line' });
+  });
+
+  it('un-hears going back', () => {
+    expect(statesIn(file, 0)).toEqual({ A: 'head', B: 'line' });
+  });
+
+  it('makes only the first verse of a place the head', () => {
+    const run = { ...place('A'), verses: ['A', 'B', 'C'] };
+    const [line] = serviceOf(['A']).lines;
+    const oneRun = { parts: ['Part'], lines: [{ ...line, places: [run] }] };
+    expect(statesIn(oneRun, 0)).toEqual({ A: 'head', B: 'line', C: 'line' });
+  });
+
+  it('keeps a line of one place to its head', () => {
+    expect(statesIn(file, 5)).toMatchObject({ E: 'heard', F: 'head' });
+  });
+
+  it('lights all of a line of 19 places, from its first to its last', () => {
+    const verses = Array.from({ length: 19 }, (_, i) => `V${i}`);
+    const long = serviceOf(['A'], verses, ['Z']);
+    for (const at of [0, 9, 18]) {
+      const states = statesIn(long, 1 + at);
+      expect(states.A).toBe('heard');
+      expect(states.Z).toBeUndefined();
+      verses.forEach((verse, i) => expect(states[verse]).toBe(i === at ? 'head' : 'line'));
+    }
+  });
+
+  it('keeps a verse the head through two stops on it', () => {
+    const twice = serviceOf(['A', 'B'], ['B', 'C']);
+    expect(statesIn(twice, 1)).toEqual({ A: 'line', B: 'head' });
+    expect(statesIn(twice, 2)).toEqual({ A: 'heard', B: 'head', C: 'line' });
+  });
+
+  it('shows a verse heard before as in the line when the line says it again', () => {
+    expect(statesIn(serviceOf(['A'], ['B', 'A']), 1)).toEqual({ A: 'line', B: 'head' });
+  });
+});
+
+const RED: Color = [1, 0, 0];
+const BLUE: Color = [0, 0, 1];
+const GRAY: Color = [0.2, 0.2, 0.2];
+
+describe('verseColors', () => {
+  it('gives a verse the color of the first line that says it', () => {
+    const colors = verseColors(stopsOf(serviceOf(['A', 'B'], ['B', 'C'])), (line) =>
+      line === 0 ? RED : BLUE,
+    );
+    expect(Object.fromEntries(colors)).toEqual({ A: RED, B: RED, C: BLUE });
+  });
+});
+
+describe('pictureAt', () => {
+  const items = ['unheard', 'heard', 'line', 'head'].map((id, i): TanakhLayout => {
+    return { id, book: 'Psalms', chapter: 1, verse: i + 1, x: i, y: 0, size: 6 };
+  });
+  const picture = pictureAt(
+    new Map([
+      ['heard', 'heard'],
+      ['line', 'line'],
+      ['head', 'head'],
+    ]),
+    items,
+    () => RED,
+    () => GRAY,
+  );
+
+  it('colors a verse once it is heard, and the head whiter with the same tint', () => {
+    expect(picture.colors.slice(0, 3)).toEqual([GRAY, RED, RED]);
+    const [r, g, b] = picture.colors[3] as Color;
+    expect(r).toBe(1);
+    expect(g).toBeGreaterThan(0.5);
+    expect(g).toBeLessThan(1);
+    expect(b).toBe(g);
+  });
+
+  it('makes the line being said stand out with a halo, and nothing else', () => {
+    expect(picture.standout).toEqual([false, false, true, true]);
+    expect(picture.halo).toEqual([false, false, true, true]);
+  });
+});

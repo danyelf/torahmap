@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import type { SetPointer } from '@torahmap/engine';
+import { trailAt } from '../src/trail.ts';
+
+const HOPS = 20;
+const atRest = (position: number) => trailAt(position, position, HOPS);
+
+const line = (index: number, opacity: number, arrow: number, start = 0, end = 1) => ({
+  index: expect.closeTo(index),
+  opacity: expect.closeTo(opacity),
+  start: expect.closeTo(start),
+  end: expect.closeTo(end),
+  arrow: expect.closeTo(arrow),
+});
+
+const byIndex = (lines: SetPointer[]) => [...lines].sort((a, b) => a.index - b.index);
+const indexes = (lines: SetPointer[]) => byIndex(lines).map(({ index }) => index);
+
+describe('trailAt', () => {
+  it('shows the last three hops whole at rest, only the newest with an arrow', () => {
+    expect(byIndex(atRest(10))).toEqual([line(7, 0.2, 0), line(8, 0.5, 0), line(9, 1, 1)]);
+  });
+
+  it('grows the next hop while the oldest pulls in and the others fade', () => {
+    expect(byIndex(atRest(10.5))).toEqual([
+      line(7, 0.2, 0, 0.5),
+      line(8, 0.35, 0),
+      line(9, 0.75, 0.5),
+      line(10, 1, 1, 0, 0.5),
+    ]);
+  });
+
+  it('looks the same at a position reached from either side', () => {
+    expect(trailAt(10.5, 10.4, HOPS)).toEqual(trailAt(10.5, 10.6, HOPS));
+  });
+
+  it('covers every hop passed in one frame, going forward', () => {
+    const lines = byIndex(trailAt(14, 10, HOPS));
+    expect(indexes(lines)).toEqual([8, 9, 10, 11, 12, 13]);
+    for (let i = 1; i < lines.length; i++) {
+      expect(lines[i].opacity).toBeGreaterThanOrEqual(lines[i - 1].opacity);
+    }
+  });
+
+  it('covers every hop passed in one frame, going back', () => {
+    const lines = byIndex(trailAt(10, 14, HOPS));
+    expect(indexes(lines)).toEqual([7, 8, 9, 10, 11, 12]);
+    for (let i = 1; i < lines.length; i++) {
+      expect(lines[i].opacity).toBeGreaterThanOrEqual(lines[i - 1].opacity);
+    }
+  });
+
+  it('starts with no lines, and has one after the first hop', () => {
+    expect(atRest(0)).toEqual([]);
+    expect(atRest(1)).toEqual([line(0, 1, 1)]);
+  });
+
+  it('ends on the last three hops, whole', () => {
+    expect(byIndex(atRest(HOPS))).toEqual([
+      line(HOPS - 3, 0.2, 0),
+      line(HOPS - 2, 0.5, 0),
+      line(HOPS - 1, 1, 1),
+    ]);
+  });
+
+  it('leaves out a hop that is on the trail by a rounding error', () => {
+    expect(indexes(atRest(10 + 1e-12))).toEqual([7, 8, 9]);
+    expect(indexes(atRest(10 - 1e-12))).toEqual([7, 8, 9]);
+  });
+});
