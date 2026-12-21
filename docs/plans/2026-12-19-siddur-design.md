@@ -32,8 +32,7 @@ What carries over from its branch (`issue-762`):
   the Akedah as one block. 391 hops in all: 155 lines are one place, Hodu is 19, one line is 47.
 - **The colors.** Six parts, each on a ramp of hue and lightness (`liturgy/colors.ts`).
 - **The look of a hop.** The hop just made is bright, the one before it fades, older ones go;
-  this design grows that into the snake below. A hop already drawn eases to a new opacity without being drawn again (its change to
-  `packages/engine/src/pointers.ts`). Hops are #766's curved one-way lines with an arrowhead at
+  this design grows that into the trail below. Hops are #766's curved one-way lines with an arrowhead at
   the end; the decisions on #766's rules are in #771's comments.
 - **A bug to fix.** The words a line takes from its verses are marked by matching pairs of
   neighbouring words. It misses words the Tanakh joins with a maqaf (`הַ֥לְלוּ־יָ֨הּ` against the
@@ -66,8 +65,7 @@ What carries over from its branch (`issue-762`):
 
 ## Approaches
 
-1. **A slim page of its own** (chosen). `/siddur/` with its own entry script, built on the engine
-   and on two small pieces pulled out of `createApp` (below). It owns one state, where in the
+1. **A slim page of its own** (chosen). `/siddur/` with its own entry script, built on the engine. It owns one state, where in the
    service it is. Nothing else bends for it.
 2. **A third mode of the app.** `createApp` gets a "player" mode beside explore and story. Free
    camera, loading and links, but it is #771's problem again in a bigger file: player branches
@@ -78,7 +76,7 @@ What carries over from its branch (`issue-762`):
 ## The page
 
 At `/siddur/`, a page beside the Tanakh's in `packages/site`, with its own entry. The link carries
-the service and, my call, where in it the reader is (`at=`, a hop number), so a link reopens at
+the service and, my call, where in it the reader is (`at=`, a place number), so a link reopens at
 that point; it opens paused there.
 
 The whole Tanakh map, with a bar along the bottom (layout A below, chosen):
@@ -114,28 +112,29 @@ player's state is a position in the hops, fractional while a hop is growing.
 **Pace.** Every hop takes the same time, about 0.8 s, so the service takes about five minutes;
 Hodu takes 15 s.
 
-**Each verse is in one of three states:**
+**Each verse is in one of four states:**
 
 | State | Drawn |
 |---|---|
 | Not heard yet | The map's dim gray, as a verse the service never quotes |
-| The snake's head | The place the newest hop reaches: its part's color as a standout with a bright halo, the brightest thing on the map |
-| In the line being said | Its part's color as a standout with a soft halo, the engine's way of keeping a square visible at every zoom. All 19 places of Hodu glow softly while the snake goes through them. |
+| The current verse | The place the newest hop reaches: nearly white, tinted with its part's color, as a standout with a halo. The halo is drawn only once squares are 4 pixels wide; on the whole map they are 1 to 2.5, so there the color alone tells it from the rest of its line. |
+| In the line being said | Its part's color as a standout with a soft halo, the engine's way of keeping a square visible at every zoom. All 19 places of Hodu glow softly while the trail goes through them. |
 | Heard already | Its part's color, plain |
 
 A verse the service never quotes looks the same as one not heard yet: watching is how you find out.
 
-**The lines: a snake of three hops.** At step 10, the map shows 7→8 faint, 8→9 brighter, 9→10 at
+**The lines: a trail of three hops.** At step 10, the map shows 7→8 faint, 8→9 brighter, 9→10 at
 full strength with its arrowhead, and point 10 bright. Moving on to 11, over one hop's time and
 together: 7→8 pulls in from 7 toward 8 like a tail, 8→9 and 9→10 each step down one brightness,
 10→11 grows from 10 to its arrowhead, point 10 dims to its line's soft glow (or to heard, if the
-line has ended) and point 11 lights up. Only the newest hop has an arrowhead. The aim is a
-cinematic snake eating its way through the text: one body moving, never lines flicking on and off.
-Scrubbing moves the snake the same way, faster. The lines are #766's curved one-way lines.
+line has ended) and point 11 lights up. The arrowhead passes to the
+newest hop. The colors move with the lines, forwards and back. The aim is cinematic: one body moving
+through the text, never lines flicking on and off. The lines are #766's curved one-way lines.
 
 **Scrubbing.** Dragging the scrubber pauses playback. The map follows the thumb by playing the
 hops it passes, sped up, so the lines bounce through them rather than vanish; dragging back plays
-them in reverse. The camera follows them, gliding to fit each hop as it is played, so the reader
+them in reverse. A fast drag passes several hops between two frames, so the trail grows longer to
+cover them all, and shrinks back to three as it slows. The camera follows them, moving to fit each hop as it is played, so the reader
 always sees where the scrubber has landed. Letting go leaves it paused there.
 
 **The camera.** It pans and zooms as everywhere in Torahmap, at the same zooms, and opens on the
@@ -164,45 +163,42 @@ changes:
 
 ## How it is built
 
-- **Shared pieces hold no app state.** The page keeps its state (clock, camera, colors shown, canvas
-  origin) as plain values and passes them in, as the engine's drawing and camera functions already
-  work. Only two pieces have to come out of `createApp` (`packages/shell/src/main.ts`), both into the
-  engine: sizing the canvas, and a small fader that starts and stops a cross-fade and keeps only its
-  own timer.
-  Considered and dropped: a map view object that owns the canvas, camera and loops behind methods.
-  It hides state in a shared module, and would have moved about 250 lines of `createApp` to share
-  what the engine mostly offers already.
-- **The siddur page** on the engine, the Tanakh's layout, base colors and labels, and its own
-  modules: the hops of a service (pure: the file in, the ordered hops out), the picture at a
-  position (pure: which verses are in which state, which hops at what opacity), the camera box at
-  a position (pure), the player clock (play, pause, scrub, catch-up), and the bar and caption.
-- **Depends on #766** for the curved lines and arrowheads, and brings #771's change to the
-  pointers with it (a grown line eases to a new opacity). The snake's tail needs one more engine
-  setting in `pointers.ts`: where along the line it starts, 0 to 1, the mirror of how far it
-  reaches, so a line can pull in from its tail. #773 changes the same file.
+- **One clock, one frame loop.** The state is a position in the service. The lines and the colors are
+  worked out from it on each frame, the colors by blending the picture at one stop into the next with
+  the renderer's `fade`. So they cannot drift apart, and going back needs no code of its own. The
+  camera has its own motion, a step toward its target in the same loop.
+- **Considered and dropped:** a map view object pulled out of `createApp`, which would move about 250
+  lines to share what the engine mostly offers already; and a timed cross-fade and camera glide
+  started by each hop, which run late behind the lines, do not reverse with them, and in a scrub
+  restart too often to get anywhere.
+- **The siddur page** uses the engine, the Tanakh's layout, base colors and labels, and its own pure
+  modules: the hops of a service, the trail, the pictures, the clock and the camera; and the bar and
+  caption. `createApp` hardly changes: sizing the canvas moves to the engine.
+- **One new verb in `pointers.ts`**, `set`, draws lines exactly as given: where each starts and ends,
+  its opacity, its arrowhead. The renderer's own growing and fading stays as it is for Echoes and
+  the EU AI Act. #773 changes the same file.
 - **Tests** check behavior: the hop order of a line, the states and opacities at a position, that
   scrubbing past hops plays each of them, that a gesture pauses, the camera box. Layout states for
   the bar on a phone sideways, upright and on a desktop.
 
 ## Settled after a builder's read (my calls)
 
-- **Order of work.** One PR. The two pieces out of `createApp` are its first commit, with no change
-  to the Tanakh page, gated by its browser and loading tests.
+- **Order of work.** One PR. First the Tanakh's map apart from its tools, with no change to the
+  Tanakh page; then a bare gray page at `/siddur/`, passing every test a page must; then playback;
+  the camera last, since it moves only for a reader who has zoomed in.
 - **The hops as pointers.** All 391 hops go to the pointer renderer once, none of them shown at
-  rest (it already takes a count shown at rest); the player grows the live ones each frame at their
-  opacity. So nothing hop-shaped is drawn faintly at rest.
-- **Colors through the cross-fade.** Each change of a verse's state goes through the renderer's
-  picture cross-fade (`ColorLayer`), as every animated change on the map does; while scrubbing the
-  fade is as short as a hop. In-focus verses use the picture's per-verse `standout` and `halo`.
+  rest (it already takes a count shown at rest); the player sets the live ones each frame. So nothing hop-shaped is drawn faintly at rest.
+- **Reduced motion.** Playback steps from place to place with nothing moving between, and the camera
+  goes straight to its target.
 - **Everything follows from the position.** Which verses are heard, in focus or not yet, and which
-  hops show at what opacity, are worked out from the position alone, so going back un-hears
+  hops show at what opacity, are worked out from the position, so going back un-hears
   verses. A verse heard in two parts keeps the color of the first, as in #771.
 - **Catch-up.** Scrubbing plays the hops passed in order, faster the further behind it is, so that
   any jump, even start to end, is caught up within about a second and a half.
 - **The camera box** pads for the bar, the caption and the notch. Hodu's box is most of the
   Tanakh, so the camera sits far out for it; that is the picture of Hodu.
 - **The data file** carries, for each line, which of its opening words are marked, as the
-  generator works them out; the page does not match words. `at=` is a hop number in that file, and
+  generator works them out; the page does not match words. `at=` is a place number in that file, and
   a new file may move it.
 - **The page** is a `TEXT_PAGES` entry in `packages/site` beside Talmud and the others, with its
   share card; issues for it take the `tanakh` label. The ⛶ button's full screen and lock are

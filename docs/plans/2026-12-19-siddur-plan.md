@@ -4,15 +4,15 @@
 > (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use
 > checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A page at `/siddur/` that plays the Shabbat morning service on the Tanakh map: a snake of
-three hops moving through every place the service quotes, in the order said, with ▶, a scrubber
-and a one-line caption.
+**Goal:** A page at `/siddur/` that plays the Shabbat morning service on the Tanakh map: a trail of
+the last three hops moving through every place the service quotes, in the order said, with ▶, a
+scrubber and a one-line caption.
 
-**Architecture:** One PR. The siddur page holds its own state (clock, camera, fade, canvas origin)
-as plain values in its `main.ts` and passes them to the engine, as the engine's functions already
-expect. Two small pure pieces move from `createApp` to the engine so both pages use them; the rest
-is the siddur's own pure modules: the service file, the snake and the picture at a position, the
-camera box, the player clock, the bar.
+**Architecture:** One PR. The page has one clock and one frame loop. The clock says where in the
+service it is; the lines and the colors are worked out from that position, and the camera steps
+toward its target in the same loop. The page's `main.ts` holds the state as plain values and passes
+it to the engine and to the siddur's own pure modules: the service file, the hops, the trail, the
+pictures, the clock, the camera. The engine gains one verb on its pointer renderer.
 
 **Tech Stack:** TypeScript, WebGL 2 (`packages/engine`), Vite, Vitest, Playwright
 (`test/layout`), npm workspaces.
@@ -25,143 +25,130 @@ camera box, the player clock, the bar.
 - Repo rules in `AGENTS.md` hold throughout: pure functions over classes, one responsibility per
   module, no circular dependencies; comments only for what code cannot say; no ticket numbers or
   dates in code; tests check behavior, never text readers see, counts from shipped data, or timing.
-- Every animated change to the map's colors goes through the renderer's picture cross-fade
-  (`ColorLayer`, the `fade` uniform). Lines are the exception (`pointers.ts`).
+- Color changes go through the renderer's picture cross-fade (the `fade` uniform), set here from the
+  position. Lines are the exception (`pointers.ts`).
 - Look at any change to how squares are drawn at zoom 0.25 and 0.22, density 1.5 and 2, at rest and
   panning (moiré).
 - The page never works out where it runs from its hostname.
 - One service ships: `shabbat-morning`. The link carries `service=` and `at=` (a place number).
-- Hop time about 0.8 s. Snake levels: newest hop 1, the one before 0.5, the oldest 0.2 (to tune).
-  Catch-up: any seek reaches its target within 1.5 s, passing every place.
-- Before each PR: `npm run format`, `npm run typecheck`, `npm test`, `npm run test:browser`,
+- Hop time about 0.8 s. Trail levels: newest hop 1, the one before 0.5, the oldest 0.2 (to tune).
+  Catch-up: any seek reaches its target within about 1.5 s, and the trail covers every hop passed.
+- Before the PR is handed over: `npm run format`, `npm run typecheck`, `npm test`, `npm run test:browser`,
   `npm run test:loading`.
-- **Shared modules hold no app state.** A function takes the state it needs, or changes an object the
-  page passed it (`Camera`, `RenderState`). A small object may keep one well-defined thing of its
-  own behind a few verbs, as the fader keeps its timer. No module-level `let`. What the page shows
-  and where it is live only in its `main.ts`.
+- A preference, not a rule: state in shared modules is passed in and out or held in an explicit
+  object. Where another shape is better, use it and say why in the PR.
 
 ## Review Focus
 
-1. A seek across the whole service (place 0 to the last) must pass every place, not cut: covered in
-   Task 7.
-2. Reversing direction mid-hop (drag back while a hop grows) must un-grow it smoothly, with no
-   flash: covered in Task 5 (the snake is a pure function of a fractional position).
-3. A line with one place and a line with 47 must both play: covered in Task 5.
-4. A place whose first verse is the same square as the next place's (a hop of zero length) must not
-   break the snake: covered in Task 5.
-5. The phone turning while playing must keep playing and refit the camera: covered in Task 9.
+1. A seek across the whole service passes about four hops a frame: the trail must join up from one
+   frame to the next, not flicker between unrelated places. Task 6.
+2. Reversing mid-hop: lines and colors both run backwards, with no flash. Tasks 3 and 6.
+3. A pan during playback: the camera must not move under the reader's hand while the last hop
+   finishes. Task 9.
+4. A line with one place, a line with 47, and two places at the same verse. Task 6.
+5. The phone turning while playing keeps playing and refits the camera. Task 10.
 
 ---
 
 Rebase `siddur-762` on main before Task 1.
 
-### Task 1: the pieces both pages use
-
-What a map on a page needs, and where its state lives:
-
-| Piece | State | Today | Change |
-|---|---|---|---|
-| Drawing | `RenderContext`, `RenderState`, held by the page | engine, passed in | none |
-| Camera and glide | `Camera`, held by the page | engine, passed in (`animateCameraTo`) | none |
-| Lines | the pointer renderer | engine, `createPointerRenderer` | Task 2 |
-| Canvas size and origin | the origin, held by the page | inside `createApp` | `fitCanvas` |
-| Cross-fade | its timer, inside the fader; the colors shown, held by the page | inside `createApp` | `createFader` |
-| Tanakh's squares, colors, labels | none | inside `tanakhText.open` | `tanakhMap` |
+### Task 1: the Tanakh's map, apart from its tools
 
 **Files:**
 
-- Modify: `packages/engine/src/mapPoint.ts` (`fitCanvas`)
-- Create: `packages/engine/src/fader.ts`, exported from the engine's `index.ts`
-- Modify: `packages/shell/src/main.ts`: `resizeCanvas` and `canvasOrigin` use `fitCanvas`; `fadeMap`
-  starts the fader and `cancelFade` stops it, so `fadeFrame` and the frame loop go. `settle` stays.
 - Create: `apps/tanakh/src/map.ts`; modify `apps/tanakh/src/text.ts` to spread it in `open`.
-- Test: `packages/engine/test/fader.test.ts`
+- Modify: `packages/kit/src/contracts/text.ts`: export `OpenText`.
+- Modify: `packages/engine/src/mapPoint.ts` (`fitCanvas`); `packages/shell/src/main.ts` uses it for
+  `resizeCanvas` and `canvasOrigin`. Nothing else in `createApp` changes.
 
 **Interfaces:**
 
-- Produces, in the engine:
-
 ```ts
-/** Sizes the canvas's pixels to its box on the page, and returns that box: the origin `mapPoint`
- *  measures from. Call when the canvas resizes. */
+/** Sizes the canvas's pixels to its box on the page (the window's size where it has none), and
+ *  returns that box: the origin `mapPoint` measures from. */
 export function fitCanvas(canvas: HTMLCanvasElement, dpr: number): DOMRect;
 
-export interface Fader {
-  /** Fades between two pictures, in place of any fade still running. With `ms` 0 it is done at once. */
-  start(from: Picture, to: Picture, options: { ms: number; easing: EasingName; onDone?: () => void }): void;
-  /** Ends the fade where it is, without `onDone`. */
-  stop(): void;
-}
-/** Runs one cross-fade at a time, giving `show` what the map shows on each frame. It keeps only its
- *  timer: the caller holds the colors. */
-export function createFader(show: (layer: ColorLayer) => void): Fader;
-```
-
-- Produces, in `apps/tanakh/src/map.ts`:
-
-```ts
-/** The Tanakh's squares, and what draws them, with its books for the rest of the text. */
+/** The Tanakh's squares and what draws them, with its books for the rest of the text. */
 export function tanakhMap(loaded: Loaded): {
   data: ReturnType<typeof structureFrom>;
-  map: Pick<OpenText<TanakhLayout, unknown>, 'items' | 'startCamera' | 'baseColor' | 'labels'>;
+  bounds: Bounds;
+  map: Pick<OpenText<TanakhLayout>, 'items' | 'startCamera' | 'baseColor' | 'labels'>;
 };
 ```
 
-- [ ] **Step 1: Failing tests**, with fake timers and animation frames: halfway through a `linear`
-      fade `show` gets `t` 0.5 and the two pictures given; at the end `onDone` is called once and no
-      frame is left waiting; `stop` midway means no more `show` and no `onDone`; `start` during a
-      fade drops the first, whose `onDone` never comes; `ms: 0` calls `onDone` before `start`
-      returns, and never `show`.
-- [ ] **Step 2:** Run `npx vitest run packages/engine/test/fader.test.ts`. Expected: fail.
-- [ ] **Step 3:** Implement, and switch `main.ts` and `text.ts` over; no behavior changes.
-- [ ] **Step 4:** Run `npm run typecheck && npm test`, `npm run test:browser -- --all` and
-      `npm run test:loading`. Expected: all pass, no layout differs.
-- [ ] **Step 5:** Commit on its own, so it can be read apart from the siddur.
+- [ ] **Step 1:** Move the code; no behavior changes. Run `npm run typecheck`, `npm test`,
+      `npm run test:browser -- --all` and `npm run test:loading`. Expected: all pass, no layout
+      differs.
+- [ ] **Step 2:** Commit on its own.
 
-### Task 2: lines that pull in from their tail and are set, not animated
+### Task 2: the bare page
+
+The gray Tanakh at `/siddur/`, before any playback, so what the build, the import tests and the
+browser tests ask of a page is met first.
 
 **Files:**
 
-- Modify: `packages/engine/src/pointers.ts`
-- Test: `packages/engine/test/pointers.test.ts`
+- Modify: `packages/site/src/pages.ts`: `SIDDUR = { name: 'siddur', path: '/siddur/', dataDir:
+  'siddur', live: false, hosts: [] }`, added to `TEXT_PAGES`; `packages/site/src/index.ts` exports
+  it.
+- Create: `apps/siddur/package.json` (as `apps/ieeevis/package.json`, depending on
+  `@torahmap/engine`, `kit`, `shell`, `site`, `tanakh`, `utils`), `apps/siddur/src/page.ts`
+  (`SIDDUR_PAGE: PageCopy`), and add it to `COPY` in the root `pages.ts`.
+- Modify: `index.html`: mark where the app's own markup starts and ends (the menu, panel, legend and
+  popup). `pagePlugin` in `vite.config.ts` puts `apps/<name>/body.html` in its place where that
+  file exists. Create `apps/siddur/body.html`. The head, `#no-webgl`, canvas and zoom buttons stay
+  shared.
+- Modify: `packages/shell/package.json` exports `./mapGestures.ts`; in `mapGestures.ts`, `find`
+  returns a boolean as `stepHit` and `goTo` do, false leaving the keys to the browser.
+- Modify: `test/package-imports.test.ts`: the siddur may import the Tanakh's code, and its entry
+  never reaches `packages/shell/src/main.ts`, the Talmud's code or the AI Act's.
+- Create: `apps/siddur/src/main.ts`, `apps/siddur/src/siddur.css` (with `--map-left: 0`, since the
+  shell's styles leave room for its panel), `test/layout/siddur.spec.ts` with the state `siddur`.
+
+`main.ts` checks for WebGL 2 before downloading and shows `#no-webgl` without it, draws the squares
+in their base colors with the labels, opens on the whole map (`cameraToFit` over `bounds`, less the
+insets, not `startCamera`, which opens close up), pans and zooms through `createMapGestures` (its
+other intents do nothing or return false), refits the canvas on resize, and sets
+`document.documentElement.dataset.loaded`, which the browser tests wait for.
+
+- [ ] **Step 1:** Add the import-test case and the layout state. Run both; expected: fail.
+- [ ] **Step 2:** Implement. Run `npm test` and `npm run test:browser -- --all`. Expected: pass, and
+      every other page's layout is unchanged.
+- [ ] **Step 3:** Commit.
+
+### Task 3: lines drawn exactly as given
+
+**Files:** Modify `packages/engine/src/pointers.ts`; test `packages/engine/test/pointers.test.ts`.
 
 **Interfaces:**
 
-- Produces: `GrownPointer` gains three optional fields:
-
 ```ts
-export interface GrownPointer {
+export interface SetPointer {
   index: number;
   opacity: number;
-  /** How far it has grown, 0 to 1, set at once rather than grown over GROW_MS. */
-  at?: number;
-  /** Where along it the line starts, 0 to 1: a line pulling in from its tail. */
-  tail?: number;
-  /** Overrides the pointer's own arrowAtEnd. */
-  arrow?: boolean;
+  /** Where along it the line starts and how far it reaches, 0 to 1. */
+  start: number;
+  end: number;
+  /** The arrowhead's strength, 0 to 1. */
+  arrow: number;
 }
+/** On the renderer: draws exactly these, at once, and every other pointer at rest. */
+set(shown: readonly SetPointer[]): void;
 ```
 
-A pointer given `at` is drawn at exactly that state this frame; `grow` called every frame with
-`at` set is how the player drives the snake. Without these fields, behavior is unchanged.
+`set` writes the state buffer itself, bypassing the easing in `upload`, and clears everything
+`grow` animates, so nothing fades out after it. A state row gains the start and the arrow; `upload`
+writes 0 and the pointer's own `arrowAtEnd` there, so `grow` draws as before. `grow` and
+`GrownPointer` do not change.
 
-- [ ] **Step 1: Failing tests**, beside "keeps each pointer’s state beside its own ends":
-  - `it('draws a pointer given at exactly that far grown, without growing it')`: grow
-    `[{ index: 0, opacity: 1, at: 0.4 }]`, then `draw` returns false (nothing moving) and the
-    state buffer holds grown 0.4 for pointer 0.
-  - `it('draws a pointer given a tail from there on')`: grow `[{ index: 0, opacity: 1, at: 1, tail:
-    0.3 }]`; the state buffer holds tail 0.3.
-  - `it('lets a grown pointer drop its arrowhead')`: a pointer made with `arrowAtEnd: true`, grown
-    with `arrow: false`, holds arrow 0 in its state.
-- [ ] **Step 2:** Run `npx vitest run packages/engine/test/pointers.test.ts`. Expected: the three
-      fail.
-- [ ] **Step 3:** Implement: `FLOATS_PER_STATE` grows by tail and arrow; the shader starts the
-      line at `tail` of its length and draws the arrowhead from the state, not the pointer.
-- [ ] **Step 4:** Run the tests. Expected: pass. Run `npm run test:browser`. Expected: pass (Echoes
-      and the EU AI Act lines unchanged).
-- [ ] **Step 5:** Commit.
+- [ ] **Step 1: Failing tests:** after `set([{ index: 0, opacity: 0.5, start: 0.3, end: 0.4, arrow:
+      0.2 }])` the state buffer holds those values and `draw` returns false; after a second `set`
+      without pointer 0, its opacity and its fading copy's are both 0; `set` after `grow` leaves
+      nothing moving; `grow` alone fills start with 0 and arrow with the pointer's own.
+- [ ] **Step 2–4:** fail, implement, pass; run `npm run test:browser` (Echoes and the EU AI Act
+      unchanged). **Step 5:** commit.
 
-### Task 3: the service file
+### Task 4: the service file
 
 **Files:**
 
@@ -229,13 +216,13 @@ export interface ServiceFile {
       appear in order; every `marked` index is inside `words`.
 - [ ] **Step 6:** Run `npm test`. Expected: pass. Commit.
 
-### Task 4: the hops
+### Task 5: the hops
 
 **Files:** Create `apps/siddur/src/hops.ts`; test `apps/siddur/test/hops.test.ts`.
 
 **Interfaces:**
 
-- Consumes: `ServiceFile` (Task 3), `Pointer` (engine), `lineColor` (Task 3's `colors.ts`).
+- Consumes: `ServiceFile` (Task 4), `Pointer` (engine), `lineColor` (Task 4's `colors.ts`).
 - Produces:
 
 ```ts
@@ -253,79 +240,58 @@ export function hopPointers(stops: Stop[], at: (verse: string) => { x: number; y
       color.
 - [ ] **Step 2–4:** fail, implement, pass. **Step 5:** commit.
 
-### Task 5: the snake and the picture at a position
+### Task 6: the trail and the pictures
 
-**Files:** Create `apps/siddur/src/snake.ts`; test `apps/siddur/test/snake.test.ts`.
+**Files:** Create `apps/siddur/src/trail.ts`, `apps/siddur/src/picture.ts`; tests beside them in
+`apps/siddur/test/`.
 
 **Interfaces:**
 
-- Consumes: `Stop[]` (Task 4), `GrownPointer` with `at`, `tail`, `arrow` (Task 2).
+- Consumes: `Stop[]` (Task 5), `SetPointer` (Task 3).
 - Produces:
 
 ```ts
-export const LEVELS = [1, 0.5, 0.2] as const; // newest hop first
+export const TRAIL_HOPS = 3;
+/** The lines at `position`, `previous` being the position a frame ago: they cover the last three
+ *  hops, and every hop passed since `previous` when that is more than one. */
+export function trailAt(position: number, previous: number, hops: number): SetPointer[];
 
-/** The hops at `position`: stop `floor(position)` is the head; the fraction is how far the next hop
- *  has grown. */
-export function snakeAt(position: number, hops: number): GrownPointer[];
-
-export type VerseState = 'unheard' | 'heard' | 'line' | 'head';
-/** Each verse's state at `position`, by verse id; a verse not listed is unheard. */
-export function statesAt(position: number, stops: Stop[]): Map<string, VerseState>;
-
-/** The map's picture: colors by state, standout for line and head, halo for head. */
+export type VerseState = 'heard' | 'line' | 'head';
+/** Each verse's state at a stop, by verse id; a verse not listed is unheard. */
+export function statesAt(stop: number, stops: Stop[]): Map<string, VerseState>;
+/** Its colors: gray, its part's color once heard, a standout with it in the line being said, and
+ *  nearly white, tinted with it, at the head. */
 export function pictureAt(states: Map<string, VerseState>, items: readonly TanakhLayout[],
-  colorOf: (verse: string) => Color, unheard: (i: number) => Color): Picture<ItemColor | null>;
+  colorOf: (verse: string) => Color, unheard: (i: number) => Color): Picture<ItemColor>;
 ```
 
-At position `h + f` (head `h`, `0 ≤ f < 1`), hop index `k` joins stop `k` to `k+1`:
+The trail covers one stretch of the service, `far` to `near`. With `passed = |position - previous|`
+and `more = max(1, passed) - 1`:
 
-| Hop into | at | tail | opacity | arrow |
-|---|---|---|---|---|
-| `h+1` (only when `f > 0`) | `f` | 0 | `LEVELS[0]` | yes |
-| `h` | 1 | 0 | `LEVELS[0] → LEVELS[1]` as `f` goes 0→1 | only when `f = 0` |
-| `h-1` | 1 | 0 | `LEVELS[1] → LEVELS[2]` | no |
-| `h-2` | 1 | `f` | `LEVELS[2]` | no |
+- going forward, `near = position` and `far = position - 3 - more`;
+- going back, `near = position + more` and `far = position - 3`;
+- both held between 0 and `hops`.
+
+Hop index `k` runs from stop `k` to `k+1`, and is drawn where that overlaps the stretch: `start =
+max(0, far - k)`, `end = min(1, near - k)`. Its age is `max(0, near - (k + 1)) * 3 / (3 + more)`;
+its opacity runs through 1, 0.5, 0.2, 0.2 at ages 0, 1, 2, 3, and its arrow is `max(0, 1 - age)`.
+
+At `h + f`, the page blends the picture at stop `h` into the one at `h + 1` by `f`.
 
 - [ ] **Step 1: Failing tests:**
-  - at position 10: hops into 10, 9, 8 at opacities 1, 0.5, 0.2, all `at: 1`, tails 0, only the
-    one into 10 with an arrow;
-  - at 10.5: hop into 11 at `at: 0.5`, opacity 1, arrow; into 10 at 0.75; into 8 with tail 0.5;
-  - `snakeAt(10.5)` then `snakeAt(10.4)` (going back) differ only by those values, no hop added or
-    dropped;
-  - at 0 and 1 the snake has 0 and 1 hops; past the last stop it holds at the last;
-  - `statesAt`: the head's verse is `head`; the other verses of the head's line are `line`; verses of
-    earlier stops are `heard`; later ones are absent; going back from 10 to 5 makes stop 7's verses
-    absent again;
-  - a one-place line and a 47-place line both give the right head and line states;
-  - two consecutive stops at the same verse: `statesAt` keeps it `head`, `snakeAt` gives the hop
-    with `at` as usual.
+  - at rest at 10: hops 9→10, 8→9, 7→8 at opacity 1, 0.5, 0.2, all whole, the first alone with an
+    arrow;
+  - at 10.5: 10→11 with `end` 0.5 at opacity 1; 9→10 at 0.75, arrow 0.5; 7→8 with `start` 0.5;
+  - 10.5 reached from 10.4 and from 10.6 give the same lines;
+  - from 10 to 14 in one frame: every hop from 8→9 to 13→14 is drawn, opacity never rising with age;
+    from 14 back to 10, every hop from 7→8 to 12→13;
+  - at 0 there are no lines; at 1, one; at the last stop, three, all whole;
+  - `statesAt`: the head's first verse is `head`; the rest of its line `line`; earlier lines'
+    verses `heard`; later ones absent; a stop 5 after a stop 10 un-hears;
+  - a one-place line, a 47-place line, and two consecutive stops at the same verse.
 - [ ] **Step 2–4:** fail, implement, pass. **Step 5:** commit.
 
-### Task 6: the camera box
-
-**Files:** Create `apps/siddur/src/fit.ts`; test `apps/siddur/test/fit.test.ts`.
-
-**Interfaces:**
-
-- Consumes: `Stop[]`, engine `cameraToFit`, `boxAround`, `screenToWorld`, `Viewport`, `Camera`.
-- Produces:
-
-```ts
-/** Where the camera should go so the head's line and the next stop are on screen, widening from
- *  where it is; null when they already are. Never closer than the camera now is. `inset` is the
- *  screen kept clear at the bottom for the bar and caption, and at the sides for the notch. */
-export function cameraFor(camera: Camera, view: Viewport, inset: Insets, places: readonly ItemBox[],
-  range: ZoomRange): Camera | null;
-export interface Insets { top: number; right: number; bottom: number; left: number }
-```
-
-- [ ] **Step 1: Failing tests:** places inside the visible area (less the insets) give null; a
-      place outside gives a camera whose visible area holds both it and the old visible area; the
-      new zoom is never above the old; a place hidden only under the bar is outside.
-- [ ] **Step 2–4:** fail, implement, pass. **Step 5:** commit.
-
-### Task 7: the player clock
+### Task 7: the clock
 
 **Files:** Create `apps/siddur/src/clock.ts`; test `apps/siddur/test/clock.test.ts`.
 
@@ -333,96 +299,125 @@ export interface Insets { top: number; right: number; bottom: number; left: numb
 
 ```ts
 export const HOP_MS = 800;
-export const CATCH_UP_MS = 1500;
-export interface Clock { position: number; target: number; playing: boolean }
-/** The clock `ms` later: playing moves the target one stop per HOP_MS; the position moves toward
- *  the target at one stop per HOP_MS, or faster so as to arrive within CATCH_UP_MS. Stops at
- *  `last`. */
+export interface Clock {
+  readonly position: number;
+  readonly playing: boolean;
+  /** While not playing: where it is heading, and its top speed in stops per ms. */
+  readonly target: number;
+  readonly rate: number;
+}
+/** The clock `ms` later. Playing moves one stop per HOP_MS, up to `last`. Seeking moves at `rate`,
+ *  slowing as it nears the target, so the trail shrinks back to three. */
 export function tick(clock: Clock, ms: number, last: number): Clock;
-export const play = (clock: Clock, last: number): Clock; // at `last`, starts from 0
-export const pause = (clock: Clock): Clock; // target becomes the position, rounded to the stop ahead
-export const seek = (clock: Clock, target: number): Clock; // pauses
+export function play(clock: Clock, last: number): Clock; // at `last`, starts from 0
+export function pause(clock: Clock): Clock; // on to the next stop, in the direction it was going
+export function seek(clock: Clock, target: number): Clock; // stops playing
 ```
 
-- [ ] **Step 1: Failing tests:** playing for 800 ms moves one stop; seeking 0 → 390 arrives within
-      1500 ms of 16 ms ticks; ticked at 1 ms, the set of `floor(position)` seen covers every stop
-      0–390; seeking back moves down the same way; playing stops at `last`; `play` at
-      `last` returns position 0, playing; `pause` mid-hop finishes that hop and stops.
+Seeking speed: `rate = max(1 / HOP_MS, distance / 1000)`, and at any moment `min(rate, max(1 /
+HOP_MS, remaining / 80))`. End to end takes about 1.4 s.
+
+- [ ] **Step 1: Failing tests**, ticking at 16 ms: playing for 800 ms moves one stop; seeking 0 →
+      390 and 390 → 0 arrive exactly, within 1600 ms; the last ticks of a long seek pass less than
+      one stop each; a new `seek` midway carries on from the position with no jump; playing stops
+      at `last`; `play` at `last` starts at 0; `pause` mid-hop finishes that hop, and while seeking
+      back it finishes backwards.
 - [ ] **Step 2–4:** fail, implement, pass. **Step 5:** commit.
 
-### Task 8: the page
+### Task 8: playing
 
-**Files:**
-
-- Modify: `packages/site/src/pages.ts`: `SIDDUR = { name: 'siddur', path: '/siddur/', dataDir:
-  'siddur', live: false, hosts: [] }`, added to `TEXT_PAGES`; `packages/site/src/index.ts` exports
-  it.
-- Create: `apps/siddur/index.html`, the canvas, zoom buttons and `#no-webgl` only, and give a
-  `TextPage` an optional template that `vite.config.ts` reads in place of the root `index.html`,
-  whose markup is the panels and popup of `createApp`.
-- Modify: `packages/shell/package.json` exports `./mapGestures.ts`; in `mapGestures.ts` `find`
-  becomes optional, and without it the Find keys stay the browser's.
-- Modify: `test/package-imports.test.ts`: the siddur may import the Tanakh's code.
-- Create: `apps/siddur/package.json` (as `apps/ieeevis/package.json`, depending on
-  `@torahmap/engine`, `kit`, `shell`, `site`, `tanakh`, `utils`), `apps/siddur/src/page.ts`
-  (`SIDDUR_PAGE: PageCopy`, its share card image redrawn by `npm run shots`), and add it to
-  `COPY` in `pages.ts` at the root.
-- Create: `apps/siddur/src/main.ts`, `apps/siddur/src/bar.ts`, `apps/siddur/src/bar.css`,
-  `apps/siddur/src/link.ts`.
-- Test: `apps/siddur/test/link.test.ts`, `apps/siddur/test/bar.test.ts`, a layout spec
-  `test/layout/siddur.spec.ts` with states `siddur`, `siddur-hodu` (at Hodu's fifth place),
-  `siddur-phone-landscape`.
+**Files:** Create `apps/siddur/src/bar.ts`, `apps/siddur/src/link.ts`; modify
+`apps/siddur/src/main.ts`, `siddur.css`. Tests: `apps/siddur/test/link.test.ts`,
+`apps/siddur/test/bar.test.ts`; layout states `siddur-hodu` (Hodu's fifth place, on the whole map)
+and `siddur-phone-landscape`.
 
 **Interfaces:**
 
-- Consumes: `fitCanvas`, `createFader`, `tanakhMap` (Task 1), Tasks 3–7; the engine's
-  `createRenderContext`, `createRenderState`, `rebuildGeometry`, `render`, `animateCameraTo`;
-  `createMapGestures` from the shell.
-- Produces:
-  - `link.ts`: `readLink(search: string): { service: string; at: number }` (unknown service or bad
-    `at` falls back to `shabbat-morning`, 0) and `writeLink(state): string`.
-  - `bar.ts`: `createBar(container, file: ServiceFile, stops: Stop[], on: { play(): void;
-    pause(): void; seek(position: number): void }): { show(clock: Clock): void }`. The scrubber maps
-    its width evenly over the stops, so each line is as wide as its places; its track is the
-    stops' line colors. The caption shows the part, section and the head's first verse, then the
-    place's words, marked words bright, with … where cut.
-  - `main.ts` is the only module with state:
+- `link.ts`: `readLink(search: string): { service: string; at: number }` (unknown service or bad
+  `at` falls back to `shabbat-morning`, 0) and `writeLink(state): string`.
+- `bar.ts`: `createBar(container, file: ServiceFile, stops: Stop[], on: { play(): void; pause():
+  void; seek(position: number): void }): { show(clock: Clock): void }`. The scrubber maps its width
+  evenly over the stops, so each line is as wide as its places; its track is the stops' line
+  colors. The caption shows the part, section and the head's first verse, then the place's words,
+  marked words bright, with … where cut.
+- `main.ts` holds what changes while the page is open:
 
 ```ts
-/** What changes while the page is open. */
 interface Player {
   clock: Clock;
   camera: Camera;
-  /** The colors on the map, kept up to date by the fader. */
-  shown: ColorLayer;
   origin: DOMRect;
-  stopGlide: (() => void) | null;
+  /** The stop whose picture, and the next one's, the square buffer holds. */
+  built: number;
 }
 ```
 
-    `hopPointers(...)` goes to `setPointers` once. One frame function, requested at most once per
-    frame: `tick` the clock; `grow(snakeAt(...), false)`; when the head changes, call `rebuildGeometry` with `flatten(shown)` and `pictureAt(...)` and
-    start the fader between them over `min(HOP_MS, the time to the next stop)`; its `show` keeps
-    `shown`, sets `renderState.fade` and requests a frame, and `onDone` rests on the new picture;
-    `render`; move the labels. It asks for another frame while the clock or the lines are moving.
-    `cameraFor` after each step while playing or seeking, through `animateCameraTo`, whose
-    `onFrame` only requests a frame. Every pan, zoom or grab stops the glide and pauses. The link
-    is written on pause. Under reduced motion fades and glides snap.
+Each frame, requested at most once at a time:
 
-- [ ] **Step 1: Failing unit tests:** `readLink('?at=12')` gives `shabbat-morning`, 12;
-      `readLink('?service=nope&at=x')` gives `shabbat-morning`, 0; the bar: clicking ▶ calls
-      `play`, dragging the scrubber to its middle calls `seek` with the middle stop.
+1. `tick` the clock by the time since the last frame.
+2. If `floor(position)` is not `built`, `rebuildGeometry` with the pictures at that stop and the
+   next, and keep it. After more than one stop in a frame, build only the nearer stop's picture.
+3. Set `renderState.fade` to the fraction, or 0 with one picture.
+4. `pointers.set(trailAt(position, previous, hops))`.
+5. `render`, move the labels, `bar.show(clock)`.
+6. Request another frame while the clock is moving, and one more once it stops, so the trail ends at
+   three.
+
+A grab, pan or zoom pauses. The link is written on pause. Under reduced motion the page draws
+`floor(position)`, so it steps from stop to stop.
+
+- [ ] **Step 1: Failing tests:** `readLink('?at=12')` gives `shabbat-morning`, 12;
+      `readLink('?service=nope&at=x')` gives `shabbat-morning`, 0; clicking ▶ calls `play`; dragging
+      the scrubber to its middle calls `seek` with the middle stop.
 - [ ] **Step 2–4:** fail, implement `link.ts` and `bar.ts`, pass.
-- [ ] **Step 5:** Implement `main.ts`, the site entry and the page copy. Run `npm run dev`, open
-      `/siddur/`, press ▶, scrub, pan. Expected: the snake moves through Ma Tovu; panning pauses;
-      ▶ glides the camera out; a drag to the end slithers there in about 1.5 s.
-- [ ] **Step 6:** Write the layout states, run `npm run test:layout -- -g siddur`. Expected: pass on
-      all four screens.
+- [ ] **Step 5:** Wire `main.ts`. Run `npm run dev`, open `/siddur/`, press ▶, scrub both ways, pan.
+      Expected: lines and colors move together, forwards and back; a drag to the end takes about
+      1.5 s with the lines joined up; panning pauses; the current verse is easy to find in Hodu on
+      the whole map.
+- [ ] **Step 6:** Write the layout states, run `npm run test:layout -- -g siddur`. Expected: pass.
 - [ ] **Step 7:** Commit.
 
-### Task 9: a phone held upright
+### Task 9: the camera follows
 
-**Files:** Create `apps/siddur/src/landscape.ts`, its CSS in `bar.css`; test
+It matters only once the reader has zoomed in: the page opens on the whole map and the camera never
+zooms in by itself. So it comes after playback works.
+
+**Files:** Create `apps/siddur/src/follow.ts`; modify `apps/siddur/src/main.ts`; test
+`apps/siddur/test/follow.test.ts`.
+
+**Interfaces:**
+
+```ts
+export interface Insets { top: number; right: number; bottom: number; left: number }
+/** Where the camera should head so `places` (the head's line and the next stop) are on screen,
+ *  widening from `from`; null when they already are. Never closer than `from`. `inset` is kept
+ *  clear for the bar, the caption and the notch. */
+export function cameraFor(from: Camera, view: Viewport, inset: Insets, places: readonly ItemBox[],
+  range: ZoomRange): Camera | null;
+/** The camera `ms` later on its way to `aim`: `lerpCamera` by `1 - exp(-ms / 200)`, and `aim` itself
+ *  once within half a pixel of it. */
+export function approach(camera: Camera, aim: Camera, view: Viewport, ms: number): Camera;
+```
+
+`Player` gains `aim: Camera | null`: where the camera is heading, null while the reader has the map.
+Play and scrub set it to the camera; a grab, pan or zoom sets it to null, so the hop that is
+finishing does not pull the map. In the frame, before drawing: `aim = cameraFor(aim, …) ?? aim`,
+then `camera = approach(camera, aim, …)`. Another frame is also requested while the camera is not at
+`aim`. Under reduced motion the camera goes straight to `aim`.
+
+- [ ] **Step 1: Failing tests:** places inside the visible area less the insets give null; a place
+      outside gives a camera showing it and all that `from` showed, never closer; a place only under
+      the bar is outside; `cameraFor` from its own answer gives null; `approach` with a new `aim`
+      every 16 ms tick still gets nearer each time, and reaches a fixed `aim` exactly.
+- [ ] **Step 2–4:** fail, implement, pass.
+- [ ] **Step 5:** On the dev server, zoom into Psalms and press ▶. Expected: the camera stays until a
+      hop leaves the screen, then widens; it follows a long scrub; a pan mid-hop leaves the map where
+      the hand put it.
+- [ ] **Step 6:** Commit.
+
+### Task 10: a phone held upright
+
+**Files:** Create `apps/siddur/src/landscape.ts`, its CSS in `siddur.css`; test
 `apps/siddur/test/landscape.test.ts`; a layout state `siddur-phone-upright`.
 
 **Interfaces:**
