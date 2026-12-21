@@ -129,7 +129,9 @@ export function rebuildGeometry<T>(
 ): void {
   const geometry = buildItemGeometry(state.items, from, to);
   state.standout = state.items.map((_, i) => !!(from?.standout?.[i] || to?.standout?.[i]));
-  state.anyLarge = !!(from?.large?.some(Boolean) || to?.large?.some(Boolean));
+  // The shader draws only a standout large.
+  const large = (p?: Picture) => !!p?.large?.some((big, i) => big && p.standout?.[i]);
+  state.anyLarge = large(from) || large(to);
   gl.bindBuffer(gl.ARRAY_BUFFER, state.buffer);
   gl.bufferData(gl.ARRAY_BUFFER, geometry, gl.STATIC_DRAW);
 }

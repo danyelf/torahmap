@@ -284,6 +284,15 @@ describe('rendering', () => {
       expect(disabled.some((at) => at > draws[1] && at < draws[2])).toBe(false);
     });
 
+    it('draws no third time for a square marked large that does not stand out', () => {
+      const colors = state.items.map((): [number, number, number] => [1, 0, 0]);
+      rebuildGeometry(context.gl, state, { colors, large: colors.map((_, i) => i === 0) });
+      vi.clearAllMocks();
+      render(context, state, camera, null, null);
+
+      expect(context.gl.drawArraysInstanced).toHaveBeenCalledTimes(2);
+    });
+
     it('blends the standouts over the other squares, and nothing else', () => {
       render(context, state, camera, null, null);
 

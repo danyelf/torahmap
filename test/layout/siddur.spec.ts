@@ -26,6 +26,7 @@ const PLAYING = { timeout: 20_000 };
 
 test('plays, and stops where a drag of the map finds it', async ({ page }) => {
   desktopAndPhoneOnly();
+  // Any place but the last, from which playing moves on.
   await openMap(page, 'at=93', SIDDUR_PATH);
   const place = () => page.locator('#player input').inputValue();
   await page.locator('#player button').click();

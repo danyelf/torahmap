@@ -164,7 +164,7 @@ const VERTEX_SHADER = `#version 300 es
     }
     float scale = 1.0 + ${(STANDOUT_LARGE - 1).toFixed(4)} * mix(large(a_shape), large(a_nextShape), u_fade);
     vec2 middle = (rect.xy + rect.zw) * 0.5;
-    rect = vec4(middle + (rect.xy - middle) * scale, middle + (rect.zw - middle) * scale);
+    rect += (rect - middle.xyxy) * (scale - 1.0);
     // A standout with a halo, once it is big enough to be drawn as itself, is
     // surrounded by a soft glow: the quad reaches past it to hold the glow.
     v_halo = 0.0;
