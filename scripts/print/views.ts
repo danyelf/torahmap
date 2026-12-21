@@ -21,7 +21,8 @@ import {
   phraseMeanings,
   selectedKeys,
 } from '@torahmap/tanakh/search/meanings.ts';
-import { termsFromUrl } from '@torahmap/search';
+import { MEANINGS_KEY } from '@torahmap/overlay-catalog';
+import { activeTerms, termsFromUrl } from '@torahmap/search';
 import type { Book, TanakhLayout, TorahData } from '@torahmap/tanakh/types.ts';
 import {
   INK,
@@ -230,7 +231,7 @@ export const FIVE_NAMES_LINK =
   'https://torahmap.org/?' +
   new URLSearchParams({
     search: 'אברהם, יצחק, יעקב, משה, דוד',
-    m: '>BRHM/@heb,JYXQ/@heb,J<QB/@heb,MCH=/@heb|MCH/@arc,DWD==/@heb',
+    [MEANINGS_KEY]: '>BRHM/@heb,JYXQ/@heb,J<QB/@heb,MCH=/@heb|MCH/@arc,DWD==/@heb',
   });
 
 /** Search's dictionary, from its three files loaded as the site loads them. */
@@ -250,7 +251,9 @@ export interface LinkTerm {
  * draws single Hebrew words searched by meaning, the site's default for Hebrew.
  */
 export function linkTerms(dictionary: Dictionary, link: string): LinkTerm[] {
-  const terms = termsFromUrl(Object.fromEntries(new URL(link).searchParams), meaningsMode);
+  const terms = activeTerms({
+    terms: termsFromUrl(Object.fromEntries(new URL(link).searchParams), meaningsMode),
+  });
   if (terms.length === 0) throw new Error(`The link searches for nothing: ${link}`);
   if (terms.length > TERM_HUES.length) {
     throw new Error(

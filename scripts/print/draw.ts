@@ -46,11 +46,13 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
     gap?: number;
   }
 
+  const runWidth = (r: Run) => measure(r.text, r.family, r.size, r.weight ?? 400);
+  const runsWidth = (runs: Run[]) => runs.reduce((sum, r) => sum + (r.gap ?? 0) + runWidth(r), 0);
+
   /**
    * Runs of type on one baseline, each its own <text> placed by measuring the
    * runs before it. Figma's SVG import sets the tspans of one <text> on
-   * different baselines when their fonts differ, and a Hebrew run alone needs
-   * no bidi marks to keep its punctuation. `end` sets the line leftward from x.
+   * different baselines when their fonts differ. `end` sets the line leftward from x.
    */
   function line(
     parent: Element,
@@ -63,10 +65,8 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
       cls,
     }: { fill?: string; anchor?: 'start' | 'end'; cls?: string } = {},
   ): Element[] {
-    const widths = runs.map((r) => measure(r.text, r.family, r.size, r.weight ?? 400));
-    const total = runs.reduce((sum, r, i) => sum + (r.gap ?? 0) + widths[i], 0);
-    let at = anchor === 'end' ? x - total : x;
-    return runs.map((r, i) => {
+    let at = anchor === 'end' ? x - runsWidth(runs) : x;
+    return runs.map((r) => {
       at += r.gap ?? 0;
       const t = el(
         parent,
@@ -82,7 +82,7 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
         },
         r.text,
       );
-      at += widths[i];
+      at += runWidth(r);
       return t;
     });
   }
@@ -437,21 +437,15 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
         for (const row of group.rows) {
           y += 15 * k;
           el(g, 'rect', { x, y: y - 9 * k, width: 9 * k, height: 9 * k, fill: row.swatch });
-          line(g, x + 14 * k, y, [
+          const runs: Run[] = [
             { text: row.he, family: HEBREW, weight: 700, size: 11.5 * k },
             { text: row.en, family: LATIN, size: 10 * k, gap: 4 * k, fill: inkSoft },
             ...(row.note
               ? [{ text: row.note, family: LATIN, size: 10 * k, gap: 6 * k, fill: inkSoft }]
               : []),
-          ]);
-          const used =
-            (14 +
-              measure(row.he, HEBREW, 11.5, 700) +
-              4 +
-              measure(row.en, LATIN, 10, 400) +
-              (row.note ? 6 + measure(row.note, LATIN, 10, 400) : 0)) *
-            k;
-          if (used > column.width) overflows.push(row.en);
+          ];
+          line(g, x + 14 * k, y, runs);
+          if (14 * k + runsWidth(runs) > column.width) overflows.push(row.en);
         }
       });
       bottom = Math.max(bottom, y);
@@ -491,11 +485,10 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
 
   for (const b of input.books) {
     const room = (b.maxX - b.minX) * scale;
-    const he = { text: b.he, family: HEBREW, weight: 700, size: 15 };
-    const en = { text: b.en, family: LATIN, weight: 700, size: 13, gap: 5 };
-    const fits =
-      measure(he.text, HEBREW, he.size, 700) + 5 + measure(en.text, LATIN, 13, 700) <= room;
-    if (!fits) while (measure(he.text, HEBREW, he.size, 700) > room && he.size > 9) he.size -= 0.5;
+    const he: Run = { text: b.he, family: HEBREW, weight: 700, size: 15 };
+    const en: Run = { text: b.en, family: LATIN, weight: 700, size: 13, gap: 5 };
+    const fits = runsWidth([he, en]) <= room;
+    if (!fits) while (runWidth(he) > room && he.size > 9) he.size -= 0.5;
     const g = el(map, 'g', { class: 'book-title' });
     line(g, b.maxX * scale, b.minY * scale - 9, fits ? [he, en] : [he], { anchor: 'end' });
   }

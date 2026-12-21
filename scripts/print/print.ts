@@ -84,6 +84,9 @@ async function write(
 const args = process.argv.slice(2);
 const marks = args.includes('--marks');
 const link = args.includes('--link') ? args[args.indexOf('--link') + 1] : undefined;
+if (args.includes('--link') && !link?.startsWith('http')) {
+  throw new Error('--link takes a site link: npm run print -- --link <site link>');
+}
 mkdirSync(OUT, { recursive: true });
 const structure = loadStructure();
 const page = await openPage();

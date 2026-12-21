@@ -15,7 +15,7 @@ ignored: a print is the whole map.
 
 It needs network access for the fonts (David Libre from Google Fonts, Inter
 from jsDelivr) and `pdftoppm` (Poppler) for the PNGs. The PDFs are what go to
-the shop; the SVGs open in a browser, and each sheet's `.figma.svg` is the one to import into Figma, which sets Hebrew type 0.19 em high otherwise; `proof.pdf` is a
+the shop. The SVGs open in a browser; import each sheet's `.figma.svg` into Figma. `proof.pdf` is a
 letter page to print first, on the paper the prints will use.
 
 To print another view, add a function beside `haftarahSheet` in `views.ts`

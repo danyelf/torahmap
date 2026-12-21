@@ -182,6 +182,7 @@ export function termsFromUrl<X, D>(params: UrlParamValues, extra?: ExtraMode<X, 
     (list, text) => addTerm(list, text),
     [] as SearchTerm[],
   );
+  if (terms.length === 0) terms = noTerms();
   if (params.mode) terms = applyModes(terms, params.mode, extra);
   const chosen = extra?.param && params[extra.param.key];
   if (extra?.param && chosen) terms = extra.param.read(terms, chosen);
@@ -562,8 +563,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   }
 
   function settingsFromUrl(params: UrlParamValues): TermSettings {
-    const terms = termsFromUrl(params, extra);
-    return { terms: terms.length > 0 ? terms : noTerms() };
+    return { terms: termsFromUrl(params, extra) };
   }
 
   const tool: SearchTool<I, TermSettings, D> = {
