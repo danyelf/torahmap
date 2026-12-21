@@ -117,4 +117,60 @@ describe('clock', () => {
     expect(isMoving(pause(playing))).toBe(false);
     expect(pause(clockAt(7))).toEqual(clockAt(7));
   });
+  it('a drag that repeats its target each frame still arrives in time', () => {
+    let clock = clockAt(0);
+    let elapsed = 0;
+    while (isMoving(clock) || elapsed === 0) {
+      clock = tick(seek(clock, LAST), FRAME, LAST);
+      elapsed += FRAME;
+      if (elapsed > 5000) break;
+    }
+    expect(clock.position).toBe(LAST);
+    expect(elapsed).toBeLessThanOrEqual(1600);
+  });
+
+  it('a target that creeps one stop a frame arrives in time once it holds', () => {
+    let clock = clockAt(0);
+    for (let i = 1; i <= 20; i++) clock = tick(seek(clock, 200 + i), FRAME, LAST);
+    const { clock: end, elapsed } = run(seek(clock, 220), 5000);
+    expect(end.position).toBe(220);
+    expect(elapsed).toBeLessThanOrEqual(1600);
+  });
+
+  it('a short seek after arriving is no faster than from a fresh clock', () => {
+    const arrived = run(seek(clockAt(0), LAST), 5000).clock;
+    const back = seek(arrived, LAST - 1);
+    expect(back.rate).toBe(seek(clockAt(LAST), LAST - 1).rate);
+  });
+
+  it('pause after a full 800 ms of play settles on the next stop', () => {
+    let clock = play(clockAt(10), LAST);
+    for (let ms = 0; ms < HOP_MS; ms += 20) clock = tick(clock, 20, LAST);
+    const { clock: end } = run(pause(clock), 2000);
+    expect(end.position).toBe(11);
+  });
+
+  it('play after a mid-hop pause carries on from the same position', () => {
+    const mid = tick(play(clockAt(10), LAST), 300, LAST);
+    const resumed = play(pause(mid), LAST);
+    expect(resumed.position).toBe(mid.position);
+    expect(resumed.playing).toBe(true);
+  });
+
+  it('play during a seek carries on from the position', () => {
+    const mid = tick(seek(clockAt(0), 300), 200, LAST);
+    expect(play(mid, LAST).position).toBe(mid.position);
+  });
+
+  it('pausing twice changes nothing more', () => {
+    const mid = tick(play(clockAt(10), LAST), 300, LAST);
+    expect(pause(pause(mid))).toEqual(pause(mid));
+  });
+
+  it('pausing during a long seek up stops at the next stop', () => {
+    const mid = tick(seek(clockAt(0), 300), 203, LAST);
+    expect(mid.position % 1).not.toBe(0);
+    const { clock: end } = run(pause(mid), 2000);
+    expect(end.position).toBe(Math.ceil(mid.position));
+  });
 });
