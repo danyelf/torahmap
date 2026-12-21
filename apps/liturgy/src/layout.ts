@@ -15,6 +15,7 @@ const PRAYER_WIDTH = 12; // squares across every prayer; WIDTH in scripts/liturg
 const MAX_ROWS = 48; // a column holds this many rows before it breaks between prayers
 const COLUMN_WIDTH = PRAYER_WIDTH * SQUARE_SIZE;
 const COLUMN_GAP = 3 * SQUARE_SIZE;
+const REFRAIN_GAP = 2; // blank squares before a refrain, on its stanzas' row
 const SERVICE_GAP = COLUMN_GAP + 6 * SQUARE_SIZE;
 
 /** A name's line height, in ems. */
@@ -57,13 +58,17 @@ export interface Layout {
   bounds: { width: number; height: number };
 }
 
-/** The rows of a prayer's squares: each a list, breaking at a square marked `row` and at 12. */
-function rowsOf(prayer: Prayer): Square[][] {
-  const rows: Square[][] = [];
+/**
+ * The rows of a prayer's squares, breaking at a square marked `row` and at 12. A refrain stands
+ * after a blank gap, where it fits; a gap is a null.
+ */
+function rowsOf(prayer: Prayer): (Square | null)[][] {
+  const rows: (Square | null)[][] = [];
   for (const square of prayer.squares) {
     const last = rows[rows.length - 1];
-    if (!last || last.length === PRAYER_WIDTH || square.row) rows.push([square]);
-    else last.push(square);
+    const gap: null[] = square.refrain ? Array(REFRAIN_GAP).fill(null) : [];
+    if (!last || square.row || last.length + gap.length + 1 > PRAYER_WIDTH) rows.push([square]);
+    else last.push(...gap, square);
   }
   return rows;
 }
@@ -121,19 +126,20 @@ export function computeLayout({ services }: Structure): Layout {
             width: COLUMN_WIDTH,
           });
         rows.forEach((squares, r) =>
-          squares.forEach((square, n) =>
-            items.push({
-              id: square.id,
-              x: x + n * SQUARE_SIZE,
-              y: (row + r) * SQUARE_SIZE,
-              size: SQUARE_SIZE,
-              jitter: positionJitter(idHash(square.id), POSITION_JITTER),
-              square,
-              service,
-              section,
-              prayer,
-            }),
-          ),
+          squares.forEach((square, n) => {
+            if (square)
+              items.push({
+                id: square.id,
+                x: x + n * SQUARE_SIZE,
+                y: (row + r) * SQUARE_SIZE,
+                size: SQUARE_SIZE,
+                jitter: positionJitter(idHash(square.id), POSITION_JITTER),
+                square,
+                service,
+                section,
+                prayer,
+              });
+          }),
         );
         row += rows.length;
         tallest = Math.max(tallest, row);

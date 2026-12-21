@@ -337,9 +337,13 @@ SERVICE_HE = {
     'motzaei-yom-kippur': 'מוצאי יום הכיפורים',
 }
 
+# The refrains of piyutim whose stanzas are each one sentence, picked by hand from what refrains.py
+# lists: each ends a row of its piyut, set apart from the stanzas before it.
+REFRAINS = {'חטאנו צורנו סלח לנו יוצרנו'}
+
 # One square: its Hebrew sentence (None for the Torah reading), the piece it is in as (Sefaria
 # ref, English), and whether it starts a row.
-Sentence = namedtuple('Sentence', 'text piece row')
+Sentence = namedtuple('Sentence', 'text piece row refrain', defaults=(False,))
 
 
 def normal(text):
@@ -416,7 +420,7 @@ def prayers(pieces, kaddish, service=''):
     points to it.
     """
     out, skipping, reading, previous = [(NO_NAME, [])], False, False, 0
-    was_verse, after_rubric = False, False
+    was_verse, after_rubric, after_refrain = False, False, False
     # A letter Koren prints apart from the rest of its word, as the ו before an insert.
     prefix = ''
     for he, en, ref in pieces:
@@ -451,13 +455,17 @@ def prayers(pieces, kaddish, service=''):
             if not said:
                 continue
             verse = VERSE in he or (was_verse and len(normal(he).split()) <= REFRAIN)
-            new_row = (
+            refrain = len(said) == 1 and normal(said[0]) in REFRAINS
+            new_row = not refrain and (
                 max(len(said), previous) >= PARAGRAPH
                 or verse != was_verse
                 or (verse and after_rubric)
+                or after_refrain
             )
-            out[-1][1].extend(Sentence(s, (ref, en), new_row and i == 0) for i, s in enumerate(said))
-            previous, was_verse, after_rubric = len(said), verse, False
+            out[-1][1].extend(
+                Sentence(s, (ref, en), new_row and i == 0, refrain) for i, s in enumerate(said)
+            )
+            previous, was_verse, after_rubric, after_refrain = len(said), verse, False, refrain
     return [p for p in out if p[1]]
 
 
@@ -621,6 +629,8 @@ def day_data(slug, services, days, index):
         }
         if s.row:
             sq['row'] = True
+        if s.refrain:
+            sq['refrain'] = True
         if s.text is None:
             sq['reading'] = True
             return sq

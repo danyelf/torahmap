@@ -24,6 +24,8 @@ export interface Square {
   days: number;
   /** Starts a new row. */
   row?: true;
+  /** A piyut's refrain, set apart at the end of its stanzas' row. */
+  refrain?: true;
   /** The Tanakh verse it quotes. */
   source?: { part: SourcePart; ref: string };
   /** A Torah reading, whose text the map does not hold. */

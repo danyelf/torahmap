@@ -1027,6 +1027,11 @@ export const LITURGY_STATES: State[] = [
     shown: ['#popup.visible'],
   },
   {
+    name: 'liturgy-piyut',
+    link: 'day=yom-kippur&at=musaf.1500&zoom=2.5',
+    then: (page) => page.locator('#popup .close-btn').click(),
+  },
+  {
     name: 'liturgy-picker-open',
     link: 'day=weekday',
     returning: true,

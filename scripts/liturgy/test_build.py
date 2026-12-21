@@ -60,6 +60,13 @@ def test_a_section_is_named_by_its_schema_node():
     assert build.heading(schema, ['Musaf', 'Viduy']) == 'וידוי'
 
 
+def test_a_refrain_ends_its_row():
+    refrain = 'חָטָֽאנוּ צוּרֵֽנוּ, סְלַח לָֽנוּ יוֹצְרֵֽנוּ.'
+    said = [s for _, ss in build.prayers(pieces('אא בב גג.', 'דד הה וו.', refrain, 'זז חח טט.'), []) for s in ss]
+    assert [s.refrain for s in said] == [False, False, True, False]
+    assert said[3].row and not said[2].row
+
+
 def test_row_starts():
     paragraph = 'אא בב גג. דד הה וו. זז חח טט. יי כך לל.'
     short = 'אא בב גג.'

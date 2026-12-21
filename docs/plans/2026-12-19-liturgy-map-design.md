@@ -152,7 +152,10 @@ Hebrew is (Danyel's choice after seeing it built): services right to left with a
 each flowing down columns 12 squares wide and up to 48 rows tall, a column
 breaking only between prayers. Rows fill from the right. A service's name takes the top rows of its
 first column; each section, or in a service of one section each named prayer, starts with a blank
-row and the rows its name wraps to. Rows start where the data says;
+row and the rows its name wraps to. A piyut whose stanzas are each one sentence, with a refrain
+between them (Eleh Ezkerah), runs a row per turn of the poem: its stanzas, two blank squares, then
+the refrain, so the refrains stand in a column of their own. The refrains are a hand-picked list in
+the script (Danyel's choice: few services are ever added), from what `refrains.py` finds. Rows start where the data says;
 the rules for where are in the script alone. The Torah reading placeholder's squares are items
 like any other, as IEEE VIS's pieces of a paper with no text are: they count in the ids, are drawn
 dark with a ring, and their popup says "Torah reading". Search does not index them.

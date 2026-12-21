@@ -50,6 +50,18 @@ describe('computeLayout', () => {
     expect([...perRow.values()]).toEqual([5, 12, 12, 1]);
   });
 
+  it('sets a refrain apart, two squares after its stanzas, on their row', () => {
+    const stanzas = prayer(4, [2]);
+    stanzas.squares[1].refrain = true;
+    stanzas.squares[3].refrain = true;
+    const { items } = laid(structure(service('a', section('S', stanzas))));
+    const [first, refrain, next, second] = items;
+    expect(refrain.y).toBe(first.y);
+    expect(first.x - refrain.x).toBe(3 * 6);
+    expect(next.y).toBeGreaterThan(first.y);
+    expect(next.x - second.x).toBe(3 * 6);
+  });
+
   it('runs each row right to left', () => {
     const { items } = laid(structure(service('a', section('S', prayer(3)))));
     expect(items.map((i) => i.x)).toEqual(columnsOf(items).reverse());
