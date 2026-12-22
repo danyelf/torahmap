@@ -1,4 +1,4 @@
-// How far along the hops the tip is drawn at each moment: every stop on the beat, the speed
+// How far along the hops the tip is drawn at each moment: every stop on time, the speed
 // changing over about a hop instead of jumping at each stop.
 
 /**

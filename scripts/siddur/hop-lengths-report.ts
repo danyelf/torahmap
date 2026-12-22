@@ -12,10 +12,9 @@ import { initBookData } from '@torahmap/tanakh/books.ts';
 import { computeLayout } from '@torahmap/tanakh/layout.ts';
 import { STRUCTURE_FILE, structureFrom } from '@torahmap/tanakh/verseTexts.ts';
 
-/** The one time every hop took before the steps. */
-const NOW_MS = 800;
+/** One time for every hop, to compare the steps with. */
+const EVEN_MS = 800;
 const COLORS = { near: '#257de0', middle: '#f47230', far: '#00b894' };
-const STEPS = HOP_STEPS;
 // Numbers 28:3-8 and the hops after it: a run of near hops, then all three kinds.
 const EXCERPT = { from: 57, to: 74 };
 
@@ -38,18 +37,21 @@ const hops = stops.slice(1).map((stop, k) => {
   return { ids, length, text, step: stepOf({ from: p, to: q }) };
 });
 
-const minutes = (ms: number) =>
-  `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 1000)).padStart(2, '0')}`;
+const minutes = (ms: number) => {
+  const seconds = Math.round(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
 const total = hops.reduce((sum, hop) => sum + hop.step.ms, 0);
-const countOf = (step: (typeof STEPS)[number]) => hops.filter((hop) => hop.step === step).length;
+const countOf = (step: (typeof HOP_STEPS)[number]) =>
+  hops.filter((hop) => hop.step === step).length;
 
-for (const step of STEPS) {
+for (const step of HOP_STEPS) {
   const of = (text: string) => hops.filter((h) => h.step === step && h.text === text).length;
   const texts = ['same chapter', 'same book', 'another book'].map((t) => `${t} ${of(t)}`);
   console.log(`${step.name} (${step.ms} ms): ${countOf(step)} hops; ${texts.join(', ')}`);
 }
 console.log(
-  `${hops.length} hops: ${minutes(hops.length * NOW_MS)} at one time, ${minutes(total)} in steps`,
+  `${hops.length} hops: ${minutes(hops.length * EVEN_MS)} at one time, ${minutes(total)} in steps`,
 );
 
 const out = process.argv[2];
@@ -66,7 +68,7 @@ if (out) {
   const [BASE, PER_HOP] = [270, 3.6];
   const columns = Array.from({ length: BINS }, (_, bin) => {
     let y = BASE;
-    return STEPS.map((step) => {
+    return HOP_STEPS.map((step) => {
       const n = hops.filter((h) => binOf(h.length) === bin && h.step === step).length;
       if (n === 0) return '';
       const height = n * PER_HOP;
@@ -78,14 +80,14 @@ if (out) {
   const ticks = [1, 10, 100, 1000]
     .map((t) => text(xOf(t), BASE + 18, t.toLocaleString('en'), 'text-anchor="middle"'))
     .join('');
-  const cuts = STEPS.slice(0, -1)
+  const cuts = HOP_STEPS.slice(0, -1)
     .map(({ below }) => {
       const x = xOf(below);
       const line = `<path d="M${x} 100V${BASE}" stroke="#666" stroke-width="1.5" stroke-dasharray="6 4"/>`;
       return line + text(x + 6, 110, `${below}`);
     })
     .join('');
-  const legend = STEPS.map((step, i) => {
+  const legend = HOP_STEPS.map((step, i) => {
     const x = LEFT + i * 300;
     const words = `${step.name}: ${step.ms / 1000} s, ${countOf(step)} hops`;
     return `<rect x="${x}" y="56" width="12" height="12" rx="3" fill="${COLORS[step.name]}"/>${text(x + 18, 67, words, 'class="ink"')}`;
@@ -94,7 +96,7 @@ if (out) {
   // The excerpt, each hop as wide as its time.
   const excerpt = hops.slice(EXCERPT.from, EXCERPT.to);
   const span = Math.max(
-    excerpt.length * NOW_MS,
+    excerpt.length * EVEN_MS,
     excerpt.reduce((sum, hop) => sum + hop.step.ms, 0),
   );
   const strip = (y: number, name: string, msOf: (hop: (typeof hops)[number]) => number) => {
@@ -116,7 +118,7 @@ if (out) {
     <path d="M${LEFT} ${BASE}H${LEFT + WIDTH}" stroke="#ddd"/>${ticks}
     ${text(LEFT + WIDTH, BASE + 36, 'hop length in map units, log scale; a verse’s square is 6 wide, the map 3,330', 'text-anchor="end"')}
     ${text(LEFT, 344, `${excerpt.length} hops from Numbers 28:3, each as wide as its time`, 'class="title"')}
-    ${strip(378, 'One time for all', () => NOW_MS)}
+    ${strip(378, 'One time for all', () => EVEN_MS)}
     ${strip(434, 'By distance', (hop) => hop.step.ms)}
   </svg>`;
   const browser = await chromium.launch();
