@@ -1,6 +1,6 @@
 # Siddur tests on the real map: enough time, and fewer page loads
 
-**Status: proposed (issue #824).**
+**Status: built (issue #824).**
 
 ## The problem
 
@@ -24,9 +24,10 @@ Seconds on the desktop screen (line 67: phone too) in those five runs and the fo
 
 ## The design
 
-1. **The layout suite's limit goes from 30 to 60 seconds a test**: `timeout: 60_000` in
-   `test/layout/playwright.config.ts`. This is the fix. The loading suite sets its own limit the
-   same way.
+1. **A test that draws the real map gets at least 60 seconds**, up from 30. The `test` in
+   `test/browser/fakeMap.ts`, which chooses the real map or the fake one, sets it. This is the fix.
+   Tests on the fake map still stop at 30, and the loading suite, which shares that `test`, keeps
+   its own 180.
 2. **The hop test loads the page once** and moves the scrubber to each of its four positions. The
    tests ask for reduced motion, under which the scrubber jumps straight to a stop. Its four
    checks stay as they are. This gives the slowest test room under the new limit and shortens
@@ -54,14 +55,13 @@ Not measured: either change on CI. The pull request's own runs will show it.
 
 | | Buys | Costs |
 |---|---|---|
-| **Longer limit and one load (recommended)** | all three tests fixed, with the most room | a test that truly hangs fails 30 s later |
+| **Longer limit for real-map tests, and one load (chosen)** | all three tests fixed, with the most room; tests on the fake map still fail at 30 s | a rule in code the loading suite shares, which must leave its longer limit alone |
+| Longer limit for the whole layout suite, and one load | the same, in one line of config | any test that truly hangs fails 30 s later |
 | Longer limit only | one line, all three fixed | the hop test keeps using most of the limit on a slow runner |
 | One load only | a faster test | too little room at 30 s; the other two still fail on a busy Mac |
-| Longer limit for real-map tests only | tests on the fake map still fail at 30 s | a rule in the fixture the loading suite shares, which would cut its 180 s limit unless it is made an exception |
 | Retry failed tests | no change to tests | hides real failures, and repeats a 30 s test |
 
 ## Left out
 
 `talmud-goto-completing` and `talmud-goto-panel` also hit 30 seconds in two of these runs. They
-draw no real map, and `talmud-goto-completing` has its own issue, #826. The longer limit covers
-them too, but why they are slow is for that issue.
+draw no real map, so this does not cover them; `talmud-goto-completing` has its own issue, #826.

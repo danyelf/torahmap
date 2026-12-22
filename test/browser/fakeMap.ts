@@ -7,6 +7,10 @@ import { test as base } from '@playwright/test';
 /** A run that wants screenshots needs the real map to take them of. */
 export const SCREENSHOTS = !!process.env.SCREENSHOTS;
 
+/** The least time a test on the real map gets: drawn in software, its first drawing alone can take
+ *  several seconds. */
+const REAL_MAP_TIMEOUT = 60_000;
+
 /** Runs in the page before any of its scripts. */
 function installFakeWebGL2(): void {
   const contexts = new WeakMap<HTMLCanvasElement, unknown>();
@@ -48,8 +52,11 @@ function installFakeWebGL2(): void {
  */
 export const test = base.extend<{ realMap: boolean }>({
   realMap: [SCREENSHOTS, { option: true }],
-  context: async ({ context, realMap }, use) => {
+  context: async ({ context, realMap }, use, testInfo) => {
     if (!realMap) await context.addInitScript(installFakeWebGL2);
+    // A limit of 0, as under --debug, is none.
+    else if (testInfo.timeout > 0)
+      testInfo.setTimeout(Math.max(testInfo.timeout, REAL_MAP_TIMEOUT));
     await use(context);
   },
 });
