@@ -10,7 +10,7 @@ import { pointers } from './pageHops.ts';
 /** About the zoom that fits the whole map on a desktop. */
 const ZOOM = 0.25;
 
-const lengths = smoothHops(pointers, ZOOM).map((hop) => cubicsLength(hop));
+const lengths = smoothHops(pointers).map((hop) => cubicsLength(hop));
 const hopMs = pointers.map((hop) => stepOf(hop).ms);
 const pace = smoothPace(lengths, hopMs);
 
