@@ -1,0 +1,124 @@
+[
+  {
+    "name": "Mi Sheberach",
+    "he": "מי שברך",
+    "prayers": [
+      {
+        "prayer": "For an oleh",
+        "keep": true,
+        "pieces": [
+          "siddur/Shabbat/Reading of the Torah/54-55",
+          "rh/First Day/Reading of the Torah/41-42",
+          "yk/Shaharit/Reading of the Torah/41-42"
+        ]
+      },
+      {
+        "prayer": "For a sick man",
+        "keep": false,
+        "pieces": [
+          "siddur/Shabbat/Reading of the Torah/56-57",
+          "rh/First Day/Reading of the Torah/43-44",
+          "yk/Shaharit/Reading of the Torah/43-44"
+        ]
+      },
+      {
+        "prayer": "For a sick woman",
+        "keep": false,
+        "pieces": [
+          "siddur/Shabbat/Reading of the Torah/58-59",
+          "rh/First Day/Reading of the Torah/45-46",
+          "yk/Shaharit/Reading of the Torah/45-46"
+        ]
+      },
+      {
+        "prayer": "On the birth of a son",
+        "keep": false,
+        "pieces": ["siddur/Shabbat/Reading of the Torah/60-61"]
+      },
+      {
+        "prayer": "On the birth of a daughter",
+        "keep": false,
+        "pieces": ["siddur/Shabbat/Reading of the Torah/62-63"]
+      },
+      {
+        "prayer": "For a bar mitzva",
+        "keep": false,
+        "pieces": ["siddur/Shabbat/Reading of the Torah/64-65"]
+      },
+      {
+        "prayer": "For a bat mitzva",
+        "keep": false,
+        "pieces": ["siddur/Shabbat/Reading of the Torah/66-67"]
+      }
+    ]
+  },
+  {
+    "name": "Prayers for the State",
+    "he": "תפילות לשלום המדינה",
+    "prayers": [
+      {
+        "prayer": "Welfare of the American government",
+        "keep": true,
+        "pieces": [
+          "siddur/Shabbat/Prayer for the Welfare of the Government/1-3",
+          "rh/First Day/Reading of the Torah/90-92",
+          "yk/Shaharit/Yekum Purkan/5-7"
+        ]
+      },
+      {
+        "prayer": "Safety of the American military",
+        "keep": false,
+        "pieces": [
+          "siddur/Shabbat/Prayer for the Welfare of the Government/4-6",
+          "rh/First Day/Reading of the Torah/93-95",
+          "yk/Shaharit/Yekum Purkan/8-10"
+        ]
+      },
+      {
+        "prayer": "Welfare of the Canadian government",
+        "keep": false,
+        "pieces": [
+          "siddur/Shabbat/Prayer for the Welfare of the Government/7-9",
+          "rh/First Day/Reading of the Torah/96-98",
+          "yk/Shaharit/Yekum Purkan/11-13"
+        ]
+      },
+      {
+        "prayer": "Safety of the Canadian military",
+        "keep": false,
+        "pieces": [
+          "siddur/Shabbat/Prayer for the Welfare of the Government/10-12",
+          "rh/First Day/Reading of the Torah/99-101",
+          "yk/Shaharit/Yekum Purkan/14-16"
+        ]
+      },
+      {
+        "prayer": "The State of Israel",
+        "keep": false,
+        "pieces": [
+          "siddur/Shabbat/Prayer for the State of Israel/1-5",
+          "rh/First Day/Reading of the Torah/102-108",
+          "yk/Shaharit/Yekum Purkan/17-23"
+        ]
+      },
+      {
+        "prayer": "Israel's Defense Forces",
+        "keep": false,
+        "pieces": [
+          "siddur/Shabbat/Prayer for Israel's Defense Forces/1-2",
+          "rh/First Day/Reading of the Torah/109-111",
+          "yk/Shaharit/Yekum Purkan/24-26"
+        ]
+      },
+      {
+        "prayer": "Those held in captivity",
+        "keep": false,
+        "pieces": [
+          "siddur/Shabbat/Prayer for Israel's Defense Forces/3-5",
+          "rh/First Day/Reading of the Torah/112-114",
+          "yk/Shaharit/Yekum Purkan/27-29"
+        ]
+      }
+    ]
+  }
+]
