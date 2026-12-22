@@ -1,6 +1,6 @@
 # Text Dating: place each book in the era its source names
 
-Status: proposed (issue #767)
+Status: approved and built (issue #767): approach A. Dating the Torah by its sources (approach C) is an issue of its own.
 
 ## The problem
 

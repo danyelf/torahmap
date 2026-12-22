@@ -1,4 +1,4 @@
-import { type Color, colorToCss, hex } from '@torahmap/utils';
+import { colorToCss } from '@torahmap/utils';
 import './text-dating.css';
 import { apart, type Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity } from '../types.ts';
@@ -7,72 +7,19 @@ import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
 import { TEXT_DATING } from '@torahmap/overlay-catalog';
-import { TEXT_DATING_FILE } from './text-dating/data.ts';
-
-interface TextDatingFile {
-  notes: string[];
-  books: {
-    [book: string]: Array<Array<{ d: [number, number]; n: number } | null>>;
-  };
-}
+import { ERAS, TEXT_DATING_FILE, type TextDatingFile } from './text-dating/data.ts';
 
 export interface TextDatingData {
   dates: TextDatingFile;
 }
 
-interface EraInfo {
-  name: string;
-  dateRange: [number, number]; // [start BCE, end BCE]
-  color: Color;
-}
-
-/**
- * Two ColorBrewer ramps, dark to light in time: oranges before the exile, blues from it on. The
- * darkest steps stop short of ColorBrewer's own, which vanish against the map's black.
- */
-const ERAS: EraInfo[] = [
-  { name: 'Pre-Monarchic', dateRange: [1400, 1000], color: hex('#d94801') },
-  { name: 'Early Monarchic', dateRange: [1000, 722], color: hex('#fd8d3c') },
-  { name: 'Late Monarchic', dateRange: [722, 586], color: hex('#fdae6b') },
-  { name: 'Exilic', dateRange: [586, 538], color: hex('#2171b5') },
-  { name: 'Persian Period', dateRange: [538, 331], color: hex('#6baed6') },
-  { name: 'Hellenistic', dateRange: [331, 164], color: hex('#9ecae1') },
-];
-
-function getEra(dateBCE: number): EraInfo | null {
-  for (const era of ERAS) {
-    if (dateBCE >= era.dateRange[1] && dateBCE <= era.dateRange[0]) {
-      return era;
-    }
-  }
-  return null;
-}
-
 /** A note's citation, `[text](url)`. */
 const CITATION = /\[([^\]]+)\]\(([^)]+)\)/g;
 
-/** The middle of a verse's date range, as a positive BCE year. */
-function midpointBCE([startBCE, endBCE]: [number, number]): number {
-  return Math.abs((startBCE + endBCE) / 2);
-}
-
-/** "~500 BCE" for a single date, "500-400 BCE" for a range. Takes positive BCE numbers. */
-function formatBceRange(startBCE: number, endBCE: number): string {
-  return startBCE === endBCE ? `~${startBCE} BCE` : `${startBCE}-${endBCE} BCE`;
-}
-
-function getVerseData(
-  data: TextDatingData,
-  verse: TanakhIdentity,
-): { d: [number, number]; n: number } | null {
-  const bookData = data.dates.books[verse.book];
-  if (!bookData) return null;
-
-  const chapterData = bookData[verse.chapter - 1];
-  if (!chapterData) return null;
-
-  const verseData = chapterData[verse.verse - 1];
-  return verseData || null;
+function getDating(data: TextDatingData, { book, chapter, verse }: TanakhIdentity) {
+  const placing = data.dates.books[book]?.[chapter - 1]?.[verse - 1];
+  const era = ERAS.find(({ id }) => id === placing?.e);
+  return placing && era ? { era, note: data.dates.notes[placing.n] } : null;
 }
 
 const SOURCE = {
@@ -97,10 +44,7 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
 
   pictureFor({ items, data }) {
     return {
-      colors: items.map((item) => {
-        const verseData = getVerseData(data, item);
-        return verseData ? (getEra(midpointBCE(verseData.d))?.color ?? null) : null;
-      }),
+      colors: items.map((item) => getDating(data, item)?.era.color ?? null),
     };
   },
 
@@ -108,7 +52,7 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
     const rows = swatchList(
       ERAS.map((era) => ({
         color: era.color,
-        name: `${era.name} (${era.dateRange[0]}-${era.dateRange[1]} BCE)`,
+        name: `${era.name} (${era.yearsBCE[0]}-${era.yearsBCE[1]} BCE)`,
       })),
     );
     const legend = document.createElement('div');
@@ -128,62 +72,28 @@ export const textDatingOverlay: Overlay<TanakhIdentity, void, TextDatingData> = 
   },
 
   getHoverInfo(verse: TanakhIdentity, _settings, data): string | null {
-    const datingInfo = getVerseDatingInfo(data, verse.book, verse.chapter, verse.verse);
-    if (!datingInfo) return null;
+    const dating = getDating(data, verse);
+    if (!dating) return null;
 
-    const dateStr = formatBceRange(datingInfo.dateRange[0], datingInfo.dateRange[1]);
-
-    const note = datingInfo.note.replace(CITATION, '').trim();
-    return `${datingInfo.era} (${dateStr})\n${note}`;
+    return `${dating.era.name}\n${dating.note.replace(CITATION, '').trim()}`;
   },
 
   renderSidebarInfo(verse: TanakhIdentity, isPinned: boolean, _settings, data): HTMLElement | null {
     if (!isPinned) return null;
 
-    const datingInfo = getVerseDatingInfo(data, verse.book, verse.chapter, verse.verse);
-    if (!datingInfo) return null;
+    const dating = getDating(data, verse);
+    if (!dating) return null;
 
-    const dateStr = formatBceRange(datingInfo.dateRange[0], datingInfo.dateRange[1]);
-
-    const noteHtml = datingInfo.note.replace(
+    const noteHtml = dating.note.replace(
       CITATION,
       '<a href="$2" target="_blank" rel="noopener">$1</a>',
     );
 
     const container = document.createElement('div');
     container.innerHTML = `
-      <strong>${datingInfo.era}</strong> (${dateStr})
+      <strong>${dating.era.name}</strong>
       <br>${noteHtml}
     `;
     return container;
   },
 };
-
-export interface VerseDatingInfo {
-  era: string;
-  eraDateRange: [number, number];
-  dateRange: [number, number];
-  note: string;
-}
-
-export function getVerseDatingInfo(
-  data: TextDatingData,
-  book: string,
-  chapter: number,
-  verse: number,
-): VerseDatingInfo | null {
-  const verseData = getVerseData(data, { book, chapter, verse });
-  if (!verseData) return null;
-
-  const [startBCE, endBCE] = verseData.d;
-  const era = getEra(midpointBCE(verseData.d));
-
-  if (!era) return null;
-
-  return {
-    era: era.name,
-    eraDateRange: era.dateRange,
-    dateRange: [Math.abs(startBCE), Math.abs(endBCE)],
-    note: data.dates.notes[verseData.n],
-  };
-}
