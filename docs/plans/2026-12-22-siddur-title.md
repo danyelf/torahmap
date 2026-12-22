@@ -1,6 +1,6 @@
 # Siddur: the title without its tagline
 
-**Status: proposed (issue #822).**
+**Status: approved and built.**
 
 ## The problem
 
