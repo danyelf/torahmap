@@ -1,11 +1,13 @@
-// Mock-ups of when the next verse lights up, for the design: the page plays with each choice
-// swapped into its source, and the frames become a looping GIF and a still. Needs ffmpeg.
+// Pictures of when the next verse lights up, for the design: the page plays as it is and with each
+// other choice swapped into its source, and the frames become a looping GIF and a still. Needs
+// ffmpeg.
 // Run with a dev server up: node scripts/siddur/light-mock.ts <page url> <folder for the pictures>
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { LIGHT_SHARE } from '@torahmap/siddur/picture.ts';
 import { chromium } from 'playwright';
 
 const [url, out] = process.argv.slice(2);
@@ -15,25 +17,24 @@ const FRAMES = 84;
 const FRAME_MS = 40;
 /** The frames of the first hop in the still. */
 const STILL = [4, 10, 16, 20];
-const SHARE = 0.2;
 
 const START = `if (Math.abs(position - previous) > 1) {
   const nearest = Math.round(position);
   return { from: nearest, to: nearest, fade: 0 };
 }
 const from = Math.floor(position), gone = position - from, to = Math.min(from + 1, last);
-const lit = Math.max(0, 1 - (1 - gone) / ${SHARE});`;
+const lit = Math.max(0, 1 - (1 - gone) / ${LIGHT_SHARE});`;
 
-/** What each choice puts in `fadeAt`. */
+/** What each choice puts in `fadeAt`; null leaves the page as it is. */
 const CHOICES = [
-  { name: 'Now', body: null },
-  { name: 'Proposed', body: `${START} return { from, to, fade: lit };` },
+  { name: 'Over the whole hop', body: `${START} return { from, to, fade: gone };` },
+  { name: 'As it lands', body: null },
   {
     // Through a picture halfway, with no current verse.
     name: 'Old verse dims at once',
     body: `${START}
       if (from === last) return { from, to, fade: 0 };
-      if (gone < 0.5) return { from, to: from + 0.5, fade: Math.min(1, gone / ${SHARE}) };
+      if (gone < 0.5) return { from, to: from + 0.5, fade: Math.min(1, gone / ${LIGHT_SHARE}) };
       return { from: from + 0.5, to, fade: lit };`,
   },
 ];
