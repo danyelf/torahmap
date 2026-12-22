@@ -30,7 +30,7 @@ import { tanakhFiles } from '@torahmap/tanakh/files.ts';
 import { SECTION_SIZE } from '@torahmap/tanakh/labels.ts';
 import { tanakhMap } from '@torahmap/tanakh/map.ts';
 import { createBar } from './bar.ts';
-import { showBarPrototype } from './barPrototype.ts';
+import { showBrowserBarHint } from './browserBar.ts';
 import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
 import { drawingOf } from './drawing.ts';
 import { approach, cameraFor, placesAhead } from './follow.ts';
@@ -72,7 +72,7 @@ async function start(): Promise<void> {
     lock: screen.orientation?.lock ? (o) => screen.orientation.lock(o) : undefined,
   });
 
-  showBarPrototype();
+  showBrowserBarHint(document.body);
 
   const loaded = await files;
   const { map, bounds } = tanakhMap(loaded);

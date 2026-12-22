@@ -273,3 +273,41 @@
     color: #fff;
   }
 }
+
+.largest-window,
+.browser-bar-hint {
+  display: none;
+}
+
+/* A phone held sideways. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  /* Taller than the window, so a swipe scrolls it and the browser hides its bar. All that shows is
+     fixed to the window. */
+  body {
+    overflow: visible;
+    height: calc(100lvh + 200px);
+  }
+
+  /* As tall as the window is without the browser's bar. */
+  .largest-window {
+    display: block;
+    position: fixed;
+    top: 0;
+    width: 0;
+    height: 100lvh;
+    visibility: hidden;
+  }
+
+  /* Under the player and the zoom buttons, which stay in use. */
+  .browser-bar-hint:not([hidden]) {
+    position: fixed;
+    inset: 0 0 var(--player-height);
+    z-index: 9;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font-size: 16px;
+    touch-action: pan-y;
+  }
+}
