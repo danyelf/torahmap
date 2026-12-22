@@ -156,3 +156,52 @@ describe('how far a pointer stops short of its end', () => {
     expect(stopShortAt(100)).toBe(stopShortAt(8));
   });
 });
+
+describe('a pointer with a least bow', () => {
+  const from = { x: 0, y: 0 };
+  const middle = (pointer: Pointer, zoom: number) => pointAlong(pointer, 0.5, zoom);
+  const strays = (pointer: Pointer, zoom: number) => {
+    const { x, y } = middle(pointer, zoom);
+    const [dx, dy] = [pointer.to.x - from.x, pointer.to.y - from.y];
+    const d = Math.hypot(dx, dy);
+    return d ? Math.abs(x * dy - y * dx) / d : Math.hypot(x, y);
+  };
+
+  it('strays that far on screen at its middle, whatever the zoom', () => {
+    const short = { from, to: { x: 1, y: 0 }, color, bow: 1, leastBow: 16 };
+    for (const zoom of [0.2, 1, 4]) expect(strays(short, zoom) * zoom).toBeCloseTo(16);
+  });
+
+  it('bows as without it once its own bow is further', () => {
+    const long = { from, to: { x: 1000, y: 0 }, color, bow: 1 };
+    for (const t of [0.25, 0.5, 0.75]) {
+      const [least, without] = [pointAlong({ ...long, leastBow: 16 }, t), pointAlong(long, t)];
+      expect(least.x).toBeCloseTo(without.x);
+      expect(least.y).toBeCloseTo(without.y);
+    }
+  });
+
+  it('bows to the side its bow says', () => {
+    const short = { from, to: { x: 1, y: 0 }, color, leastBow: 16 };
+    expect(middle({ ...short, bow: 1 }, 1).y).toBeLessThan(0);
+    expect(middle({ ...short, bow: -1 }, 1).y).toBeGreaterThan(0);
+  });
+
+  it('loops out past its end and back when shorter than its bow', () => {
+    const short = { from, to: { x: 1, y: 0 }, color, bow: 1, leastBow: 16 };
+    const xs = [0.1, 0.2, 0.3, 0.7, 0.8, 0.9].map((t) => pointAlong(short, t).x);
+    expect(Math.max(...xs)).toBeGreaterThan(short.to.x + 1);
+    expect(Math.min(...xs)).toBeLessThan(from.x - 1);
+  });
+
+  it('with its ends at one point, leaves it and comes back to it round a loop', () => {
+    const still = { from, to: from, color, bow: 1, leastBow: 16 };
+    expect(pointAlong(still, 0)).toEqual(from);
+    const end = pointAlong(still, 1);
+    expect(end.x).toBeCloseTo(from.x);
+    expect(end.y).toBeCloseTo(from.y);
+    const [out, back] = [pointAlong(still, 0.25), pointAlong(still, 0.75)];
+    expect(Math.abs(out.x - back.x)).toBeGreaterThan(1);
+    expect(strays(still, 1)).toBeCloseTo(16);
+  });
+});

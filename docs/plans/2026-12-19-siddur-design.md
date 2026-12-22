@@ -123,18 +123,23 @@ Hodu takes 15 s.
 
 A verse the service never quotes looks the same as one not heard yet: watching is how you find out.
 
-**The lines: a trail of three hops.** At step 10, the map shows 7→8 faint, 8→9 brighter, 9→10 at
-full strength with its arrowhead, and point 10 bright. Moving on to 11, over one hop's time and
-together: 7→8 pulls in from 7 toward 8 like a tail, 8→9 and 9→10 each step down one brightness,
-10→11 grows from 10 to its arrowhead, point 10 dims to its line's soft glow (or to heard, if the
-line has ended) and point 11 lights up. The arrowhead passes to the
+**The lines: a trail of five hops.** At step 10, the map shows 5→6 faintest, each hop after it
+brighter, 9→10 at full strength with its arrowhead, and point 10 bright. Moving on to 11, over one
+hop's time and together: 5→6 pulls in from 5 toward 6 like a tail, the others each step down one
+brightness, 10→11 grows from 10 to its arrowhead, point 10 dims to its line's soft glow (or to
+heard, if the line has ended) and point 11 lights up. The arrowhead passes to the
 newest hop. The colors move with the lines, forwards and back. The aim is cinematic: one body moving
 through the text, never lines flicking on and off. The lines are #766's curved one-way lines.
+
+A hop to the same verse or a verse or two on is about a pixel long on the whole map, so a hop bows
+out at least a fixed distance on screen at its middle: a short hop loops out past its end and
+back, and a run of neighbouring verses reads as a swirl of loops. A hop within one verse loops above
+it.
 
 **Scrubbing.** Dragging the scrubber pauses playback. The map follows the thumb by playing the
 hops it passes, sped up, so the lines bounce through them rather than vanish; dragging back plays
 them in reverse. A fast drag passes several hops between two frames, so the trail grows longer to
-cover them all, and shrinks back to three as it slows. The camera follows them, moving to fit each hop as it is played, so the reader
+cover them all, and shrinks back to five as it slows. The camera follows them, moving to fit each hop as it is played, so the reader
 always sees where the scrubber has landed. Letting go leaves it paused there.
 
 **The camera.** It pans and zooms as everywhere in Torahmap, at the same zooms, and opens on the

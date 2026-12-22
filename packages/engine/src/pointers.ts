@@ -12,10 +12,13 @@ import { compileProgram } from './webgl.ts';
  * A tapered line from one map point toward another, `length` map units long at rest; with no
  * `length`, it shows only while grown or set. Grown, it reaches `reach` of the way, all of it if
  * unsaid. Going from its start to its end, it bows to the left by `bow` times a slight bow, to the
- * right when `bow` is negative, and runs straight when unsaid. With `fadesAtStart`, a grown one
- * fades out over most of its length toward its start; with `fadesIn`, it fades in over a fixed
- * distance on screen from its start. With `stopsShortOf`, it stops a fixed distance on screen
- * before it last enters that box. With `arrowAtEnd`, it ends in an arrowhead.
+ * right when `bow` is negative, and runs straight when unsaid. With `leastBow`, it strays at least
+ * that many CSS pixels from the straight line at its middle: one shorter than that loops out past
+ * its end and back, and one whose ends are one point loops round it. Where it stops short of a box
+ * is then found at zoom 1. With `fadesAtStart`, a grown one fades out over most of its length
+ * toward its start; with `fadesIn`, it fades in over a fixed distance on screen from its start. With
+ * `stopsShortOf`, it stops a fixed distance on screen before it last enters that box. With
+ * `arrowAtEnd`, it ends in an arrowhead.
  */
 export interface Pointer {
   from: { x: number; y: number };
@@ -24,17 +27,31 @@ export interface Pointer {
   color: Color;
   reach?: number;
   bow?: number;
+  leastBow?: number;
   fadesAtStart?: boolean;
   fadesIn?: boolean;
   stopsShortOf?: Box;
   arrowAtEnd?: boolean;
 }
 
-/** Where `pointer` is `t` of the way along: the curve the shader draws, in map units. */
-export function pointAlong({ from, to, bow = 0 }: Pointer, t: number): { x: number; y: number } {
+/** Where `pointer` is `t` of the way along at `zoom`: the curve the shader draws, in map units. */
+export function pointAlong(
+  { from, to, bow = 0, leastBow }: Pointer,
+  t: number,
+  zoom = 1,
+): { x: number; y: number } {
   const [dx, dy] = [to.x - from.x, to.y - from.y];
-  const out = bow * BOW * 4 * t * (1 - t);
-  return { x: from.x + dx * t + dy * out, y: from.y + dy * t - dx * out };
+  if (!leastBow) {
+    const out = bow * BOW * 4 * t * (1 - t);
+    return { x: from.x + dx * t + dy * out, y: from.y + dy * t - dx * out };
+  }
+  const d = Math.hypot(dx, dy);
+  const [ax, ay] = d > 0 ? [dx / d, dy / d] : LOOP_ALONG;
+  const bend = Math.sign(bow || 1) * Math.max(Math.abs(bow * BOW * d), leastBow / zoom);
+  const loop = Math.max(0, Math.abs(bend) - d) * LOOP_WIDTH;
+  const along = t * d + loop * Math.sin(2 * Math.PI * t);
+  const left = bend * 4 * t * (1 - t);
+  return { x: from.x + ax * along + ay * left, y: from.y + ay * along - ax * left };
 }
 
 /** How far along `pointer`, from 0 to 1, it last enters `box`; 1 when it ends outside. */
@@ -91,6 +108,11 @@ const ARROW_HALF_WIDTH = 3;
 // between its ends, and how many straight pieces draw the curve.
 const BOW = 0.1;
 const PIECES = 16;
+// A pointer bowed further than it is long also loops along the straight line, out past its end and
+// back, by this share of the difference, so that it reads as a loop and not as a spike. One whose
+// ends are one point runs this way, so that bowed to the left its loop stands above its end.
+const LOOP_WIDTH = 0.5;
+const LOOP_ALONG = [1, 0] as const;
 // A pointer that fades at its start is clear from this share of the distance on.
 const FADE_TO = 0.7;
 // How far, in CSS pixels, a pointer fades in from its start, and stops before entering its end's box;
@@ -114,8 +136,9 @@ const FADE_MS = 150;
 const REST_OPACITY = 0.5;
 const REST_OPACITY_MIN = 0.08;
 
-// from, to, length, color, reach, bow, fadesAtStart, fadesIn, stopsShort, where it enters the box
-const FLOATS_PER_POINTER = 14;
+// from, to, length, color, reach, bow, leastBow, fadesAtStart, fadesIn, stopsShort, where it enters
+// the box
+const FLOATS_PER_POINTER = 15;
 // grown, opacity, start, arrow, then grown and opacity for the copy fading out
 const FLOATS_PER_STATE = 6;
 
@@ -132,13 +155,16 @@ const VERTEX_SHADER = `#version 300 es
   // Which pass this is: 0 the pointers at rest, 1 the copies fading out over them, 2 the grown.
   uniform int u_pass;
   uniform float u_restOpacity;
+  // Device pixels to a CSS pixel.
+  uniform float u_dpr;
 
   in vec2 a_from;
   in vec2 a_to;
   in float a_length;
   in vec3 a_color;
   in float a_reach;
-  in float a_bow;
+  // bow and leastBow, as one attribute: a shader has 16 at most.
+  in vec2 a_bows;
   in float a_fadesAtStart;
   in float a_fadesIn;
   in float a_stopsShort;
@@ -158,6 +184,13 @@ const VERTEX_SHADER = `#version 300 es
     vec2(0, -1), vec2(1, -1), vec2(0, 1),
     vec2(0, 1), vec2(1, -1), vec2(1, 1)
   );
+
+  const float TAU = 6.2831853;
+
+  // Where a looping pointer is t of the way along: along the straight line and to its left.
+  vec2 curve(float t, float d, float bow, float loop) {
+    return vec2(t * d + loop * sin(TAU * t), bow * 4.0 * t * (1.0 - t));
+  }
 
   // Along the pointer and across it, in device pixels.
   out vec2 v_place;
@@ -181,35 +214,56 @@ const VERTEX_SHADER = `#version 300 es
     float grown = fading ? a_fadeGrown : a_grown;
     float opacity = fading ? a_fadeOpacity : u_pass == 0 ? u_restOpacity : a_opacity;
     bool drawn = fading ? a_fadeOpacity > 0.0 : (a_grown > 0.0) == (u_pass == 2);
-    if (d == 0.0 || !drawn) {
+    float leastBow = a_bows.y;
+    bool loops = leastBow > 0.0;
+    // Ends at one point can land a rounding error apart on screen, which would aim a loop anywhere.
+    if (loops) d = length(a_to - a_from) * u_zoom;
+    if ((d == 0.0 && !loops) || !drawn) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
     }
-    float rest = min(a_length * u_zoom, d);
-    float reach = max(d * a_reach, rest);
-    v_start = a_start * reach;
-    v_reach = mix(rest, reach, grown);
-    vec2 along = (to - from) / d;
+    vec2 along = d > 0.0 ? (to - from) / d : vec2(${LOOP_ALONG.join(', ')});
     vec2 left = vec2(along.y, -along.x);
     // How far the curve strays to the left at its middle: a parabola over the straight line.
-    float bow = a_bow * ${BOW} * d;
+    float bow = a_bows.x * ${BOW} * d;
+    // How far it loops along the straight line, out and back: a sine over it.
+    float loop = 0.0;
+    // How long it is, in device pixels.
+    float len = d;
+    if (loops) {
+      bow = (a_bows.x < 0.0 ? -1.0 : 1.0) * max(abs(bow), leastBow * u_dpr);
+      loop = max(0.0, abs(bow) - d) * ${LOOP_WIDTH};
+      len = 0.0;
+      for (int i = 1; i <= ${PIECES}; i++) {
+        len += length(curve(float(i) / ${PIECES}.0, d, bow, loop) -
+          curve(float(i - 1) / ${PIECES}.0, d, bow, loop));
+      }
+    }
+    float rest = min(a_length * u_zoom, len);
+    float reach = max(len * a_reach, rest);
+    v_start = a_start * reach;
+    v_reach = mix(rest, reach, grown);
     v_grown = grown;
     v_color = vec4(a_color, opacity);
-    v_distance = d;
+    v_distance = len;
     v_fadesAtStart = a_fadesAtStart;
     v_arrow = a_arrow;
-    v_fadeIn = a_fadesIn * min(u_near.x, d * 0.5);
-    float enters = a_entersEndAt * d;
-    v_tip = a_stopsShort > 0.0 ? enters - min(u_near.y, enters * 0.5) : d;
+    v_fadeIn = a_fadesIn * min(u_near.x, len * 0.5);
+    float enters = a_entersEndAt * len;
+    v_tip = a_stopsShort > 0.0 ? enters - min(u_near.y, enters * 0.5) : len;
     // A pixel past each end and each side, to hold the antialiasing.
     vec2 corner = CORNERS[gl_VertexID % 6];
     float piece = float(gl_VertexID / 6) + corner.x;
     float halfWidth = max(max(u_widths.x, u_widths.y), a_arrow > 0.0 ? u_arrow.y : 0.0) + 1.0;
     v_place = vec2(mix(v_start - 1.0, v_reach + 1.0, piece / ${PIECES}.0), corner.y * halfWidth);
-    float t = v_place.x / d;
-    vec2 tangent = normalize(along * d + left * bow * 4.0 * (1.0 - 2.0 * t));
+    float t = v_place.x / len;
+    vec2 slope = along * d + left * bow * 4.0 * (1.0 - 2.0 * t);
+    if (loops) slope += along * loop * TAU * cos(TAU * t);
+    vec2 tangent = normalize(slope);
     vec2 across = vec2(-tangent.y, tangent.x);
     vec2 pos = from + along * v_place.x + left * bow * 4.0 * t * (1.0 - t) + across * v_place.y;
+    // A looping pointer's place along it is a share of its length, not of the straight line.
+    if (loops) pos += along * (curve(t, d, bow, loop).x - v_place.x);
     vec2 clipSpace = (pos / u_resolution) * 2.0 - 1.0;
     gl_Position = vec4(clipSpace * vec2(1, -1), 0, 1);
   }
@@ -269,11 +323,11 @@ const ATTRIBUTES = {
   a_length: { size: 1, offset: 4 },
   a_color: { size: 3, offset: 5 },
   a_reach: { size: 1, offset: 8 },
-  a_bow: { size: 1, offset: 9 },
-  a_fadesAtStart: { size: 1, offset: 10 },
-  a_fadesIn: { size: 1, offset: 11 },
-  a_stopsShort: { size: 1, offset: 12 },
-  a_entersEndAt: { size: 1, offset: 13 },
+  a_bows: { size: 2, offset: 9 },
+  a_fadesAtStart: { size: 1, offset: 11 },
+  a_fadesIn: { size: 1, offset: 12 },
+  a_stopsShort: { size: 1, offset: 13 },
+  a_entersEndAt: { size: 1, offset: 14 },
 } as const;
 
 /**
@@ -293,6 +347,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
     restOpacity: uniform('u_restOpacity'),
     arrow: uniform('u_arrow'),
     near: uniform('u_near'),
+    dpr: uniform('u_dpr'),
   };
   const pointerBuffer = gl.createBuffer();
   const stateBuffer = gl.createBuffer();
@@ -370,7 +425,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       shownAtRest = pointers.filter(({ length }) => length).length;
       const next = [0, shownAtRest];
       pointers.forEach((pointer, i) => {
-        const { from, to, length = 0, color, reach = 1, bow = 0 } = pointer;
+        const { from, to, length = 0, color, reach = 1, bow = 0, leastBow = 0 } = pointer;
         slot[i] = next[length ? 0 : 1]++;
         const { stopsShortOf } = pointer;
         const flags = [
@@ -379,8 +434,8 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
           stopsShortOf ? 1 : 0,
           stopsShortOf ? entersBox(pointer, stopsShortOf) : 1,
         ];
-        const values = [from.x, from.y, to.x, to.y, length, ...color, reach, bow, ...flags];
-        data.set(values, slot[i] * FLOATS_PER_POINTER);
+        const values = [from.x, from.y, to.x, to.y, length, ...color, reach, bow, leastBow];
+        data.set([...values, ...flags], slot[i] * FLOATS_PER_POINTER);
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, pointerBuffer);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -474,6 +529,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
       gl.uniform2f(uniforms.pan, offset.x, offset.y);
       gl.uniform1f(uniforms.zoom, zoom * dpr);
+      gl.uniform1f(uniforms.dpr, dpr);
       gl.uniform1f(uniforms.restOpacity, 1 + (dimTo - 1) * dimmed);
       gl.uniform4f(
         uniforms.widths,

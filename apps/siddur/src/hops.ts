@@ -10,13 +10,17 @@ export interface Stop {
   place: Place;
 }
 
+// How far, in CSS pixels, a hop bows out at the least: a hop to a neighbouring verse, a pixel long on
+// the whole map, loops out and back, and one within a verse loops round it.
+const LEAST_BOW = 16;
+
 /** Every place of the service, in order. */
 export const stopsOf = (file: ServiceFile): Stop[] =>
   file.lines.flatMap((line, i) => line.places.map((place) => ({ line: i, place })));
 
 /**
  * One pointer per hop, none shown at rest: hop `k` goes from stop `k` to stop `k + 1`, in the color
- * of stop `k + 1`'s line. A hop between two places of one verse has no length.
+ * of stop `k + 1`'s line.
  */
 export const hopPointers = (
   stops: Stop[],
@@ -28,5 +32,6 @@ export const hopPointers = (
     to: at(place.verses[0]),
     color: colorOf(line),
     bow: 1,
+    leastBow: LEAST_BOW,
     arrowAtEnd: true,
   }));

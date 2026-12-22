@@ -17,15 +17,23 @@ const byIndex = (lines: SetPointer[]) => [...lines].sort((a, b) => a.index - b.i
 const indexes = (lines: SetPointer[]) => byIndex(lines).map(({ index }) => index);
 
 describe('trailAt', () => {
-  it('shows the last three hops whole at rest, only the newest with an arrow', () => {
-    expect(byIndex(atRest(10))).toEqual([line(7, 0.2, 0), line(8, 0.5, 0), line(9, 1, 1)]);
+  it('shows the last five hops whole at rest, only the newest with an arrow', () => {
+    expect(byIndex(atRest(10))).toEqual([
+      line(5, 0.3, 0),
+      line(6, 0.35, 0),
+      line(7, 0.45, 0),
+      line(8, 0.6, 0),
+      line(9, 1, 1),
+    ]);
   });
 
   it('grows the next hop while the oldest pulls in and the others fade', () => {
     expect(byIndex(atRest(10.5))).toEqual([
-      line(7, 0.2, 0, 0.5),
-      line(8, 0.35, 0),
-      line(9, 0.75, 0.5),
+      line(5, 0.3, 0, 0.5),
+      line(6, 0.325, 0),
+      line(7, 0.4, 0),
+      line(8, 0.525, 0),
+      line(9, 0.8, 0.5),
       line(10, 1, 1, 0, 0.5),
     ]);
   });
@@ -36,7 +44,7 @@ describe('trailAt', () => {
 
   it('covers every hop passed in one frame, going forward', () => {
     const lines = byIndex(trailAt(14, 10, HOPS));
-    expect(indexes(lines)).toEqual([8, 9, 10, 11, 12, 13]);
+    expect(indexes(lines)).toEqual([6, 7, 8, 9, 10, 11, 12, 13]);
     for (let i = 1; i < lines.length; i++) {
       expect(lines[i].opacity).toBeGreaterThanOrEqual(lines[i - 1].opacity);
     }
@@ -44,7 +52,7 @@ describe('trailAt', () => {
 
   it('covers every hop passed in one frame, going back', () => {
     const lines = byIndex(trailAt(10, 14, HOPS));
-    expect(indexes(lines)).toEqual([7, 8, 9, 10, 11, 12]);
+    expect(indexes(lines)).toEqual([5, 6, 7, 8, 9, 10, 11, 12]);
     for (let i = 1; i < lines.length; i++) {
       expect(lines[i].opacity).toBeGreaterThanOrEqual(lines[i - 1].opacity);
     }
@@ -55,16 +63,18 @@ describe('trailAt', () => {
     expect(atRest(1)).toEqual([line(0, 1, 1)]);
   });
 
-  it('ends on the last three hops, whole', () => {
+  it('ends on the last five hops, whole', () => {
     expect(byIndex(atRest(HOPS))).toEqual([
-      line(HOPS - 3, 0.2, 0),
-      line(HOPS - 2, 0.5, 0),
+      line(HOPS - 5, 0.3, 0),
+      line(HOPS - 4, 0.35, 0),
+      line(HOPS - 3, 0.45, 0),
+      line(HOPS - 2, 0.6, 0),
       line(HOPS - 1, 1, 1),
     ]);
   });
 
   it('leaves out a hop that is on the trail by a rounding error', () => {
-    expect(indexes(atRest(10 + 1e-12))).toEqual([7, 8, 9]);
-    expect(indexes(atRest(10 - 1e-12))).toEqual([7, 8, 9]);
+    expect(indexes(atRest(10 + 1e-12))).toEqual([5, 6, 7, 8, 9]);
+    expect(indexes(atRest(10 - 1e-12))).toEqual([5, 6, 7, 8, 9]);
   });
 });

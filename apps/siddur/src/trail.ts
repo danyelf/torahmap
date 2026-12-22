@@ -3,9 +3,9 @@
 import type { SetPointer } from '@torahmap/engine';
 
 /** How many hops the trail covers. */
-export const TRAIL_HOPS = 3;
-// A hop's opacity when 0, 1, 2 and 3 hops have been made since; between those it fades evenly.
-const OPACITY_BY_AGE = [1, 0.5, 0.2, 0.2];
+export const TRAIL_HOPS = 5;
+// A hop's opacity when 0 to TRAIL_HOPS hops have been made since; between those it fades evenly.
+const OPACITY_BY_AGE = [1, 0.6, 0.45, 0.35, 0.3, 0.3];
 // A shorter stretch of a hop than this is a rounding error, not a line.
 const LEAST_LENGTH = 1e-6;
 
@@ -16,8 +16,8 @@ function opacityAt(age: number): number {
 }
 
 /**
- * The lines at `position`, `previous` being the position a frame ago: they cover the last three
- * hops, and every hop passed since `previous` when that is more than one.
+ * The lines at `position`, `previous` being the position a frame ago: they cover the last
+ * `TRAIL_HOPS` hops, and every hop passed since `previous` when that is more than one.
  */
 export function trailAt(position: number, previous: number, hops: number): SetPointer[] {
   const more = Math.max(1, Math.abs(position - previous)) - 1;
