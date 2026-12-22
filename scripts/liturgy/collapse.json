@@ -1,0 +1,110 @@
+[
+  {
+    "name": "Mi Sheberach",
+    "he": "מי שברך",
+    "prayers": [
+      {
+        "prayer": "For an oleh",
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 55",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 42",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Reading of the Torah 42"
+        ]
+      },
+      {
+        "prayer": "For a sick man",
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 57",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 44",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Reading of the Torah 44"
+        ]
+      },
+      {
+        "prayer": "For a sick woman",
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 59",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 46",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Reading of the Torah 46"
+        ]
+      },
+      {
+        "prayer": "On the birth of a son",
+        "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 61"]
+      },
+      {
+        "prayer": "On the birth of a daughter",
+        "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 63"]
+      },
+      {
+        "prayer": "For a bar mitzva",
+        "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 65"]
+      },
+      {
+        "prayer": "For a bat mitzva",
+        "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 67"]
+      }
+    ]
+  },
+  {
+    "name": "Prayers for the State",
+    "he": "תפילות לשלום המדינה",
+    "prayers": [
+      {
+        "prayer": "Welfare of the American government",
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 3",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 92",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 7"
+        ]
+      },
+      {
+        "prayer": "Safety of the American military",
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 6",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 95",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 10"
+        ]
+      },
+      {
+        "prayer": "Welfare of the Canadian government",
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 9",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 98",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 13"
+        ]
+      },
+      {
+        "prayer": "Safety of the Canadian military",
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 12",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 101",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 16"
+        ]
+      },
+      {
+        "prayer": "The State of Israel",
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the State of Israel 1",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 104",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 19"
+        ]
+      },
+      {
+        "prayer": "Israel's Defense Forces",
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for Israel's Defense Forces 2",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 111",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 26"
+        ]
+      },
+      {
+        "prayer": "Those held in captivity",
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for Israel's Defense Forces 5",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 114",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 29"
+        ]
+      }
+    ]
+  }
+]

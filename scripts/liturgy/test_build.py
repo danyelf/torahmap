@@ -108,6 +108,27 @@ def test_row_starts():
     ]
 
 
+GROUP = build.Name('Group', 'קבוצה')
+
+
+def said(piece, *rows):
+    return [build.Sentence('אא', piece, row) for row in rows]
+
+
+def test_a_group_is_one_prayer_with_a_row_for_each():
+    before, after = ('Before', said('1', False)), ('After', said('5', False, True))
+    prayers = [before, ('A', said('2', False, False)), ('B', said('3', True, True)), after]
+    [(section, joined)] = build.collapse([('Section', prayers)], {'2': GROUP, '3': GROUP})
+    assert section == 'Section'
+    assert joined == [before, (GROUP, said('2', True, False) + said('3', True, False)), after]
+
+
+def test_a_group_alone_in_its_sections_is_one_section():
+    sections = [('First', [('A', said('1', False))]), ('Second', [('B', said('2', False))])]
+    joined = [(GROUP, [(GROUP, said('1', True) + said('2', True))])]
+    assert build.collapse(sections, {'1': GROUP, '2': GROUP}) == joined
+
+
 def test_ids_count_within_a_service():
     maariv = build.prayers(pieces('אא בב גג. דד הה וו.'), [])
     shacharit = build.prayers(
