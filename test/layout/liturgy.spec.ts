@@ -77,13 +77,16 @@ test('nothing on the map is painted over the open day list', async ({ page }) =>
   expect(over).toEqual([]);
 });
 
-test('on a small sideways phone every day can be reached above an open panel', async ({ page }) => {
+test('on a small sideways phone every day can be reached above the legend and an open panel', async ({
+  page,
+}) => {
   onlyOn(['phone'], 'only a phone has the sheet');
   await asReturningReader(page);
   await page.setViewportSize({ width: 667, height: 331 });
-  await openMap(page, 'day=weekday', LITURGY_PATH);
+  await openMap(page, 'day=weekday&overlay=sources', LITURGY_PATH);
   await viaMenu(page, 'overlay');
   await page.locator('.day-button').click();
+  await expect(page.locator('#map-legend')).toBeVisible();
   const last = page.locator('.day-list a').last();
   await last.scrollIntoViewIfNeeded();
   expect(await page.locator('#map-labels').evaluate((layer) => layer.scrollTop)).toBe(0);

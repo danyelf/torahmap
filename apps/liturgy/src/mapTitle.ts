@@ -36,6 +36,8 @@ export function createMapTitle(
     title.style.fontSize = `${fontSize}px`;
     title.style.left = `${(right + offset.x) * zoom}px`;
     // Its bottom edge stays on the map, so a title held at its minimum size grows upward.
-    title.style.top = `${(TITLE_TOP + offset.y + TITLE_HEIGHT) * zoom - fontSize}px`;
+    const bottom = (TITLE_TOP + offset.y + TITLE_HEIGHT) * zoom;
+    title.style.top = `${bottom - fontSize}px`;
+    title.style.setProperty('--title-bottom', `${bottom}px`);
   };
 }
