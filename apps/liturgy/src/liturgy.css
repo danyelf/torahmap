@@ -28,9 +28,7 @@
   border: 1px solid #444;
   border-radius: 6px;
   /* Down to a phone's sheet, or the legend above it; a longer list scrolls. */
-  max-height: calc(
-    100dvh - var(--sheet-shown) - var(--legend-shown) - var(--title-bottom) - 0.2em - 2px
-  );
+  max-height: calc(100dvh - var(--sheet-shown) - var(--legend-shown) - var(--title-bottom) - 0.2em);
   overflow-y: auto;
 }
 
