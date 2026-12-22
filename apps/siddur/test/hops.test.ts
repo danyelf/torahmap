@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hopPointers, stopsOf } from '../src/hops.ts';
+import { hopPointers, stepOf, stopsOf } from '../src/hops.ts';
 import { lineColor } from '../src/colors.ts';
 import { serviceOf } from './helpers/serviceFixture.ts';
 
@@ -31,6 +31,28 @@ describe('hops', () => {
   it('colors a hop by the line of the stop it reaches', () => {
     expect(hops[0].color).toEqual(lineColor(file, 0));
     expect(hops[1].color).toEqual(lineColor(file, 1));
+  });
+
+  it.each([
+    [0, 'near'],
+    [39, 'near'],
+    [40, 'middle'],
+    [599, 'middle'],
+    [600, 'far'],
+    [3000, 'far'],
+  ])('a hop %d long is %s, whichever way it goes', (length, name) => {
+    const [from, to] = [
+      { x: 100, y: 50 },
+      { x: 100 + 0.6 * length, y: 50 - 0.8 * length },
+    ];
+    expect(stepOf({ from, to }).name).toBe(name);
+    expect(stepOf({ from: to, to: from }).name).toBe(name);
+  });
+
+  it('takes longer the farther it goes', () => {
+    const times = [10, 100, 1000].map((x) => stepOf({ from: { x: 0, y: 0 }, to: { x, y: 0 } }).ms);
+    expect(times[0]).toBeLessThan(times[1]);
+    expect(times[1]).toBeLessThan(times[2]);
   });
 
   it('keeps a hop between two places of one verse, with finite ends', () => {
