@@ -1,0 +1,63 @@
+# Siddur: the next verse lights up when the line reaches it
+
+**Status: built (issue #789).**
+
+## The problem
+
+When the colors fade from one place to the next over the whole hop, the next verse is already half
+lit halfway there, so the eye jumps ahead of the line. Danyel asked for the verse to light up when
+the line touches it, or just before.
+
+## The design
+
+The colors hold still for the first 70% of a hop's length and fade over the last 30%, so the
+verse is fully lit as the line lands on it.
+
+![Four hops, fading over the whole hop and as the line lands](images/siddur-light-on-arrival/playing.gif)
+
+Everything that changes at a place changes in that fade: the new verse lights, the rest of its place
+and of its line of the service start to glow, and the verse before dims. One verse is bright at a
+time, except during the handover.
+
+**Why 30%.** Danyel chose it from these. At 1×, on a map fitted to a desktop, the 339 hops give:
+
+| Share of the hop | The fade takes (shortest / middle / longest) | The line is this far off when it starts (middle hop) |
+|---|---|---|
+| 10% | 0.04 / 0.11 / 0.30 s | 14 px |
+| 20% | 0.08 / 0.23 / 0.46 s | 28 px |
+| **30%** | **0.12 / 0.34 / 0.59 s** | **42 px** |
+| 100% | 0.6 / 1.0 / 1.4 s | 139 px |
+
+At 10% the shortest fades last about two frames, which is a snap. At 30% the light starts well
+ahead of the line on the longest hops, up to 254 px off.
+
+**What stays as it is:**
+
+- Going back plays the same thing in reverse: the verse dims as the line pulls off it.
+- A pause ends on a whole place, so it always ends with the verse fully lit.
+- A fast scrub, and reduced motion, show whole places as before.
+- The caption changes on arrival too, so it and the light agree.
+
+## How it is built
+
+`fadeAt` in `apps/siddur/src/picture.ts` returns, as the fade, how far the line is through the last
+`LIGHT_SHARE` of the hop, and 0 before that. The tests of `fadeAt` cover: no fade until the last
+stretch, whole at the place, the same going back.
+
+**With the hop times (#795).** The share is of the hop's length, so a slower hop gets a slower light. **With a
+pause on big places (#798)** the line waits at the place, so the place stays lit.
+
+## Approaches considered
+
+![One hop from Numbers to Malachi: fading over the whole hop, as the line lands, and with the old verse dimming at once](images/siddur-light-on-arrival/one-hop.png)
+
+1. **Fade everything over the end of the hop (chosen).** One line of arithmetic. The verse just
+   left stays bright until the line lands.
+2. **Dim the old verse as the line leaves it, light the new one as it lands.** Each verse is bright
+   only while the line is on it, but no verse is bright mid-hop. It needs a picture in between with
+   no current verse, so the squares' colors are built twice per hop.
+3. **Fade for a fixed time before landing,** say 0.15 s. The same length of light every time, but
+   the fade has to know the hop's time and the speed button: at 4× it would fill most of a hop.
+
+The numbers come from `scripts/siddur/light-numbers.ts` and the pictures from
+`scripts/siddur/light-mock.ts`, which plays the page as it is and with each other choice swapped in.

@@ -106,16 +106,25 @@ describe('pictureAt', () => {
 });
 
 describe('fadeAt', () => {
-  it('moves from the stop behind to the stop ahead, whichever way it is going', () => {
-    expect(fadeAt(4.25, 4, 9)).toEqual({ from: 4, to: 5, fade: 0.25 });
-    expect(fadeAt(4.25, 4.5, 9)).toEqual({ from: 4, to: 5, fade: 0.25 });
+  it('holds the stop behind until the line nears the stop ahead, whichever way it is going', () => {
+    expect(fadeAt(4.65, 4.6, 9)).toEqual({ from: 4, to: 5, fade: 0 });
+    expect(fadeAt(4.65, 4.7, 9)).toEqual({ from: 4, to: 5, fade: 0 });
+  });
+
+  it('lights the stop ahead over the last stretch, whichever way it is going', () => {
+    for (const previous of [4.8, 4.9]) {
+      const { from, to, fade } = fadeAt(4.85, previous, 9);
+      expect([from, to]).toEqual([4, 5]);
+      expect(fade).toBeCloseTo(0.5);
+    }
+    expect(fadeAt(4.9999, 4.9, 9).fade).toBeCloseTo(1, 2);
   });
 
   it('moves on to the pair behind when it goes back across a stop', () => {
     expect(fadeAt(5, 5.02, 9)).toEqual({ from: 5, to: 6, fade: 0 });
     const { from, to, fade } = fadeAt(4.98, 5, 9);
     expect([from, to]).toEqual([4, 5]);
-    expect(fade).toBeCloseTo(0.98);
+    expect(fade).toBeCloseTo(0.93, 2);
   });
 
   it('has no stop after the last', () => {
