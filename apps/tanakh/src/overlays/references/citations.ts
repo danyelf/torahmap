@@ -49,7 +49,7 @@ export interface Citations {
   byComment: Map<string, Citation[]>;
 }
 
-/** Whether the verse cites or is cited, so it grows lines. */
+/** Whether the verse cites or is cited, if only in its own comment or an introduction. */
 export const hasLines = ({ byCited, byComment }: Citations, id: string) =>
   byCited.has(id) || byComment.has(id);
 
