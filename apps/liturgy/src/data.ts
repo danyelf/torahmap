@@ -1,4 +1,4 @@
-// A day's data files in public/data/liturgy/<day>/, which scripts/liturgy/build.py writes, and their shapes.
+// The data files in public/data/liturgy/, which scripts/liturgy/build.py writes, and their shapes.
 
 import { LITURGY } from '@torahmap/site';
 import type { Loaded } from '@torahmap/kit/data/files.ts';
@@ -9,6 +9,8 @@ export const LITURGY_DATA_DIR = LITURGY.dataDir;
 
 export const structureFile = (day: DaySlug): string => `${LITURGY_DATA_DIR}/${day}/structure.json`;
 export const textsFile = (day: DaySlug): string => `${LITURGY_DATA_DIR}/${day}/texts.json`;
+/** Where each sentence is said, on all five days. */
+export const SAID_FILE = `${LITURGY_DATA_DIR}/said.json`;
 
 /** Where in the Tanakh a quoted verse stands. */
 export type SourcePart = 'torah' | 'prophets' | 'psalms' | 'writings';
@@ -20,8 +22,8 @@ export interface Square {
   piece: number;
   /** How many times the day says it, 1 to 5; none for a sentence too short to count. */
   repeats?: number;
-  /** On how many of the five days it is said, 1 to 5; none for a sentence too short to count. */
-  days?: number;
+  /** Its sentence's number in SAID_FILE's `said`; none for a sentence too short to count. */
+  said?: number;
   /** Starts a new row. */
   row?: true;
   /** A piyut's refrain, set apart at the end of its stanzas' row. */
@@ -69,6 +71,13 @@ export interface Texts {
   he: Readonly<Record<string, string>>;
   /** The siddur's pieces: where each stands in the siddur. */
   pieces: { ref: string }[];
+}
+
+export interface Said {
+  /** Every day's sections, named only where the service has others. */
+  sections: { day: DaySlug; service: string; section?: string }[];
+  /** For each different sentence, each section that says it, by number, and its first square there. */
+  said: [section: number, id: string][][];
 }
 
 export function structureFrom(loaded: Loaded, day: DaySlug): Structure {

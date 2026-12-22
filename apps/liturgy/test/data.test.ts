@@ -2,10 +2,18 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseVerseId, verseIdOfRef } from '@torahmap/link/tanakh';
 import { DAYS } from '../src/days.ts';
-import { structureFile, textsFile, type Structure, type Texts } from '../src/data.ts';
+import {
+  SAID_FILE,
+  structureFile,
+  textsFile,
+  type Said,
+  type Structure,
+  type Texts,
+} from '../src/data.ts';
 
 const shipped = <T>(file: string): T =>
   JSON.parse(readFileSync(`public/data/${file}`, 'utf8')) as T;
+const said = shipped<Said>(SAID_FILE);
 const verses = shipped<Record<string, Record<string, Record<string, unknown>>>>('all-texts.json');
 
 const verseExists = (ref: string): boolean => {
@@ -46,13 +54,28 @@ describe.each(DAYS)('the shipped $slug', ({ slug }) => {
     for (const { ref } of texts.pieces) expect(ref).toMatch(/ \d+$/);
   });
 
-  it('counts repeats and days from 1 to 5, or neither', () => {
+  it('counts repeats from 1 to 5 and says where the sentence is said, or neither', () => {
     for (const { square } of squares) {
-      expect(square.repeats === undefined).toBe(square.days === undefined);
-      for (const count of [square.repeats, square.days].filter((c) => c !== undefined)) {
-        expect(count).toBeGreaterThanOrEqual(1);
-        expect(count).toBeLessThanOrEqual(5);
-      }
+      expect(square.repeats === undefined).toBe(square.said === undefined);
+      if (square.repeats === undefined) continue;
+      expect(square.repeats).toBeGreaterThanOrEqual(1);
+      expect(square.repeats).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it('is linked to only at squares that say the sentence', () => {
+    const saidAt = new Map(squares.map(({ square }) => [square.id, square.said]));
+    said.said.forEach((places, sentence) => {
+      for (const [section, id] of places)
+        if (said.sections[section].day === slug) expect(saidAt.get(id), id).toBe(sentence);
+    });
+  });
+
+  it('lists its own day among those that say each of its sentences', () => {
+    for (const { square } of squares) {
+      if (square.said === undefined) continue;
+      const days = said.said[square.said].map(([section]) => said.sections[section].day);
+      expect(days, square.id).toContain(slug);
     }
   });
 

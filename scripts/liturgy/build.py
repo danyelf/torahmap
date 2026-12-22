@@ -4,9 +4,10 @@
 
 <raw-dir> (default ~/data/torahmap/liturgy/raw, filled by download.sh) holds Sefaria's merged
 Koren siddur and its Rosh HaShana and Yom Kippur machzorim, Hebrew and English, as BOOKS names
-them. Writes public/data/liturgy/<day>/structure.json and texts.json, and prints each day's
-squares, words and how much of it quotes the Tanakh. The English edition is read alongside the
-Hebrew, piece for piece: it names each prayer and carries the rubrics.
+them. Writes public/data/liturgy/<day>/structure.json and texts.json, and said.json for the five
+days together, and prints each day's squares, words and how much of it quotes the Tanakh. The
+English edition is read alongside the Hebrew, piece for piece: it names each prayer and carries the
+rubrics.
 """
 
 import json
@@ -18,6 +19,8 @@ from functools import cache
 from itertools import count
 from pathlib import Path
 
+TEFILLIN = 'Weekdays/Tefillin'
+# Koren prints the morning's opening once, under Weekdays.
 SIDDUR_MORNING = [
     'Weekdays/' + s
     for s in [
@@ -34,7 +37,8 @@ SIDDUR_MORNING = [
         "The Rabbis' Kaddish",
     ]
 ]
-SHABBAT_MORNING = [
+# Tefillin are not worn on Shabbat or Yom Tov.
+SHABBAT_MORNING = [s for s in SIDDUR_MORNING if s != TEFILLIN] + [
     'Shabbat/Shaharit for Shabbat and Yom Tov',
     'Shabbat/Pesukei DeZimra',
     'Shabbat/Nishmat',
@@ -104,8 +108,7 @@ DAYS = {
             (
                 'shacharit',
                 'Shacharit',
-                SIDDUR_MORNING
-                + SHABBAT_MORNING
+                SHABBAT_MORNING
                 + [
                     'Shabbat/' + s
                     for s in [
@@ -143,8 +146,7 @@ DAYS = {
             (
                 'shacharit',
                 'Shacharit',
-                SIDDUR_MORNING
-                + SHABBAT_MORNING
+                SHABBAT_MORNING
                 + [
                     'Festivals/Amida for Yom Tov',
                     'Festivals/Blessing on Taking the Lulav',
@@ -682,8 +684,37 @@ def key(text):
     return k if len(k.split()) >= 3 else None
 
 
-def day_data(slug, services, days, index):
-    """A day's structure.json and texts.json. days: the keys of the sentences each day says."""
+def square_ids(service):
+    """The ids of a service's squares, one for each of its sentences in order."""
+    return (f'{service}.{n}' for n in count())
+
+
+def said_data(built):
+    """said.json for the days' services, and each sentence's number in it by key(): every day's
+    sections, and for each sentence its first square in each section that says it, as
+    [section number, square id]. A section printed in two stretches is one section, and it is named
+    only where its service's name does not say as much."""
+    sections, places = [], {}
+    for slug, services in built.items():
+        for service, name, parts in services:
+            numbers, ids = {}, square_ids(service)
+            for part_name, ps in parts:
+                if part_name.en not in numbers:
+                    numbers[part_name.en] = len(sections)
+                    section = {'day': slug, 'service': name.en}
+                    if part_name.en != name.en and len({p.en for p, _ in parts}) > 1:
+                        section['section'] = part_name.en
+                    sections.append(section)
+                for s in (s for _, said in ps for s in said):
+                    id, k = next(ids), key(s.text)
+                    if k:
+                        places.setdefault(k, {}).setdefault(numbers[part_name.en], id)
+    said = [[list(place) for place in where.items()] for where in places.values()]
+    return {'sections': sections, 'said': said}, {k: i for i, k in enumerate(places)}
+
+
+def day_data(slug, services, numbers, index):
+    """A day's structure.json and texts.json. numbers: each sentence's place in said.json, by key()."""
     counts = Counter(key(s.text) for s in said_in(services))
     pieces, he = {}, {}
 
@@ -692,7 +723,7 @@ def day_data(slug, services, days, index):
         sq = {'id': id, 'piece': pieces.setdefault(s.piece, len(pieces))}
         if k:
             sq['repeats'] = min(counts[k], 5)
-            sq['days'] = sum(k in d for d in days)
+            sq['said'] = numbers[k]
         if s.row:
             sq['row'] = True
         if s.refrain:
@@ -710,7 +741,7 @@ def day_data(slug, services, days, index):
 
     structure = {'day': slug, 'services': []}
     for service, name, sections in services:
-        n = count()
+        ids = square_ids(service)
         structure['services'].append(
             {
                 'slug': service,
@@ -724,7 +755,7 @@ def day_data(slug, services, days, index):
                             {
                                 'name': prayer.en,
                                 'he': prayer.he,
-                                'squares': [square(f'{service}.{next(n)}', s) for s in said],
+                                'squares': [square(next(ids), s) for s in said],
                             }
                             for prayer, said in ps
                         ],
@@ -743,7 +774,7 @@ def write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n')
 
 
-def report(slug, structure, texts):
+def report(slug, structure, texts, said):
     squares = [
         sq
         for service in structure['services']
@@ -753,11 +784,15 @@ def report(slug, structure, texts):
     ]
     words = sum(len(normal(t).split()) for t in texts['he'].values())
     quoted = [sq['sources'][0]['part'] for sq in squares if 'sources' in sq]
-    spread = sorted(Counter(sq.get('days') for sq in squares if 'days' in sq).items())
+    spread = Counter(
+        ' '.join(dict.fromkeys(said['sections'][section]['day'] for section, _ in said['said'][sq['said']]))
+        for sq in squares
+        if 'said' in sq
+    ).most_common()
     print(
         f'{slug}: {len(squares)} squares, {words} words; {len(quoted)} quote the Tanakh '
         f'({len(quoted) / len(squares):.0%}) {dict(Counter(quoted).most_common())}; '
-        f'days saying each: {spread}'
+        f'days saying each: {dict(spread)}'
     )
 
 
@@ -774,13 +809,14 @@ def main():
         slug: [(service, name, collapse(sections, groups)) for service, name, sections in services]
         for slug, services in built.items()
     }
-    days = [{key(s.text) for s in said_in(services)} for services in built.values()]
+    said, numbers = said_data(built)
+    write(OUT / 'said.json', said)
     index = tanakh_index()
     for slug, services in built.items():
-        structure, day_texts = day_data(slug, services, days, index)
+        structure, day_texts = day_data(slug, services, numbers, index)
         write(OUT / slug / 'structure.json', structure)
         write(OUT / slug / 'texts.json', day_texts)
-        report(slug, structure, day_texts)
+        report(slug, structure, day_texts, said)
 
 
 if __name__ == '__main__':

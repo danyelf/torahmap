@@ -48,7 +48,7 @@ and they hold here:
 - A page at `/liturgy/` that opens one day's map, with a control to change days.
 - The same shell and tools as the other texts: popup, search, overlays, links that name a view.
 - Three overlays from the sketch (see Overlays): how often the day repeats a sentence, the part of
-  the Tanakh it quotes, and on how many of the five days it is said.
+  the Tanakh it quotes, and which of the five days it is said on.
 
 ## Non-goals
 
@@ -131,9 +131,9 @@ rules and the source match, drops the SVG drawing, and writes for each day, to
 `public/data/liturgy/<day>/`:
 
 - `structure.json`: the services, their sections and prayers, each prayer's squares in order with
-  a flag where a row starts, and each square's overlay values: how often the day says it, on how
-  many days it is said (left out for a sentence under three words), and the verses it quotes with
-  the words that quote each. The Torah reading
+  a flag where a row starts, and each square's overlay values: how often the day says it and its
+  sentence's number in `said.json`, beside the days' folders (both left out for a sentence under
+  three words), and the verses it quotes with the words that quote each. The Torah reading
   placeholder is marked as such.
 - `texts.json`: each square's Hebrew sentence, and each piece's Sefaria reference.
 
@@ -197,8 +197,9 @@ a square by its first verse.
   color (Danyel's choice). The sketch's `repeats` picture.
 - **Sources.** The part of the Tanakh its first verse is in: Torah, Prophets, Psalms, the other
   Writings; unquoted squares keep their plain color. The sketch's `sources` picture.
-- **Days.** On how many of the five days the sentence is said, one to five. A sentence of fewer
-  than three words keeps its plain color, as in Repeats. The sketch's `shared` picture.
+- **Days.** Which of the five days the sentence is said on, with links to its places on the others:
+  see [its own design](2026-12-22-liturgy-days-places-design.md). A sentence of fewer than three
+  words keeps its plain color, as in Repeats.
 
 Each is a fixed set of colors with a swatch legend, like IEEE VIS's Sections overlay. The colors
 from the sketch are a starting point.

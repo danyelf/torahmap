@@ -1035,6 +1035,17 @@ export const LITURGY_STATES: State[] = [
     shown: ['#map-legend'],
   },
   {
+    name: 'liturgy-days-weekday',
+    link: 'day=weekday&overlay=days',
+    returning: true,
+    shown: ['#map-legend'],
+  },
+  {
+    name: 'liturgy-days-popup',
+    link: 'day=weekday&overlay=days&at=shacharit.622&zoom=3',
+    shown: ['#popup.visible'],
+  },
+  {
     name: 'liturgy-popup',
     link: 'day=weekday&at=maariv.3&zoom=3',
     shown: ['#popup.visible'],

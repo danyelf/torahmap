@@ -19,7 +19,7 @@ import { liturgyFiles } from './files.ts';
 import { computeLayout, dayBox, type SentenceItem } from './layout.ts';
 import { createMapNames } from './mapNames.ts';
 import { createMapTitle } from './mapTitle.ts';
-import { LITURGY_OVERLAYS, SOURCES_OVERLAY_ID } from './overlays/index.ts';
+import { liturgyOverlays, SOURCES_OVERLAY_ID } from './overlays/index.ts';
 import { liturgySearch } from './search.ts';
 import { liturgySite } from './site.ts';
 
@@ -126,7 +126,7 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
           };
         },
 
-        overlays: LITURGY_OVERLAYS,
+        overlays: liturgyOverlays(day, link.square),
 
         search: search.tool,
 
