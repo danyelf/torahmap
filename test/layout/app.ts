@@ -1,7 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 import type { Chrome } from './check.ts';
-import { allLoaded, openFirstTerm, viaMenu } from '../browser/page.ts';
+import { openFirstTerm, viaMenu } from '../browser/page.ts';
 import { hoverIn, mapPart } from './page.ts';
+import { stopAt } from './siddur.ts';
 import { CITING, SEARCHED } from './visTexts.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
 import { HOVER_REST_MS } from '../../packages/shell/src/restingHover.ts';
@@ -903,7 +904,7 @@ export const TALMUD_STATES: State[] = [
 ];
 
 // Hodu, the longest line, at its fifth place.
-const HODU = 'at=89';
+const HODU = `at=${stopAt('Psalms.40.12')}`;
 
 /** The siddur's page, at /siddur/ (siddur.spec.ts). */
 export const SIDDUR_STATES: State[] = [
@@ -914,9 +915,6 @@ export const SIDDUR_STATES: State[] = [
     link: HODU,
     async then(page) {
       await page.setViewportSize({ width: 844, height: 390 });
-      // The map is fitted to the screen as the page opens.
-      await page.reload();
-      await allLoaded(page);
     },
     shown: ['#zoom-controls', '.caption-verse', '.caption-words b:first-of-type'],
   },
@@ -925,8 +923,6 @@ export const SIDDUR_STATES: State[] = [
     link: HODU,
     async then(page) {
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.reload();
-      await allLoaded(page);
     },
     shown: ['.landscape-hint button', '.caption-verse', '.caption-words b:first-of-type'],
   },

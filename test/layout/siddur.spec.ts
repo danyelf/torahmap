@@ -8,14 +8,13 @@ import { STRUCTURE_FILE } from '@torahmap/tanakh/verseTexts.ts';
 import { drawingOf } from '@torahmap/siddur/drawing.ts';
 import { placesAhead } from '@torahmap/siddur/follow.ts';
 import { LEAST_BOW, stopsOf } from '@torahmap/siddur/hops.ts';
-import { readLink } from '@torahmap/siddur/link.ts';
-import { SERVICE_FILE, type ServiceFile } from '@torahmap/siddur/service.ts';
 import { test } from '../browser/fakeMap.ts';
 import { canvasShot, desktopOnly, drawnPixels, openMap, param } from '../browser/page.ts';
 import { SIDDUR_STATES } from './app.ts';
 import { testStates } from './check.ts';
 import { boxes, desktopAndPhoneOnly, shown } from './page.ts';
 import { outsideOf } from './geometry.ts';
+import { readService, stopAt } from './siddur.ts';
 import { SIDDUR_PATH } from '@torahmap/siddur/page.ts';
 
 testStates(SIDDUR_STATES, SIDDUR_PATH);
@@ -159,7 +158,7 @@ test.describe('on the real map', () => {
 
   test.describe('turned from upright to sideways', () => {
     // Yehi Chevod, whose places run from Psalms up to Exodus: sideways, they no longer fit.
-    const AT = 113;
+    const AT = stopAt('Psalms.104.31');
     const UPRIGHT = { width: 390, height: 844 };
     const SIDEWAYS = { width: 844, height: 390 };
 
@@ -180,7 +179,7 @@ test.describe('on the real map', () => {
     /** The places the camera keeps in view, with room for a hop to loop out of each, past the
      *  screen above the bar. */
     async function placesOffScreen(page: Page) {
-      const file = readData(SERVICE_FILE(readLink('').service)) as ServiceFile;
+      const file = readService();
       const items = computeLayout(readData(STRUCTURE_FILE) as Parameters<typeof computeLayout>[0]);
       const ahead = new Set(placesAhead(stopsOf(file), AT + 1));
       const { pan, zoom } = await page.evaluate(() => window.pointerCamera!());
@@ -242,7 +241,7 @@ test.describe('on the real map', () => {
   test('draws a hop within one verse as a loop, where pointAlong says', async ({ page }) => {
     desktopOnly('on an upright phone the hop before it covers the loop');
     await page.addInitScript(recordPointerCamera);
-    const file = readData(SERVICE_FILE(readLink('').service)) as ServiceFile;
+    const file = readService();
     const stops = stopsOf(file);
     const items = computeLayout(readData(STRUCTURE_FILE) as Parameters<typeof computeLayout>[0]);
     const { hops } = drawingOf(file, stops, items);
