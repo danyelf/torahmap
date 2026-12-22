@@ -62,7 +62,9 @@ export function suitesFor(path: string): { suites: Suite[]; named: boolean } {
 }
 
 /** The folders in apps/: each text's, and the Worker's, which no rule gives a suite. */
-const TEXTS = readdirSync(new URL('../apps/', import.meta.url));
+const TEXTS = readdirSync(new URL('../apps/', import.meta.url), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
 
 /** The text a spec file is named for, as in tanakh-analytics.spec.ts. */
 function textOfSpec(file: string): string | undefined {

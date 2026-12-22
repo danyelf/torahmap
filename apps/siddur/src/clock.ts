@@ -51,9 +51,10 @@ export function tick(clock: Clock, ms: number, last: number, speed = 1): Clock {
   return position >= last ? clockAt(last) : { ...clock, position, target: position };
 }
 
-/** Plays on from its target, or from the start when that is `last`. */
+/** Plays on, or from the start when at `last` or on a seek to it; a pause's last hop finishes. */
 export function play(clock: Clock, last: number): Clock {
-  return { ...(clock.target >= last ? clockAt(0) : clock), playing: true };
+  const ended = clock.target >= last && (clock.seeking || clock.position >= last);
+  return { ...(ended ? clockAt(0) : clock), playing: true };
 }
 
 /** On to the next whole stop in the direction it was going, at the pace it plays at. */

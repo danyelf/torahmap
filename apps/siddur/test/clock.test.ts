@@ -268,6 +268,13 @@ describe('clock', () => {
     expect(clock).toEqual({ ...clockAt(0), playing: true });
   });
 
+  it('play after a pause in the last hop finishes it', () => {
+    const paused = pause(tick(play(clockAt(LAST - 1), LAST), HOP_MS / 2, LAST));
+    const clock = play(paused, LAST);
+    expect(clock.position).toBe(paused.position);
+    expect(clock.playing).toBe(true);
+  });
+
   it('play during a seek away from the last stop does not start over', () => {
     const { clock } = run(play(seek(clockAt(LAST), 380), LAST), 1000);
     expect(clock.position).toBeGreaterThanOrEqual(380);
