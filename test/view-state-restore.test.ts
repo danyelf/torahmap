@@ -22,7 +22,9 @@ import { readLink, writeLink } from '@torahmap/link';
 import { settingsFromLink, settingsToLink } from '../packages/shell/src/overlays/settings.ts';
 import { searchTool } from '@torahmap/tanakh/search/index.ts';
 
-const DEFAULT_CAMERA = { x: -500, y: 40, zoom: 1 };
+const START_CAMERA = { x: -500, y: 40, zoom: 0.2 };
+// A link names no zoom when it is this one.
+const LINK_ZOOM = LINK_KEYS.zoom.start;
 
 // The settings held for the overlay a view last drew.
 let settings: unknown;
@@ -31,7 +33,8 @@ function viewFor(link: string): ViewState {
   mockWindowLocation(`http://localhost:5173/${link}`);
   return resolveViewState(
     parseUrlState(LINK_KEYS),
-    DEFAULT_CAMERA,
+    START_CAMERA,
+    LINK_ZOOM,
     (id) => getOverlay(id) !== undefined,
   );
 }
@@ -101,7 +104,7 @@ describe('restoring a link as one complete view', () => {
         overlayParams: {},
         searchParams: {},
         square: null,
-        camera: DEFAULT_CAMERA,
+        camera: START_CAMERA,
       });
     });
 
@@ -162,8 +165,24 @@ describe('restoring a link as one complete view', () => {
       }
     });
 
-    it('holds the default position when the link gives only a zoom', () => {
-      expect(viewFor('?zoom=2').camera).toEqual({ ...DEFAULT_CAMERA, zoom: 2 });
+    it('holds the start position when the link gives only a zoom', () => {
+      expect(viewFor('?zoom=2').camera).toEqual({ ...START_CAMERA, zoom: 2 });
+    });
+
+    it('opens on the start camera when the link names neither a zoom nor a verse', () => {
+      expect(viewFor('?overlay=trop').camera).toEqual(START_CAMERA);
+      expect(viewFor('?search=light').camera).toEqual(START_CAMERA);
+    });
+
+    it('zooms in to a verse the link names without a zoom', () => {
+      expect(viewFor('?verse=I.Samuel.1.5').camera.zoom).toBe(LINK_ZOOM);
+    });
+
+    it('reopens a written view at the zoom a link leaves out', () => {
+      const camera = { x: 12, y: 34, zoom: LINK_ZOOM };
+      expect(viewFor(writeLink({ ...camera, overlayParams: {} }, LINK_KEYS)).camera).toEqual(
+        camera,
+      );
     });
 
     it('holds no overlay for an overlay id nobody registered', () => {

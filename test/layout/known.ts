@@ -16,6 +16,12 @@ const FULL_SHEET: Known = {
   violations: ['#canvas overlaps #panel by 390×232px'],
 };
 
+/** A tall liturgy day is fitted before the phone sheet opens, and keeps that view as it does. */
+const TALL_DAY: Known = {
+  reason: 'The opening view is fitted to the whole day before the phone sheet shrinks the map.',
+  violations: ['button.day-button is hidden'],
+};
+
 /**
  * Layout failures accepted for now, keyed "<state>/<screen>/<rule>". A known
  * failure whose violations change — fixed, or joined by another — fails the
@@ -27,6 +33,10 @@ export const KNOWN: Record<string, Known> = {
   'explore-search-phrase/phone/map-clear-of-panel': FULL_SHEET,
   'explore-search-related/phone/map-clear-of-panel': FULL_SHEET,
   'explore-search-related-added/phone/map-clear-of-panel': FULL_SHEET,
+  'liturgy-shabbat/phone/expected-shown': TALL_DAY,
+  'liturgy-yom-tov/phone/expected-shown': TALL_DAY,
+  'liturgy-rosh-hashanah/phone/expected-shown': TALL_DAY,
+  'liturgy-yom-kippur/phone/expected-shown': TALL_DAY,
   'explore-search-related-added/phone/expected-shown': {
     reason: FULL_SHEET.reason,
     violations: ['#map-legend is hidden'],

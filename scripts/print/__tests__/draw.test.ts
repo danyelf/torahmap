@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { draw } from '../draw.ts';
 import type { ProofInput, SheetInput } from '../types.ts';
 
 const LOGO =
   '<svg viewBox="0 0 453.19 157.3"><filter id="f"/><g filter="url(#f)" font-family="David Libre, system-ui, sans-serif">' +
-  '<text x="453.19" y="27">מפת התנ״ך</text><text x="0" y="103.81">Torahmap</text>' +
+  '<text x="453.19" y="27">מפת התנ״ך</text><text x="0" y="103.81" font-size="100">Torahmap</text>' +
   '<text x="0" y="151.61" font-family="system-ui, sans-serif">tagline</text></g></svg>';
 
 function input(over: Partial<SheetInput> = {}): SheetInput {
@@ -82,12 +82,45 @@ describe('draw', () => {
     );
   });
 
+  it('moves every Hebrew-face text down for Figma, and nothing else', () => {
+    // Ascents of 0.8 em for the Hebrew face and 1 em for the Latin.
+    const ctx = {
+      font: '',
+      measureText(text: string) {
+        const ascent = this.font.includes('Hebrew') ? 80 : 100;
+        return { width: text.length * 5, fontBoundingBoxAscent: ascent };
+      },
+    };
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+    try {
+      const result = draw(input());
+      const texts = (svg: string) => [
+        ...new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('text'),
+      ];
+      const y = (t: Element) => Number(t.getAttribute('y') ?? 0);
+      const [plain, figma] = [texts(result.svg), texts(result.figmaSvg!)];
+      plain.forEach((t, i) => {
+        const face = t.closest('[font-family]')!.getAttribute('font-family');
+        const size = Number(t.closest('[font-size]')?.getAttribute('font-size') ?? 0);
+        const moved = y(figma[i]) - y(t);
+        expect(moved).toBeCloseTo(face === 'Test Hebrew' ? 0.2 * size : 0);
+      });
+      // The logo's wordmark is in the Hebrew face.
+      const wordmark = plain.findIndex((t) => t.textContent === 'Torahmap');
+      expect(y(figma[wordmark])).toBeGreaterThan(y(plain[wordmark]));
+    } finally {
+      getContext.mockRestore();
+    }
+  });
+
   it('drops the English, then shrinks the Hebrew, of a title too wide for its book', () => {
     const svg = svgOf(draw(input()));
     const [wide, narrow] = [...svg.querySelectorAll('.book-title')];
     expect(wide.textContent).toContain('Genesis');
     expect(narrow.textContent).not.toContain('Obadiah');
-    const size = Number(narrow.querySelector('tspan')!.getAttribute('font-size'));
+    const size = Number(narrow.querySelector('text')!.getAttribute('font-size'));
     expect(size).toBeLessThan(15);
     expect(size).toBeGreaterThanOrEqual(9);
   });
@@ -118,19 +151,16 @@ describe('draw', () => {
     expect(draw(input()).overflows).toEqual([]);
   });
 
-  it('sets every Hebrew run right to left, apart from the English beside it', () => {
-    // Otherwise a trailing geresh, as in יום א׳, lands on the English side of the run.
+  it('sets Hebrew and English apart, one run to a text, on one baseline', () => {
+    // Otherwise a trailing geresh, as in יום א׳, can land on the English side of the run.
     const svg = svgOf(draw(input()));
-    const hebrew = [...svg.querySelectorAll('tspan')].filter((t) =>
-      /[֐-׿]/.test(t.textContent ?? ''),
-    );
-    expect(hebrew.length).toBeGreaterThan(0);
-    // Right-to-left isolate marks in the text: a `direction` attribute on an
-    // SVG tspan would move where the whole line is laid out.
-    for (const t of hebrew) {
-      expect(t.textContent!.startsWith('⁧')).toBe(true);
-      expect(t.textContent!.endsWith('⁩')).toBe(true);
-    }
+    expect(svg.querySelectorAll('tspan')).toHaveLength(0);
+    const texts = [...svg.querySelectorAll('text')].map((t) => t.textContent ?? '');
+    expect(texts.some((t) => /[֐-׿]/.test(t))).toBe(true);
+    expect(texts.filter((t) => /[֐-׿]/.test(t) && /[A-Za-z]/.test(t))).toEqual([]);
+    const [he, en] = [...svg.querySelectorAll('.book-title text')];
+    expect(en.getAttribute('y')).toBe(he.getAttribute('y'));
+    expect(Number(en.getAttribute('x'))).toBeGreaterThan(Number(he.getAttribute('x')));
   });
 
   it('sets a key of names alone beneath the book it is placed under, with no rule', () => {
@@ -148,17 +178,16 @@ describe('draw', () => {
     )!;
     const key = svg.querySelector('.key')!;
     const keyY = Number(key.getAttribute('transform')!.match(/,\s*([-\d.]+)\)/)![1]);
-    const titleY = Number(genesis.getAttribute('y'));
+    const titleY = Number(genesis.querySelector('text')!.getAttribute('y'));
     expect(keyY).toBeGreaterThan(titleY + 200 * result.scale);
   });
 
   it('sets a key larger by its scale, the English still regular', () => {
     const big = input({ key: { ...input().key, scale: 2 } });
     const svg = svgOf(draw(big));
-    const row = [...svg.querySelectorAll('.key text')].find((t) =>
-      t.textContent!.includes('Bereshit'),
-    )!;
-    const [he, en] = [...row.querySelectorAll('tspan')];
+    const texts = [...svg.querySelectorAll('.key text')];
+    const en = texts.find((t) => t.textContent === 'Bereshit')!;
+    const he = texts[texts.indexOf(en) - 1];
     expect(Number(he.getAttribute('font-size'))).toBe(23);
     expect(Number(en.getAttribute('font-size'))).toBe(20);
     expect(en.getAttribute('font-weight') ?? '400').toBe('400');

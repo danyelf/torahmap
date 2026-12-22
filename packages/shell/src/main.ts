@@ -813,7 +813,11 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
     if (key.some((part, i) => part !== grownFor[i])) {
       grownFor = key;
       const args = { items, settings: on.settings, data: on.data, focus };
-      pointers.grow(on.tool.grownPointersFor(args), reducedMotion.matches);
+      pointers.grow(
+        on.tool.grownPointersFor(args),
+        reducedMotion.matches,
+        on.tool.brightPointersFor?.(args),
+      );
     }
   }
 
@@ -1080,6 +1084,8 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
       step(by) {
         const next = pinnedItem && squares.step(pinnedItem, by);
         if (next) {
+          // A pointer still resting on the square just left would keep the focus there.
+          setHover(null);
           pinItem(next);
           glideTo({
             zoom: camera.zoom,
@@ -1961,7 +1967,8 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
   function restoreFromUrl(link: UrlState): void {
     const next = resolveViewState(
       link,
-      { ...initialCamera, zoom: zoomRange.start },
+      initialCamera,
+      zoomRange.start,
       (id) => getOverlay(id) !== undefined,
     );
     applyingExternalState(() =>

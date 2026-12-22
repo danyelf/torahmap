@@ -17,6 +17,8 @@
       "/euaiact/*",
       "/ieeevis",
       "/ieeevis/*",
+      "/liturgy",
+      "/liturgy/*",
       "/siddur",
       "/siddur/*",
     ],

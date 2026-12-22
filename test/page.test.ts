@@ -14,8 +14,7 @@ const ROOT = join(__dirname, '..');
 const TEMPLATE = readFileSync(join(ROOT, 'index.html'), 'utf8');
 
 describe('pageAt', () => {
-  const [tanakh, talmud, euaiact] = PAGES;
-  const siddur = PAGES.at(-1);
+  const [tanakh, talmud, euaiact, , liturgy, siddur] = PAGES;
 
   it('gives each address its own text’s page, query or not', () => {
     for (const path of ['/', '/index.html', '/?verse=Genesis.1.1'])
@@ -24,6 +23,7 @@ describe('pageAt', () => {
       expect(pageAt(path)).toBe(talmud);
     for (const path of ['/euaiact/', '/euaiact/index.html', '/euaiact/?at=6(2)'])
       expect(pageAt(path)).toBe(euaiact);
+    for (const path of ['/liturgy/', '/liturgy/?day=shabbat']) expect(pageAt(path)).toBe(liturgy);
     for (const path of ['/siddur/', '/siddur/index.html', '/siddur/?at=12'])
       expect(pageAt(path)).toBe(siddur);
   });

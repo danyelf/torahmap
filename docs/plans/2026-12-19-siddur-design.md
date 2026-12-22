@@ -206,9 +206,13 @@ The generator moves over from #771 to `scripts/siddur/`, writing
   share of that length, so growing, the flare, the fades, stopping short and the arrowhead work as on
   any pointer, and `pointAlong` follows the same measure. A list with no cubics draws in the same
   16 pieces with the same values and the same path in the shader as before, so the Tanakh's and the
-  AI Act's pointers draw as they did. To make room, the four on/off inputs share one attribute: the
-  program uses all 16 that WebGL 2 promises. The engine knows no least bow: the siddur works out
-  each hop's middle itself.
+  AI Act's pointers draw as they did. To stay within the 16 attributes WebGL 2 promises, the four
+  on/off inputs share one attribute, and a line's state is two: how far it has grown and its
+  opacity, for it and for the copy fading out; then where it starts, its arrowhead's strength and
+  whether it stays bright. `arrowAtEnd` gives that strength at rest, and `set` replaces it. A head
+  is the same length along any line: a bow's is shortened along its straight line where it comes
+  in steeply, while along cubics the line is measured by its own length, so no shortening is
+  needed. The engine knows no least bow: the siddur works out each hop's middle itself.
 - **Tests** check behavior: the hop order of a line, the states and opacities at a position, that
   scrubbing past hops plays each of them, that a gesture pauses, the camera box; that the spline
   goes through every stop and middle with no corner and no jump in how sharply it turns, and that

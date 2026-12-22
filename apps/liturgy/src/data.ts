@@ -1,0 +1,82 @@
+// A day's data files in public/data/liturgy/<day>/, which scripts/liturgy/build.py writes, and their shapes.
+
+import { LITURGY } from '@torahmap/site';
+import type { Loaded } from '@torahmap/kit/data/files.ts';
+import type { DaySlug } from './days.ts';
+
+/** The liturgy's folder in public/data/. */
+export const LITURGY_DATA_DIR = LITURGY.dataDir;
+
+export const structureFile = (day: DaySlug): string => `${LITURGY_DATA_DIR}/${day}/structure.json`;
+export const textsFile = (day: DaySlug): string => `${LITURGY_DATA_DIR}/${day}/texts.json`;
+
+/** Where in the Tanakh a quoted verse stands. */
+export type SourcePart = 'torah' | 'prophets' | 'psalms' | 'writings';
+
+export interface Square {
+  /** `<service slug>.<n>`, n from 0 within the service. */
+  id: string;
+  /** Which of the texts' `pieces` holds it. */
+  piece: number;
+  /** How many times the day says it, 1 to 5; none for a sentence too short to count. */
+  repeats?: number;
+  /** On how many of the five days it is said, 1 to 5; none for a sentence too short to count. */
+  days?: number;
+  /** Starts a new row. */
+  row?: true;
+  /** A piyut's refrain, set apart at the end of its stanzas' row. */
+  refrain?: true;
+  /** The last of a piyut's opening words, set apart from the stanza after it on its row. */
+  opener?: true;
+  /**
+   * The Tanakh verses it quotes, the one quoting most first, and the words that quote each: start,
+   * end pairs of word numbers.
+   */
+  sources?: { part: SourcePart; ref: string; words: number[] }[];
+  /** A Torah reading, whose text the map does not hold. */
+  reading?: true;
+}
+
+export interface Prayer {
+  name: string;
+  /** Its name in Hebrew. */
+  he: string;
+  squares: Square[];
+}
+
+export interface Section {
+  name: string;
+  /** Its name in Hebrew. */
+  he: string;
+  prayers: Prayer[];
+}
+
+export interface Service {
+  name: string;
+  /** Its name in Hebrew. */
+  he: string;
+  slug: string;
+  sections: Section[];
+}
+
+export interface Structure {
+  day: DaySlug;
+  services: Service[];
+}
+
+export interface Texts {
+  /** Each square's Hebrew by id; a reading has none. */
+  he: Readonly<Record<string, string>>;
+  /** The siddur's pieces: where each stands in the siddur. */
+  pieces: { ref: string }[];
+}
+
+export function structureFrom(loaded: Loaded, day: DaySlug): Structure {
+  const structure = loaded.get(structureFile(day)) as Structure | undefined;
+  if (!structure) throw new Error(`Could not load ${structureFile(day)}`);
+  return structure;
+}
+
+/** Where a sentence stands, as its popup and search name it. */
+export const placeOf = (section: Section, prayer: Prayer): string =>
+  `${section.name} › ${prayer.name}`;

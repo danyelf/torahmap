@@ -270,6 +270,27 @@ test('unpinning a verse under the pointer leaves it in the popup, as a hover', a
   await expect(ref).toHaveText(pinned!);
 });
 
+test('an arrow key takes the lines along with the pin, though the pointer rests on the verse left', async ({
+  page,
+}) => {
+  desktopOnly('a keyboard and a mouse');
+  const link = (verse: string) => `overlay=references&category=Radak&zoom=4.95&verse=${verse}`;
+  const lines = page.locator('#overlay-focus');
+  await openMap(page, link('Genesis.27.27'));
+  await expect(lines).not.toBeEmpty();
+  const next = (await lines.textContent())!;
+
+  await openMap(page, link('Genesis.27.28'));
+  // The pinned verse is centered, so the pointer rests on it.
+  const canvas = (await page.locator('#canvas').boundingBox())!;
+  await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + canvas.height / 2);
+  await expect(lines).not.toBeEmpty();
+  expect(await lines.textContent()).not.toBe(next);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => new URL(page.url()).searchParams.get('verse')).toBe('Genesis.27.27');
+  await expect(lines).toHaveText(next);
+});
+
 test('the hover popup moves to the top-left for a pointer in the bottom-left, and back once well clear', async ({
   page,
 }) => {

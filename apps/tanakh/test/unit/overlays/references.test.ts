@@ -1,4 +1,4 @@
-import { MAP_BACKGROUND, squareCenter } from '@torahmap/engine';
+import { MAP_BACKGROUND, pointAlong, squareCenter } from '@torahmap/engine';
 import { colorToCss, type Color } from '@torahmap/utils';
 import { apart } from '@torahmap/kit/contracts/overlay.ts';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -870,25 +870,71 @@ describe('References overlay', () => {
       );
     };
 
-    it('draws no line at rest', () => {
+    const lineFrom = (focused: TanakhLayout, other: TanakhLayout) =>
+      grownFor(focused).find((p) => [p.from.x, p.to.x].includes(squareCenter(other).x));
+
+    it('draws a stub at rest at each end of each line, toward the other end', () => {
       const { settings, data } = referencesOverlay;
-      expect(overlay.pointersFor!({ items, settings, data }).every((p) => !p.length)).toBe(true);
+      const stubs = overlay.pointersFor!({ items, settings, data }).filter((p) => p.length);
+      const ends = (p: (typeof stubs)[number]) => [p.from.x, p.to.x];
+      const [cited, isaiah, genesis] = [genesis1, isaiah1, genesis2].map((v) => squareCenter(v).x);
+      expect(stubs.map(ends)).toEqual(
+        expect.arrayContaining([
+          [isaiah, cited],
+          [genesis, cited],
+          [cited, isaiah],
+          [cited, genesis],
+        ]),
+      );
+      expect(stubs).toHaveLength(4);
       expect(grownFor(null)).toEqual([]);
     });
 
-    it('grows one whole line from the focused verse, on the same curve from either end', () => {
-      const cited = grownFor(genesis1).find((p) => p.to.x === squareCenter(isaiah1).x)!;
-      const [comment] = grownFor(isaiah1);
+    it('grows each line whole from the comment into the verse it cites, whichever end is focused', () => {
+      const [line] = grownFor(isaiah1);
       expect(grownFor(isaiah1)).toHaveLength(1);
-      expect(cited.from).toEqual(comment.to);
-      expect(cited.to).toEqual(comment.from);
-      expect(cited.reach).toBe(1);
-      expect(cited.bow).toBe(-(comment.bow ?? 0));
+      expect(line.from).toEqual(squareCenter(isaiah1));
+      expect(line.to).toEqual(squareCenter(genesis1));
+      expect(line.reach).toBe(1);
+      expect(line.arrowAtEnd).toBe(true);
+      expect(lineFrom(genesis1, isaiah1)).toMatchObject({ from: line.from, to: line.to });
+    });
+
+    it('colors a grown line as the focused verse', () => {
+      testData.Isaiah['1']['1'].commentators = ['Rashi'];
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const incoming = lineFrom(genesis1, isaiah1)!;
+      const [outgoing] = grownFor(isaiah1);
+      expect(outgoing.color).toEqual(referencesOverlay.getItemColor(isaiah1));
+      expect(outgoing.color).not.toEqual(incoming.color);
+    });
+
+    it('grows both lines between two verses whose comments cite each other', () => {
+      testData.Isaiah['1']['1'].citedBy = {
+        Rashi: { text: 'Rashi on Genesis', from: ['Rashi on Genesis 1:1:1'] },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const fromTo = (p: ReturnType<typeof grownFor>[number]) => [p.from.x, p.to.x];
+      const [genesis, isaiah] = [genesis1, isaiah1].map((v) => squareCenter(v).x);
+      const both = [
+        [isaiah, genesis],
+        [genesis, isaiah],
+      ];
+      expect(grownFor(isaiah1).map(fromTo)).toEqual(expect.arrayContaining(both));
+      expect(grownFor(isaiah1)).toHaveLength(2);
     });
 
     it('draws a line to a comment in the same chapter', () => {
       const [line] = grownFor(genesis2);
       expect(line.to).toEqual(squareCenter(genesis1));
+    });
+
+    it('bows a line to a verse next door clear of both squares', () => {
+      const [line] = grownFor(genesis2);
+      const below = Math.max(...[genesis1, genesis2].map((v) => v.y + v.size));
+      const above = Math.min(...[genesis1, genesis2].map((v) => v.y));
+      const { y } = pointAlong(line, 0.5);
+      expect(y < above || y > below).toBe(true);
     });
 
     it("fades a busy comment's lines toward it, but not the lines to comments citing it", () => {
@@ -906,8 +952,7 @@ describe('References overlay', () => {
         Rashi: { text: 'Rashi on Isaiah', from: ['Rashi on Isaiah 1:1:1'] },
       };
       referencesOverlay.setData({ counts: structuredClone(testData) });
-      const fades = (from: TanakhLayout, to: TanakhLayout) =>
-        grownFor(from).find((p) => p.to.x === squareCenter(to).x)?.fadesAtStart;
+      const fades = (from: TanakhLayout, to: TanakhLayout) => lineFrom(from, to)?.fadesAtStart;
       expect(fades(exodus1, exodus21)).toBe(true);
       expect(fades(exodus1, isaiah1)).toBeFalsy();
       expect(fades(exodus21, exodus1)).toBeFalsy();
@@ -924,6 +969,89 @@ describe('References overlay', () => {
       referencesOverlay.restore({ category: 'Midrash' });
       const { settings, data } = referencesOverlay;
       expect(overlay.pointersFor!({ items, settings, data })).toEqual([]);
+    });
+
+    const paint = (hovered: TanakhLayout | null, pinned: TanakhLayout | null = null) => {
+      const { settings, data } = referencesOverlay;
+      return overlay.pictureFor({ items, settings, data, focus: { hovered, pinned } }).colors;
+    };
+
+    it('dims every verse but the focused one and the far ends of its lines', () => {
+      const rest = paint(null);
+      const focused = paint(null, genesis1);
+      const sum = (color: (typeof rest)[number]) => (color as number[]).reduce((s, c) => s + c, 0);
+      [genesis1, genesis2, isaiah1].forEach((verse) => {
+        const i = items.indexOf(verse);
+        expect(focused[i]).toEqual(rest[i]);
+      });
+      const unlinked = items.indexOf(exodus1);
+      expect(sum(focused[unlinked])).toBeLessThan(sum(rest[unlinked]));
+    });
+
+    it('dims nothing for a verse whose citations grow no line', () => {
+      testData.Genesis['1']['1'].citedBy = {
+        Rashi: {
+          text: 'Rashi on Genesis',
+          from: ['Rashi on Genesis 1:1:1', 'Rashi on Genesis, Introduction 1'],
+        },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      expect(grownFor(genesis1)).toEqual([]);
+      expect(paint(genesis1)).toEqual(paint(null));
+    });
+
+    it('keeps bright a far end whose comment the data does not count', () => {
+      testData.Isaiah['1']['1'] = {
+        total: 1,
+        categories: {},
+        citedBy: { Rashi: { text: 'Rashi on Exodus', from: ['Rashi on Exodus 1:1:1'] } },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const i = items.indexOf(isaiah1);
+      expect(paint(genesis1)[i]).toEqual(paint(null)[i]);
+    });
+
+    it('keeps bright the stubs at the far ends of the lines, and only those', () => {
+      const { settings, data } = referencesOverlay;
+      const pointers = overlay.pointersFor!({ items, settings, data });
+      const bright = (hovered: TanakhLayout) =>
+        overlay.brightPointersFor!({ items, settings, data, focus: { hovered, pinned: null } }).map(
+          (index) => pointers[index].from,
+        );
+      expect(bright(genesis1)).toEqual(
+        expect.arrayContaining([squareCenter(isaiah1), squareCenter(genesis2)]),
+      );
+      expect(bright(genesis1)).toHaveLength(2);
+      expect(bright(isaiah1)).toEqual([squareCenter(genesis1), squareCenter(genesis1)]);
+    });
+
+    it('keeps bright the half of a split far end for why it is there', () => {
+      // Rashi comments on Genesis 1:1, which Isaiah 1:1 cites, and his comment there cites Exodus 1:1.
+      testData.Genesis['1']['1'].commentators = ['Rashi'];
+      testData.Exodus['1']['1'].citedBy = {
+        Rashi: { text: 'Rashi on Genesis', from: ['Rashi on Genesis 1:1:1'] },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const at = items.indexOf(genesis1);
+      const [comments, cited] = paint(null)[at] as Color[];
+      const sum = (color: Color) => color.reduce((s, c) => s + c, 0);
+      const [commentsAsCited, citedAsCited] = paint(isaiah1)[at] as Color[];
+      expect(citedAsCited).toEqual(cited);
+      expect(sum(commentsAsCited)).toBeLessThan(sum(comments));
+      const [commentsAsSource, citedAsSource] = paint(exodus1)[at] as Color[];
+      expect(commentsAsSource).toEqual(comments);
+      expect(sum(citedAsSource)).toBeLessThan(sum(cited));
+    });
+
+    it('dims nothing in a category that grows no lines', () => {
+      referencesOverlay.restore({ category: 'Midrash' });
+      expect(paint(genesis1)).toEqual(paint(null));
+    });
+
+    it('repaints only when the hover moves the lines to another verse', () => {
+      expect(referencesOverlay.hoverChangesPicture(null, genesis1)).toBe(true);
+      expect(referencesOverlay.hoverChangesPicture(genesis1, isaiah1)).toBe(true);
+      expect(referencesOverlay.hoverChangesPicture(exodus1, exodus21)).toBe(false);
     });
 
     const panelFor = (hovered: TanakhLayout, travelTo: (id: string) => void = () => {}) => {

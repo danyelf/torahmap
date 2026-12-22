@@ -6,6 +6,7 @@ import { stopAt } from './siddur.ts';
 import { CITING, SEARCHED } from './visTexts.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
 import { HOVER_REST_MS } from '../../packages/shell/src/restingHover.ts';
+import { DAYS } from '../../apps/liturgy/src/days.ts';
 
 const GO_TO_BOX = `#${GO_TO_BOX_ID}`;
 
@@ -237,10 +238,22 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    // Ibn Ezra cites this verse in his comment on Leviticus 16:8, which cites ten other verses.
+    name: 'explore-commentator-busy-comment-pinned',
+    link: 'overlay=references&category=Ibn%20Ezra&zoom=1.3&verse=Leviticus.14.4',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     // Ibn Ezra cites this verse only in his comment on Numbers 7:53, in the same chapter.
     name: 'explore-commentator-same-chapter-pinned',
     link: 'overlay=references&category=Ibn%20Ezra&zoom=1&verse=Numbers.7.88',
     then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#popup', '#map-legend'],
+  },
+  {
+    // Radak cites this verse only in his comment on the verse next door.
+    name: 'explore-commentator-next-door-pinned',
+    link: 'overlay=references&category=Radak&zoom=4.95&verse=Genesis.27.28',
     shown: ['#popup', '#map-legend'],
   },
   {
@@ -1006,5 +1019,57 @@ export const IEEEVIS_STATES: State[] = [
     name: 'vis-search-and-keywords',
     link: `search=${SEARCHED}&overlay=keywords&keywords=visual analytics,Uncertainty visualization`,
     shown: ['#map-legend'],
+  },
+];
+
+/** The liturgy map's page, at /liturgy/ (liturgy.spec.ts). */
+export const LITURGY_STATES: State[] = [
+  { name: 'liturgy-default', link: 'day=weekday', returning: true, shown: ['.day-button'] },
+  ...DAYS.slice(1).map(({ slug }) => ({
+    name: `liturgy-${slug}`,
+    link: `day=${slug}`,
+    returning: true,
+    shown: ['.day-button'],
+  })),
+  {
+    name: 'liturgy-repeats',
+    link: 'day=weekday&overlay=repeats',
+    returning: true,
+    shown: ['#map-legend'],
+  },
+  {
+    name: 'liturgy-sources',
+    link: 'day=weekday&overlay=sources',
+    returning: true,
+    shown: ['#map-legend'],
+  },
+  {
+    name: 'liturgy-days',
+    link: 'day=yom-kippur&overlay=days',
+    returning: true,
+    shown: ['#map-legend'],
+  },
+  {
+    name: 'liturgy-popup',
+    link: 'day=weekday&at=maariv.3&zoom=3',
+    shown: ['#popup.visible'],
+  },
+  {
+    name: 'liturgy-piyut',
+    link: 'day=yom-kippur&at=musaf.1500&zoom=2.5',
+    then: (page) => page.locator('#popup .close-btn').click(),
+  },
+  { name: 'liturgy-quote', link: 'day=yom-kippur&overlay=sources&at=musaf.948&zoom=2.23' },
+  {
+    name: 'liturgy-openers',
+    link: 'day=yom-kippur&at=musaf.392&zoom=2.5',
+    then: (page) => page.locator('#popup .close-btn').click(),
+  },
+  {
+    name: 'liturgy-picker-open',
+    link: 'day=weekday',
+    returning: true,
+    then: (page) => page.locator('.day-button').click(),
+    shown: ['.day-list'],
   },
 ];

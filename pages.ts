@@ -6,6 +6,7 @@ import { TANAKH_PAGE } from '@torahmap/tanakh/page.ts';
 import { TALMUD_PAGE } from '@torahmap/talmud/page.ts';
 import { EUAIACT_PAGE } from '@torahmap/euaiact/page.ts';
 import { IEEEVIS_PAGE } from '@torahmap/ieeevis/page.ts';
+import { LITURGY_PAGE } from '@torahmap/liturgy/page.ts';
 import { SIDDUR_PAGE } from '@torahmap/siddur/page.ts';
 
 export interface Page {
@@ -21,6 +22,7 @@ const COPY: Record<TextName, PageCopy> = {
   talmud: TALMUD_PAGE,
   euaiact: EUAIACT_PAGE,
   ieeevis: IEEEVIS_PAGE,
+  liturgy: LITURGY_PAGE,
   siddur: SIDDUR_PAGE,
 };
 

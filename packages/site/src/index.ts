@@ -3,6 +3,7 @@ export {
   EUAIACT,
   folderOf,
   IEEEVIS,
+  LITURGY,
   PAGES_BESIDE_TANAKH,
   SIDDUR,
   TALMUD,

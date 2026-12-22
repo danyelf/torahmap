@@ -10,7 +10,7 @@ import {
 } from '@torahmap/search';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import { trackSearchExecute } from '@torahmap/kit/data/report.ts';
-import { MEANINGS_KEY, SEARCH_URL_PARAMS } from '@torahmap/overlay-catalog';
+import { SEARCH_URL_PARAMS } from '@torahmap/overlay-catalog';
 import { translate } from '../alignment.ts';
 import type { TanakhLayout } from '../types.ts';
 import {
@@ -24,9 +24,7 @@ import { spellingFor, versesFor, wordsOfVerse } from './dictionary.ts';
 import type { Dictionary } from './search.ts';
 import {
   allMeanings,
-  applyMeanings,
   chosenMeanings,
-  encodeMeanings,
   isNarrowed,
   meaningRanges,
   meaningsData,
@@ -79,7 +77,6 @@ const meanings: ExtraMode<MeaningsData, SearchData> = {
     renderMeanings(body, term, inThisMode, x?.dictionary ?? null, edit);
     renderRelated(body, term, terms, inThisMode, x?.dictionary ?? null, edit);
   },
-  param: { key: MEANINGS_KEY, write: encodeMeanings, read: applyMeanings },
 };
 
 export const tanakhSearch = createTermSearch<TanakhLayout, SearchData, MeaningsData>({

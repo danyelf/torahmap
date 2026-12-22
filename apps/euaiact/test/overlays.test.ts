@@ -210,9 +210,9 @@ describe('the what-points-here overlay', () => {
       expect(ends(pinned)).toEqual([[center('9(2)'), center('6(1)'), CITES]]);
     });
 
-    it('end in an arrowhead only on lines into the article', () => {
+    it('end in an arrowhead on lines into the article and out of it', () => {
       const shown = grown('6');
-      expect(shown.filter((p) => p.arrowAtEnd).map((p) => p.color)).toEqual([CITED_BY, CITED_BY]);
+      expect(shown.every((p) => p.arrowAtEnd)).toBe(true);
     });
 
     it('stop lines into the article short of its box, and fade lines out of it in', () => {

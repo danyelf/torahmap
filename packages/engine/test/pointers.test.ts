@@ -34,8 +34,8 @@ function setUp() {
     const state = uploads.at(-1)!;
     const stride = state.length / 2;
     const at = Math.floor(ends.indexOf(from.x) / (ends.length / 2)) * stride;
-    const [grown, opacity, start, arrow, , fadeOpacity] = state.slice(at, at + stride);
-    return { grown, opacity, start, arrow, fadeOpacity };
+    const [grown, opacity, , fadeOpacity, start, arrow, bright] = state.slice(at, at + stride);
+    return { grown, opacity, fadeOpacity, start, arrow, bright };
   };
   return { gl, renderer, draw, uploads, stateOf };
 }
@@ -55,6 +55,22 @@ describe('pointer renderer', () => {
     renderer.grow([{ index: 0, opacity: 1 }], true);
     expect(stateOf(onlyGrown).grown).toBe(1);
     expect(stateOf(atRest).grown).toBe(0);
+  });
+
+  it('keeps the pointers named bright undimmed at rest', () => {
+    const { renderer, stateOf } = setUp();
+    renderer.grow([{ index: 0, opacity: 1 }], true, [1]);
+    expect(stateOf(atRest).bright).toBe(1);
+    renderer.grow([{ index: 0, opacity: 1 }], true);
+    expect(stateOf(atRest).bright).toBe(0);
+  });
+
+  it('keeps the pointers named bright when let go, while the rest brighten back to them', () => {
+    const { renderer, draw, stateOf } = setUp();
+    renderer.grow([{ index: 0, opacity: 1 }], true, [1]);
+    renderer.grow([], false);
+    draw();
+    expect(stateOf(atRest).bright).toBe(1);
   });
 
   it('grows a pointer from its start, with its own arrowhead', () => {
@@ -127,6 +143,13 @@ describe('pointers set as given', () => {
     for (const pointer of [onlyGrown, atRest]) {
       expect(stateOf(pointer)).toMatchObject({ grown: 0, fadeOpacity: 0 });
     }
+  });
+
+  it('stop any pointer kept bright', () => {
+    const { renderer, stateOf } = setUp();
+    renderer.grow([{ index: 0, opacity: 1 }], true, [1]);
+    renderer.set([]);
+    expect(stateOf(atRest).bright).toBe(0);
   });
 
   it('leave nothing behind for a pointer grown after', () => {

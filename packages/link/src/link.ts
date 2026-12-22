@@ -31,11 +31,18 @@ export interface LinkKeys {
   search: readonly UrlParamSpec[];
   overlayParams: OverlayParamSpecLookup;
   zoom: ZoomRange;
+  /** Pairs written first in every link, a story stop's too. Reading ignores them. */
+  fixed?: Readonly<Record<string, string>>;
 }
 
-/** The keys no overlay may have: the view's own, the square's and the search's. */
+/** The keys no overlay may have: the view's own, the square's, the search's and the fixed ones. */
 function takenKeys(keys: LinkKeys): ReadonlySet<string> {
-  return new Set([...RESERVED_KEYS, keys.square, ...keys.search.map((spec) => spec.key)]);
+  return new Set([
+    ...RESERVED_KEYS,
+    keys.square,
+    ...keys.search.map((spec) => spec.key),
+    ...Object.keys(keys.fixed ?? {}),
+  ]);
 }
 
 /**
@@ -110,9 +117,9 @@ function writeKeys<K extends string, V>(
   }
 }
 
-/** The query string for a view, with its leading "?", or "" for the default view. */
+/** The query string for a view, with its leading "?", or just the fixed keys for the default view. */
 export function writeLink(state: UrlState, keys: LinkKeys): string {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams(keys.fixed);
   if (linkKind(state) === 'stop') {
     writeKeys(params, state, { story: TEXT_KEYS.story, stop: TEXT_KEYS.stop });
     return `?${params.toString()}`;
