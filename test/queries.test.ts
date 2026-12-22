@@ -42,7 +42,9 @@ function eventsRead(sql: string): string[] {
 }
 
 function references(sql: string) {
-  return [...sql.matchAll(/\b(blob|double)(\d+)\b(?:\s+AS\s+(\w+))?/gi)].map((m) => ({
+  // Inside a function call the name is in a comment, `max(double1 /* AS stop_number */)`:
+  // Analytics Engine allows no alias there.
+  return [...sql.matchAll(/\b(blob|double)(\d+)\b(?:\s+(?:\/\*\s*)?AS\s+(\w+))?/gi)].map((m) => ({
     text: m[0],
     kind: m[1].toLowerCase() === 'blob' ? ('blobs' as const) : ('doubles' as const),
     n: Number(m[2]),
@@ -69,6 +71,15 @@ describe('telemetry queries', () => {
       }
     }
   });
+
+  it.each(queries)(
+    '%s nests no subquery and names nothing inside a function call: Analytics Engine rejects both',
+    (file) => {
+      const sql = readFileSync(join(dir, file), 'utf8').replace(/\/\*.*?\*\//gs, '');
+      expect((sql.match(/FROM\s*\(/gi) ?? []).length).toBeLessThanOrEqual(1);
+      expect(sql).not.toMatch(/\w\([^()]*\sAS\s/i);
+    },
+  );
 
   it('query.sh expands {{SITE}} to rows whose host column equals the site', () => {
     const script = readFileSync(join(dir, 'query.sh'), 'utf8');
