@@ -36,7 +36,6 @@ import {
 import { meaningSummary, narrowedForms, renderMeanings, renderRelated } from './meaningRows.ts';
 import { TANAKH_LANGUAGES } from './languages.ts';
 import { searchTelemetry } from './telemetry.ts';
-import { wordsToTry } from './wordsToTry.ts';
 import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
 
@@ -112,7 +111,6 @@ export const tanakhSearch = createTermSearch<TanakhLayout, SearchData, MeaningsD
   onlyQuotesChange: onlyMarksDiffer,
   telemetry: searchTelemetry({ delayMs: SEARCH_RECORD_DELAY_MS, send: trackSearchExecute }),
   extra: meanings,
-  wordsToTry: (data, typed) => wordsToTry(textIndexOf(data), typed),
   translate(data, id, from, ranges) {
     const { he, en } = textIndexOf(data).byId.get(id)!.text;
     return translate(data.alignment, id, { he, en }, from, ranges);
