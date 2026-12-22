@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createPointerRenderer,
+  cubicsLength,
   entersBox,
   pointAlong,
   stopShortAt,
+  type Cubics,
   type Pointer,
 } from '../src/pointers.ts';
 import { createMockWebGL2Context } from './mocks.ts';
@@ -211,5 +213,138 @@ describe('a pointer with a least bow', () => {
     const [out, back] = [pointAlong(still, 0.25), pointAlong(still, 0.75)];
     expect(Math.abs(out.x - back.x)).toBeGreaterThan(1);
     expect(strays(still, 1)).toBeCloseTo(16);
+  });
+});
+
+describe('a pointer along two cubics', () => {
+  // Up from the origin and over to (20, 0), its first cubic far shorter than its second.
+  const cubics: Cubics = [
+    { x: 0, y: -2 },
+    { x: 1, y: -4 },
+    { x: 3, y: -4 },
+    { x: 8, y: -4 },
+    { x: 20, y: -9 },
+  ];
+  const spline = { from: { x: 0, y: 0 }, to: { x: 20, y: 0 }, color, cubics } satisfies Pointer;
+  const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+    Math.hypot(a.x - b.x, a.y - b.y);
+
+  it('runs from its start through where its cubics meet to its end', () => {
+    expect(pointAlong(spline, 0)).toEqual(spline.from);
+    const end = pointAlong(spline, 1);
+    expect(distance(end, spline.to)).toBeCloseTo(0);
+    const nearest = Math.min(
+      ...Array.from({ length: 201 }, (_, i) => distance(pointAlong(spline, i / 200), cubics[2])),
+    );
+    expect(nearest).toBeLessThan(0.05);
+  });
+
+  it('goes evenly along its length', () => {
+    const points = Array.from({ length: 11 }, (_, i) => pointAlong(spline, i / 10));
+    const steps = points.slice(1).map((p, i) => distance(p, points[i]));
+    const length = cubicsLength(spline);
+    for (const step of steps) expect(step / (length / 10)).toBeCloseTo(1, 1);
+  });
+
+  it('is as long as the straight line when its cubics lie along it', () => {
+    const along = (x: number) => ({ x, y: 0 });
+    const cubics: Cubics = [along(1), along(4), along(10), along(15), along(18)];
+    expect(cubicsLength({ ...spline, cubics })).toBeCloseTo(20);
+  });
+
+  it('takes no bow, whatever its bow says', () => {
+    const bowed = { ...spline, bow: 3, leastBow: 16 };
+    for (const t of [0.25, 0.5, 0.75])
+      expect(pointAlong(bowed, t, 4)).toEqual(pointAlong(spline, t));
+  });
+
+  it('enters a box where its curve crosses the box’s edge', () => {
+    const box = { left: 15, top: -20, right: 25, bottom: 5 };
+    expect(pointAlong(spline, entersBox(spline, box)).x).toBeCloseTo(15, 2);
+  });
+
+  it('with its ends at one point, leaves it and comes back to it', () => {
+    const still = { ...spline, to: spline.from };
+    const points = Array.from({ length: 11 }, (_, i) => pointAlong(still, i / 10));
+    for (const { x, y } of points) expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true);
+    expect(distance(points[10], still.from)).toBeCloseTo(0);
+    expect(distance(points[5], still.from)).toBeGreaterThan(1);
+  });
+});
+
+describe('what the shader is given for each pointer', () => {
+  /** The values of each attribute, by name, for each pointer, as set up and uploaded. */
+  function attributesFor(pointers: Pointer[]) {
+    const gl = createMockWebGL2Context();
+    const names: string[] = [];
+    vi.mocked(gl.getAttribLocation).mockImplementation((_program, name) => {
+      if (!names.includes(name)) names.push(name);
+      return names.indexOf(name);
+    });
+    const uploads: Float32Array[] = [];
+    vi.mocked(gl.bufferData).mockImplementation((_target: number, data: unknown) => {
+      uploads.push((data as Float32Array).slice());
+    });
+    createPointerRenderer(gl).setPointers(pointers);
+    const layout = vi
+      .mocked(gl.vertexAttribPointer)
+      .mock.calls.map(([at, size, , , stride, offset]) => ({
+        name: names[at],
+        size,
+        stride: stride / 4,
+        offset: offset / 4,
+      }));
+    const [data] = uploads;
+    const perPointer = layout.filter(({ stride }) => data.length === stride * pointers.length);
+    return {
+      attributes: layout.length,
+      of: (i: number) =>
+        Object.fromEntries(
+          perPointer.map(({ name, size, stride, offset }) => [
+            name,
+            [...data.slice(i * stride + offset, i * stride + offset + size)],
+          ]),
+        ),
+    };
+  }
+  const point = (x: number) => ({ x, y: -x });
+  const cubics: Cubics = [point(1), point(2), point(3), point(4), point(5)];
+  const bowed: Pointer = {
+    from: { x: 1, y: 2 },
+    to: { x: 30, y: 4 },
+    length: 5,
+    color,
+    reach: 0.5,
+    bow: -1,
+    leastBow: 16,
+    fadesAtStart: true,
+    fadesIn: true,
+  };
+  const spline: Pointer = { from: { x: 0, y: 0 }, to: { x: 6, y: 0 }, length: 5, color, cubics };
+
+  it('uses no more attributes than WebGL 2 promises', () => {
+    expect(attributesFor([bowed]).attributes).toBeLessThanOrEqual(16);
+  });
+
+  it('gives a pointer without cubics its own values, and marks it as not along cubics', () => {
+    const { a_from, a_to, a_length, a_color, a_reach, a_shape, a_flags } = attributesFor([
+      bowed,
+      spline,
+    ]).of(0);
+    expect({ a_from, a_to, a_length, a_color, a_reach, a_shape, a_flags }).toEqual({
+      a_from: [1, 2],
+      a_to: [30, 4],
+      a_length: [5],
+      a_color: color,
+      a_reach: [0.5],
+      a_shape: [-1, 16, 0],
+      a_flags: [1, 1, 0, 1],
+    });
+  });
+
+  it('gives a pointer with cubics their control points, and marks it as along them', () => {
+    const { a_shape, a_cubic0, a_cubic1, a_cubic2 } = attributesFor([bowed, spline]).of(1);
+    expect(a_shape[2]).toBe(1);
+    expect([...a_cubic0, ...a_cubic1, ...a_cubic2]).toEqual(cubics.flatMap(({ x, y }) => [x, y]));
   });
 });
