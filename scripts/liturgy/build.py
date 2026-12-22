@@ -684,6 +684,11 @@ def key(text):
     return k if len(k.split()) >= 3 else None
 
 
+def square_ids(service):
+    """The ids of a service's squares, one for each of its sentences in order."""
+    return (f'{service}.{n}' for n in count())
+
+
 def said_data(built):
     """said.json for the days' services, and each sentence's number in it by key(): every day's
     sections, and for each sentence its first square in each section that says it, as
@@ -692,7 +697,7 @@ def said_data(built):
     sections, places = [], {}
     for slug, services in built.items():
         for service, name, parts in services:
-            numbers, n = {}, count()
+            numbers, ids = {}, square_ids(service)
             for part_name, ps in parts:
                 if part_name.en not in numbers:
                     numbers[part_name.en] = len(sections)
@@ -701,7 +706,7 @@ def said_data(built):
                         section['section'] = part_name.en
                     sections.append(section)
                 for s in (s for _, said in ps for s in said):
-                    id, k = f'{service}.{next(n)}', key(s.text)
+                    id, k = next(ids), key(s.text)
                     if k:
                         places.setdefault(k, {}).setdefault(numbers[part_name.en], id)
     said = [[list(place) for place in where.items()] for where in places.values()]
@@ -736,7 +741,7 @@ def day_data(slug, services, numbers, index):
 
     structure = {'day': slug, 'services': []}
     for service, name, sections in services:
-        n = count()
+        ids = square_ids(service)
         structure['services'].append(
             {
                 'slug': service,
@@ -750,7 +755,7 @@ def day_data(slug, services, numbers, index):
                             {
                                 'name': prayer.en,
                                 'he': prayer.he,
-                                'squares': [square(f'{service}.{next(n)}', s) for s in said],
+                                'squares': [square(next(ids), s) for s in said],
                             }
                             for prayer, said in ps
                         ],

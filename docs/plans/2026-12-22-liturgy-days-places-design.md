@@ -61,6 +61,8 @@ alike to a red-green color-blind reader.
 
 ### The list
 
+The popups pictured here and below are mockups.
+
 ![The popup, pointed at and clicked](images/liturgy-days/popup.png)
 
 - **1. A link per service** (Danyel's choice). A line per day. A day that says the sentence in one
@@ -114,8 +116,3 @@ The Shabbat and Yom Tov maps included the Tefillin section, though tefillin are 
 days. Koren prints the morning's opening once, under Weekdays, and `build.py` gave all three days
 that whole list. `SHABBAT_MORNING` leaves the section out, which renumbers those days' Shacharit
 squares. The Rosh Hashanah and Yom Kippur machzorim print no Tefillin section.
-
-## The pictures
-
-The popups above are mockups. `experiments/liturgy-days/see.mjs` draws the overlay as built, on
-every day's map and in the popup, and `mixes.mjs` counts the squares of each mix.

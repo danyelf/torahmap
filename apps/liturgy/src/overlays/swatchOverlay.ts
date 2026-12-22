@@ -1,6 +1,6 @@
 // An overlay that gives each square one of a few fixed colors, listed in its legend.
 
-import type { Overlay, PictureArgs } from '@torahmap/kit/contracts/overlay.ts';
+import type { PictureArgs } from '@torahmap/kit/contracts/overlay.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { brightnessJitter, colorToCss, hex, idHash, type Color } from '@torahmap/utils';
 import { BRIGHTNESS_JITTER, isReading } from '../baseColor.ts';
@@ -36,19 +36,4 @@ export function swatchOverlay<D = unknown>(
     },
     summary: () => ({ swatches: [entries.map(({ color }) => ({ color: colorToCss(color) }))] }),
   };
-}
-
-/**
- * A swatch overlay over a count from 1 up: one entry a count, the last for that count or more. A
- * square with no count keeps its base color.
- */
-export function countOverlay(
-  about: { id: string; name: string; description: string },
-  entries: readonly Swatch[],
-  countOf: (item: SentenceItem) => number | undefined,
-): Overlay<SentenceItem> {
-  return swatchOverlay(about, entries, (item) => {
-    const count = countOf(item);
-    return count === undefined ? null : Math.min(count, entries.length) - 1;
-  });
 }

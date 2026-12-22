@@ -33,10 +33,7 @@ const MIXES = [
   exactly(
     '#19a1e6',
     `Every day but ${dayName('weekday')}`,
-    'shabbat',
-    'yom-tov',
-    'rosh-hashanah',
-    'yom-kippur',
+    ...DAYS.map(({ slug }) => slug).filter((slug) => slug !== 'weekday'),
   ),
   exactly(
     '#b234b2',
