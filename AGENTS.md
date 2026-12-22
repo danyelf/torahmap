@@ -26,6 +26,10 @@ https://github.com/danyelf/torahmap/issues. Cloudflare deploys every push to mai
 - **Mark each review on the PR.** When a review of the whole branch is done, comment one line per
   finding and what became of it. The first line is exactly ``Reviewed up to `<short sha>` ``; the
   "Review freshness" check counts the commits after it.
+- **A test that also fails on main** gets an issue the first time anyone sees it: search for one by
+  the test's name, else file it as a `bug` with the error text and how often it failed. Link it from
+  the PR and move on; a failure that matches an open issue needs no second run
+  on main.
 - **UI changes are not done until Danyel has seen them.** Run `npm run test:browser`, then
   `npm run shots -- <state>...`, embed the Markdown it prints in the PR, commit the share cards it
   redraws, and say what to look at on the preview link.
