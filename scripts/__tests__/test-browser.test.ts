@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { plan, specsOf, suitesFor, textOf } from '../test-browser.ts';
+import { plan, specsOf, suitesFor, textsOf } from '../test-browser.ts';
 
 const suites = (path: string) => suitesFor(path).suites;
 
@@ -72,19 +72,30 @@ describe('suitesFor', () => {
   });
 });
 
-describe('textOf', () => {
+describe('textsOf', () => {
   it('names the text whose app, data or tests a file is', () => {
-    expect(textOf('apps/talmud/src/text.ts')).toBe('talmud');
-    expect(textOf('public/data/euaiact/structure.json')).toBe('euaiact');
-    expect(textOf('test/layout/ieeevis.spec.ts')).toBe('ieeevis');
-    expect(textOf('test/layout/tanakh-analytics.spec.ts')).toBe('tanakh');
-    expect(textOf('test/loading/talmud.spec.ts')).toBe('talmud');
+    expect(textsOf('apps/talmud/src/text.ts')).toEqual(['talmud']);
+    expect(textsOf('public/data/euaiact/structure.json')).toEqual(['euaiact']);
+    expect(textsOf('test/layout/ieeevis.spec.ts')).toEqual(['ieeevis']);
+    expect(textsOf('test/layout/tanakh-analytics.spec.ts')).toEqual(['tanakh']);
+    expect(textsOf('test/loading/talmud.spec.ts')).toEqual(['talmud']);
   });
 
   it('gives the Tanakh the rest of the data, and the stories', () => {
-    expect(textOf('public/data/all-texts.json')).toBe('tanakh');
-    expect(textOf('public/data/search/lexicon.json')).toBe('tanakh');
-    expect(textOf('packages/stories/markdown/tour.md')).toBe('tanakh');
+    expect(textsOf('public/data/all-texts.json')).toContain('tanakh');
+    expect(textsOf('public/data/search/lexicon.json')).toContain('tanakh');
+    expect(textsOf('packages/stories/markdown/tour.md')).toEqual(['tanakh']);
+  });
+
+  it("names the siddur too for the Tanakh's app and data, which draw its map", () => {
+    for (const path of [
+      'apps/tanakh/src/layout.ts',
+      'apps/tanakh/src/map.ts',
+      'public/data/tanakh-structure.json',
+    ])
+      expect(textsOf(path), path).toEqual(['tanakh', 'siddur']);
+    expect(textsOf('test/layout/tanakh.spec.ts')).toEqual(['tanakh']);
+    expect(textsOf('apps/siddur/src/trail.ts')).toEqual(['siddur']);
   });
 
   it('names no text for what the texts share', () => {
@@ -94,7 +105,7 @@ describe('textOf', () => {
       'test/layout/shareCards.spec.ts',
       'index.html',
     ])
-      expect(textOf(path), path).toBeUndefined();
+      expect(textsOf(path), path).toEqual([]);
   });
 });
 
@@ -108,6 +119,11 @@ describe('plan', () => {
   it("runs only the texts the files are each one's own", () => {
     const runs = plan(['apps/talmud/src/text.ts', 'apps/euaiact/src/text.ts']);
     expect(runs.get('layout')!.texts).toEqual(new Set(['talmud', 'euaiact']));
+  });
+
+  it("runs the siddur's tests for a change to the Tanakh's map", () => {
+    const runs = plan(['apps/tanakh/src/layout.ts']);
+    expect(runs.get('layout')!.texts).toEqual(new Set(['tanakh', 'siddur']));
   });
 
   it('runs every text once any file is shared', () => {

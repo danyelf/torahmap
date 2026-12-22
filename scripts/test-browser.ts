@@ -8,7 +8,7 @@
 //
 // The first rule a file matches decides the suites; a file no rule names runs
 // both. A file of one text's own (its app, its data, its tests) runs that
-// text's tests; any other runs every text's.
+// text's tests, and those of a text drawn with it; any other runs every text's.
 
 import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
@@ -70,15 +70,19 @@ function textOfSpec(file: string): string | undefined {
   return text && TEXTS.includes(text) ? text : undefined;
 }
 
-/** The text whose own code, data or tests `path` is; undefined for what every text shares. */
-export function textOf(path: string): string | undefined {
-  const own = path.match(/^(?:apps|public\/data)\/([^/]+)\//)?.[1];
-  if (own && TEXTS.includes(own)) return own;
+/** The texts drawn with another text's app and data: the siddur plays over the Tanakh's map. */
+const DRAWN_WITH: Record<string, string[]> = { tanakh: ['siddur'] };
+
+/** The texts whose own code, data or tests `path` is; none for what every text shares. */
+export function textsOf(path: string): string[] {
   const spec = textOfSpec(path.match(/^test\/(?:layout|loading)\/(.+)$/)?.[1] ?? '');
-  if (spec) return spec;
-  // The rest of public/data is the Tanakh's, and so are the stories.
-  if (/^public\/data\/|^packages\/stories\/markdown\//.test(path)) return 'tanakh';
-  return undefined;
+  if (spec) return [spec];
+  if (/^packages\/stories\/markdown\//.test(path)) return ['tanakh'];
+  const own = path.match(/^(?:apps|public\/data)\/([^/]+)\//)?.[1];
+  // The rest of public/data is the Tanakh's.
+  const text =
+    own && TEXTS.includes(own) ? own : /^public\/data\//.test(path) ? 'tanakh' : undefined;
+  return text ? [text, ...(DRAWN_WITH[text] ?? [])] : [];
 }
 
 /** What a suite runs: the tests of `texts`, or of every text, for the changed `files`. */
@@ -91,12 +95,12 @@ export interface Run {
 export function plan(paths: readonly string[]): Map<Suite, Run> {
   const runs = new Map<Suite, Run>(BOTH.map((suite) => [suite, { files: [], texts: new Set() }]));
   for (const path of paths) {
-    const text = textOf(path);
+    const texts = textsOf(path);
     for (const suite of suitesFor(path).suites) {
       const run = runs.get(suite)!;
       run.files.push(path);
-      if (text === undefined) run.texts = 'every';
-      else if (run.texts !== 'every') run.texts.add(text);
+      if (texts.length === 0) run.texts = 'every';
+      else if (run.texts !== 'every') for (const text of texts) run.texts.add(text);
     }
   }
   for (const [suite, run] of runs) if (run.files.length === 0) runs.delete(suite);
