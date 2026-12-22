@@ -331,7 +331,7 @@ MARKS = re.compile(r'[\u0591-\u05c7\u034f\u25b8\u25be\u25c2]')
 INLINE = re.compile(r'</?(b|big|strong)>')
 NOT_LETTER = re.compile(r'[^\u05d0-\u05ea ]+')
 KADDISH_REFERENCE = re.compile(r"^Mourner[’']s Kaddish \(\s*(page \d+|(on )?previous page)\)$")
-MOURNERS_KADDISH = "Mourner's Kaddish"
+MOURNERS_KADDISH = Name("Mourner's Kaddish", 'קדיש יתום')
 
 REPO = Path(__file__).parents[2]
 TANAKH = REPO / 'public' / 'data'
@@ -368,7 +368,8 @@ OPENERS = [
     ('מלך עליון',),
 ]
 # Prayers Koren prints no header over, by their opening words: those that close a service, and
-# Friday night's Mishna. Only after a Kaddish, since the High Holidays' Musaf Amida says Aleinu too.
+# Friday night's Mishna. Only after a full-length Kaddish, since the High Holidays' Musaf Amida says
+# Aleinu too.
 UNHEADED = {
     'עלינו לשבח': Name('Aleinu', 'עלינו'),
     'אין כאלהינו': Name('Ein Keloheinu', 'אין כאלהינו'),
@@ -493,7 +494,7 @@ def prayers(pieces, kaddish, service=''):
         elif reading:
             continue
         elif kaddish_here:
-            out += [(Name(MOURNERS_KADDISH, 'קדיש יתום'), list(kaddish)), (NO_NAME, [])]
+            out += [(MOURNERS_KADDISH, list(kaddish)), (NO_NAME, [])]
         elif r and READING.match(r) and service in READING_ROWS:
             block = [Sentence(None, ref, False)] * WIDTH * READING_ROWS[service]
             out += [(Name('Torah reading', 'קריאת התורה'), block), (NO_NAME, [])]
@@ -558,7 +559,7 @@ def pairs(he, en, book, section):
 def mourners_kaddish(he, en, book, _schema):
     for section in he['Weekdays']:
         for name, said in prayers(pairs(he, en, book, f'Weekdays/{section}'), []):
-            if name.he == 'קדיש יתום' or name.en == MOURNERS_KADDISH:
+            if name.he == MOURNERS_KADDISH.he or name.en == MOURNERS_KADDISH.en:
                 return said
     raise SystemExit("no Mourner's Kaddish printed")
 

@@ -83,7 +83,7 @@
   display: inline-block;
 }
 
-/* Placed by its foot; see MapName. */
+/* Stands on its `top`; see MapName. */
 .section-name,
 .prayer-name {
   transform: translateY(-100%);

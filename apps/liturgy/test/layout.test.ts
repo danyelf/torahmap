@@ -156,8 +156,8 @@ describe('computeLayout', () => {
     const first = items.find((i) => i.section.name === 'T')!;
     const name = names.find((n) => n.en === 'T')!;
     expect(name.x + name.width).toBe(first.x + first.size);
-    expect(name.y + nameRows(first.section, 'section') * 6).toBe(first.y);
-    expect(name.y).toBe(0);
+    expect(name.y).toBe(first.y);
+    expect(first.y).toBe(nameRows(first.section, 'section') * 6);
     expect(first.x).toBeLessThan(Math.max(...items.map((i) => i.x)));
   });
 
@@ -191,7 +191,7 @@ describe('computeLayout', () => {
     const band = items.filter((i) => i.service.slug === 'b');
     const sectionName = names.find((n) => n.en === 'T')!;
     expect(name.x).toBeGreaterThan(bounds.width);
-    expect(name.y).toBe(sectionName.y);
+    expect(name.y).toBe(sectionName.y - nameRows(band[0].section, 'section') * 6);
     expect(name.width).toBe(Math.max(...band.map((i) => i.y + i.size)) - name.y);
   });
 

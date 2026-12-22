@@ -29,8 +29,7 @@ const SERVICE_NAME_GAP = 2 * SQUARE_SIZE;
 export const SERVICE_NAME_REACH = SERVICE_NAME_GAP + SERVICE_NAME_SIZE * NAME_LINE_EM;
 
 // How wide a name sets, in ems a letter and for the space between its languages: fitted to how the
-// days' names wrap in Chrome on a Mac. A section's name is bold, a prayer's is not. The layout keeps
-// rows for as many lines as this says.
+// days' names wrap in Chrome on a Mac. A section's name is bold, a prayer's is not.
 const HEBREW_EM = 0.48 * HEBREW_LABEL_SCALE;
 const ENGLISH_EM = { section: 0.54, prayer: 0.51 };
 const SPACE_EM = 0.5;
@@ -48,10 +47,10 @@ export interface SentenceItem extends MapItem {
 }
 
 /**
- * A name set on the map, Hebrew then English, in a box whose top left is `x`, `y`. A section's or
- * prayer's stands at the foot of its box, so one that wraps to more lines than the layout guessed
- * runs into the blank row above it, not onto its squares. A service's name is turned a quarter
- * clockwise about that corner, to read down beside its band.
+ * A name set on the map, Hebrew then English, `width` wide from `x`. A section's or prayer's stands
+ * on `y`, so one that wraps to more lines than the layout guessed runs into the blank row above it,
+ * not onto its squares. A service's hangs from `y`, turned a quarter clockwise about its top left to
+ * read down beside its band.
  */
 export interface MapName {
   he: string;
@@ -61,7 +60,6 @@ export interface MapName {
   x: number;
   y: number;
   width: number;
-  height: number;
 }
 
 export interface Layout {
@@ -114,7 +112,7 @@ interface Block {
   rows: (Square | null)[][];
   /** Whether a blank row sets it apart from what is above it. */
   apart: boolean;
-  /** Its rows, with its names and the blank row above them. */
+  /** Its rows, its names, and the blank row if it is set apart. */
   height: number;
 }
 
@@ -190,6 +188,7 @@ export function computeLayout({ services }: Structure): Layout {
         // The blank row is dropped at the top of a column.
         if (block.apart && row > 0) row += 1;
         for (const { named, kind, rows } of block.heads) {
+          row += rows;
           names.push({
             he: named.he,
             en: named.name,
@@ -198,9 +197,7 @@ export function computeLayout({ services }: Structure): Layout {
             x,
             y: (bandTop + row) * SQUARE_SIZE,
             width: COLUMN_WIDTH,
-            height: rows * SQUARE_SIZE,
           });
-          row += rows;
         }
         block.rows.forEach((squares, r) =>
           squares.forEach((square, n) => {
@@ -232,7 +229,6 @@ export function computeLayout({ services }: Structure): Layout {
       x: 0,
       y: bandTop * SQUARE_SIZE,
       width: tallest * SQUARE_SIZE,
-      height: SERVICE_NAME_SIZE * NAME_LINE_EM,
     });
     bandTop += tallest + SERVICE_GAP / SQUARE_SIZE;
   }

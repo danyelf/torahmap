@@ -38,8 +38,7 @@ export function createMapNames(
       const fontSize = name.size * zoom;
       el.style.fontSize = `${fontSize}px`;
       el.style.left = `${(name.x + offset.x) * zoom}px`;
-      const top = name.kind === 'service' ? name.y : name.y + name.height;
-      el.style.top = `${(top + offset.y) * zoom}px`;
+      el.style.top = `${(name.y + offset.y) * zoom}px`;
       el.style.width = `${name.width * zoom}px`;
       el.style.opacity = fontSize < MIN_PX ? '0' : '';
     }
