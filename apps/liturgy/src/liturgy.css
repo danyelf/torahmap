@@ -39,6 +39,13 @@
   text-decoration: none;
 }
 
+/* On a phone held sideways, full rows would run the last day under the story's sheet. */
+@media (max-height: 450px) {
+  .day-list a {
+    min-height: 32px;
+  }
+}
+
 .day-list a:hover,
 .day-list a:focus-visible {
   background: rgba(255, 255, 255, 0.06);
