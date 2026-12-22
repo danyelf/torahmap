@@ -46,22 +46,7 @@ export async function goTo(page: Page, typed = '', take = false): Promise<void> 
   await page.locator(GO_TO_BOX).fill(typed);
   // An offer grows when the text it quotes arrives.
   await page.locator('.goto-quote:not(:empty), .goto-none, .goto-completion').first().waitFor();
-  await sheetMeasured(page);
   if (take) await page.locator(GO_TO_BOX).press('Enter');
-}
-
-/** Waits for a phone's map to make room for the sheet, which main.ts measures after it changes height. */
-async function sheetMeasured(page: Page): Promise<void> {
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const style = getComputedStyle(document.documentElement);
-        if (style.getPropertyValue('--layout').trim() !== 'phone') return true;
-        const sheet = document.getElementById('panel')!;
-        return style.getPropertyValue('--sheet-shown') === `${sheet.offsetHeight}px`;
-      }),
-    )
-    .toBe(true);
 }
 
 const stop = (id: string): string => `.story-stop[data-stop-id="${id}"] .story-text`;

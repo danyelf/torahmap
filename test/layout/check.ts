@@ -95,6 +95,22 @@ async function checkLayout(page: Page, state: State): Promise<void> {
   }
 }
 
+/** Waits for a phone's map to make room for the sheet, which main.ts measures after it changes height. */
+async function sheetMeasured(page: Page): Promise<void> {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const style = getComputedStyle(document.documentElement);
+        if (style.getPropertyValue('--layout').trim() !== 'phone') return true;
+        // Full height grows over the map, so main.ts leaves the recorded height alone.
+        if (document.body.hasAttribute('data-full')) return true;
+        const sheet = document.getElementById('panel')!;
+        return style.getPropertyValue('--sheet-shown') === `${sheet.offsetHeight}px`;
+      }),
+    )
+    .toBe(true);
+}
+
 /** A test for each of `states` on the page at `path`: open it, screenshot it, and check its layout. */
 export function testStates(states: readonly State[], path = '/'): void {
   for (const state of states) {
@@ -102,6 +118,7 @@ export function testStates(states: readonly State[], path = '/'): void {
       if (state.returning) await asReturningReader(page);
       const errors = await openMap(page, state.link, path);
       await state.then?.(page);
+      await sheetMeasured(page);
       expect(errors, `page errors after opening ${state.name}`).toEqual([]);
       await attachScreenshot(page, info);
       await checkLayout(page, state);
