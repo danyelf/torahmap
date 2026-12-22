@@ -4,12 +4,12 @@
 
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { squareCenter } from '@torahmap/engine';
-import { parseVerseId } from '@torahmap/link/tanakh';
-import { HOP_STEPS, stepOf, stopsOf } from '@torahmap/siddur/hops.ts';
+import { MAP_BACKGROUND, squareCenter } from '@torahmap/engine';
+import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
+import { HOP_STEPS, hopLength, hopPointers, stepOf, stopsOf } from '@torahmap/siddur/hops.ts';
 import { SERVICE_FILE, type ServiceFile } from '@torahmap/siddur/service.ts';
 import { initBookData } from '@torahmap/tanakh/books.ts';
-import { computeLayout } from '@torahmap/tanakh/layout.ts';
+import { computeLayout, getLayoutBounds } from '@torahmap/tanakh/layout.ts';
 import { STRUCTURE_FILE, structureFrom } from '@torahmap/tanakh/verseTexts.ts';
 
 /** One time for every hop, to compare the steps with. */
@@ -22,19 +22,21 @@ const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, 'u
 const service = read(SERVICE_FILE('shabbat-morning')) as ServiceFile;
 const data = structureFrom(new Map([[STRUCTURE_FILE, read(STRUCTURE_FILE)]]));
 initBookData(data);
-const centers = new Map(
-  computeLayout(data, console.error).map((item) => [item.id, squareCenter(item)]),
-);
+const items = computeLayout(data, console.error);
+const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
 
 const stops = stopsOf(service);
-const hops = stops.slice(1).map((stop, k) => {
-  const ids = [stops[k].place.verses[0], stop.place.verses[0]];
-  const [p, q] = ids.map((id) => centers.get(id)!);
-  const [from, to] = ids.map((id) => parseVerseId(id)!);
-  const length = Math.hypot(p.x - q.x, p.y - q.y);
+const verseOf = (stop: number) => parseVerseId(stops[stop].place.verses[0])!;
+const pointers = hopPointers(
+  stops,
+  (verse) => centers.get(verse)!,
+  () => MAP_BACKGROUND,
+);
+const hops = pointers.map((hop, k) => {
+  const [from, to] = [verseOf(k), verseOf(k + 1)];
   let text = 'another book';
   if (from.book === to.book) text = from.chapter === to.chapter ? 'same chapter' : 'same book';
-  return { ids, length, text, step: stepOf({ from: p, to: q }) };
+  return { length: hopLength(hop), text, step: stepOf(hop) };
 });
 
 const minutes = (ms: number) => {
@@ -116,8 +118,8 @@ if (out) {
     ${text(LEFT, 34, `How far the ${hops.length} hops go on the map, and the time for each`, 'class="title"')}
     ${legend}${columns}${cuts}
     <path d="M${LEFT} ${BASE}H${LEFT + WIDTH}" stroke="#ddd"/>${ticks}
-    ${text(LEFT + WIDTH, BASE + 36, 'hop length in map units, log scale; a verse’s square is 6 wide, the map 3,330', 'text-anchor="end"')}
-    ${text(LEFT, 344, `${excerpt.length} hops from Numbers 28:3, each as wide as its time`, 'class="title"')}
+    ${text(LEFT + WIDTH, BASE + 36, `hop length in map units, log scale; a verse’s square is ${items[0].size} wide, the map ${Math.round(getLayoutBounds(items).width).toLocaleString('en')}`, 'text-anchor="end"')}
+    ${text(LEFT, 344, `${excerpt.length} hops from ${verseRef(verseOf(EXCERPT.from))}, each as wide as its time`, 'class="title"')}
     ${strip(378, 'One time for all', () => EVEN_MS)}
     ${strip(434, 'By distance', (hop) => hop.step.ms)}
   </svg>`;

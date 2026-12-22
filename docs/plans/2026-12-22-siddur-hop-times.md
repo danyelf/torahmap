@@ -5,7 +5,7 @@
 ## The problem
 
 With every hop taking 0.8 s at 1×, the siddur page crawls between two neighboring verses, a few
-pixels apart and rushes across the map. Danyel asked for two or three hop times by distance, and
+pixels apart, and rushes across the map. Danyel asked for two or three hop times by distance, and
 a default a little slower overall.
 
 ## The design

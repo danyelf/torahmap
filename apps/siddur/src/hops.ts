@@ -11,9 +11,13 @@ export const HOP_STEPS = [
   { name: 'far', below: Infinity, ms: 1400 },
 ] as const;
 
-/** The step of a hop, by the straight distance between its ends. */
-export const stepOf = ({ from, to }: Pick<Pointer, 'from' | 'to'>) => {
-  const length = Math.hypot(to.x - from.x, to.y - from.y);
+type Ends = Pick<Pointer, 'from' | 'to'>;
+
+/** The straight distance between a hop's ends, in map units. */
+export const hopLength = ({ from, to }: Ends): number => Math.hypot(to.x - from.x, to.y - from.y);
+
+export const stepOf = (hop: Ends) => {
+  const length = hopLength(hop);
   return HOP_STEPS.find(({ below }) => length < below)!;
 };
 
