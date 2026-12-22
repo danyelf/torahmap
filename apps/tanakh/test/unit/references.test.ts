@@ -189,6 +189,12 @@ describe('verseReader references', () => {
 });
 
 describe('verseReader short starts', () => {
+  it('does not take another word for the start of a name by its sound, when asked not to', () => {
+    expect(read('יהוה', true)).toBeNull();
+    expect(read('the', true)).toBeNull();
+    expect(read('Shmot 4', true)?.ref).toBe('Exodus 4');
+  });
+
   it('reads two letters only as written, never by sound', () => {
     expect(read('ka 1')).toBeNull();
     expect(read('kah 1')?.ids).toEqual(idsOf('Ecclesiastes 1'));

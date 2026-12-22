@@ -117,8 +117,11 @@ export interface Reference {
 export interface GoTo {
   /** Examples offered under the box, to try. */
   examples: readonly string[];
-  /** The place `typed` names, or null when it names none. */
-  read(typed: string): Reference | null;
+  /**
+   * The place `typed` names, or null when it names none. With `wholeSounds`, a name matched by
+   * its sound must be typed in full: by sound, יהוה starts יהושע.
+   */
+  read(typed: string, wholeSounds?: boolean): Reference | null;
   /** What `typed` may be completed to, in the order to offer them. */
   complete(typed: string): string[];
   /** The language `typed` is written in, which the offer quotes first. */

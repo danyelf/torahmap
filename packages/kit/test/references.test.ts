@@ -117,6 +117,14 @@ describe('nameTable.read', () => {
     expect(spelled.read(referenceTokens('Sut 1'))?.key).toBe('south');
     expect(spelled.read(referenceTokens('So 1'))?.key).toBe('south');
   });
+
+  it('takes a whole name by its sound, and not the start of one, when asked for whole sounds', () => {
+    const folds = [eachWord((word) => word), eachWord((word) => word.replace(/ou/g, 'u'))];
+    const spelled = nameTable([{ key: 'south', names: ['South'], spellings: ['South'] }], folds);
+    expect(spelled.read(referenceTokens('Sut 1'), true)).toBeNull();
+    expect(spelled.read(referenceTokens('Suth 1'), true)?.key).toBe('south');
+    expect(spelled.read(referenceTokens('So 1'), true)?.key).toBe('south');
+  });
 });
 
 describe('nameTable.complete', () => {

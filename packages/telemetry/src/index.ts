@@ -44,7 +44,7 @@ export const EVENTS = {
   overlay_pick: { blobs: ['overlay', 'pick', 'how', 'typed'], doubles: [] },
   search_execute: { blobs: ['term', 'language', 'search_mode'], doubles: ['result_count'] },
   square_click: { blobs: ['id', 'area'], doubles: [] },
-  // What was typed in Go to and pressed Enter on, the place it read to and that place's area:
+  // What was typed in Go to and pressed Enter on, or searched for and its offer taken, the place it read to and that place's area:
   // both empty when it names no place. A place's pin is a square_click too.
   go_to: { blobs: ['typed', 'ref', 'area'], doubles: [] },
   word_menu_open: { blobs: ['word', 'id', 'palette_full'], doubles: ['meanings'] },

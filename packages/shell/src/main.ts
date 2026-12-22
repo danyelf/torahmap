@@ -53,6 +53,7 @@ import {
 import { CONTINUE_STORY, SHARE, menuHtml } from './menu.ts';
 import { bindGoTo, goToPanelHtml } from './goTo.ts';
 import { GO_TO_BOX_ID } from './goToBox.ts';
+import { drawSearchPlaces } from './searchPlaces.ts';
 import { shareLink } from './share.ts';
 import { storiesHtml, storyChosen, type StoryCard } from './storiesPanel.ts';
 import { aboutHtml } from './aboutPanel.ts';
@@ -940,25 +941,27 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
     return null;
   }
 
+  /** Pin the place's first square, and show all of it. */
+  function goToPlace(found: Reference, typed: string): void {
+    const place = squaresOf(found);
+    if (place.length === 0) return;
+    trackGoTo(typed, found.ref, text.area(place[0]).area);
+    if (place.length === 1) {
+      pinAndGlide(place[0]);
+      return;
+    }
+    // A full-height sheet would hide the glide.
+    if (frame.full) setFrame({ ...frame, full: false });
+    pinItem(place[0]);
+    glideToFit(place);
+  }
+
   const goToPanel = bindGoTo(document.getElementById('goto-panel')!, text.goTo, {
     quote(found, typed) {
       const [first] = squaresOf(found);
       return first ? quoteOf(first, typed) : null;
     },
-    // Pin the place's first square, and show all of it.
-    take(found, typed) {
-      const place = squaresOf(found);
-      if (place.length === 0) return;
-      trackGoTo(typed, found.ref, text.area(place[0]).area);
-      if (place.length === 1) {
-        pinAndGlide(place[0]);
-        return;
-      }
-      // A full-height sheet would hide the glide.
-      if (frame.full) setFrame({ ...frame, full: false });
-      pinItem(place[0]);
-      glideToFit(place);
-    },
+    take: goToPlace,
     miss: (typed) => trackGoTo(typed, '', ''),
   });
 
@@ -1406,6 +1409,14 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
       changeSearch,
       dataFor(searchTool, loader.loaded()),
       travelTo,
+    );
+    const words =
+      searchTool.summary?.(tools.search, dataFor(searchTool, loader.loaded()))?.terms ?? [];
+    drawSearchPlaces(
+      searchControls.querySelector('#search-places'),
+      text.goTo,
+      words.map((word) => word.text),
+      goToPlace,
     );
     viewFiles.showSearchNotice();
   }

@@ -102,9 +102,10 @@ export function namedBy<K>(
  *
  * Reading takes the longest run of tokens, of NAME_LETTERS or more, that is a
  * whole name or the start of only one, trying the folds in turn, the later ones
- * only from LATER_FOLD_LETTERS. Completing, from one letter, offers the names
- * that what was typed starts, or starts a later word of, by the first fold
- * alone, leaving out an entry already named in full.
+ * only from LATER_FOLD_LETTERS, and with `wholeSounds` only for a whole name.
+ * Completing, from one letter, offers the names that what was typed starts, or
+ * starts a later word of, by the first fold alone, leaving out an entry already
+ * named in full.
  */
 export function nameTable<K>(
   entries: readonly Named<K>[],
@@ -112,7 +113,7 @@ export function nameTable<K>(
   clean: Clean = AS_TYPED,
 ): {
   /** The entry `tokens` begin by naming, and the tokens after its name. */
-  read(tokens: readonly Token[]): { key: K; rest: Token[] } | null;
+  read(tokens: readonly Token[], wholeSounds?: boolean): { key: K; rest: Token[] } | null;
   /** The names to offer for `typed`, one per entry, in order. */
   complete(typed: string): string[];
 } {
@@ -141,13 +142,13 @@ export function nameTable<K>(
     ),
   ];
 
-  function named(words: readonly string[]): K | null {
+  function named(words: readonly string[], wholeSounds: boolean): K | null {
     const usable = letterCount(words) >= LATER_FOLD_LETTERS ? folds.length : 1;
     for (const [i, fold] of folds.slice(0, usable).entries()) {
       const typed = fold(words);
       const whole = keysWhere(i, (name) => name === typed);
       if (whole.length === 1) return whole[0];
-      const starts = keysWhere(i, (name) => name.startsWith(typed));
+      const starts = i > 0 && wholeSounds ? [] : keysWhere(i, (name) => name.startsWith(typed));
       if (starts.length === 1) return starts[0];
       if (whole.length + starts.length > 0) return null;
     }
@@ -155,11 +156,11 @@ export function nameTable<K>(
   }
 
   return {
-    read(tokens) {
+    read(tokens, wholeSounds = false) {
       for (let k = tokens.length; k > 0; k--) {
         const words = texts(tokens.slice(0, k));
         if (words.includes(RANGE) || letterCount(words) < NAME_LETTERS) continue;
-        const key = named(words);
+        const key = named(words, wholeSounds);
         if (key !== null) return { key, rest: tokens.slice(k) };
       }
       return null;
@@ -201,9 +202,9 @@ export function referenceReader<K>(how: Reading<K>): {
   const clean = how.clean ?? AS_TYPED;
   const names = nameTable(how.named, how.folds, clean);
   return {
-    read(typed) {
+    read(typed, wholeSounds) {
       const tokens = referenceTokens(clean(typed));
-      const found = names.read(tokens);
+      const found = names.read(tokens, wholeSounds);
       if (!found) return how.unnamed?.(tokens) ?? null;
       return how.place(
         found.key,
