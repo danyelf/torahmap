@@ -180,3 +180,75 @@
   color: #fff;
   font-weight: inherit;
 }
+
+.landscape-hint {
+  display: none;
+}
+
+/* A phone held upright: shell/styles/phone.css says which width is a phone. */
+@media (orientation: portrait) and (max-width: 768px) {
+  /* The caption takes two lines: the place, then the words. */
+  :root {
+    --player-height: calc(112px + env(safe-area-inset-bottom));
+  }
+
+  #player {
+    grid-template-rows: 60px 44px;
+  }
+
+  .player-caption {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .caption-place {
+    max-width: none;
+  }
+
+  .caption-words {
+    flex: none;
+  }
+
+  /* Over the empty space above the map, which the whole Tanakh leaves on an upright screen. */
+  .landscape-hint {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: #aaa;
+    pointer-events: none;
+  }
+
+  .landscape-hint button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .landscape-hint button:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  .landscape-symbol {
+    font-size: 32px;
+    line-height: 1;
+    color: #fff;
+  }
+}

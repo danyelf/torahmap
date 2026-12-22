@@ -6,7 +6,8 @@ import type { Color } from '@torahmap/utils';
 import { computeLayout } from '@torahmap/tanakh/layout.ts';
 import { STRUCTURE_FILE } from '@torahmap/tanakh/verseTexts.ts';
 import { drawingOf } from '@torahmap/siddur/drawing.ts';
-import { stopsOf } from '@torahmap/siddur/hops.ts';
+import { placesAhead } from '@torahmap/siddur/follow.ts';
+import { LEAST_BOW, stopsOf } from '@torahmap/siddur/hops.ts';
 import { readLink } from '@torahmap/siddur/link.ts';
 import { SERVICE_FILE, type ServiceFile } from '@torahmap/siddur/service.ts';
 import { test } from '../browser/fakeMap.ts';
@@ -154,6 +155,74 @@ test.describe('on the real map', () => {
       height: el.height / devicePixelRatio,
     }));
     expect(size).toEqual({ width: width - 40, height: height - 40 });
+  });
+
+  test.describe('turned from upright to sideways', () => {
+    // Yehi Chevod, whose places run from Psalms up to Exodus: sideways, they no longer fit.
+    const AT = 113;
+    const UPRIGHT = { width: 390, height: 844 };
+    const SIDEWAYS = { width: 844, height: 390 };
+
+    /** The camera once the map has been zoomed in and the scrubber moved one stop on. */
+    async function following(page: Page) {
+      desktopOnly('the turn is the same on every screen');
+      await page.addInitScript(recordPointerCamera);
+      await page.setViewportSize(UPRIGHT);
+      await openMap(page, `at=${AT}`, SIDDUR_PATH);
+      for (let i = 0; i < 8; i++) await page.locator('#zoom-in').click();
+      await page.locator('#player input').focus();
+      await page.keyboard.press('ArrowRight');
+      // The link follows only once the service and the camera have stopped.
+      await expect.poll(() => param(page, 'at'), PLAYING).toBe(String(AT + 1));
+      return page.evaluate(() => window.pointerCamera!());
+    }
+
+    /** The places the camera keeps in view, with room for a hop to loop out of each, past the
+     *  screen above the bar. */
+    async function placesOffScreen(page: Page) {
+      const file = readData(SERVICE_FILE(readLink('').service)) as ServiceFile;
+      const items = computeLayout(readData(STRUCTURE_FILE) as Parameters<typeof computeLayout>[0]);
+      const ahead = new Set(placesAhead(stopsOf(file), AT + 1));
+      const { pan, zoom } = await page.evaluate(() => window.pointerCamera!());
+      const dpr = await page.evaluate(() => devicePixelRatio);
+      const scale = zoom / dpr;
+      const [bar] = await boxes(page, '#player');
+      const screen = { x: 0, y: 0, width: SIDEWAYS.width, height: bar.y };
+      const places = items
+        .filter((item) => ahead.has(item.id))
+        .map((item) => ({
+          name: item.id,
+          x: (item.x + pan[0]) * scale - LEAST_BOW,
+          y: (item.y + pan[1]) * scale - LEAST_BOW,
+          width: (item.width ?? item.size) * scale + 2 * LEAST_BOW,
+          height: item.size * scale + 2 * LEAST_BOW,
+        }));
+      return outsideOf(places, screen);
+    }
+
+    test('while following, the camera widens to keep the places ahead in view', async ({
+      page,
+    }) => {
+      const before = await following(page);
+      await page.setViewportSize(SIDEWAYS);
+      await expect.poll(() => placesOffScreen(page), PLAYING).toEqual([]);
+      const after = await page.evaluate(() => window.pointerCamera!());
+      expect(after.zoom).toBeLessThan(before.zoom);
+    });
+
+    test('after a drag, the map stays as the reader left it', async ({ page }) => {
+      const before = await following(page);
+      await page.mouse.move(195, 300);
+      await page.mouse.down();
+      await page.mouse.move(200, 300);
+      await page.mouse.up();
+      await page.setViewportSize(SIDEWAYS);
+      await expect
+        .poll(() => page.locator('#canvas').evaluate((el) => el.clientWidth))
+        .toBe(SIDEWAYS.width);
+      await expect.poll(() => placesOffScreen(page)).not.toEqual([]);
+      expect((await page.evaluate(() => window.pointerCamera!())).zoom).toBe(before.zoom);
+    });
   });
 
   test('draws a hop within one verse as a loop, where pointAlong says', async ({ page }) => {

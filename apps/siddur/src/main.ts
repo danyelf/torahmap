@@ -33,6 +33,7 @@ import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
 import { drawingOf } from './drawing.ts';
 import { approach, cameraFor, placesAhead } from './follow.ts';
 import { stopsOf } from './hops.ts';
+import { showLandscapeHint } from './landscape.ts';
 import { readLink, writeLink } from './link.ts';
 import { fadeAt } from './picture.ts';
 import { SERVICE_FILE, type ServiceFile } from './service.ts';
@@ -59,6 +60,13 @@ async function start(): Promise<void> {
     reportError('main', error, 'compiling the shaders');
     return;
   }
+
+  showLandscapeHint(document.body, {
+    fullscreen: document.fullscreenEnabled
+      ? () => document.documentElement.requestFullscreen()
+      : undefined,
+    lock: screen.orientation?.lock ? (o) => screen.orientation.lock(o) : undefined,
+  });
 
   const loaded = await files;
   const { map, bounds } = tanakhMap(loaded);

@@ -13,6 +13,10 @@ export const SIDDUR_PAGE: PageCopy = {
   name: 'Siddur Map',
   tagline: 'The Shabbat morning service on a map of the Tanakh.',
   url: `${ORIGIN}${SIDDUR_PATH}`,
+  image: {
+    url: `${ORIGIN}/siddur-og-image.jpg`,
+    alt: 'The Hebrew Bible as small squares, with one line of the Shabbat morning service hopping from Numbers to Isaiah to Micah, and the player beneath.',
+  },
   noScript: SUMMARY,
   noWebGl: SUMMARY,
   textUrl: 'https://www.sefaria.org/Siddur_Ashkenaz',
