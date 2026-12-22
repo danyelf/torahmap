@@ -8,6 +8,7 @@ import { STRUCTURE_FILE } from '@torahmap/tanakh/verseTexts.ts';
 import { drawingOf } from '@torahmap/siddur/drawing.ts';
 import { placesAhead } from '@torahmap/siddur/follow.ts';
 import { LEAST_BOW, stopsOf } from '@torahmap/siddur/hops.ts';
+import { smoothHops } from '@torahmap/siddur/spline.ts';
 import { test } from '../browser/fakeMap.ts';
 import { canvasShot, desktopOnly, drawnPixels, openMap, param } from '../browser/page.ts';
 import { SIDDUR_STATES } from './app.ts';
@@ -238,21 +239,25 @@ test.describe('on the real map', () => {
     });
   });
 
-  test('draws a hop within one verse as a loop, where pointAlong says', async ({ page }) => {
-    desktopOnly('on an upright phone the hop before it covers the loop');
+  test('draws a hop where pointAlong says, a long one and one within a verse', async ({ page }) => {
+    desktopOnly('on an upright phone the hop before the one within a verse covers its loop');
     await page.addInitScript(recordPointerCamera);
     const file = readService();
     const stops = stopsOf(file);
     const items = computeLayout(readData(STRUCTURE_FILE) as Parameters<typeof computeLayout>[0]);
     const { hops } = drawingOf(file, stops, items);
-    const k = stops.findIndex((s, i) => s.place.verses[0] === stops[i + 1]?.place.verses[0]);
-    const hop = hops[k];
-    /** Whether the map at `at` shows the hop's color where pointAlong puts it, a quarter, half
+    const withinVerse = stops.findIndex(
+      (s, i) => s.place.verses[0] === stops[i + 1]?.place.verses[0],
+    );
+    // From I Chronicles to Psalms, most of the width of the Writings.
+    const long = stopAt('I.Chronicles.16.8');
+    /** Whether the map at `at` shows hop `k`'s color where pointAlong puts it, a quarter, half
      * and three quarters of the way. */
-    const shown = async (at: number) => {
+    const shown = async (k: number, at: number) => {
       await openMap(page, `at=${at}`, SIDDUR_PATH);
       const { pan, zoom } = await page.evaluate(() => window.pointerCamera!());
       const dpr = await page.evaluate(() => devicePixelRatio);
+      const hop = smoothHops(hops, zoom / dpr)[k];
       const points = [0.25, 0.5, 0.75].map((t) => {
         const { x, y } = pointAlong(hop, t, zoom / dpr);
         return { x: Math.round((x + pan[0]) * zoom), y: Math.round((y + pan[1]) * zoom) };
@@ -261,7 +266,9 @@ test.describe('on the real map', () => {
       return near.map((colors) => colors.some((color) => isShadeOf(color, hop.color)));
     };
     // Once made, the hop is the newest line, drawn whole.
-    expect(await shown(k + 1)).toEqual([true, true, true]);
-    expect(await shown(k)).toEqual([false, false, false]);
+    for (const k of [withinVerse, long]) {
+      expect(await shown(k, k + 1)).toEqual([true, true, true]);
+      expect(await shown(k, k)).toEqual([false, false, false]);
+    }
   });
 });

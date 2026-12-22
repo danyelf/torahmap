@@ -15,6 +15,7 @@ import {
   type Camera,
   type ItemColor,
   type Picture,
+  type Pointer,
   type RenderContext,
   type Viewport,
 } from '@torahmap/engine';
@@ -37,6 +38,7 @@ import { showLandscapeHint } from './landscape.ts';
 import { readLink, writeLink } from './link.ts';
 import { fadeAt } from './picture.ts';
 import { SERVICE_FILE, type ServiceFile } from './service.ts';
+import { smoothHops } from './spline.ts';
 import { trailAt } from './trail.ts';
 import '@torahmap/shell/styles/zoom-buttons.css';
 import '@torahmap/shell/styles/map.css';
@@ -89,7 +91,13 @@ async function start(): Promise<void> {
 
   const renderState = createRenderState(context, map.items, dpr);
   const pointers = createPointerRenderer(context.gl);
-  pointers.setPointers(hops);
+  // The hops as drawn, and the zoom they were solved at: a hop's least bow is on screen.
+  let shaped = { zoom: 0, hops: [] as Pointer[] };
+  function shapeHops(zoom: number): void {
+    if (zoom === shaped.zoom) return;
+    shaped = { zoom, hops: smoothHops(hops, zoom) };
+    pointers.setPointers(shaped.hops);
+  }
 
   let clock = clockAt(Math.min(at, last));
   // The position the map was last drawn at, which the trail reaches back to; a jump moves it along.
@@ -179,6 +187,7 @@ async function start(): Promise<void> {
   function draw(): void {
     const position = shownPosition();
     showPictures(position);
+    shapeHops(camera.zoom);
     pointers.set(trailAt(position, drawn, last));
     const offset = render(context, renderState, camera, null, null, (over) =>
       pointers.draw(over, camera.zoom, dpr),
