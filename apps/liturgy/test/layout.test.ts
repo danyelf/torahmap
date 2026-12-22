@@ -110,6 +110,16 @@ describe('computeLayout', () => {
     expect(opener.x - first.x).toBe(3 * 6);
   });
 
+  it('breaks a long section where a column would run past 48 rows, however its paragraphs fall', () => {
+    const { items } = laid(
+      structure(service('a', section('S', prayer(90 * WIDTH, [0, 30 * WIDTH, 60 * WIDTH])))),
+    );
+    const tallest = Math.max(
+      ...columnsOf(items).map((x) => rowsOf(items.filter((i) => i.x === x)).length),
+    );
+    expect(tallest).toBeLessThanOrEqual(MAX_ROWS);
+  });
+
   it('keeps a paragraph of 60 rows whole in one column', () => {
     const { items } = laid(
       structure(service('a', section('S', prayer(5 * WIDTH), prayer(60 * WIDTH)))),

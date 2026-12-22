@@ -170,7 +170,9 @@ export function computeLayout({ services }: Structure): Layout {
       let done = 0;
       let filled = 1;
       for (const block of blocks) {
-        if (filled < columns && done > 0 && done + block.height / 2 > filled * share) {
+        const balanced = filled < columns && done > 0 && done + block.height / 2 > filled * share;
+        // Paragraphs of uneven length can leave a column too full however they are shared out.
+        if (balanced || (done > 0 && row + block.height > MAX_ROWS)) {
           nextColumn();
           filled += 1;
         }

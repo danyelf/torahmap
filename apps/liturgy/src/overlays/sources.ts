@@ -39,6 +39,7 @@ export const sourcesOverlay: typeof overlay = {
       const first = words[start];
       const last = words[end - 1];
       if (!first || !last) break;
+      if (first.index < at) continue; // two verses' words meeting inside one word
       const color = SWATCHES[PARTS.indexOf(part)].color;
       const stop = last.index + last[0].length;
       fragment.append(text.slice(at, first.index), colorMark(text.slice(first.index, stop), color));
