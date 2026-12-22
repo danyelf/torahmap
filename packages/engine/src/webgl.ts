@@ -13,8 +13,12 @@ import {
   HIGHLIGHT_CONSTANTS,
   STANDOUT_GLOW,
   STANDOUT_HALO,
+  STANDOUT_LARGE,
   STANDOUT_MIN_PX,
 } from './constants.ts';
+
+/** The draws of the squares, in order: each lies over the one before. */
+export const SQUARE_PASSES = { REST: 0, STANDOUTS: 1, LARGE: 2 } as const;
 
 export interface ShaderProgram {
   program: WebGLProgram;
@@ -27,7 +31,7 @@ export interface ShaderProgram {
     ring: WebGLUniformLocation | null;
     hovered: WebGLUniformLocation | null;
     standoutSide: WebGLUniformLocation | null;
-    drawingStandouts: WebGLUniformLocation | null;
+    pass: WebGLUniformLocation | null;
   };
 }
 
@@ -51,9 +55,9 @@ const VERTEX_SHADER = `#version 300 es
   uniform int u_hovered;
   // The smallest side a standout square is drawn at, in device pixels.
   uniform float u_standoutSide;
-  // Which pass this is: the squares that stand out in either picture, drawn
-  // second so they lie over the rest, or the rest.
-  uniform bool u_drawingStandouts;
+  // Which of SQUARE_PASSES this is. A square is drawn in the last that holds
+  // it in either picture.
+  uniform int u_pass;
 
   ${ITEM_INPUTS}
 
@@ -114,9 +118,19 @@ const VERTEX_SHADER = `#version 300 es
     return float((int(shape.w) & ${SHAPE_FLAGS.HALO}) != 0);
   }
 
+  float large(vec4 shape) {
+    return float((int(shape.w) & ${SHAPE_FLAGS.LARGE}) != 0) * standout(shape);
+  }
+
+  int passOf() {
+    if (large(a_shape) + large(a_nextShape) > 0.0) return ${SQUARE_PASSES.LARGE};
+    if (standout(a_shape) + standout(a_nextShape) > 0.0) return ${SQUARE_PASSES.STANDOUTS};
+    return ${SQUARE_PASSES.REST};
+  }
+
   void main() {
     float standsOut = mix(standout(a_shape), standout(a_nextShape), u_fade);
-    if ((standout(a_shape) + standout(a_nextShape) > 0.0) != u_drawingStandouts) {
+    if (passOf() != u_pass) {
       // Outside the clip box, so the square is not drawn
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
@@ -148,12 +162,15 @@ const VERTEX_SHADER = `#version 300 es
       rect = mix(rect, vec4(center - halfSide, center + halfSide), standsOut);
       v_glow = standsOut;
     }
+    float scale = 1.0 + ${(STANDOUT_LARGE - 1).toFixed(4)} * mix(large(a_shape), large(a_nextShape), u_fade);
+    vec2 middle = (rect.xy + rect.zw) * 0.5;
+    rect += (rect - middle.xyxy) * (scale - 1.0);
     // A standout with a halo, once it is big enough to be drawn as itself, is
     // surrounded by a soft glow: the quad reaches past it to hold the glow.
     v_halo = 0.0;
     if (v_glow == 0.0 && mix(halo(a_shape), halo(a_nextShape), u_fade) > 0.0) {
       float cssPx = u_standoutSide / ${STANDOUT_MIN_PX.toFixed(4)};
-      v_halo = ${STANDOUT_HALO.PX.toFixed(4)} * cssPx / max(side, 1.0);
+      v_halo = ${STANDOUT_HALO.PX.toFixed(4)} * cssPx / max(side * scale, 1.0);
     }
     float pad = max(max(bandReach(a_shape), bandReach(a_nextShape)), v_halo);
     uv = mix(vec2(-pad), vec2(1.0 + pad), uv);
@@ -386,7 +403,7 @@ export function createProgram(gl: WebGL2RenderingContext): ShaderProgram {
       ring: gl.getUniformLocation(program, 'u_ring'),
       hovered: gl.getUniformLocation(program, 'u_hovered'),
       standoutSide: gl.getUniformLocation(program, 'u_standoutSide'),
-      drawingStandouts: gl.getUniformLocation(program, 'u_drawingStandouts'),
+      pass: gl.getUniformLocation(program, 'u_pass'),
     },
   };
 }

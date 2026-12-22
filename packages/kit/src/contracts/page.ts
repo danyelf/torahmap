@@ -23,8 +23,14 @@ export interface PageCopy {
   textSource: string;
 }
 
-/** `html` with each %PLACEHOLDER% filled from `copy`, its map run by the script at `entry`. */
-export function fillPage(html: string, copy: PageCopy, entry: string): string {
+// The markup of the app's panels, between its marks.
+const APP = /^ *<!-- app -->\n([\s\S]*?)^ *<!-- \/app -->\n/m;
+
+/**
+ * `html` with each %PLACEHOLDER% filled from `copy`, its map run by the script at `entry`, and
+ * `body`, where a page has markup of its own, in place of the app's.
+ */
+export function fillPage(html: string, copy: PageCopy, entry: string, body?: string): string {
   const preview = copy.image
     ? [
         `<meta property="og:image" content="${escapeHtml(copy.image.url)}" />`,
@@ -47,5 +53,6 @@ export function fillPage(html: string, copy: PageCopy, entry: string): string {
     ENTRY: escapeHtml(entry),
     MAP_BACKGROUND: colorToCss(MAP_BACKGROUND),
   };
-  return html.replace(/%([A-Z_]+)%/g, (whole, name: string) => fills[name] ?? whole);
+  const page = html.replace(APP, (_, app: string) => body ?? app);
+  return page.replace(/%([A-Z_]+)%/g, (whole, name: string) => fills[name] ?? whole);
 }

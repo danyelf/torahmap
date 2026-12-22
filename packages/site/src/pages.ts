@@ -59,7 +59,15 @@ export const LITURGY = {
   hosts: ['liturgy.torahmap.org'],
 } as const satisfies TextPage;
 
-export const TEXT_PAGES = [TANAKH, TALMUD, EUAIACT, IEEEVIS, LITURGY] as const;
+export const SIDDUR = {
+  name: 'siddur',
+  path: '/siddur/',
+  dataDir: 'siddur',
+  live: false,
+  hosts: [],
+} as const satisfies TextPage;
+
+export const TEXT_PAGES = [TANAKH, TALMUD, EUAIACT, IEEEVIS, LITURGY, SIDDUR] as const;
 
 /** Every page but the Tanakh's, which is the site's root. */
 export const PAGES_BESIDE_TANAKH: readonly TextPage[] = TEXT_PAGES.filter(

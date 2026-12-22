@@ -12,6 +12,8 @@ import {
   STRUCTURE_FILE as VIS_STRUCTURE,
   TEXTS_FILE as VIS_TEXTS,
 } from '@torahmap/ieeevis/data.ts';
+import { SIDDUR_PATH } from '@torahmap/siddur/page.ts';
+import { stopAt } from './siddur.ts';
 
 const CARD = { width: 1200, height: 630 };
 /** Screen pixels left clear around the map. */
@@ -79,6 +81,15 @@ test.describe('share cards', () => {
       path: IEEEVIS_PATH,
       link: `overlay=kinds&${cardCamera(programBox(laid), MARGIN, false)}`,
       out: 'public/ieeevis-og-image.jpg',
+    });
+  });
+
+  // Vayehi Binsoa at Micah 4:2: one line whose hops cross the Torah, the Prophets and the Writings.
+  test('the siddur card shows a line hopping across the map', async ({ page }) => {
+    await draw(page, {
+      path: SIDDUR_PATH,
+      link: `at=${stopAt('Micah.4.2')}`,
+      out: 'public/siddur-og-image.jpg',
     });
   });
 });

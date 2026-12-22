@@ -3,6 +3,9 @@ import { test } from '../browser/fakeMap.ts';
 import { ABRAHAM, CHROME, STATES } from './app.ts';
 import { measureLayout, testPanelsOpen, testStates } from './check.ts';
 import { NO_OVERLAY } from '@torahmap/kit/contracts/overlay.ts';
+import { squareCenter, type Pointer } from '@torahmap/engine';
+import { COMMENTATOR_COLORS } from '@torahmap/tanakh/overlays/references/colors.ts';
+import { drawnAlong, recordPointerCamera, tanakhItems } from './lines.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
 import {
   canvasShot,
@@ -183,6 +186,24 @@ test.describe('the drawn map', () => {
     await page.goto('/?overlay=references');
     await allLoaded(page);
     expect(await drawnPixels(page)).toBeLessThan(DRAWN_FLOOR);
+  });
+
+  test('draws a bowed line where pointAlong says', async ({ page }) => {
+    desktopOnly('one screen, at one pixel to the pixel');
+    await page.addInitScript(recordPointerCamera);
+    // Ibn Ezra cites Numbers 7:88 only in his comment on 7:53: one line, bowed to the right going
+    // from the cited verse to the comment.
+    await openMap(page, 'overlay=references&category=Ibn%20Ezra&zoom=1&verse=Numbers.7.88');
+    const centers = new Map(tanakhItems().map((item) => [item.id, squareCenter(item)]));
+    const line: Pointer = {
+      from: centers.get('Numbers.7.88')!,
+      to: centers.get('Numbers.7.53')!,
+      color: COMMENTATOR_COLORS['Ibn Ezra'].cites,
+      bow: -1,
+    };
+    await expect.poll(() => drawnAlong(page, line, [0.25, 0.5, 0.75])).toEqual([true, true, true]);
+    // Bowed the other way, it would pass somewhere else.
+    expect(await drawnAlong(page, { ...line, bow: 1 }, [0.5])).toEqual([false]);
   });
 
   test('zoomed far out, a line of verses draws as one unbroken bar', async ({ page }) => {

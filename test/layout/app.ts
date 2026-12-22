@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import type { Chrome } from './check.ts';
 import { openFirstTerm, viaMenu } from '../browser/page.ts';
 import { hoverIn, mapPart } from './page.ts';
+import { stopAt } from './siddur.ts';
 import { CITING, SEARCHED } from './visTexts.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
 import { HOVER_REST_MS } from '../../packages/shell/src/restingHover.ts';
@@ -24,17 +25,18 @@ export interface State {
 // story's prose and in the credits are running text, which touch-size rules
 // exempt.
 export const CHROME: Chrome = {
-  fixed: '#panel, #map-legend, #zoom-controls, #popup.visible',
+  fixed: '#panel, #map-legend, #zoom-controls, #popup.visible, #player, .landscape-hint',
   map: '#canvas',
   panel: '#panel',
   interactive:
     '#panel button:not(.place-list button), #panel select, #panel input, ' +
     '#panel a:not(.story-stop a):not(.credits-list a):not(.byline a), ' +
     '#menu-toggle, #menu button, #map-legend button, ' +
-    '#popup button, #popup a, #zoom-controls button',
+    '#popup button, #popup a, #zoom-controls button, #player button, #player input, .landscape-hint button',
   text:
     '.map-legend-summary, .menu-title, .menu-item, .column-title, .panel-title, #panel label, ' +
-    '.story-card-place, #popup .ref-text, .goto-ref, .goto-none, .goto-completion, .goto-example',
+    '.story-card-place, #popup .ref-text, .goto-ref, .goto-none, .goto-completion, .goto-example, ' +
+    '.player-caption, .player-caption span, .player-speed, .landscape-hint',
 };
 
 /** Opens Go to through the ☰, types `typed` there, and takes the offer with Enter if `take`. */
@@ -911,6 +913,31 @@ export const TALMUD_STATES: State[] = [
     link: '',
     then: (page) => goTo(page, 'Berakhot 99a'),
     shown: [GO_TO_BOX, '.goto-none'],
+  },
+];
+
+// Hodu, the longest line, at its fifth place.
+const HODU = `at=${stopAt('Psalms.40.12')}`;
+
+/** The siddur's page, at /siddur/ (siddur.spec.ts). */
+export const SIDDUR_STATES: State[] = [
+  { name: 'siddur', link: '', shown: ['#zoom-controls', '#player'] },
+  { name: 'siddur-hodu', link: HODU, shown: ['.caption-verse', '.caption-words b:first-of-type'] },
+  {
+    name: 'siddur-phone-landscape',
+    link: HODU,
+    async then(page) {
+      await page.setViewportSize({ width: 844, height: 390 });
+    },
+    shown: ['#zoom-controls', '.caption-verse', '.caption-words b:first-of-type'],
+  },
+  {
+    name: 'siddur-phone-upright',
+    link: HODU,
+    async then(page) {
+      await page.setViewportSize({ width: 390, height: 844 });
+    },
+    shown: ['.landscape-hint button', '.caption-verse', '.caption-words b:first-of-type'],
   },
 ];
 

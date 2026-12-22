@@ -75,6 +75,9 @@ export const STANDOUT_GLOW = {
   ALPHA: 0.45,
 } as const;
 
+/** How many times its size a large standout is drawn, dot or square, about its own center. */
+export const STANDOUT_LARGE = 2;
+
 /**
  * A standout that has a halo and is at least STANDOUT_MIN_PX across is drawn
  * as it is, in a soft glow of its own color that starts at ALPHA and fades out

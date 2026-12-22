@@ -23,6 +23,7 @@
     "pages.ts",
     "scripts/__tests__",
     "scripts/talmud/__tests__",
-    "scripts/overlays/echoes/__tests__"
+    "scripts/overlays/echoes/__tests__",
+    "scripts/siddur/__tests__"
   ]
 }

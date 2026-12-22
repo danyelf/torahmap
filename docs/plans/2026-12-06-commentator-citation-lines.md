@@ -49,7 +49,7 @@ How often each happens, measured on #703's data:
 **B. #703 with the two directions told apart (chosen, 2026-12-07; its coloring changed on approval, see below).** The same lines and lists,
 with each line in the color of the verse it lands on. Each commentator's layer already paints the
 verses he comments on in one color and the verses he cites in another (Ibn Ezra: blue and lime,
-`COMMENTATOR_COLORS` in `apps/tanakh/src/overlays/references.ts`). A line from the hovered verse
+`COMMENTATOR_COLORS` in `apps/tanakh/src/overlays/references/colors.ts`). A line from the hovered verse
 to a verse he cites is drawn in the cited color; a line to a verse he comments on, in the
 commented color. So a line matches the square at its far end, and the colors need no new legend.
 Each panel list is headed by a swatch of the same color. #703 drew every line in the cited color.

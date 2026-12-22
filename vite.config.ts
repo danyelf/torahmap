@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 import { storiesPlugin } from '@torahmap/stories/vite-plugin';
 import { fillPage } from '@torahmap/kit/contracts/page.ts';
 import { PAGES_BESIDE_TANAKH, TANAKH_PATH, type TextPage } from '@torahmap/site';
-import { builtPages, isLiveBuild, unpublished } from './build.ts';
+import { builtPages, isLiveBuild, ownBody, unpublished } from './build.ts';
 
 // Get the current git branch name
 function getGitBranch(): string {
@@ -29,7 +29,8 @@ const PAGES = pathToFileURL(resolve(import.meta.dirname, 'pages.ts')).href;
 const pageAt = async (path: string) =>
   ((await import(PAGES)) as typeof import('./pages.ts')).pageAt(path);
 
-// index.html is every text's page, filled from its copy by address (pages.ts).
+// index.html is every text's page, filled from its copy by address (pages.ts), and from its
+// body.html where it has one.
 // Runs first, so Vite sees the filled-in entry script.
 function pagePlugin(): Plugin {
   return {
@@ -37,8 +38,8 @@ function pagePlugin(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       handler: async (html, { path }) => {
-        const { copy, entry } = await pageAt(path);
-        return fillPage(html, copy, entry);
+        const page = await pageAt(path);
+        return fillPage(html, page.copy, page.entry, ownBody(page));
       },
     },
   };

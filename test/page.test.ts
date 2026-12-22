@@ -5,15 +5,17 @@ import { describe, expect, it } from 'vitest';
 import { MAP_BACKGROUND } from '@torahmap/engine';
 import { colorToCss } from '@torahmap/utils';
 import { fillPage } from '../packages/kit/src/contracts/page.ts';
+import { ownBody } from '../build.ts';
 import { PAGES, pageAt } from '../pages.ts';
 import { tanakhText } from '@torahmap/tanakh/text.ts';
 import { talmudText } from '@torahmap/talmud/text.ts';
 import { euaiactText } from '@torahmap/euaiact/text.ts';
 
-const TEMPLATE = readFileSync(join(__dirname, '../index.html'), 'utf8');
+const ROOT = join(__dirname, '..');
+const TEMPLATE = readFileSync(join(ROOT, 'index.html'), 'utf8');
 
 describe('pageAt', () => {
-  const [tanakh, talmud, euaiact, , liturgy] = PAGES;
+  const [tanakh, talmud, euaiact, , liturgy, siddur] = PAGES;
 
   it('gives each address its own text’s page, query or not', () => {
     for (const path of ['/', '/index.html', '/?verse=Genesis.1.1'])
@@ -23,6 +25,8 @@ describe('pageAt', () => {
     for (const path of ['/euaiact/', '/euaiact/index.html', '/euaiact/?at=6(2)'])
       expect(pageAt(path)).toBe(euaiact);
     for (const path of ['/liturgy/', '/liturgy/?day=shabbat']) expect(pageAt(path)).toBe(liturgy);
+    for (const path of ['/siddur/', '/siddur/index.html', '/siddur/?at=12'])
+      expect(pageAt(path)).toBe(siddur);
   });
 
   it('gives each text the copy its site shows', () => {
@@ -32,8 +36,25 @@ describe('pageAt', () => {
   });
 });
 
-describe.each(PAGES)('the page at $path', ({ copy, entry }) => {
-  const page = fillPage(TEMPLATE, copy, entry);
+describe('fillPage', () => {
+  const html = '<canvas></canvas>\n<!-- app -->\n<nav></nav>\n<!-- /app -->\n<button></button>\n';
+  const [{ copy, entry }] = PAGES;
+
+  it('keeps the app’s markup, without its marks, for a page with none of its own', () => {
+    expect(fillPage(html, copy, entry)).toBe('<canvas></canvas>\n<nav></nav>\n<button></button>\n');
+  });
+
+  it('puts a page’s own markup in place of the app’s, its placeholders filled', () => {
+    expect(fillPage(html, copy, entry, '<h1>%SITE_NAME%</h1>\n')).toBe(
+      `<canvas></canvas>\n<h1>${copy.name}</h1>\n<button></button>\n`,
+    );
+  });
+});
+
+describe.each(PAGES)('the page at $path', (text) => {
+  const { copy, entry } = text;
+  const own = ownBody(text);
+  const page = fillPage(TEMPLATE, copy, entry, own);
   // A template's content is inert, so nothing in the page loads.
   const template = document.createElement('template');
   template.innerHTML = page;
@@ -66,8 +87,20 @@ describe.each(PAGES)('the page at $path', ({ copy, entry }) => {
     expect(doc.querySelector('#no-webgl a')?.getAttribute('href')).toBe(copy.textUrl);
   });
 
-  it('names where its text is read, in the popup’s link and the fallback’s', () => {
+  it('names where its text is read', () => {
     expect(doc.querySelector('#no-webgl a')?.textContent).toBe(copy.textSource);
+  });
+
+  it('has a canvas and zoom buttons', () => {
+    expect(doc.querySelector('#canvas')).not.toBeNull();
+    expect(doc.querySelectorAll('#zoom-controls button')).toHaveLength(2);
+  });
+
+  it.runIf(own !== undefined)('has its own markup in place of the app’s', () => {
+    expect(doc.querySelector('#menu-toggle, #menu, #panel, #map-legend, #popup')).toBeNull();
+  });
+
+  it.runIf(own === undefined)('names where its text is read in the popup’s link', () => {
     expect(doc.querySelector('#popup .sefaria-link')?.textContent?.trim()).toBe(
       `View on ${copy.textSource}`,
     );

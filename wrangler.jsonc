@@ -19,6 +19,8 @@
       "/ieeevis/*",
       "/liturgy",
       "/liturgy/*",
+      "/siddur",
+      "/siddur/*",
     ],
   },
   // The VIS papers' text, packed by scripts/ieeevis/pack-texts.ts, which stays out of git.

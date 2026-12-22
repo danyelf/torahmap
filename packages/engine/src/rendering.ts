@@ -5,6 +5,7 @@ import {
   initWebGL,
   createProgram,
   createOutlineProgram,
+  SQUARE_PASSES,
   type OutlineProgram,
   type ShaderProgram,
 } from './webgl.ts';
@@ -63,6 +64,8 @@ export interface RenderState<T> {
   fade: number;
   /** The squares that stand out in either picture, as drawn, for hit detection. */
   standout: boolean[];
+  /** Whether a square is large in either picture, which takes a draw of its own. */
+  anyLarge: boolean;
 }
 
 export function createRenderContext(canvas: HTMLCanvasElement): RenderContext {
@@ -108,6 +111,7 @@ export function createRenderState<T>(
     dpr,
     fade: 0,
     standout: [],
+    anyLarge: false,
   };
 }
 
@@ -125,6 +129,9 @@ export function rebuildGeometry<T>(
 ): void {
   const geometry = buildItemGeometry(state.items, from, to);
   state.standout = state.items.map((_, i) => !!(from?.standout?.[i] || to?.standout?.[i]));
+  // The shader draws only a standout large.
+  const large = (p?: Picture) => !!p?.large?.some((big, i) => big && p.standout?.[i]);
+  state.anyLarge = large(from) || large(to);
   gl.bindBuffer(gl.ARRAY_BUFFER, state.buffer);
   gl.bufferData(gl.ARRAY_BUFFER, geometry, gl.STATIC_DRAW);
 }
@@ -171,13 +178,17 @@ export function render<T>(
 
   gl.bindVertexArray(vertexArray);
   // Six corners (two triangles) for each square: the rest, then the standouts over them.
-  gl.uniform1i(programs.main.uniforms.drawingStandouts, 0);
+  gl.uniform1i(programs.main.uniforms.pass, SQUARE_PASSES.REST);
   gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, items.length);
-  gl.uniform1i(programs.main.uniforms.drawingStandouts, 1);
+  gl.uniform1i(programs.main.uniforms.pass, SQUARE_PASSES.STANDOUTS);
   // A standout's glow blends over the squares under it; the canvas stays opaque.
   gl.enable(gl.BLEND);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
   gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, items.length);
+  if (state.anyLarge) {
+    gl.uniform1i(programs.main.uniforms.pass, SQUARE_PASSES.LARGE);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, items.length);
+  }
   gl.disable(gl.BLEND);
   gl.bindVertexArray(null);
   over?.(offset);

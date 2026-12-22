@@ -228,6 +228,16 @@ describe('buildItemGeometry', () => {
       expect(field(buffer, 0, 'a_nextShape')[3]).toBe(SHAPE_FLAGS.STANDOUT);
     });
 
+    it('marks a large standout on the picture that has it', () => {
+      const buffer = buildItemGeometry(
+        createItems(1),
+        { colors: [WHITE], standout: [true], large: [true] },
+        { colors: [RED], standout: [true] },
+      );
+      expect(field(buffer, 0, 'a_shape')[3]).toBe(SHAPE_FLAGS.STANDOUT | SHAPE_FLAGS.LARGE);
+      expect(field(buffer, 0, 'a_nextShape')[3]).toBe(SHAPE_FLAGS.STANDOUT);
+    });
+
     it('marks a fading ring on the picture that has it', () => {
       const buffer = buildItemGeometry(
         createItems(1),

@@ -138,4 +138,13 @@ describe('mergePictures with standouts', () => {
   it('marks none when neither side has standouts', () => {
     expect(mergePictures({ colors: [RED] }, { colors: [RED] }, 0.5).standout).toBeUndefined();
   });
+
+  it('keeps a square large that is on either side', () => {
+    const merged = mergePictures(
+      { colors: [RED, RED, RED], standout: [true, true, false], large: [true, false, false] },
+      { colors: [RED, RED, RED], standout: [true, true, false], large: [false, true, false] },
+      0.5,
+    );
+    expect(merged.large).toEqual([true, true, false]);
+  });
 });

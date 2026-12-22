@@ -11,7 +11,6 @@ import {
   type ColorStop,
   brighten,
   colorToCss,
-  hex,
   interpolateGradient,
   scale,
   LOG,
@@ -26,6 +25,7 @@ import {
 } from '@torahmap/kit/contracts/overlay.ts';
 import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { type Row, citationsOf, hasLines, rowsOf } from './references/citations.ts';
+import { COMMENTATOR_COLORS, type Commentator } from './references/colors.ts';
 import type { ReferencesData, VerseReferences } from './references/data.ts';
 import './references.css';
 import { axisStrip, legendCaption, renderAxis, renderAxisWithZero } from './legend.ts';
@@ -83,28 +83,9 @@ export interface ReferencesSettings {
   readonly category: string;
 }
 
-type Commentator = (typeof COMMENTATORS)[number];
-
 function isCommentator(category: string): category is Commentator {
   return (COMMENTATORS as readonly string[]).includes(category);
 }
-
-// ColorBrewer's Set2. Each pair is two of its colors that sit well together
-// in a square split between them.
-const TEAL = hex('#66c2a5');
-const ORANGE = hex('#fc8d62');
-const BLUE = hex('#8da0cb');
-const PINK = hex('#e78ac3');
-const LIME = hex('#a6d854');
-
-/** Where each commentator comments on a verse, and where they cite it while writing on another. */
-const COMMENTATOR_COLORS: Record<Commentator, { comments: Color; cites: Color }> = {
-  'Rashi': { comments: TEAL, cites: ORANGE },
-  'Ramban': { comments: ORANGE, cites: BLUE },
-  'Ibn Ezra': { comments: BLUE, cites: LIME },
-  'Radak': { comments: PINK, cites: TEAL },
-  'Abarbanel': { comments: LIME, cites: PINK },
-};
 
 /**
  * The first sentence of each commentator's description on Sefaria's topic page, with the century

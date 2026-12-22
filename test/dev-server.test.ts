@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { request } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { TALMUD_PAGE, TALMUD_PATH } from '@torahmap/talmud/page.ts';
+import { SIDDUR_PAGE, SIDDUR_PATH } from '@torahmap/siddur/page.ts';
 import { EUAIACT_PAGE, EUAIACT_PATH } from '@torahmap/euaiact/page.ts';
 
 let server: ViteDevServer;
@@ -41,6 +42,7 @@ function get(address: string): Promise<{ status: number; location?: string; body
 describe.each([
   { path: TALMUD_PATH, page: TALMUD_PAGE, link: 'at=Berakhot.2a.1' },
   { path: EUAIACT_PATH, page: EUAIACT_PAGE, link: 'at=6(2)' },
+  { path: SIDDUR_PATH, page: SIDDUR_PAGE, link: 'at=12' },
 ])('$path', ({ path, page, link }) => {
   it('is filled with its own copy, at every address of the page', async () => {
     for (const address of [path, `${path}index.html`, `${path}?${link}`]) {
