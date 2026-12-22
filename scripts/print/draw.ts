@@ -8,10 +8,6 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
   const NS = 'http://www.w3.org/2000/svg';
   const HEBREW = input.fonts.hebrew;
   const LATIN = input.fonts.latin;
-  // Hebrew beside English on one line, wrapped in right-to-left isolate marks
-  // so its punctuation stays with it. A `direction` attribute on an SVG tspan
-  // would move where the whole line is laid out instead.
-  const rtl = (text: string) => `⁧${text}⁩`;
   const { paper, ink, inkSoft } = input.palette;
 
   function el(
@@ -38,6 +34,57 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
     if (!ctx) return text.length * size * 0.55;
     ctx.font = `${weight} ${size}px "${family}"`;
     return ctx.measureText(text).width;
+  }
+
+  interface Run {
+    text: string;
+    family: string;
+    size: number;
+    weight?: number;
+    fill?: string;
+    /** Space before the run. */
+    gap?: number;
+  }
+
+  const runWidth = (r: Run) => measure(r.text, r.family, r.size, r.weight ?? 400);
+  const runsWidth = (runs: Run[]) => runs.reduce((sum, r) => sum + (r.gap ?? 0) + runWidth(r), 0);
+
+  /**
+   * Runs of type on one baseline, each its own <text> placed by measuring the
+   * runs before it. Figma's SVG import sets the tspans of one <text> on
+   * different baselines when their fonts differ. `end` sets the line leftward from x.
+   */
+  function line(
+    parent: Element,
+    x: number,
+    y: number,
+    runs: Run[],
+    {
+      fill = ink,
+      anchor = 'start',
+      cls,
+    }: { fill?: string; anchor?: 'start' | 'end'; cls?: string } = {},
+  ): Element[] {
+    let at = anchor === 'end' ? x - runsWidth(runs) : x;
+    return runs.map((r) => {
+      at += r.gap ?? 0;
+      const t = el(
+        parent,
+        'text',
+        {
+          ...(cls ? { class: cls } : {}),
+          x: at,
+          y,
+          'font-family': r.family,
+          'font-size': r.size,
+          ...(r.weight ? { 'font-weight': r.weight } : {}),
+          fill: r.fill ?? fill,
+        },
+        r.text,
+      );
+      at += runWidth(r);
+      return t;
+    });
   }
 
   // Clip a polygon to the half-plane a·x + b·y <= c.
@@ -68,7 +115,14 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
   ): void {
     for (const v of verses) {
       if (v.fills.length === 1) {
-        el(g, 'rect', { x: v.x, y: v.y, width: v.side, height: v.side, fill: v.fills[0] });
+        el(g, 'rect', {
+          x: v.x,
+          y: v.y,
+          width: v.side,
+          height: v.side,
+          fill: v.fills[0],
+          ...(v.opacity === undefined ? {} : { opacity: +v.opacity.toFixed(3) }),
+        });
         continue;
       }
       const x = v.x - growth;
@@ -335,19 +389,10 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
     // A key with no title is rows alone, starting at the top.
     let top = 0;
     if (key.en) {
-      const title = el(g, 'text', { y: 56, fill: ink });
-      el(
-        title,
-        'tspan',
-        { 'font-family': HEBREW, 'font-weight': 700, 'font-size': 23 },
-        rtl(key.he),
-      );
-      el(
-        title,
-        'tspan',
-        { 'font-family': LATIN, 'font-weight': 600, 'font-size': 20, dx: 10 },
-        key.en,
-      );
+      line(g, 0, 56, [
+        { text: key.he, family: HEBREW, weight: 700, size: 23 },
+        { text: key.en, family: LATIN, weight: 600, size: 20, gap: 10 },
+      ]);
       key.notes.forEach((note, i) =>
         el(
           g,
@@ -365,19 +410,10 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
       if (ci > 0 && !column.heading && key.columns[ci - 1].heading) x += 20;
       let y = top;
       if (column.heading) {
-        const h = el(g, 'text', { x, y, fill: ink });
-        el(
-          h,
-          'tspan',
-          { 'font-family': HEBREW, 'font-weight': 700, 'font-size': 12.65 },
-          rtl(column.heading.he),
-        );
-        el(
-          h,
-          'tspan',
-          { 'font-family': LATIN, 'font-size': 11, dx: 5, fill: inkSoft },
-          column.heading.en,
-        );
+        line(g, x, y, [
+          { text: column.heading.he, family: HEBREW, weight: 700, size: 12.65 },
+          { text: column.heading.en, family: LATIN, size: 11, gap: 5, fill: inkSoft },
+        ]);
         y += 8;
       }
       column.groups.forEach((group, gi) => {
@@ -401,35 +437,15 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
         for (const row of group.rows) {
           y += 15 * k;
           el(g, 'rect', { x, y: y - 9 * k, width: 9 * k, height: 9 * k, fill: row.swatch });
-          const t = el(g, 'text', { x: x + 14 * k, y, fill: ink });
-          el(
-            t,
-            'tspan',
-            { 'font-family': HEBREW, 'font-weight': 700, 'font-size': 11.5 * k },
-            rtl(row.he),
-          );
-          el(
-            t,
-            'tspan',
-            { 'font-family': LATIN, 'font-size': 10 * k, dx: 4 * k, fill: inkSoft },
-            row.en,
-          );
-          if (row.note) {
-            el(
-              t,
-              'tspan',
-              { 'font-family': LATIN, 'font-size': 10 * k, dx: 6 * k, fill: inkSoft },
-              row.note,
-            );
-          }
-          const used =
-            (14 +
-              measure(row.he, HEBREW, 11.5, 700) +
-              4 +
-              measure(row.en, LATIN, 10, 400) +
-              (row.note ? 6 + measure(row.note, LATIN, 10, 400) : 0)) *
-            k;
-          if (used > column.width) overflows.push(row.en);
+          const runs: Run[] = [
+            { text: row.he, family: HEBREW, weight: 700, size: 11.5 * k },
+            { text: row.en, family: LATIN, size: 10 * k, gap: 4 * k, fill: inkSoft },
+            ...(row.note
+              ? [{ text: row.note, family: LATIN, size: 10 * k, gap: 6 * k, fill: inkSoft }]
+              : []),
+          ];
+          line(g, x + 14 * k, y, runs);
+          if (14 * k + runsWidth(runs) > column.width) overflows.push(row.en);
         }
       });
       bottom = Math.max(bottom, y);
@@ -469,40 +485,28 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
 
   for (const b of input.books) {
     const room = (b.maxX - b.minX) * scale;
-    let heSize = 15;
-    const t = el(map, 'text', {
-      class: 'book-title',
-      x: b.maxX * scale,
-      y: b.minY * scale - 9,
-      'text-anchor': 'end',
-      fill: ink,
-    });
-    const he = el(
-      t,
-      'tspan',
-      { 'font-family': HEBREW, 'font-weight': 700, 'font-size': heSize },
-      rtl(b.he),
-    );
-    const en = el(
-      t,
-      'tspan',
-      { 'font-family': LATIN, 'font-weight': 700, 'font-size': 13, dx: 5 },
-      b.en,
-    );
-    if (measure(b.he, HEBREW, heSize, 700) + 5 + measure(b.en, LATIN, 13, 700) > room) {
-      en.remove();
-      while (measure(b.he, HEBREW, heSize, 700) > room && heSize > 9) heSize -= 0.5;
-      he.setAttribute('font-size', String(heSize));
-    }
+    const he: Run = { text: b.he, family: HEBREW, weight: 700, size: 15 };
+    const en: Run = { text: b.en, family: LATIN, weight: 700, size: 13, gap: 5 };
+    const fits = runsWidth([he, en]) <= room;
+    if (!fits) while (runWidth(he) > room && he.size > 9) he.size -= 0.5;
+    const g = el(map, 'g', { class: 'book-title' });
+    line(g, b.maxX * scale, b.minY * scale - 9, fits ? [he, en] : [he], { anchor: 'end' });
   }
 
   for (const s of input.sections) {
-    const t = el(map, 'text', {
+    const g = el(map, 'g', {
       transform: `translate(${s.maxX * scale + 8},${s.minY * scale - 26}) rotate(90)`,
-      fill: inkSoft,
     });
-    el(t, 'tspan', { 'font-family': HEBREW, 'font-weight': 700, 'font-size': 25.3 }, rtl(s.he));
-    el(t, 'tspan', { 'font-family': LATIN, 'font-weight': 700, 'font-size': 22, dx: 8 }, s.en);
+    line(
+      g,
+      0,
+      0,
+      [
+        { text: s.he, family: HEBREW, weight: 700, size: 25.3 },
+        { text: s.en, family: LATIN, weight: 700, size: 22, gap: 8 },
+      ],
+      { fill: inkSoft },
+    );
   }
 
   // The site's title artwork, recolored for paper and without its shadow.
@@ -569,5 +573,30 @@ export function draw(input: SheetInput | ProofInput): DrawResult {
     input.credits,
   );
 
-  return { svg: svg.outerHTML, width, height, scale, overflows };
+  return { svg: svg.outerHTML, figmaSvg: forFigma(svg), width, height, scale, overflows };
+
+  function ascent(family: string): number {
+    if (!ctx) return 0;
+    ctx.font = `700 100px "${family}"`;
+    return ctx.measureText('A').fontBoundingBoxAscent / 100;
+  }
+
+  /**
+   * The sheet with every Hebrew-face text moved down, for Figma. Figma's SVG
+   * import turns a text's baseline into its layer's top using the Latin
+   * face's ascent (0.97 em) whatever the face, then draws David Libre from its
+   * own (0.78 em), so each Hebrew-face text lands 0.19 em high. A browser,
+   * and the PDF, need the true baselines of `svg`.
+   */
+  function forFigma(page: Element): string {
+    const shift = ascent(LATIN) - ascent(HEBREW);
+    const copy = page.cloneNode(true) as Element;
+    for (const t of copy.querySelectorAll('text')) {
+      if (t.closest('[font-family]')?.getAttribute('font-family') !== HEBREW) continue;
+      const size = Number(t.closest('[font-size]')?.getAttribute('font-size'));
+      if (!size) continue;
+      t.setAttribute('y', String(Number(t.getAttribute('y') ?? 0) + shift * size));
+    }
+    return copy.outerHTML;
+  }
 }

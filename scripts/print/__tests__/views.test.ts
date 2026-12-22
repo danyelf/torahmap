@@ -9,7 +9,8 @@ import {
   loadHaftarahData,
   loadStructure,
   openingLetters,
-  nameVerses,
+  linkTerms,
+  FIVE_NAMES_LINK,
   searchSheet,
 } from '../views.ts';
 
@@ -69,26 +70,39 @@ describe('searchSheet', () => {
     dictionary = await loadDictionary();
   });
 
-  it('marks only the proper names', () => {
-    const isaac = nameVerses(dictionary, 'יצחק', 'Isaac');
-    expect(isaac.size).toBeGreaterThan(0);
+  const link = (params: Record<string, string>) =>
+    'https://torahmap.org/?' + new URLSearchParams(params);
+
+  it('marks only the meanings the link keeps', () => {
+    const [isaac] = linkTerms(dictionary, link({ search: 'יצחק', m: 'JYXQ/@heb' }));
+    expect(isaac.verses.size).toBeGreaterThan(0);
     // Genesis 21:6, "everyone who hears will laugh with me", has the verb and not the name.
-    expect(isaac.has('Genesis.21.6')).toBe(false);
+    expect(isaac.verses.has('Genesis.21.6')).toBe(false);
+    const [every] = linkTerms(dictionary, link({ search: 'יצחק' }));
+    expect(every.verses.has('Genesis.21.6')).toBe(true);
   });
 
-  it('refuses a name with no dictionary entry', () => {
-    expect(() => nameVerses(dictionary, 'אברהם', 'Abram the Unknown')).toThrow(/Abram the Unknown/);
+  it('refuses a term not searched by meaning', () => {
+    expect(() => linkTerms(dictionary, link({ search: 'יצחק', mode: 's' }))).toThrow(/יצחק/);
+    expect(() => linkTerms(dictionary, link({ search: 'Isaac' }))).toThrow(/Isaac/);
   });
 
-  it('gives each name one color and a key row', async () => {
-    const sheet = await searchSheet(structure, false);
+  it('gives each term one color and a key row', async () => {
+    const sheet = await searchSheet(structure, FIVE_NAMES_LINK, false);
     const rows = sheet.key.columns.flatMap((c) => c.groups.flatMap((g) => g.rows));
     expect(rows.map((r) => r.en)).toEqual(['Abraham', 'Isaac', 'Jacob', 'Moses', 'David']);
     expect(new Set(rows.map((r) => r.swatch)).size).toBe(5);
   });
 
-  it('keys the names alone, under the last book of the Writings', async () => {
-    const sheet = await searchSheet(structure, false);
+  it('draws every verse naming none of the terms in one color, varied by opacity', async () => {
+    const sheet = await searchSheet(structure, FIVE_NAMES_LINK, false);
+    const unmatched = sheet.verses.filter((v) => v.opacity !== undefined);
+    expect(new Set(unmatched.map((v) => v.fills.join())).size).toBe(1);
+    expect(new Set(unmatched.map((v) => v.opacity)).size).toBeGreaterThan(1);
+  });
+
+  it('keys the terms alone, under the last book of the Writings', async () => {
+    const sheet = await searchSheet(structure, FIVE_NAMES_LINK, false);
     expect(sheet.key.notes).toEqual([]);
     expect(sheet.key.en).toBe('');
     const rows = sheet.key.columns.flatMap((c) => c.groups.flatMap((g) => g.rows));

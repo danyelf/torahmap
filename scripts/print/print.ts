@@ -1,4 +1,4 @@
-// Writes the wall prints: npm run print [-- --marks]. Output goes to
+// Writes the wall prints: npm run print [-- --marks] [-- --link <site link>]. Output goes to
 // scripts/print/out/, as SVG (for Figma), vector PDF, and 300 dpi PNG.
 
 import { execFileSync } from 'node:child_process';
@@ -8,7 +8,7 @@ import { chromium, type Page } from 'playwright';
 import { draw } from './draw.ts';
 import { FACES, FONT_HEAD, unloadedFaces } from './fonts.ts';
 import type { DrawResult, ProofInput, SheetInput } from './types.ts';
-import { haftarahSheet, loadStructure, proofInput, searchSheet } from './views.ts';
+import { FIVE_NAMES_LINK, haftarahSheet, loadStructure, proofInput, searchSheet } from './views.ts';
 
 const OUT = 'scripts/print/out';
 
@@ -60,10 +60,9 @@ async function write(
   for (const entry of result.overflows) {
     console.warn(`${name}: key entry wider than its column: ${entry}`);
   }
-  writeFileSync(
-    join(OUT, `${name}.svg`),
-    `<?xml version="1.0" encoding="UTF-8"?>\n${result.svg}\n`,
-  );
+  const svgFile = (svg: string) => `<?xml version="1.0" encoding="UTF-8"?>\n${svg}\n`;
+  writeFileSync(join(OUT, `${name}.svg`), svgFile(result.svg));
+  if (result.figmaSvg) writeFileSync(join(OUT, `${name}.figma.svg`), svgFile(result.figmaSvg));
   await page.pdf({
     path: join(OUT, `${name}.pdf`),
     width: `${result.width / 72}in`,
@@ -82,16 +81,26 @@ async function write(
   return result;
 }
 
-const marks = process.argv.includes('--marks');
+const args = process.argv.slice(2);
+const marks = args.includes('--marks');
+const link = args.includes('--link') ? args[args.indexOf('--link') + 1] : undefined;
+if (args.includes('--link') && !link?.startsWith('http')) {
+  throw new Error('--link takes a site link: npm run print -- --link <site link>');
+}
 mkdirSync(OUT, { recursive: true });
 const structure = loadStructure();
 const page = await openPage();
 try {
-  const haftarah = await haftarahSheet(structure, marks);
-  const search = await searchSheet(structure, marks);
-  const drawn = await write(page, 'haftarah', haftarah);
-  await write(page, 'search', search);
-  await write(page, 'proof', proofInput(haftarah, search, drawn.scale, structure));
+  if (link) {
+    // A search of the reader's own: its sheet alone, as the proof's patches are of the five names.
+    await write(page, 'search', await searchSheet(structure, link, marks));
+  } else {
+    const haftarah = await haftarahSheet(structure, marks);
+    const search = await searchSheet(structure, FIVE_NAMES_LINK, marks);
+    const drawn = await write(page, 'haftarah', haftarah);
+    await write(page, 'search', search);
+    await write(page, 'proof', proofInput(haftarah, search, drawn.scale, structure));
+  }
 } finally {
   await page.context().browser()?.close();
 }

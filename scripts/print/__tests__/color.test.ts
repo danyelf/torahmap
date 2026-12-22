@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  nameInk,
-  NAME_HUES,
+  termInk,
+  TERM_HUES,
   oklabLightness,
   oklch,
-  paleTaupe,
+  PALE_TAUPE,
   readingColors,
-  walnut,
+  WALNUT,
 } from '../color.ts';
 
 const HEX = /^#[0-9a-f]{6}$/;
@@ -40,22 +40,27 @@ describe('readingColors', () => {
 });
 
 describe('unread verses', () => {
-  it('vary by verse, but the same verse always gets the same color', () => {
-    expect(walnut(7)).toBe(walnut(7));
-    expect(new Set([0, 1, 2, 3, 4].map(walnut)).size).toBeGreaterThan(1);
+  it('share one color, varying in opacity by verse, the same verse always the same', () => {
+    for (const { opacity } of [WALNUT, PALE_TAUPE]) {
+      expect(opacity(7)).toBe(opacity(7));
+      const all = Array.from({ length: 50 }, (_, i) => opacity(i));
+      expect(new Set(all).size).toBeGreaterThan(1);
+      for (const o of all) {
+        expect(o).toBeGreaterThan(0);
+        expect(o).toBeLessThanOrEqual(1);
+      }
+    }
   });
 
   it('are dark brown on the haftarah print and pale on the search print', () => {
-    for (let i = 0; i < 50; i++) {
-      expect(oklabLightness(walnut(i))).toBeLessThan(oklabLightness(paleTaupe(i)));
-    }
+    expect(oklabLightness(WALNUT.fill)).toBeLessThan(oklabLightness(PALE_TAUPE.fill));
   });
 });
 
-describe('nameInk', () => {
+describe('termInk', () => {
   it('gives each name a distinct dark ink', () => {
-    const inks = NAME_HUES.map((_, i) => nameInk(i));
-    expect(new Set(inks).size).toBe(NAME_HUES.length);
+    const inks = TERM_HUES.map((_, i) => termInk(i));
+    expect(new Set(inks).size).toBe(TERM_HUES.length);
     for (const ink of inks) expect(oklabLightness(ink)).toBeLessThan(0.55);
   });
 });
