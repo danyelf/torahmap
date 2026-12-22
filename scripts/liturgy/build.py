@@ -512,9 +512,9 @@ def mourners_kaddish(he, en, book, _schema):
 
 
 def read_groups():
-    """collapse.json as {the ref of a prayer's first piece of text: (its group's Name, keep)}."""
+    """collapse.json as {the ref of a prayer's first piece of text: its group's Name}."""
     return {
-        ref: (Name(group['name'], group['he']), prayer['keep'])
+        ref: Name(group['name'], group['he'])
         for group in json.loads(COLLAPSE.read_text())
         for prayer in group['prayers']
         for ref in prayer['starts']
@@ -522,30 +522,27 @@ def read_groups():
 
 
 def collapse(sections, groups):
-    """A service's sections with each group's prayers run together under its name, a row each, and
-    the prayers not kept left out. A section left with only a group takes its name, and joins the
-    section before it if that is the same group."""
-    names = {name for name, _ in groups.values()}
+    """A service's sections with each group's prayers run together under its name, a row each. A
+    section of only a group takes its name, and joins the section before it if that is the same
+    group."""
+    names = set(groups.values())
     out = []
     for section, ps in sections:
-        kept = []
+        joined = []
         for name, said in ps:
-            group, keep = groups.get(said[0].piece, (None, True))
-            if not keep:
-                continue
+            group = groups.get(said[0].piece)
             if group:
                 name, said = group, [s._replace(row=i == 0) for i, s in enumerate(said)]
-            if group and kept and kept[-1][0] == group:
-                kept[-1][1].extend(said)
+            if group and joined and joined[-1][0] == group:
+                joined[-1][1].extend(said)
             else:
-                kept.append((name, said))
-        if len(kept) == 1 and kept[0][0] in names:
-            section = kept[0][0]
+                joined.append((name, said))
+        if len(joined) == 1 and joined[0][0] in names:
+            section = joined[0][0]
             if out and out[-1][0] == section:
-                out[-1][1][0][1].extend(kept[0][1])
+                out[-1][1][0][1].extend(joined[0][1])
                 continue
-        if kept:
-            out.append((section, kept))
+        out.append((section, joined))
     return out
 
 

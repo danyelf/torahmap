@@ -5,7 +5,6 @@
     "prayers": [
       {
         "prayer": "For an oleh",
-        "keep": true,
         "starts": [
           "The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 55",
           "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 42",
@@ -14,7 +13,6 @@
       },
       {
         "prayer": "For a sick man",
-        "keep": true,
         "starts": [
           "The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 57",
           "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 44",
@@ -23,7 +21,6 @@
       },
       {
         "prayer": "For a sick woman",
-        "keep": true,
         "starts": [
           "The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 59",
           "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 46",
@@ -32,22 +29,18 @@
       },
       {
         "prayer": "On the birth of a son",
-        "keep": true,
         "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 61"]
       },
       {
         "prayer": "On the birth of a daughter",
-        "keep": true,
         "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 63"]
       },
       {
         "prayer": "For a bar mitzva",
-        "keep": true,
         "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 65"]
       },
       {
         "prayer": "For a bat mitzva",
-        "keep": true,
         "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 67"]
       }
     ]
@@ -58,7 +51,6 @@
     "prayers": [
       {
         "prayer": "Welfare of the American government",
-        "keep": true,
         "starts": [
           "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 3",
           "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 92",
@@ -67,7 +59,6 @@
       },
       {
         "prayer": "Safety of the American military",
-        "keep": false,
         "starts": [
           "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 6",
           "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 95",
@@ -76,7 +67,6 @@
       },
       {
         "prayer": "Welfare of the Canadian government",
-        "keep": false,
         "starts": [
           "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 9",
           "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 98",
@@ -85,7 +75,6 @@
       },
       {
         "prayer": "Safety of the Canadian military",
-        "keep": false,
         "starts": [
           "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 12",
           "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 101",
@@ -94,7 +83,6 @@
       },
       {
         "prayer": "The State of Israel",
-        "keep": false,
         "starts": [
           "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the State of Israel 1",
           "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 104",
@@ -103,7 +91,6 @@
       },
       {
         "prayer": "Israel's Defense Forces",
-        "keep": false,
         "starts": [
           "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for Israel's Defense Forces 2",
           "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 111",
@@ -112,7 +99,6 @@
       },
       {
         "prayer": "Those held in captivity",
-        "keep": false,
         "starts": [
           "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for Israel's Defense Forces 5",
           "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 114",

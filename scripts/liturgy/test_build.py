@@ -115,21 +115,18 @@ def said(piece, *rows):
     return [build.Sentence('אא', piece, row) for row in rows]
 
 
-def test_a_group_is_one_prayer_with_a_row_for_each_it_keeps():
+def test_a_group_is_one_prayer_with_a_row_for_each():
     before, after = ('Before', said('1', False)), ('After', said('5', False, True))
-    prayers = [before, ('A', said('2', False, False)), ('B', said('3', True, True)), ('C', said('4', True)), after]
-    groups = {'2': (GROUP, True), '3': (GROUP, True), '4': (GROUP, False)}
-    [(section, kept)] = build.collapse([('Section', prayers)], groups)
+    prayers = [before, ('A', said('2', False, False)), ('B', said('3', True, True)), after]
+    [(section, joined)] = build.collapse([('Section', prayers)], {'2': GROUP, '3': GROUP})
     assert section == 'Section'
-    assert kept == [before, (GROUP, said('2', True, False) + said('3', True, False)), after]
+    assert joined == [before, (GROUP, said('2', True, False) + said('3', True, False)), after]
 
 
 def test_a_group_alone_in_its_sections_is_one_section():
     sections = [('First', [('A', said('1', False))]), ('Second', [('B', said('2', False))])]
-    both = {'1': (GROUP, True), '2': (GROUP, True)}
-    assert build.collapse(sections, both) == [(GROUP, [(GROUP, said('1', True) + said('2', True))])]
-    one = {'1': (GROUP, True), '2': (GROUP, False)}
-    assert build.collapse(sections, one) == [(GROUP, [(GROUP, said('1', True))])]
+    joined = [(GROUP, [(GROUP, said('1', True) + said('2', True))])]
+    assert build.collapse(sections, {'1': GROUP, '2': GROUP}) == joined
 
 
 def test_ids_count_within_a_service():
