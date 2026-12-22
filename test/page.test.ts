@@ -1,10 +1,11 @@
 // Each text's page is the one index.html, filled from its own copy.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MAP_BACKGROUND } from '@torahmap/engine';
 import { colorToCss } from '@torahmap/utils';
 import { fillPage } from '../packages/kit/src/contracts/page.ts';
+import { ownBody } from '../build.ts';
 import { PAGES, pageAt } from '../pages.ts';
 import { tanakhText } from '@torahmap/tanakh/text.ts';
 import { talmudText } from '@torahmap/talmud/text.ts';
@@ -50,8 +51,9 @@ describe('fillPage', () => {
   });
 });
 
-describe.each(PAGES)('the page at $path', ({ copy, entry, body }) => {
-  const own = existsSync(join(ROOT, body)) ? readFileSync(join(ROOT, body), 'utf8') : undefined;
+describe.each(PAGES)('the page at $path', (text) => {
+  const { copy, entry } = text;
+  const own = ownBody(text);
   const page = fillPage(TEMPLATE, copy, entry, own);
   // A template's content is inert, so nothing in the page loads.
   const template = document.createElement('template');

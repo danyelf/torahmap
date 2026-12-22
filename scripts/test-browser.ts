@@ -11,7 +11,7 @@
 // text's tests, and those of a text drawn with it; any other runs every text's.
 
 import { spawnSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export type Suite = 'layout' | 'loading';
@@ -70,8 +70,20 @@ function textOfSpec(file: string): string | undefined {
   return text && TEXTS.includes(text) ? text : undefined;
 }
 
-/** The texts drawn with another text's app and data: the siddur plays over the Tanakh's map. */
-const DRAWN_WITH: Record<string, string[]> = { tanakh: ['siddur'] };
+/** The packages a text's app depends on. */
+const dependenciesOf = (text: string): string[] =>
+  Object.keys(
+    JSON.parse(readFileSync(new URL(`../apps/${text}/package.json`, import.meta.url), 'utf8'))
+      .dependencies ?? {},
+  );
+
+/** The texts whose apps are built on each text's app, and so drawn with its data. */
+const DRAWN_WITH = new Map(
+  TEXTS.map((text) => [
+    text,
+    TEXTS.filter((other) => dependenciesOf(other).includes(`@torahmap/${text}`)),
+  ]),
+);
 
 /** The texts whose own code, data or tests `path` is; none for what every text shares. */
 export function textsOf(path: string): string[] {
@@ -82,7 +94,7 @@ export function textsOf(path: string): string[] {
   // The rest of public/data is the Tanakh's.
   const text =
     own && TEXTS.includes(own) ? own : /^public\/data\//.test(path) ? 'tanakh' : undefined;
-  return text ? [text, ...(DRAWN_WITH[text] ?? [])] : [];
+  return text ? [text, ...DRAWN_WITH.get(text)!] : [];
 }
 
 /** What a suite runs: the tests of `texts`, or of every text, for the changed `files`. */

@@ -1,13 +1,12 @@
 import { defineConfig, type Plugin } from 'vite';
 import { execSync } from 'child_process';
-import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { resolve } from 'path';
 import { pathToFileURL } from 'url';
 import { storiesPlugin } from '@torahmap/stories/vite-plugin';
 import { fillPage } from '@torahmap/kit/contracts/page.ts';
 import { PAGES_BESIDE_TANAKH, TANAKH_PATH, type TextPage } from '@torahmap/site';
-import { builtPages, isLiveBuild, unpublished } from './build.ts';
+import { builtPages, isLiveBuild, ownBody, unpublished } from './build.ts';
 
 // Get the current git branch name
 function getGitBranch(): string {
@@ -39,10 +38,8 @@ function pagePlugin(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       handler: async (html, { path }) => {
-        const { copy, entry, body } = await pageAt(path);
-        const file = resolve(import.meta.dirname, body);
-        const own = existsSync(file) ? await readFile(file, 'utf8') : undefined;
-        return fillPage(html, copy, entry, own);
+        const page = await pageAt(path);
+        return fillPage(html, page.copy, page.entry, ownBody(page));
       },
     },
   };
