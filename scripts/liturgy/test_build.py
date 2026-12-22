@@ -33,7 +33,7 @@ def row_starts(hebrew):
     said = [s for _, ss in build.prayers(pieces(*hebrew), []) for s in ss]
     by_piece = {}
     for s in said:
-        by_piece.setdefault(s.piece[0], []).append(s.row)
+        by_piece.setdefault(s.piece, []).append(s.row)
     return [by_piece[f'Book, Section {n + 1}'] for n in range(len(hebrew))]
 
 

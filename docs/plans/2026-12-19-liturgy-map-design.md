@@ -1,7 +1,6 @@
 # The liturgy map
 
-**Status:** Built, awaiting Danyel's review. Issue #770, branch `worktree-liturgy-770`. Preview
-only: the live site does not build this page.
+**Status:** Built. Preview only: the live site does not build this page.
 
 A map of the prayer service, one map per kind of day: a weekday, Shabbat, a festival day, the first
 day of Rosh Hashanah, and Yom Kippur. The reader picks a day and explores that day alone. Each
@@ -27,11 +26,11 @@ and they hold here:
 - **Rows.** A prayer is 12 squares wide. A row starts at each paragraph (a piece of four or more
   sentences, or one that follows one), where verse meets prose, and at each stanza of a piyut; a
   refrain of six words or fewer between stanzas counts as verse, though one right after a stanza of
-  four or more half-lines still starts a row, as any piece after a paragraph does. A service flows down columns of 48
-  rows and breaks only between paragraphs. A section that does not fit what is left of a column
-  starts the next, and one longer than a column is shared out evenly over as few columns as hold it
-  (Danyel's choice, for the Leader's Repetition); a column runs past 48 rows only for a paragraph
-  that is longer.
+  four or more half-lines still starts a row, as any piece after a paragraph does. A service flows
+  down columns of 48 rows and breaks only between paragraphs. A section that does not fit what is
+  left of a column starts the next, and one longer than a column is shared out evenly over as few
+  columns as hold it (Danyel's choice, for the Leader's Repetition); a column runs past 48 rows only
+  for a paragraph that is longer.
 - **Leaving out.** The daily psalm is Monday's only. The Torah reading and haftarah are a small
   solid placeholder block (two rows at Shacharit, one at Minha), not their text, on the days whose
   services read the Torah. The weekday leaves its reading out, as Danyel chose.
@@ -105,8 +104,7 @@ so it drops any other key on the first pan or zoom. IEEE VIS's `?fill=` experime
 way. So `LinkKeys` gains `fixed`, key and value pairs the text writes into every link it makes
 (`{ day: 'yom-kippur' }`). `writeLink` writes them before its early return for a story stop, and
 `takenKeys` reserves them against overlay keys. The value comes from `liturgyText(day)`, so the
-shell never reads it back. This is the one change to shared code, kept small: it says nothing about
-days. I chose this over putting the day in the path
+shell never reads it back. It says nothing about days. I chose this over putting the day in the path
 (`/liturgy/yom-kippur/`), which would also need the Worker and the dev server to serve the same
 page at five paths.
 
@@ -116,16 +114,14 @@ that one value.
 
 ### Changing days
 
-The map's title, above the first service at the right, names the day and opens a list of the five days. Picking
-one goes to that day's link and keeps the search and the overlay, which mean the same thing on
+The map's title, above the first service at the right, names the day and opens a list of the five
+days. Picking one goes to that day's link and keeps the search and the overlay, which mean the same thing on
 every day. It drops the pinned square, the pan and the zoom, which don't. The picker builds that
 link from the address as it stands (`window.location.search`, with `day` swapped and the square,
 pan and zoom keys removed), which the shell keeps current; the shell gains no way to read its state.
 
 The map's labels take no pointer events (`#map-labels` in `frame.css`), so the title is a button
-that takes them itself and can be reached from the keyboard. If it gets in the way of dragging the
-map, the list moves into the ☰ menu instead. How it looks is shown to Danyel in screenshots. The
-About panel's Controls table has no row for a text's own controls, so the title's button is not
+that takes them itself and can be reached from the keyboard. The About panel's Controls table has no row for a text's own controls, so the title's button is not
 listed there.
 
 ### Data
@@ -136,7 +132,8 @@ rules and the source match, drops the SVG drawing, and writes for each day, to
 
 - `structure.json`: the services, their sections and prayers, each prayer's squares in order with
   a flag where a row starts, and each square's overlay values: how often the day says it, on how
-  many days it is said, and the verse it quotes (book, chapter, verse) or none. The Torah reading
+  many days it is said (left out for a sentence under three words), and the verses it quotes with
+  the words that quote each. The Torah reading
   placeholder is marked as such.
 - `texts.json`: each square's Hebrew sentence, and each piece's Sefaria reference.
 
@@ -160,14 +157,13 @@ each band starting at the right and flowing down columns 12 squares wide and up 
 column breaking only between paragraphs, with a long section balanced over its columns. Rows fill
 from the right. Each section and each named prayer in it starts with a blank row and the rows its
 names wrap to (a prayer's name in plainer type than its section's, and left out when it repeats
-the section's). A piyut whose stanzas are each one sentence, with a refrain
-between them (Eleh Ezkerah), runs a row per turn of the poem: its stanzas, two blank squares, then
+the section's). A piyut whose stanzas are each one sentence, with a refrain between them (Eleh
+Ezkerah), runs a row per turn of the poem: its stanzas, two blank squares, then
 the refrain, so the refrains stand in a column of their own. The refrains are a hand-picked list in
 the script (Danyel's choice: few services are ever added), from what `refrains.py` finds. A piyut
 whose stanzas each open with the same words (אמרו לאלהים) sets those words apart the other way:
 the opening words, two blank squares, then the stanza; those openers are a hand list beside the
-refrains. Rows start where the data says;
-the rules for where are in the script alone. The Torah reading placeholder's squares are items
+refrains. Rows start where the data says; the rules for where are in the script alone. The Torah reading placeholder's squares are items
 like any other, as IEEE VIS's pieces of a paper with no text are: they count in the ids, are drawn
 dark with a ring, and their popup says "Torah reading". Search does not index them.
 
@@ -178,10 +174,9 @@ the Talmud's map names an order (Danyel's choice). The other names are Hebrew th
 right-aligned within their column, in rows the layout keeps for them; a name too long for one line
 puts its English on a line of its own, so neither language breaks unless it alone is too long
 (Danyel asked for smarter wrapping than "Reading of" beside the Hebrew and "the Torah" below).
-They are Koren's section names (Pesukei DeZimra, the
-Amida, Selihot), and the prayers' names inside them (the Amida's blessings, Divine Might among
-them), in plainer type; a service of a single section has its prayers' names as section names. Section names in Hebrew come
-from Sefaria's schema; prayer names from Koren's Hebrew headers; services' from a table in the
+They are Koren's section names (Pesukei DeZimra, the Amida, Selihot), and the prayers' names inside
+them (the Amida's blessings, Divine Might among them), in plainer type; a service of a single
+section has its prayers' names as section names. Section names in Hebrew come from Sefaria's schema; prayer names from Koren's Hebrew headers; services' from a table in the
 script. The layout estimates how many lines a name wraps to from its letters. `mapNames.ts` draws
 them: the kit's tabs grow upward from a book's first row, where these need room kept above a
 section's first row.
@@ -197,12 +192,11 @@ a square by its first verse.
 
 ### Overlays
 
-All three are in the first version:
-
 - **Repeats.** How many times the day says the sentence: once, twice, three times, four, five or
-  more. A sentence of fewer than three words (אמן, קדוש) is too short to count and keeps its plain color (Danyel's choice). The sketch's `repeats` picture.
-- **Sources.** The part of the Tanakh quoted: Torah, Prophets, Psalms, the other Writings; unquoted
-  squares stay gray. The sketch's `sources` picture.
+  more. A sentence of fewer than three words (אמן, קדוש) is too short to count and keeps its plain
+  color (Danyel's choice). The sketch's `repeats` picture.
+- **Sources.** The part of the Tanakh its first verse is in: Torah, Prophets, Psalms, the other
+  Writings; unquoted squares keep their plain color. The sketch's `sources` picture.
 - **Days.** On how many of the five days the sentence is said, one to five. A sentence of fewer
   than three words keeps its plain color, as in Repeats. The sketch's `shared` picture.
 
@@ -216,22 +210,21 @@ search language from `packages/hebrew` (`hebrew()`).
 
 ### Stories and Go to
 
-No Go to in the first version (IEEE VIS's Go to is already empty). Each day has one one-stop story
-showing the whole day, because the shell opens on a story and needs one. The About panel says what the map is and credits Koren and Sefaria.
+No Go to (IEEE VIS's Go to is already empty). Each day has one one-stop story showing the whole
+day, because the shell opens on a story and needs one. The About panel says what the map is and
+credits Koren and Sefaria.
 
 ### Tests
 
 - The link keeps the text's own keys through `writeLink` and `readLink`, story stops included.
 - The layout: a column breaks only between paragraphs; a section longer than a column is balanced
-  over its columns; a row starts where the data says; a paragraph longer than 48 rows stays whole.
+  over its columns without a column passing 48 rows; a row starts where the data says; a paragraph
+  longer than 48 rows stays whole; refrains and openers are set apart; a service's name stands
+  beside its band.
+- The quotes: a short quote inside a long sentence is found, a sentence keeps each verse it quotes,
+  and of parallel verses only one.
 - The shipped data is valid: square ids are unique within a day, every square has its Hebrew, every
   quoted verse exists in the Tanakh.
 - The day picker keeps the search and overlay and drops the square.
 - The script's numbers per day (squares, words, how much is quoted) are a report printed beside it,
   not a test.
-
-## Left to the builder
-
-The JSON field names, the exact colors and label sizes, how the day list looks, the opening camera
-(the whole day fitted, as IEEE VIS does), and the About text. Screenshots of each day and each
-overlay go on the pull request for Danyel to see.

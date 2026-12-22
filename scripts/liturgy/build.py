@@ -350,8 +350,8 @@ OPENERS = [
     ('מלך עליון',),
 ]
 
-# One square: its Hebrew sentence (None for the Torah reading), the piece it is in as (Sefaria
-# ref, English), and whether it starts a row.
+# One square: its Hebrew sentence (None for the Torah reading), the Sefaria ref of the piece it is
+# in, and whether it starts a row.
 Sentence = namedtuple('Sentence', 'text piece row refrain opener', defaults=(False, False))
 
 
@@ -451,7 +451,7 @@ def prayers(pieces, kaddish, service=''):
         elif kaddish_here:
             out += [(Name(MOURNERS_KADDISH, 'קדיש יתום'), list(kaddish)), (NO_NAME, [])]
         elif r and READING.match(r) and service in READING_ROWS:
-            block = [Sentence(None, (ref, en), False)] * WIDTH * READING_ROWS[service]
+            block = [Sentence(None, ref, False)] * WIDTH * READING_ROWS[service]
             out += [(Name('Torah reading', 'קריאת התורה'), block), (NO_NAME, [])]
         else:
             said = list(sentences(he))
@@ -474,7 +474,7 @@ def prayers(pieces, kaddish, service=''):
             plain = [normal(s) for s in said]
             opened = next((len(o) - 1 for o in OPENERS if tuple(plain[: len(o)]) == o), None)
             out[-1][1].extend(
-                Sentence(s, (ref, en), new_row and i == 0, refrain, i == opened)
+                Sentence(s, ref, new_row and i == 0, refrain, i == opened)
                 for i, s in enumerate(said)
             )
             previous, was_verse, after_rubric, after_refrain = len(said), verse, False, refrain
@@ -692,7 +692,7 @@ def day_data(slug, services, days, index):
             }
         )
     # No English: Koren's is aligned with the Hebrew by piece, and not always rightly.
-    texts = {'he': he, 'pieces': [{'ref': ref} for ref, _ in pieces]}
+    texts = {'he': he, 'pieces': [{'ref': ref} for ref in pieces]}
     return structure, texts
 
 
