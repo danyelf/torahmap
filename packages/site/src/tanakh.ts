@@ -5,9 +5,8 @@ import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
 import { overlayName } from '@torahmap/overlay-catalog';
 import { listedStories, storyToOpen, firstSentence } from '@torahmap/stories';
 import { STORIES } from '@torahmap/stories/tanakh';
-import { SEPARATOR, viewTitle } from './view.ts';
+import { SEPARATOR, SITE_NAME, viewTitle } from './view.ts';
 
-export const SITE_NAME = 'Torahmap';
 export const TAGLINE = 'A Visual Concordance of the Hebrew Bible.';
 
 // torahmap.org's list; a preview build that lists drafts can open another story.

@@ -1,7 +1,7 @@
 // What the Tanakh's page says before the map runs. Imported by the Vite config, so it imports no app code.
 
-import { ORIGIN, TANAKH_PATH } from '@torahmap/site';
-import { SITE_NAME, TAGLINE } from '@torahmap/site/tanakh';
+import { ORIGIN, SITE_NAME, TANAKH_PATH } from '@torahmap/site';
+import { TAGLINE } from '@torahmap/site/tanakh';
 import type { PageCopy } from '@torahmap/kit/contracts/page.ts';
 
 export const TANAKH_PAGE: PageCopy = {

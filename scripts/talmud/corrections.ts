@@ -1,7 +1,7 @@
 // Hand-written corrections to the Tanakh links the bundle places: the words a link sits on, and the
 // verse where Wikisource names the wrong one.
 
-import { verseId } from '@torahmap/link/tanakh';
+import { verseIdOfRef } from '@torahmap/link/tanakh';
 import type {
   Citation,
   TalmudAmud,
@@ -46,13 +46,6 @@ export function place(name: string): {
 /** The name `place` reads, of a tractate's `segment` of its amud at `ai`. */
 export function segmentName(tractate: TalmudTractate, ai: number, segment: number): string {
   return `${tractate.name} ${amudName(tractate.amudim[ai])}:${segment + 1}`;
-}
-
-/** A verse as readers write it, as a verse id: "I Kings 7:40" is "I.Kings.7.40". */
-export function verseOf(ref: string): string {
-  const match = /^(.+) (\d+):(\d+)$/.exec(ref);
-  if (!match) throw new Error(`Not a verse: ${ref}`);
-  return verseId(match[1], Number(match[2]), Number(match[3]));
 }
 
 const POINTS = /[\u0591-\u05C7]/;
@@ -116,7 +109,7 @@ export function corrected(
     }
     const ai = amudIndex(p.daf, p.amud, firstAmud);
     const text = amudim[ai]?.[p.segment] ?? fail('no such segment');
-    const verse = verseOf(entry.verse);
+    const verse = verseIdOfRef(entry.verse);
     const shown = out[ai]?.[p.segment] ?? [];
     const of = shown.filter((c) => c.verse === verse);
     if (of.length !== 1) fail(of.length ? 'two links of that verse' : 'no link of that verse');
@@ -126,7 +119,7 @@ export function corrected(
       fail(`"${entry.words}" is there ${found.length} times; set "occurrence"`);
     }
     const { start, end } = found[(entry.occurrence ?? 1) - 1] ?? fail(`no such occurrence`);
-    const moved: Citation = { start, end, verse: entry.meant ? verseOf(entry.meant) : verse };
+    const moved: Citation = { start, end, verse: entry.meant ? verseIdOfRef(entry.meant) : verse };
     out[ai][p.segment] = shown.map((c) => (c === of[0] ? moved : c));
     touched.set(entry.segment, out[ai][p.segment]);
   }

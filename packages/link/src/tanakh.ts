@@ -18,6 +18,13 @@ export function verseRef(v: { book: string; chapter: number; verse: number }): s
   return passageRef(v.book, v);
 }
 
+/** The id of a verse written as verseRef writes it: "I Samuel 1:5" -> "I.Samuel.1.5". */
+export function verseIdOfRef(ref: string): string {
+  const match = /^(.+) (\d+):(\d+)$/.exec(ref);
+  if (!match) throw new Error(`Not a verse: ${ref}`);
+  return verseId(match[1], Number(match[2]), Number(match[3]));
+}
+
 /** A chapter, or a verse of one. */
 export interface ChapterPlace {
   chapter: number;

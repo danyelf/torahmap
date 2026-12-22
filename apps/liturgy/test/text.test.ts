@@ -122,7 +122,10 @@ describe('the sources line in the popup', () => {
                     piece: 0,
                     repeats: 1,
                     days: 5,
-                    sources: [{ part: 'psalms', ref: 'Psalms 84:5', words: [] }],
+                    sources: [
+                      { part: 'psalms', ref: 'Psalms 84:5', words: [] },
+                      { part: 'prophets', ref: 'II Samuel 7:14', words: [] },
+                    ],
                   },
                 ],
               },
@@ -144,5 +147,18 @@ describe('the sources line in the popup', () => {
     expect(shown.refDetail?.textContent).toContain('Psalms 84:5');
     expect(quotingOpen.popupText(quoter, loaded, on('days')).refDetail).toBeUndefined();
     expect(quotingOpen.popupText(quoter, loaded, null).refDetail).toBeUndefined();
+  });
+
+  it('links each verse to itself on the Tanakh map, close up, with References on the liturgy', () => {
+    const line = quotingOpen.popupText(quoter, loaded, on('sources')).refDetail as Element;
+    const links = [...line.querySelectorAll('a')].map((a) => {
+      const url = new URL(a.getAttribute('href')!, 'https://preview.example.dev/liturgy/');
+      return [a.textContent, url.pathname, Object.fromEntries(url.searchParams)];
+    });
+    const view = { overlay: 'references', category: 'Liturgy', zoom: '3.5' };
+    expect(links).toEqual([
+      ['Psalms 84:5', '/', { verse: 'Psalms.84.5', ...view }],
+      ['II Samuel 7:14', '/', { verse: 'II.Samuel.7.14', ...view }],
+    ]);
   });
 });

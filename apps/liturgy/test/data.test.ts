@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { parseVerseId, verseIdOfRef } from '@torahmap/link/tanakh';
 import { DAYS } from '../src/days.ts';
 import { structureFile, textsFile, type Structure, type Texts } from '../src/data.ts';
 
@@ -8,9 +9,8 @@ const shipped = <T>(file: string): T =>
 const verses = shipped<Record<string, Record<string, Record<string, unknown>>>>('all-texts.json');
 
 const verseExists = (ref: string): boolean => {
-  const cut = ref.lastIndexOf(' ');
-  const [chapter, verse] = ref.slice(cut + 1).split(':');
-  return verses[ref.slice(0, cut)]?.[chapter]?.[verse] !== undefined;
+  const { book, chapter, verse } = parseVerseId(verseIdOfRef(ref))!;
+  return verses[book]?.[chapter]?.[verse] !== undefined;
 };
 
 describe.each(DAYS)('the shipped $slug', ({ slug }) => {
