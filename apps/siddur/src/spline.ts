@@ -6,9 +6,9 @@ import { LEAST_BOW } from './hops.ts';
 type Point = { x: number; y: number };
 
 // How far a hop's middle strays to its left, as a share of its length; LEAST_BOW on screen at the
-// least, so a short hop loops out and back. A hop within one verse goes this way, so that its
-// middle stands above the verse.
+// least, so a short hop loops out and back.
 const BOW = 0.1;
+// The way a hop within one verse goes, so its middle rises above the verse.
 const WITHIN_VERSE = { x: 1, y: 0 };
 
 // The knots are spaced by the square root of the distance between points (centripetal), so the

@@ -313,6 +313,8 @@ describe('what the shader is given for each pointer', () => {
       renderer.draw({ x: 0, y: 0 }, 1, 1);
       return vi.mocked(gl.drawArraysInstanced).mock.calls[0][2];
     };
+    // Six vertices for each of the 16 pieces a bow is drawn in.
+    expect(verticesFor([bowed])).toBe(6 * 16);
     expect(verticesFor([bowed, spline])).toBeGreaterThan(verticesFor([bowed]));
   });
 });
