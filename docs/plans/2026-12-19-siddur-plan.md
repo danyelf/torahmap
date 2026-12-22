@@ -298,24 +298,7 @@ At `h + f`, the page blends the picture at stop `h` into the one at `h + 1` by `
 
 **Files:** Create `apps/siddur/src/clock.ts`; test `apps/siddur/test/clock.test.ts`.
 
-**Interfaces:**
-
-```ts
-export const HOP_MS = 800;
-export interface Clock {
-  readonly position: number;
-  readonly playing: boolean;
-  /** While not playing: where it is heading, and its top speed in stops per ms. */
-  readonly target: number;
-  readonly rate: number;
-}
-/** The clock `ms` later. Playing moves one stop per HOP_MS, up to `last`. Seeking moves at `rate`,
- *  slowing as it nears the target, so the trail shrinks back. */
-export function tick(clock: Clock, ms: number, last: number): Clock;
-export function play(clock: Clock, last: number): Clock; // at `last`, starts from 0
-export function pause(clock: Clock): Clock; // on to the next stop, in the direction it was going
-export function seek(clock: Clock, target: number): Clock; // stops playing
-```
+The clock's functions and their types are in `clock.ts`.
 
 Seeking speed: `rate = max(1 / HOP_MS, distance / 1000)`, and at any moment `min(rate, max(1 /
 HOP_MS, remaining / 80))`. End to end takes about 1.4 s.
@@ -338,10 +321,9 @@ and `siddur-phone-landscape`.
 
 - `link.ts`: `readLink(search: string): { service: string; at: number }` (unknown service or bad
   `at` falls back to `shabbat-morning`, 0) and `writeLink(state): string`.
-- `bar.ts`: `createBar(container, file: ServiceFile, stops: Stop[], on: { play(): void; pause():
-  void; seek(position: number): void }): { show(clock: Clock): void }`. The scrubber maps its width
-  evenly over the stops, so each line is as wide as its places; its track is the stops' line
-  colors. The caption shows the part, section and the head's first verse, then the place's words,
+- `bar.ts`: ▶, the speed, the scrubber and the caption; its signature is in the code. The scrubber
+  maps its width evenly over the stops, so each line is as wide as its places; its track is the
+  stops' line colors. The caption shows the part, section and the head's first verse, then the place's words,
   marked words bright, with … where cut.
 - `main.ts` holds what changes while the page is open:
 

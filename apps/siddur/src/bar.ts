@@ -82,6 +82,9 @@ export function createBar(
     speedButton.setAttribute('aria-label', `Speed ${speedName(speed)}`);
   };
   showSpeed();
+  // A press leaves the focus where it was, so that Space goes on playing and pausing; Tab still
+  // reaches the button.
+  speedButton.addEventListener('mousedown', (e) => e.preventDefault());
   speedButton.addEventListener('click', () => {
     speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
     showSpeed();

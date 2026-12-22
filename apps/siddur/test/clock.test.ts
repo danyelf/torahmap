@@ -53,6 +53,43 @@ describe('clock', () => {
     expect(clock).toEqual(clockAt(11));
   });
 
+  it('a seek during a pause’s hop to where that hop is heading goes on at the hop’s pace', () => {
+    const hop = HOP_MS / 4;
+    const paused = pause(tick(play(clockAt(10), LAST), hop / 4, LAST, 4));
+    let [alone, sought] = [paused, seek(paused, 11)];
+    for (let i = 0; i < 6; i++) {
+      [alone, sought] = [tick(alone, FRAME, LAST, 4), tick(sought, FRAME, LAST, 4)];
+      expect(sought.position).toBeGreaterThanOrEqual(alone.position);
+    }
+    expect(sought).toEqual(alone);
+  });
+
+  it.each([0.5, 4])('seeks along the same path at %d as at 1', (speed) => {
+    const path = (at: number) => {
+      let clock = seek(clockAt(20), 200);
+      const positions = [];
+      for (let i = 0; i < 100; i++) positions.push((clock = tick(clock, FRAME, LAST, at)).position);
+      return positions;
+    };
+    expect(path(speed)).toEqual(path(1));
+  });
+
+  it('play during a seek at 4 arrives at the seek’s pace, then plays at 4', () => {
+    const sought = tick(seek(clockAt(0), 100), 200, LAST);
+    let alone = sought;
+    let clock = play(sought, LAST);
+    for (;;) {
+      [alone, clock] = [tick(alone, FRAME, LAST, 4), tick(clock, FRAME, LAST, 4)];
+      if (alone.position === alone.target) break;
+      expect(clock.position).toBe(alone.position);
+    }
+    // The frame it arrives in, it plays on for what is left of the frame.
+    const from = clock.position;
+    for (let i = 0; i < 10; i++) clock = tick(clock, HOP_MS / 4 / 10, LAST, 4);
+    expect(clock.position).toBeCloseTo(from + 1);
+    expect(clock.playing).toBe(true);
+  });
+
   it('changes nothing for no time', () => {
     const clock = seek(clockAt(3), 50);
     expect(tick(clock, 0, LAST)).toEqual(clock);

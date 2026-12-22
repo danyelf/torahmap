@@ -11,35 +11,40 @@ export interface Clock {
   readonly position: number;
   /** Whether it goes on from its target. */
   readonly playing: boolean;
-  /** Where it is heading, and its top speed on the way in stops per ms; `position` itself once there.
-   *  A null rate goes at the pace it plays at: the hop a pause finishes. */
+  /** Where it is heading; `position` itself once there. */
   readonly target: number;
-  readonly rate: number | null;
+  /** Whether it heads there on a seek, at up to `rate` stops per ms; else at the pace it plays at,
+   *  as the hop a pause finishes does. */
+  readonly seeking: boolean;
+  readonly rate: number;
 }
 
 export const clockAt = (position: number): Clock => ({
   position,
   playing: false,
   target: position,
-  rate: null,
+  seeking: false,
+  rate: HOP_RATE,
 });
 
 export const isMoving = (clock: Clock): boolean => clock.playing || clock.position !== clock.target;
 
-/** The clock `ms` later. It moves to its target at `rate`, slowing as it nears it, so the trail
- *  shrinks back. From there, playing moves `speed` stops per HOP_MS, up to `last`. */
+/** The clock `ms` later. A seek moves to its target at `rate`, slowing as it nears it, so the
+ *  trail shrinks back. From there, playing moves `speed` stops per HOP_MS, up to `last`. */
 export function tick(clock: Clock, ms: number, last: number, speed = 1): Clock {
   if (ms <= 0) return clock;
   const pace = speed * HOP_RATE;
   const remaining = Math.abs(clock.target - clock.position);
   if (remaining > 0) {
-    const rate =
-      clock.rate === null ? pace : Math.min(clock.rate, Math.max(HOP_RATE, remaining / SETTLE_MS));
+    const rate = clock.seeking
+      ? Math.min(clock.rate, Math.max(HOP_RATE, remaining / SETTLE_MS))
+      : pace;
     if (rate * ms < remaining) {
       const step = Math.sign(clock.target - clock.position) * rate * ms;
       return { ...clock, position: clock.position + step };
     }
-    return tick({ ...clock, position: clock.target }, ms - remaining / rate, last, speed);
+    const arrived = { ...clock, position: clock.target, seeking: false };
+    return tick(arrived, ms - remaining / rate, last, speed);
   }
   if (!clock.playing) return clock;
   const position = clock.position + ms * pace;
@@ -57,22 +62,25 @@ export function pause(clock: Clock): Clock {
   const whole = Math.round(clock.position);
   const position = Math.abs(clock.position - whole) < ON_STOP ? whole : clock.position;
   const target = clock.target >= position ? Math.ceil(position) : Math.floor(position);
-  return { position, playing: false, target, rate: null };
+  return { ...clock, position, playing: false, target, seeking: false };
 }
 
 /** Heads for the whole stop nearest `target`; the caller keeps it within the service. A seek already
- *  underway never slows, so a drag that calls this every frame keeps its speed. */
+ *  underway never slows, so a drag that calls this every frame keeps its speed; and a clock already
+ *  heading for that stop goes on as it was, a pause's hop at the pace it plays at. */
 export function seek(clock: Clock, target: number): Clock {
   const stop = Math.round(target);
   const underway = clock.position !== clock.target;
+  if (underway && stop === clock.target) return { ...clock, playing: false };
   return {
     position: clock.position,
     playing: false,
     target: stop,
+    seeking: stop !== clock.position,
     rate: Math.max(
       HOP_RATE,
       Math.abs(stop - clock.position) / SEEK_MS,
-      underway ? (clock.rate ?? 0) : 0,
+      underway && clock.seeking ? clock.rate : 0,
     ),
   };
 }

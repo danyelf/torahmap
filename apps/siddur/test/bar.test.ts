@@ -71,6 +71,12 @@ describe('the bar', () => {
     expect(on.toggle).not.toHaveBeenCalled();
   });
 
+  it('leaves the focus where it was when the speed button is pressed', () => {
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    container.querySelector('.player-speed')!.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
+  });
+
   it('seeks to the stop under a drag, and stays inside the service past its ends', () => {
     point('pointermove', 150);
     expect(on.seek).not.toHaveBeenCalled();
