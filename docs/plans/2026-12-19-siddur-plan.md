@@ -1,11 +1,13 @@
 # Siddur Implementation Plan
 
+Status: carried out, in PR #777 (issue #762).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development
 > (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use
 > checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A page at `/siddur/` that plays the Shabbat morning service on the Tanakh map: a trail of
-the last three hops moving through every place the service quotes, in the order said, with ▶, a
+the last five hops moving through every place the service quotes, in the order said, with ▶, a
 scrubber and a one-line caption.
 
 **Architecture:** One PR. The page has one clock and one frame loop. The clock says where in the
@@ -251,9 +253,10 @@ export function hopPointers(stops: Stop[], at: (verse: string) => { x: number; y
 - Produces:
 
 ```ts
-export const TRAIL_HOPS = 3;
-/** The lines at `position`, `previous` being the position a frame ago: they cover the last three
- *  hops, and every hop passed since `previous` when that is more than one. */
+export const TRAIL_HOPS = 5;
+/** The lines at `position`, `previous` being the position a frame ago: they cover the last
+ *  `TRAIL_HOPS` hops and, when `previous` is more than one hop away, the hops passed since it,
+ *  going back all but the one nearest `previous`. */
 export function trailAt(position: number, previous: number, hops: number): SetPointer[];
 
 export type VerseState = 'heard' | 'line' | 'head';
@@ -268,24 +271,24 @@ export function pictureAt(states: Map<string, VerseState>, items: readonly Tanak
 The trail covers one stretch of the service, `far` to `near`. With `passed = |position - previous|`
 and `more = max(1, passed) - 1`:
 
-- going forward, `near = position` and `far = position - 3 - more`;
-- going back, `near = position + more` and `far = position - 3`;
+- going forward, `near = position` and `far = position - 5 - more`;
+- going back, `near = position + more` and `far = position - 5`;
 - both held between 0 and `hops`.
 
 Hop index `k` runs from stop `k` to `k+1`, and is drawn where that overlaps the stretch: `start =
-max(0, far - k)`, `end = min(1, near - k)`. Its age is `max(0, near - (k + 1)) * 3 / (3 + more)`;
-its opacity runs through 1, 0.5, 0.2, 0.2 at ages 0, 1, 2, 3, and its arrow is `max(0, 1 - age)`.
+max(0, far - k)`, `end = min(1, near - k)`. Its age is `max(0, near - (k + 1)) * 5 / (5 + more)`;
+its opacity runs through 1, 0.6, 0.45, 0.35, 0.3, 0.3 at ages 0 to 5, and its arrow is `max(0, 1 - age)`.
 
 At `h + f`, the page blends the picture at stop `h` into the one at `h + 1` by `f`.
 
 - [ ] **Step 1: Failing tests:**
-  - at rest at 10: hops 9→10, 8→9, 7→8 at opacity 1, 0.5, 0.2, all whole, the first alone with an
-    arrow;
-  - at 10.5: 10→11 with `end` 0.5 at opacity 1; 9→10 at 0.75, arrow 0.5; 7→8 with `start` 0.5;
+  - at rest at 10: hops 9→10 to 5→6 at opacity 1, 0.6, 0.45, 0.35, 0.3, all whole, the first alone
+    with an arrow;
+  - at 10.5: 10→11 with `end` 0.5 at opacity 1; 9→10 at 0.8, arrow 0.5; 5→6 with `start` 0.5;
   - 10.5 reached from 10.4 and from 10.6 give the same lines;
-  - from 10 to 14 in one frame: every hop from 8→9 to 13→14 is drawn, opacity never rising with age;
-    from 14 back to 10, every hop from 7→8 to 12→13;
-  - at 0 there are no lines; at 1, one; at the last stop, three, all whole;
+  - from 10 to 14 in one frame: every hop from 6→7 to 13→14 is drawn, opacity never rising with age;
+    from 14 back to 10, every hop from 5→6 to 12→13;
+  - at 0 there are no lines; at 1, one; at the last stop, five, all whole;
   - `statesAt`: the head's first verse is `head`; the rest of its line `line`; earlier lines'
     verses `heard`; later ones absent; a stop 5 after a stop 10 un-hears;
   - a one-place line, a 19-place line, and two consecutive stops at the same verse.
@@ -307,7 +310,7 @@ export interface Clock {
   readonly rate: number;
 }
 /** The clock `ms` later. Playing moves one stop per HOP_MS, up to `last`. Seeking moves at `rate`,
- *  slowing as it nears the target, so the trail shrinks back to three. */
+ *  slowing as it nears the target, so the trail shrinks back. */
 export function tick(clock: Clock, ms: number, last: number): Clock;
 export function play(clock: Clock, last: number): Clock; // at `last`, starts from 0
 export function pause(clock: Clock): Clock; // on to the next stop, in the direction it was going
@@ -361,7 +364,7 @@ Each frame, requested at most once at a time:
 4. `pointers.set(trailAt(position, previous, hops))`.
 5. `render`, move the labels, `bar.show(clock)`.
 6. Request another frame while the clock is moving, and one more once it stops, so the trail ends at
-   three.
+   five.
 
 A grab, pan or zoom pauses. The link is written on pause. Under reduced motion the page draws
 `floor(position)`, so it steps from stop to stop.

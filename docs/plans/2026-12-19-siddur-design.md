@@ -1,6 +1,6 @@
 # Siddur: a service played on the Tanakh map
 
-Status: design, for approval (issue #762). It replaces the story that #771 built; #771 is closed
+Status: built, in PR #777 (issue #762). It replaces the story that #771 built; #771 is closed
 unmerged and kept as a reference.
 
 ## Why
@@ -119,7 +119,7 @@ Hodu takes 15 s.
 | State | Drawn |
 |---|---|
 | Not heard yet | The map's dim gray, as a verse the service never quotes |
-| The current verse | The place the newest hop reaches: nearly white, tinted with its part's color, as a standout with a halo. The halo is drawn only once squares are 4 pixels wide; on the whole map they are 1 to 2.5, so there the color alone tells it from the rest of its line. |
+| The current verse | The first verse of the place the newest hop reaches, while its line is said: nearly white, tinted with the line's color, as a standout with a halo, drawn `STANDOUT_LARGE` times its size. The place's other verses are in the line being said. |
 | In the line being said | Its part's color as a standout with a soft halo, the engine's way of keeping a square visible at every zoom. All 19 places of Hodu glow softly while the trail goes through them. |
 | Heard already | Its part's color, plain |
 
@@ -138,26 +138,27 @@ out at least a fixed distance on screen at its middle: a short hop loops out pas
 back, and a run of neighbouring verses reads as a swirl of loops. A hop within one verse loops above
 it.
 
-**Scrubbing.** Dragging the scrubber pauses playback. The map follows the thumb by playing the
-hops it passes, sped up, so the lines bounce through them rather than vanish; dragging back plays
-them in reverse. A fast drag passes several hops between two frames, so the trail grows longer to
-cover them all, and shrinks back to five as it slows. The camera follows them, moving to fit each hop as it is played, so the reader
-always sees where the scrubber has landed. Letting go leaves it paused there.
+**Scrubbing.** Dragging the scrubber pauses playback. The map follows the thumb by playing the hops
+it passes, sped up, so the lines bounce through them rather than vanish; dragging back plays them in
+reverse. A fast drag passes several hops between two frames, so the trail grows longer to cover them
+all, and shrinks back to five as it slows. The camera follows them, moving to fit each hop as it is
+played, so the reader always sees where the scrubber has landed. Letting go leaves it paused there.
 
 **The camera.** It pans and zooms as everywhere in Torahmap, at the same zooms, and opens on the
 whole map. Any pan or zoom by the reader pauses playback. When playback runs or the scrubber is
-dragged, the camera glides,
-never jumps, out just far enough to show every place of the line being said and where the next
-hop lands; if they are already on screen it does not move. It does this again whenever a hop is
-about to leave the screen, and never zooms in by itself. So a reader can zoom into Psalms, press
-▶, and watch Pesukei Dezimra close up until a hop goes to Exodus.
+dragged, the camera glides, never jumps, out just far enough to show where the hop under way starts,
+every place of the line it reaches and where the next hop lands; if they are already on screen it
+does not move. It does this again whenever a hop is about to leave the screen, and never zooms in by
+itself. So a reader can zoom into Psalms, press ▶, and watch Pesukei Dezimra close up until a hop
+goes to Exodus. A turn of the phone or a resize fits the whole map again while neither the reader
+nor the playback has moved it.
 
 **The end.** Playback stops on the last hop; ▶ there starts again from the top.
 
 ## The data
 
-The generator moves over from #771, writing `public/data/siddur/shabbat-morning.json`, with two
-changes:
+The generator moves over from #771 to `scripts/siddur/`, writing
+`public/data/siddur/shabbat-morning.json`, with two changes:
 
 - **The order within a line.** Sefaria's links give a line's verses in the Tanakh's order. The
   order said is found in the line's own text: each place is located by where its matched words
