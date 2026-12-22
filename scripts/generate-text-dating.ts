@@ -1,6 +1,6 @@
 /**
  * Generates public/data/text-dating.json, an era and a note for each verse, from the ranges in
- * data/text-dating-source.json. Both formats are in data/text-dating-README.md.
+ * data/text-dating-source.json, whose format is in data/text-dating-README.md.
  */
 
 import { readFile, writeFile } from 'node:fs/promises';
@@ -10,6 +10,7 @@ import {
   type EraId,
   type TextDatingFile,
 } from '@torahmap/tanakh/overlays/text-dating/data.ts';
+import type { Book } from '@torahmap/tanakh/types.ts';
 
 export interface SourceEntry {
   book: string;
@@ -20,11 +21,8 @@ export interface SourceEntry {
   citation?: string;
 }
 
-export interface TanakhStructure {
-  books: Array<{
-    name: string;
-    chapters: number[]; // verse counts per chapter
-  }>;
+interface TanakhStructure {
+  books: Array<Pick<Book, 'name' | 'chapters'>>;
 }
 
 /** The numbers `range` names, out of 1 to `count`: "all", "5", "1-11", "6-end" or "1-4,6-21". */

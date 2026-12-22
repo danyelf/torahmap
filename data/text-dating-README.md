@@ -36,17 +36,8 @@ for one verse, or an era that is not in `ERAS`, stop the build.
 
 ## Runtime Format: `public/data/text-dating.json`
 
-`scripts/generate-text-dating.ts` writes one record per verse, by book, chapter
-and verse: `e` is the era and `n` the index into `notes`.
-
-```json
-{
-  "notes": ["Commonly dated to the Persian period."],
-  "books": {
-    "Ruth": [[{ "e": "persian", "n": 0 }]]
-  }
-}
-```
+Written by `scripts/generate-text-dating.ts`; its shape is `TextDatingFile` in
+`apps/tanakh/src/overlays/text-dating/data.ts`.
 
 ## Regenerating
 
