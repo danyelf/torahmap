@@ -6,6 +6,7 @@
 // in is presentation, not a setting, so each search holds its own.
 import {
   colorToCss,
+  debounce,
   isSearchableWord,
   memoByValue,
   type Color,
@@ -21,6 +22,7 @@ import type {
   UrlParamValues,
 } from '@torahmap/kit/contracts/overlay.ts';
 import type { TextLanguage } from '@torahmap/kit/controls/language.ts';
+import { OFFER_DELAY_MS } from './constants.ts';
 import type { ExtraMode } from './extraMode.ts';
 import './search.css';
 import { highlightTerms, termMatches, type TermMatcher, type TranslationsOf } from './highlight.ts';
@@ -445,13 +447,19 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     }));
   }
 
+  /** Take away the offers for the search before, and offer for this one once the reader pauses. */
+  function renderOffers(): void {
+    if (searchOffers) searchOffers.hidden = true;
+    offerWhenSettled();
+  }
+
   /** Below the caption of a search that found nothing, what else to try for the listed word, or the first. */
-  function renderOffers(settings: TermSettings, data: D | null): void {
-    if (!searchOffers) return;
-    const { active, results } = data ? searchFor(data, settings) : NO_SEARCH;
-    const term = active[listedTermIndex(settings)] ?? active[0];
-    const words =
-      data && term && results.length === 0 ? (spec.wordsToTry?.(data, term.text) ?? []) : [];
+  const offerWhenSettled = debounce(() => {
+    if (!searchOffers || !shown || !shownData) return;
+    const { active, results } = searchFor(shownData, shown);
+    if (active.length === 0 || results.length > 0) return;
+    const term = active[listedTermIndex(shown)] ?? active[0];
+    const words = spec.wordsToTry?.(shownData, term.text) ?? [];
     searchOffers.hidden = words.length === 0;
     searchOffers.replaceChildren(
       'Try',
@@ -470,7 +478,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
         return button;
       }),
     );
-  }
+  }, OFFER_DELAY_MS);
 
   const rtl = (term: SearchTerm) => languageOf(languages, term).rtl;
 
@@ -520,7 +528,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     if (openTerm(shown) === before) return;
     rows?.render();
     if (activeTerms(shown).length > 1 && listedTermIndex(shown) !== listed) {
-      renderOffers(shown, shownData);
+      renderOffers();
       renderResults(shown, shownData);
     }
   }
@@ -750,7 +758,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       if (previous) followTerm(previous, settings);
       rows?.render();
       updateHitCaption(settings, data);
-      renderOffers(settings, data);
+      renderOffers();
       renderResults(settings, data);
       if (searchClear) searchClear.disabled = typedTerms(settings).length === 0;
     },

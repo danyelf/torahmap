@@ -35,9 +35,21 @@ describe('soundOfPointed', () => {
       'מוֹרָשָׁ֖ה': 'morasha',
       'פִּֽינְחָ֨ס': 'pinchas',
       'יִשְׂרָאֵ֖ל': 'yisrael',
+      'מֶ֔לֶךְ': 'melech',
+      'חׇכְמָ֥ה': 'chochmah',
+      'בְּרֵאשִׁ֖ית': 'bereishit',
+      'ר֣וּחַ': 'ruach',
+      'מָשִׁ֥יחַ': 'mashiach',
+      'שִׁ֥יר': 'shir',
+      'פָּנָ֖יו': 'panav',
     };
     for (const [pointed, typed] of Object.entries(said))
       expect(soundOfPointed(pointed), typed).toBe(soundWithVowels(typed));
+  });
+
+  it('allows the e of a first shva to be written or not', () => {
+    expect(soundWithVowels('bracha')).toBe(soundOfPointed('בְּרָכָ֑ה'));
+    expect(soundWithVowels('beracha')).toBe(soundOfPointed('בְּרָכָ֑ה'));
   });
 
   it('keeps words with other vowels apart', () => {

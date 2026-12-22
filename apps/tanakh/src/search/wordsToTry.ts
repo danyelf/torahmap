@@ -5,11 +5,12 @@ import {
   soundOfName,
   soundOfPointed,
   soundWithVowels,
-  splitIntoWords,
+  stripNikkud,
 } from '@torahmap/hebrew';
 import type { TextIndex } from '@torahmap/search';
 import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
 import { isSearchableWord, memoByValue } from '@torahmap/utils';
+import { wordsRead } from './dictionary.ts';
 
 const MOST_OFFERED = 3;
 
@@ -87,26 +88,27 @@ const saidVersesOf = memoByValue((index: TextIndex): SaidWord[][] => {
   const sayWord = (word: string): SaidWord => {
     let known = said.get(word);
     if (!known) {
-      known = { plain: word.replace(/[^א-ת]/g, ''), sound: soundOfPointed(word) };
+      known = { plain: stripNikkud(word), sound: soundOfPointed(word) };
       said.set(word, known);
     }
     return known;
   };
   return index.entries.map(({ text }) =>
-    splitIntoWords(text[HEBREW] ?? '').map(({ word }) => sayWord(word)),
+    wordsRead(text[HEBREW] ?? '').map(({ word }) => sayWord(word)),
   );
 });
 
 /** The Hebrew words, or for a phrase the runs of them, said as `typed` is spelled, commonest first. */
 function hebrewSaidLike(index: TextIndex, typed: string): string[] {
-  const sounds = typed.split(/[\s-]+/).map((word) => soundWithVowels(lettersOf(word)));
+  const words = typed.split(/[\s-]+/).map(lettersOf);
   // Without vowels there is no sound to go by: YHWH would offer יחבה.
-  if (!sounds.every((sound) => /[aeiou]/.test(sound))) return [];
-  const found = saidVersesOf(index).flatMap((words) =>
-    words.flatMap((_, at) =>
-      sounds.every((sound, i) => words[at + i]?.sound === sound)
+  if (!words.every((word) => /[aeiou]/.test(word))) return [];
+  const sounds = words.map(soundWithVowels);
+  const found = saidVersesOf(index).flatMap((verse) =>
+    verse.flatMap((_, at) =>
+      sounds.every((sound, i) => verse[at + i]?.sound === sound)
         ? [
-            words
+            verse
               .slice(at, at + sounds.length)
               .map(({ plain }) => plain)
               .join(' '),

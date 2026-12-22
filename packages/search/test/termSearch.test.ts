@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildTextIndex, createTermSearch, english, type TermSettings } from '../src/index.ts';
 import { TERM_SEARCH_PARAMS } from '@torahmap/link';
 
@@ -280,9 +280,18 @@ describe('the words a search that finds nothing offers', () => {
         () => {},
       );
     render();
-    return () => [...container.querySelectorAll<HTMLButtonElement>('#search-offers button')];
+    return () => {
+      vi.runAllTimers();
+      return [
+        ...container.querySelectorAll<HTMLButtonElement>('#search-offers:not([hidden]) button'),
+      ];
+    };
   }
-  afterEach(() => offering.tool.destroy!());
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => {
+    offering.tool.destroy!();
+    vi.useRealTimers();
+  });
 
   it('replace the word typed when clicked, matched as a new word is', () => {
     const offers = draw({ search: 'gama', mode: 'w' });

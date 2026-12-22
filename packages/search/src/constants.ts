@@ -15,3 +15,6 @@ export const TERM_SEPARATORS = /[,،‎״]/;
 
 export const SEARCH_SNIPPET_MAX_LENGTH = 60;
 export const SEARCH_SNIPPET_CONTEXT_BEFORE = 20; // characters shown before the match
+
+/** The pause in typing before a search that finds nothing offers other words. The first offer reads the whole text, which would stall the box mid-word. */
+export const OFFER_DELAY_MS = 300;

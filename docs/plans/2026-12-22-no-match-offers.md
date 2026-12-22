@@ -35,9 +35,9 @@ the right word in every case below.
 for words given to it.
 
 - Right: Beersheba, Be'er sheva, rebecca, rivkah, isac, issac, Bezalal, asneth, avraham, hineni,
-  morasha, tzaraat, tzadik, toshav, vayigash, vayetze, pinchas.
+  morasha, shema yisrael, tzaraat, tzadik, toshav, vayigash, vayetze, pinchas.
 - Wrong: Massah for messiah, Marah for maror, Park for pork, חל for hell.
-- Nothing: shema yisrael, timshel, devil, jesus, maccabee, homosexuality, intermarriage, YHWH.
+- Nothing: timshel, devil, jesus, maccabee, homosexuality, intermarriage, YHWH.
 
 The rules were adjusted on these same words, so they do somewhat worse on new ones.
 

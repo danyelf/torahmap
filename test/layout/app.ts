@@ -486,9 +486,9 @@ export const STATES: State[] = [
     link: 'search=avraham',
     then: async (page) => {
       await viaMenu(page, 'search');
-      await openFirstTerm(page);
+      await page.locator('#search-offers button').first().waitFor();
     },
-    shown: ['#search-input', '#search-offers button'],
+    shown: ['.term-summary', '#search-offers button'],
   },
   {
     // The second word is narrowed to one of its two meanings.
