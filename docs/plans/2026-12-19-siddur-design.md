@@ -114,11 +114,12 @@ within a line through each of its places in turn, then on to the first place of 
 place is a run of consecutive verses in one chapter, drawn from its first verse, as in #771. The
 player's state is a position in the hops, fractional while a hop is growing.
 
-**Pace.** Every hop takes the same time, about 0.8 s at 1×, so the service takes about five minutes;
-Hodu takes 15 s. Within that beat the tip's speed is smoothed: the distance it has drawn is a
-monotone cubic (PCHIP, Fritsch–Butland) through the distance to each stop at its whole position, with a
+**Pace.** A hop takes one of three times, by how far it goes on the map
+([2026-12-22-siddur-hop-times.md](2026-12-22-siddur-hop-times.md)), so the service takes 6:25 at 1×.
+Within each hop the tip's speed is smoothed: the distance it has drawn is a
+monotone cubic (PCHIP, Fritsch–Butland) through the distance to each stop at the time it is reached, with a
 slope at each stop the harmonic mean of the speeds of the hops either side. So every verse is still
-reached on the beat, but the speed changes over about a hop instead of jumping at the verse: the tip
+reached on time, but the speed changes over about a hop instead of jumping at the verse: the tip
 slows into a run of short hops and speeds up out of it. The lines and the colors both follow this
 drawn position, so they stay together; under reduced motion it draws whole stops as before.
 
@@ -216,7 +217,7 @@ The generator moves over from #771 to `scripts/siddur/`, writing
 - **Tests** check behavior: the hop order of a line, the states and opacities at a position, that
   scrubbing past hops plays each of them, that a gesture pauses, the camera box; that the spline
   goes through every stop and middle with no corner and no jump in how sharply it turns, and that
-  the pace reaches each stop on the beat with no jump in speed. On the real map, a hop and a bowed
+  the pace reaches each stop on time with no jump in speed. On the real map, a hop and a bowed
   References line are drawn where `pointAlong` says. Layout states for the bar on a phone sideways,
   upright and on a desktop.
 

@@ -4,6 +4,23 @@ import type { Pointer } from '@torahmap/engine';
 import type { Color } from '@torahmap/utils';
 import type { Place, ServiceFile } from './service.ts';
 
+/** How long a hop takes at 1×: one shorter than `below`, in map units, takes `ms`. */
+export const HOP_STEPS = [
+  { name: 'near', below: 40, ms: 600 },
+  { name: 'middle', below: 600, ms: 1000 },
+  { name: 'far', below: Infinity, ms: 1400 },
+] as const;
+
+type Ends = Pick<Pointer, 'from' | 'to'>;
+
+/** The straight distance between a hop's ends, in map units. */
+export const hopLength = ({ from, to }: Ends): number => Math.hypot(to.x - from.x, to.y - from.y);
+
+export const stepOf = (hop: Ends) => {
+  const length = hopLength(hop);
+  return HOP_STEPS.find(({ below }) => length < below)!;
+};
+
 /** A place of the service with the line it is said in. */
 export interface Stop {
   line: number;

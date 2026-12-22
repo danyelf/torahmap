@@ -33,7 +33,7 @@ import { createBar } from './bar.ts';
 import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
 import { drawingOf } from './drawing.ts';
 import { approach, cameraFor, placesAhead } from './follow.ts';
-import { stopsOf } from './hops.ts';
+import { stepOf, stopsOf } from './hops.ts';
 import { showLandscapeHint } from './landscape.ts';
 import { readLink, writeLink } from './link.ts';
 import { smoothPace } from './pace.ts';
@@ -82,6 +82,7 @@ async function start(): Promise<void> {
   const stops = stopsOf(file);
   const last = stops.length - 1;
   const { hops, pictureOf } = drawingOf(file, stops, map);
+  const hopMs = hops.map((hop) => stepOf(hop).ms);
   const itemOf = new Map(map.items.map((item) => [item.id, item]));
 
   const labelLayer = document.createElement('div');
@@ -102,7 +103,13 @@ async function start(): Promise<void> {
     if (Math.abs(zoom / shaped.zoom - 1) <= RESOLVE_ZOOM) return;
     const smooth = smoothHops(hops, zoom);
     pointers.setPointers(smooth);
-    shaped = { zoom, pace: smoothPace(smooth.map((hop) => cubicsLength(hop))) };
+    shaped = {
+      zoom,
+      pace: smoothPace(
+        smooth.map((hop) => cubicsLength(hop)),
+        hopMs,
+      ),
+    };
   }
 
   let clock = clockAt(Math.min(at, last));
@@ -217,7 +224,7 @@ async function start(): Promise<void> {
     const ms = frameAt === null ? 0 : Math.min(now - frameAt, MAX_FRAME_MS);
     // The speed is the bar's, not the clock's, so the clocks clockAt, seek and pause make need not
     // carry it.
-    clock = tick(clock, ms, last, bar.speed);
+    clock = tick(clock, ms, hopMs, bar.speed);
     follow(ms);
     const before = drawn;
     draw();
