@@ -12,6 +12,7 @@ import {
   rebuildGeometry,
   render,
   zoomAtPoint,
+  type Camera,
   type ItemColor,
   type Picture,
   type RenderContext,
@@ -30,6 +31,7 @@ import { tanakhMap } from '@torahmap/tanakh/map.ts';
 import { createBar } from './bar.ts';
 import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
 import { drawingOf } from './drawing.ts';
+import { approach, cameraFor, placesAhead } from './follow.ts';
 import { stopsOf } from './hops.ts';
 import { readLink, writeLink } from './link.ts';
 import { fadeAt } from './picture.ts';
@@ -66,6 +68,7 @@ async function start(): Promise<void> {
   const stops = stopsOf(file);
   const last = stops.length - 1;
   const { hops, pictureOf } = drawingOf(file, stops, map.items);
+  const itemOf = new Map(map.items.map((item) => [item.id, item]));
 
   const labelLayer = document.createElement('div');
   labelLayer.id = 'map-labels';
@@ -94,9 +97,11 @@ async function start(): Promise<void> {
       const from = clock.position;
       clock = play(clock, last);
       if (clock.position !== from) drawn = clock.position;
+      aim ??= camera;
       requestFrame();
     },
     seek(stop) {
+      aim ??= camera;
       if (reducedMotion.matches) {
         clock = clockAt(stop);
         drawn = stop;
@@ -119,6 +124,25 @@ async function start(): Promise<void> {
   const { width, height } = viewport();
   const bottom = player.offsetHeight + FIT_MARGIN;
   let camera = cameraToFit(wholeMap, width, height, zoomRange, { bottom });
+  // Where the camera is heading while it follows the service; null while the reader has the map.
+  let aim: Camera | null = null;
+
+  /** The position the map shows: under reduced motion, stop by stop. */
+  const shownPosition = () => (reducedMotion.matches ? Math.floor(clock.position) : clock.position);
+
+  /** Turns the aim out to the places ahead, and moves the camera `ms` toward it. */
+  function follow(ms: number): void {
+    if (aim === null) return;
+    const places = placesAhead(stops, shownPosition()).map((verse) => itemOf.get(verse)!);
+    const inset = { top: 0, right: 0, bottom: player.offsetHeight, left: 0 };
+    aim = cameraFor(aim, viewport(), inset, places, zoomRange) ?? aim;
+    camera = reducedMotion.matches ? aim : approach(camera, aim, viewport(), ms);
+  }
+
+  function letGo(): void {
+    aim = null;
+    pausePlaying();
+  }
 
   /** Puts the pictures and the fade for `position` in place, both before the same draw. */
   function showPictures(position: number): void {
@@ -139,7 +163,7 @@ async function start(): Promise<void> {
   }
 
   function draw(): void {
-    const position = reducedMotion.matches ? Math.floor(clock.position) : clock.position;
+    const position = shownPosition();
     showPictures(position);
     pointers.set(trailAt(position, drawn, last));
     const offset = render(context, renderState, camera, null, null, (over) =>
@@ -151,7 +175,7 @@ async function start(): Promise<void> {
   }
 
   let request: number | null = null;
-  // When the last frame was drawn, while the clock is moving.
+  // When the last frame was drawn, while the clock or the camera is moving.
   let frameAt: number | null = null;
 
   function requestFrame(): void {
@@ -160,10 +184,12 @@ async function start(): Promise<void> {
 
   function frame(now: number): void {
     request = null;
-    if (frameAt !== null) clock = tick(clock, Math.min(now - frameAt, MAX_FRAME_MS), last);
+    const ms = frameAt === null ? 0 : Math.min(now - frameAt, MAX_FRAME_MS);
+    clock = tick(clock, ms, last);
+    follow(ms);
     const before = drawn;
     draw();
-    const moving = isMoving(clock);
+    const moving = isMoving(clock) || camera !== (aim ?? camera);
     frameAt = moving ? now : null;
     // One frame more once it stops, for a trail a fast scrub has stretched.
     if (moving || drawn !== before) requestFrame();
@@ -178,8 +204,10 @@ async function start(): Promise<void> {
 
   new ResizeObserver(() => {
     origin = fitCanvas(canvas, dpr);
+    follow(0);
     // At once, since sizing the canvas blanks it.
     draw();
+    if (aim !== null) requestFrame();
   }).observe(canvas);
 
   createMapGestures({
@@ -192,16 +220,16 @@ async function start(): Promise<void> {
     direction: 'rtl',
     intents: {
       pan(dx, dy) {
-        pausePlaying();
+        letGo();
         camera = { ...camera, x: camera.x - dx / camera.zoom, y: camera.y - dy / camera.zoom };
         requestFrame();
       },
       zoom(factor, at) {
-        pausePlaying();
+        letGo();
         camera = zoomAtPoint(camera, clampZoom(camera.zoom * factor, zoomRange), at, viewport());
         requestFrame();
       },
-      grab: pausePlaying,
+      grab: letGo,
       moveEnded() {},
       hover() {},
       leave() {},

@@ -12,7 +12,7 @@ export interface Stop {
 
 // How far, in CSS pixels, a hop bows out at the least: a hop to a neighbouring verse, a pixel long on
 // the whole map, loops out and back, and one within a verse loops round it.
-const LEAST_BOW = 16;
+export const LEAST_BOW = 16;
 
 /** Every place of the service, in order. */
 export const stopsOf = (file: ServiceFile): Stop[] =>
