@@ -8,19 +8,45 @@ import { DAYS, dayName, type DaySlug } from '../days.ts';
 import type { SentenceItem } from '../layout.ts';
 import { swatches, swatchOverlay } from './swatchOverlay.ts';
 
-// Checked together, with the gray, to stay apart for color-blind readers. A day has the same
-// color on every map.
-const DAY_COLORS: Record<DaySlug, string> = {
-  weekday: '#5a9ce3',
-  shabbat: '#8e43e2',
-  'yom-tov': '#d65115',
-  'rosh-hashanah': '#fcdf5c',
-  'yom-kippur': '#e675a2',
+interface Kind {
+  color: string;
+  name: string;
+  holds(days: DaySlug[]): boolean;
+}
+
+/** The sentences said on exactly these days, named in the days' order. */
+const exactly = (color: string, name: string, ...mix: DaySlug[]) => ({
+  color,
+  name,
+  mix,
+  holds: (days: DaySlug[]) => days.join() === mix.join(),
+});
+
+// Checked together to stay apart for color-blind readers, and to show on the dark background.
+const ONLY: Kind = { color: '#c9ced4', name: 'Only this day', holds: (days) => days.length === 1 };
+const EVERY: Kind = {
+  color: '#218352',
+  name: 'Every day',
+  holds: (days) => days.length === DAYS.length,
 };
-const ONLY = '#c9ced4';
-const ALL_BUT_WEEKDAY = '#5fd391';
-const EVERY = '#098c65';
-const OTHER = '#674e31';
+const MIXES = [
+  exactly(
+    '#19a1e6',
+    `Every day but ${dayName('weekday')}`,
+    'shabbat',
+    'yom-tov',
+    'rosh-hashanah',
+    'yom-kippur',
+  ),
+  exactly(
+    '#b234b2',
+    `${dayName('rosh-hashanah')} and ${dayName('yom-kippur')}`,
+    'rosh-hashanah',
+    'yom-kippur',
+  ),
+  exactly('#f9c31f', `${dayName('weekday')} and ${dayName('yom-kippur')}`, 'weekday', 'yom-kippur'),
+];
+const OTHER: Kind = { color: '#af986a', name: 'Other mixes', holds: () => true };
 
 export interface DaysData {
   said: Said;
@@ -74,26 +100,7 @@ export function daysOverlay(
   day: DaySlug,
   squareKey: string,
 ): Overlay<SentenceItem, unknown, DaysData> {
-  const others = DAYS.map(({ slug }) => slug).filter((slug) => slug !== day);
-  const kinds: { color: string; name: string; holds(days: DaySlug[]): boolean }[] = [
-    { color: ONLY, name: `Only ${dayName(day)}`, holds: (days) => days.length === 1 },
-    ...others.map((other) => ({
-      color: DAY_COLORS[other],
-      name: `Also ${dayName(other)}`,
-      holds: (days: DaySlug[]) => days.length === 2 && days.includes(other),
-    })),
-    ...(day === 'weekday'
-      ? []
-      : [
-          {
-            color: ALL_BUT_WEEKDAY,
-            name: `Every day but ${dayName('weekday')}`,
-            holds: (days: DaySlug[]) => days.length === 4 && !days.includes('weekday'),
-          },
-        ]),
-    { color: EVERY, name: 'Every day', holds: (days) => days.length === DAYS.length },
-    { color: OTHER, name: 'Other mixes', holds: () => true },
-  ];
+  const kinds: Kind[] = [ONLY, EVERY, ...MIXES.filter(({ mix }) => mix.includes(day)), OTHER];
 
   return {
     ...swatchOverlay<DaysData>(

@@ -49,31 +49,38 @@ const popup = ({ item, data }: ReturnType<typeof sentence>, pinned = true) =>
 const linksIn = (box: HTMLElement | null) => [...box!.querySelectorAll('a')];
 
 describe('the colors of the Days overlay', () => {
-  it('sets apart one day, each pair, every day and other mixes', () => {
-    const colors = [
-      saidOn('weekday'),
-      saidOn('weekday', 'shabbat'),
-      saidOn('weekday', 'yom-tov'),
-      saidOn('weekday', 'rosh-hashanah'),
-      saidOn('weekday', 'yom-kippur'),
-      saidOn('weekday', 'shabbat', 'yom-tov', 'rosh-hashanah', 'yom-kippur'),
-      saidOn('weekday', 'shabbat', 'yom-kippur'),
-    ].map((s) => JSON.stringify(colorOn('weekday', s)));
+  const ALL: DaySlug[] = ['weekday', 'shabbat', 'yom-tov', 'rosh-hashanah', 'yom-kippur'];
+  const ONLY: DaySlug[] = ['yom-kippur'];
+  const FESTIVE = ALL.slice(1);
+  const HIGH: DaySlug[] = ['rosh-hashanah', 'yom-kippur'];
+  const WEEKDAY_KIPPUR: DaySlug[] = ['weekday', 'yom-kippur'];
+  const OTHER: DaySlug[] = ['shabbat', 'yom-kippur'];
+
+  it('sets apart one day, every day, each named mix and the other mixes', () => {
+    const colors = [ONLY, ALL, FESTIVE, HIGH, WEEKDAY_KIPPUR, OTHER].map((days) =>
+      JSON.stringify(colorOn('yom-kippur', saidOn(...days))),
+    );
     expect(new Set(colors).size).toBe(colors.length);
   });
 
-  it('gives a day the same color on every map', () => {
-    expect(colorOn('weekday', saidOn('weekday', 'yom-kippur'))).toEqual(
-      colorOn('shabbat', saidOn('shabbat', 'yom-kippur')),
-    );
+  it('gives a mix the same color on every map of its days', () => {
+    for (const mix of [ALL, FESTIVE, HIGH, WEEKDAY_KIPPUR, OTHER]) {
+      const colors = mix.map((map) => JSON.stringify(colorOn(map, saidOn(...mix))));
+      expect(new Set(colors).size).toBe(1);
+    }
   });
 
-  it('sets the four days without the weekday apart from any other four', () => {
-    const [festive, other] = [
-      saidOn('shabbat', 'yom-tov', 'rosh-hashanah', 'yom-kippur'),
-      saidOn('weekday', 'shabbat', 'yom-tov', 'yom-kippur'),
-    ].map((s) => colorOn('shabbat', s));
-    expect(festive).not.toEqual(other);
+  it('gives every mix without a color of its own the same one', () => {
+    const other = colorOn('yom-kippur', saidOn(...OTHER));
+    const fourWithWeekday = saidOn('weekday', 'shabbat', 'yom-tov', 'yom-kippur');
+    expect(colorOn('yom-kippur', fourWithWeekday)).toEqual(other);
+    expect(colorOn('weekday', saidOn('weekday', 'shabbat'))).toEqual(other);
+  });
+
+  it('lists in the legend only the mixes its map can have', () => {
+    const entries = (map: DaySlug) =>
+      daysOverlay(map, 'at').summary!(undefined, { said }).swatches![0].length;
+    expect(ALL.map(entries)).toEqual([4, 4, 4, 5, 6]);
   });
 
   it('leaves a sentence too short to count its base color', () => {
