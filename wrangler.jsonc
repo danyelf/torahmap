@@ -24,13 +24,14 @@
   // The VIS papers' text, packed by scripts/ieeevis/pack-texts.ts, which stays out of git.
   "r2_buckets": [{ "binding": "IEEEVIS_TEXTS", "bucket_name": "torahmap-ieeevis" }],
   "analytics_engine_datasets": [{ "binding": "TORAHMAP_EVENTS", "dataset": "torahmap_events" }],
-  // The Talmud's and the AI Act's pages each have a subdomain too; Cloudflare Access
+  // The Talmud's, the AI Act's and the liturgy's pages each have a subdomain too; Cloudflare Access
   // keeps them, and their paths on torahmap.org, private. The VIS map has a host of its own.
   "routes": [
     { "pattern": "torahmap.org", "custom_domain": true },
     { "pattern": "talmud.torahmap.org", "custom_domain": true },
     { "pattern": "euaiact.torahmap.org", "custom_domain": true },
     { "pattern": "ieeevis.torahmap.org", "custom_domain": true },
+    { "pattern": "liturgy.torahmap.org", "custom_domain": true },
     { "pattern": "ieeevis.danyelfisher.info", "custom_domain": true },
   ],
   // Each pull request's build gets a public workers.dev link to try it at.

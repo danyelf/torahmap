@@ -55,8 +55,8 @@ export const LITURGY = {
   name: 'liturgy',
   path: '/liturgy/',
   dataDir: 'liturgy',
-  live: false,
-  hosts: [],
+  live: true,
+  hosts: ['liturgy.torahmap.org'],
 } as const satisfies TextPage;
 
 export const TEXT_PAGES = [TANAKH, TALMUD, EUAIACT, IEEEVIS, LITURGY] as const;
