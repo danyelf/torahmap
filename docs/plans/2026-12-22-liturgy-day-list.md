@@ -34,6 +34,8 @@ Showing all five days in a row instead of a list was dropped: they do not fit ac
 - `apps/liturgy/src/days.ts` holds each day's Hebrew name; `dayPicker.ts` adds it to the row.
 - On a screen under 450px tall (a phone held sideways) the rows are 32px, or the last day would be
   under the story's sheet.
+- With a panel open on a small sideways phone the list still runs past the sheet, so `dayPicker.ts`
+  caps its height as it opens and it scrolls.
 - A browser test in `test/layout/liturgy.spec.ts`: with the list open on a desktop weekday, nothing
   is painted over it. It has to let the names take pointer events while it looks, because
   `elementFromPoint` skips them otherwise.

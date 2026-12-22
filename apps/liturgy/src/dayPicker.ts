@@ -30,6 +30,7 @@ export function fillDayPicker(title: HTMLElement, current: DaySlug, squareKey: s
   list.hidden = true;
   for (const { slug, name, he } of DAYS) {
     const link = document.createElement('a');
+    link.className = 'menu-item';
     const hebrew = document.createElement('span');
     hebrew.className = 'day-he';
     hebrew.lang = 'he';
@@ -48,9 +49,15 @@ export function fillDayPicker(title: HTMLElement, current: DaySlug, squareKey: s
       link.href = LITURGY_PATH + dayLink(location.search, link.dataset.day as DaySlug, squareKey);
     }
   };
+  // The labels' layer is cut off at a phone's sheet; a list that would run past it scrolls instead.
+  const fit = () => {
+    const bottom = title.parentElement!.getBoundingClientRect().bottom;
+    list.style.maxHeight = `${bottom - list.getBoundingClientRect().top}px`;
+  };
   const setOpen = (open: boolean) => {
     if (open) aim();
     list.hidden = !open;
+    if (open) fit();
     button.setAttribute('aria-expanded', String(open));
   };
   button.addEventListener('click', () => setOpen(list.hidden === true));

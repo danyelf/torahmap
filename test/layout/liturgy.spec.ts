@@ -1,7 +1,7 @@
 // The liturgy map's page, at /liturgy/.
 import { expect, type Page } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
-import { openMap } from '../browser/page.ts';
+import { onlyOn, openMap, viaMenu } from '../browser/page.ts';
 import { LITURGY_STATES } from './app.ts';
 import { testPanelsOpen, testStates } from './check.ts';
 import { asReturningReader } from './page.ts';
@@ -75,4 +75,18 @@ test('nothing on the map is painted over the open day list', async ({ page }) =>
   });
   expect(under, 'names the list covers').toBeGreaterThan(0);
   expect(over).toEqual([]);
+});
+
+test('on a small sideways phone every day can be reached above an open panel', async ({ page }) => {
+  onlyOn(['phone'], 'only a phone has the sheet');
+  await asReturningReader(page);
+  await page.setViewportSize({ width: 667, height: 331 });
+  await openMap(page, 'day=weekday', LITURGY_PATH);
+  await viaMenu(page, 'overlay');
+  await page.locator('.day-button').click();
+  const last = page.locator('.day-list a').last();
+  await last.scrollIntoViewIfNeeded();
+  expect(await page.locator('#map-labels').evaluate((layer) => layer.scrollTop)).toBe(0);
+  await last.click({ timeout: 5000 });
+  await page.waitForURL(/day=yom-kippur/);
 });

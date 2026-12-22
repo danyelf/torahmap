@@ -27,15 +27,12 @@
   background: #111;
   border: 1px solid #444;
   border-radius: 6px;
+  overflow-y: auto;
 }
 
 .day-list a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--tap);
-  padding: 0 16px;
-  color: #eee;
+  width: auto;
+  font-size: inherit;
   text-decoration: none;
 }
 
@@ -46,7 +43,6 @@
   }
 }
 
-.day-list a:hover,
 .day-list a:focus-visible {
   background: rgba(255, 255, 255, 0.06);
 }
@@ -57,7 +53,7 @@
 }
 
 .day-list a[aria-current]::before {
-  content: '✓';
+  content: '✓' / '';
 }
 
 .day-list a[aria-current] {

@@ -25,7 +25,7 @@ export function createMapTitle(
   const title = document.createElement('div');
   fillDayPicker(title, day, squareKey);
   // The z-index keeps the open list over the prayers' names, which come later in the layer.
-  // Its line box is the title's height; the labels layer would stretch it to the layer's edges.
+  // The title's line box is its height; the labels layer would stretch it to the layer's edges.
   title.style.cssText =
     'position:absolute;z-index:1;right:auto;bottom:auto;white-space:nowrap;color:#eee;font-weight:700;line-height:1;' +
     'font-family:var(--heading-font);filter:drop-shadow(0 2px 7px #000);transform:translateX(-100%)';
