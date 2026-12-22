@@ -14,7 +14,10 @@ const LEAST_KNOT = 1e-9;
  * through each hop's own curve at its middle at `zoom`, so long hops keep their bow and short ones
  * still loop out. The middles move with the zoom, as a hop's least bow is on screen.
  */
-export function smoothHops(hops: readonly Pointer[], zoom: number): Pointer[] {
+export function smoothHops(
+  hops: readonly Pointer[],
+  zoom: number,
+): (Pointer & { cubics: Cubics })[] {
   if (hops.length === 0) return [];
   const points = [
     ...hops.flatMap((hop) => [hop.from, pointAlong(hop, 0.5, zoom)]),

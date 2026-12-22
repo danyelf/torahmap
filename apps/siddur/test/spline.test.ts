@@ -40,9 +40,9 @@ function startOf(a: Point, b: Point, c: Point) {
 }
 
 /** Each hop's way and turn where it leaves its start and where it reaches its end. */
-function ends(hops: Pointer[]) {
+function ends(hops: ReturnType<typeof smoothHops>) {
   return hops.map(({ from, to, cubics }) => {
-    const [b, c, , e, f] = cubics!;
+    const [b, c, , e, f] = cubics;
     const end = startOf(to, f, e);
     return { start: startOf(from, b, c), end: { way: angle(minus(to, f)), turn: -end.turn } };
   });
@@ -56,7 +56,7 @@ describe('hops along one smooth curve', () => {
       through(STOPS).map(({ from, to }) => [from, to]),
     );
     smooth.forEach((smoothed, k) => {
-      expect(smoothed.cubics![2]).toEqual(pointAlong(through(STOPS)[k], 0.5, ZOOM));
+      expect(smoothed.cubics[2]).toEqual(pointAlong(through(STOPS)[k], 0.5, ZOOM));
     });
   });
 
@@ -67,27 +67,27 @@ describe('hops along one smooth curve', () => {
       expect(at[k].start.turn).toBeCloseTo(at[k - 1].end.turn, 6);
     }
     for (const { cubics } of smooth) {
-      const [, c, middle, e] = cubics!;
+      const [, c, middle, e] = cubics;
       expect(angle(minus(e, middle))).toBeCloseTo(angle(minus(middle, c)), 6);
     }
   });
 
   it('draws every hop, even within one verse, with a length and nothing undefined', () => {
     for (const smoothed of smooth) {
-      for (const { x, y } of smoothed.cubics!) expect(Number.isFinite(x + y)).toBe(true);
-      expect(cubicsLength({ ...smoothed, cubics: smoothed.cubics! })).toBeGreaterThan(1);
+      for (const { x, y } of smoothed.cubics) expect(Number.isFinite(x + y)).toBe(true);
+      expect(cubicsLength(smoothed)).toBeGreaterThan(1);
     }
   });
 
   it('bows a short hop out further on the map when zoomed out, and a long one the same', () => {
-    const middleAt = (zoom: number, k: number) => smoothHops(through(STOPS), zoom)[k].cubics![2];
+    const middleAt = (zoom: number, k: number) => smoothHops(through(STOPS), zoom)[k].cubics[2];
     expect(middleAt(0.5, 1)).not.toEqual(middleAt(2, 1));
     expect(middleAt(0.5, 0)).toEqual(middleAt(2, 0));
   });
 
   it('makes one hop of one, and none of none', () => {
     const [single] = smoothHops(through(STOPS.slice(0, 2)), ZOOM);
-    expect(single.cubics![2]).toEqual(pointAlong(through(STOPS)[0], 0.5, ZOOM));
+    expect(single.cubics[2]).toEqual(pointAlong(through(STOPS)[0], 0.5, ZOOM));
     expect(smoothHops([], ZOOM)).toEqual([]);
   });
 });

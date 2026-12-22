@@ -6,6 +6,7 @@ import {
   createPointerRenderer,
   createRenderContext,
   createRenderState,
+  cubicsLength,
   fitCanvas,
   getWebGL2,
   mapPoint,
@@ -15,7 +16,6 @@ import {
   type Camera,
   type ItemColor,
   type Picture,
-  type Pointer,
   type RenderContext,
   type Viewport,
 } from '@torahmap/engine';
@@ -36,6 +36,7 @@ import { approach, cameraFor, placesAhead } from './follow.ts';
 import { stopsOf } from './hops.ts';
 import { showLandscapeHint } from './landscape.ts';
 import { readLink, writeLink } from './link.ts';
+import { smoothPace } from './pace.ts';
 import { fadeAt } from './picture.ts';
 import { SERVICE_FILE, type ServiceFile } from './service.ts';
 import { smoothHops } from './spline.ts';
@@ -91,12 +92,14 @@ async function start(): Promise<void> {
 
   const renderState = createRenderState(context, map.items, dpr);
   const pointers = createPointerRenderer(context.gl);
-  // The hops as drawn, and the zoom they were solved at: a hop's least bow is on screen.
-  let shaped = { zoom: 0, hops: [] as Pointer[] };
+  // The zoom the hops were last solved at, since a hop's least bow is on screen, and the pace
+  // their lengths give. Lengths on the map serve: the pace goes by how they compare.
+  let shaped = { zoom: 0, pace: (position: number) => position };
   function shapeHops(zoom: number): void {
     if (zoom === shaped.zoom) return;
-    shaped = { zoom, hops: smoothHops(hops, zoom) };
-    pointers.setPointers(shaped.hops);
+    const smooth = smoothHops(hops, zoom);
+    pointers.setPointers(smooth);
+    shaped = { zoom, pace: smoothPace(smooth.map((hop) => cubicsLength(hop))) };
   }
 
   let clock = clockAt(Math.min(at, last));
@@ -149,8 +152,10 @@ async function start(): Promise<void> {
   // Where the camera is heading while it follows the service; null while the reader has the map.
   let aim: Camera | null = null;
 
-  /** The position the map shows: under reduced motion, stop by stop. */
-  const shownPosition = () => (reducedMotion.matches ? Math.floor(clock.position) : clock.position);
+  /** The position the map shows, the lines and the colors alike: under reduced motion, stop by
+   *  stop. */
+  const shownPosition = () =>
+    reducedMotion.matches ? Math.floor(clock.position) : shaped.pace(clock.position);
 
   /** Turns the aim out to the places ahead, and moves the camera `ms` toward it. */
   function follow(ms: number): void {
@@ -185,9 +190,9 @@ async function start(): Promise<void> {
   }
 
   function draw(): void {
+    shapeHops(camera.zoom);
     const position = shownPosition();
     showPictures(position);
-    shapeHops(camera.zoom);
     pointers.set(trailAt(position, drawn, last));
     const offset = render(context, renderState, camera, null, null, (over) =>
       pointers.draw(over, camera.zoom, dpr),
