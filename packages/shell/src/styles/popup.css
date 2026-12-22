@@ -108,13 +108,15 @@
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
-#popup .popup-hebrew .text-link {
+#popup .popup-hebrew .text-link,
+#popup .ref-detail .text-link {
   color: inherit;
   text-decoration: underline dotted color-mix(in srgb, var(--accent) 60%, transparent);
   text-underline-offset: 4px;
 }
 
-#popup .popup-hebrew .text-link:hover {
+#popup .popup-hebrew .text-link:hover,
+#popup .ref-detail .text-link:hover {
   text-decoration: underline solid color-mix(in srgb, var(--accent) 90%, transparent);
 }
 

@@ -5,6 +5,10 @@ import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
 import type { MapText } from '@torahmap/kit/contracts/text.ts';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
+import { anchor } from '@torahmap/kit/text/links.ts';
+import { verseIdOfRef } from '@torahmap/link/tanakh';
+import { verseLink } from '@torahmap/overlay-catalog';
+import { tanakhUrl } from '@torahmap/site';
 import type { Story } from '@torahmap/stories';
 import { sefariaUrl } from '@torahmap/utils';
 import { baseColor, isReading, READING_RING } from './baseColor.ts';
@@ -24,11 +28,14 @@ function pieceUrl(ref: string): string {
   return sefariaUrl(ref.slice(0, at), [ref.slice(at + 1)]);
 }
 
-/** The verses a square quotes, for its popup, or nothing when it quotes none. */
+/** Links to the verses a square quotes, for its popup, or nothing when it quotes none. */
 function sourceLine({ square }: SentenceItem): Node | undefined {
   if (!square.sources) return undefined;
   const line = document.createElement('div');
-  line.textContent = square.sources.map((s) => s.ref).join('; ');
+  square.sources.forEach(({ ref }, i) => {
+    if (i > 0) line.append('; ');
+    line.append(anchor(tanakhUrl(verseLink(verseIdOfRef(ref)), __LIVE__), ref));
+  });
   return line;
 }
 

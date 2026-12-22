@@ -1,6 +1,6 @@
 # Verses quoted in the liturgy link to the Tanakh map
 
-Status: proposed (#783).
+Status: approved, approach A (#783).
 
 ## The problem
 

@@ -19,7 +19,8 @@ export const TEXT_LINK = 'text-link';
 /** The class added to the anchor a reference becomes. */
 const TEXT_REFERENCE = 'text-reference';
 
-function anchor(href: string, text: string): HTMLAnchorElement {
+/** A link to `href`, opening in a new tab. */
+export function anchor(href: string, text: string): HTMLAnchorElement {
   const a = document.createElement('a');
   a.className = TEXT_LINK;
   a.href = href;

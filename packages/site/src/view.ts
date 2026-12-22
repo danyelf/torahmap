@@ -8,6 +8,11 @@ export const ORIGIN = 'https://torahmap.org';
 export const MAKER_EMAIL = 'danyel@torahmap.org';
 /** Where the Tanakh's map is served, under the site's address. */
 export const TANAKH_PATH = TANAKH.path;
+/**
+ * A path on the Tanakh's site, as another text's page links to it. Live links name the origin,
+ * since on a text's own host a bare path reaches that text again.
+ */
+export const tanakhUrl = (path: string, live: boolean): string => (live ? ORIGIN : '') + path;
 export const SEPARATOR = ' · ';
 
 /** A view's title on any text's site: what it pins, then its search, then the site's name. */

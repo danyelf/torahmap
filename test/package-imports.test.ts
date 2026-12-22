@@ -17,15 +17,15 @@ const ROOT = resolve(__dirname, '..');
 // The Tanakh's own code: a package's /tanakh entry, the catalog of its overlays, and its app.
 const TANAKH = /^@torahmap\/([^/]+\/tanakh(\.ts)?|overlay-catalog|tanakh)(\/|$)/;
 // What of it each package may import: all of it, for the Tanakh's app, the Worker that serves its
-// site, and the siddur, which draws the Tanakh's map; for the Talmud, which links the verses it
-// cites to the Tanakh's map, only the catalog.
+// site, and the siddur, which draws the Tanakh's map; for the Talmud and the liturgy, which link
+// the verses they cite to the Tanakh's map, only what makes those links.
 const TANAKH_IMPORTS: Readonly<Record<string, 'all' | readonly string[]>> = {
   '@torahmap/tanakh': 'all',
   '@torahmap/worker': 'all',
   '@torahmap/siddur': 'all',
   '@torahmap/talmud': ['@torahmap/overlay-catalog'],
+  '@torahmap/liturgy': ['@torahmap/overlay-catalog', '@torahmap/link/tanakh'],
 };
-const TALMUD_MAY_IMPORT = TANAKH_IMPORTS['@torahmap/talmud'] as readonly string[];
 const CODE = /\.[cm]?[jt]sx?$/;
 // The paths that `import.meta.glob('./x/*.md')` and `new URL('./x', import.meta.url)` name.
 const PATH_ARGUMENT = /(?:\bimport\.meta\.glob|\bnew URL)\(\s*['"`]([^'"`]+)['"`]/g;
@@ -226,11 +226,15 @@ describe('the code each page runs', () => {
     ).toEqual([]);
   });
 
-  it('for the Talmud, is none of the Tanakh’s but what it may import', () => {
-    const allowed = TALMUD_MAY_IMPORT.map((spec) => relative(ROOT, target(ROOT, spec)!));
-    const tanakh = reached('apps/talmud/src/main.ts').filter(TANAKH_CODE);
-    expect(tanakh.filter((file) => !allowed.includes(file))).toEqual([]);
-  });
+  it.each(['talmud', 'liturgy'])(
+    'for the %s, is none of the Tanakh’s but what it may import',
+    (app) => {
+      const may = TANAKH_IMPORTS[`@torahmap/${app}`] as readonly string[];
+      const allowed = may.map((spec) => relative(ROOT, target(ROOT, spec)!));
+      const tanakh = reached(`apps/${app}/src/main.ts`).filter(TANAKH_CODE);
+      expect(tanakh.filter((file) => !allowed.includes(file))).toEqual([]);
+    },
+  );
 
   it('for the Tanakh, is none of the Talmud’s', () => {
     expect(reached('apps/tanakh/src/main.ts').filter(TALMUD_CODE)).toEqual([]);

@@ -9,7 +9,7 @@ import {
   type UrlState,
   type UrlParamSpec,
 } from '../src/index.ts';
-import { verseId, parseVerseId, passageRef, verseRef } from '../src/tanakh.ts';
+import { verseId, verseIdOfRef, parseVerseId, passageRef, verseRef } from '../src/tanakh.ts';
 import { keys, lookup } from './sampleOverlays.ts';
 
 describe('readLink', () => {
@@ -1002,6 +1002,16 @@ describe('whole links that search', () => {
       expect(state.searchParams).toEqual(expected);
       expect(state.overlayParams).toEqual({});
     });
+  });
+});
+
+describe('verseIdOfRef', () => {
+  it.each([
+    { book: 'Psalms', chapter: 84, verse: 5 },
+    { book: 'II Samuel', chapter: 7, verse: 14 },
+    { book: 'Song of Songs', chapter: 1, verse: 2 },
+  ])('gives the id of the verse verseRef writes, $book', (verse) => {
+    expect(verseIdOfRef(verseRef(verse))).toBe(verseId(verse.book, verse.chapter, verse.verse));
   });
 });
 
