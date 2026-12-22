@@ -145,15 +145,15 @@ through the text, never lines flicking on and off. The lines are #766's curved o
 
 **The path is one smooth curve.** The hops run along a natural cubic spline, centripetal knots,
 solved once over the whole service, through every stop and through a point in the middle of each
-hop: off to its left by a tenth of its length, or by 16 CSS pixels when that is further. A hop to
-the same verse or a verse or two on is about a pixel long on the whole map, so it still goes out and
-back, and a hop within one verse rises above it. So there is no corner at a verse and no sudden change in how sharply the line turns:
-Hodu reads as round loops. On a run of neighbouring verses the curve makes a small sawtooth rather
-than a swirl of loops. The middles of short hops depend on the zoom, so the spline is solved again
-once the zoom has moved 2% from where it was solved (about 0.2 ms for the 339 hops, and 0.7 ms more to measure them for the
-pace). Through stops only, the spline lost the bows and swung wide round short hops; through a
-quarter, half and three quarters of each hop it kept the old look but tried too hard. The pictures
-are in the retrospective folder `2026-12-19-liturgy-player/g2-explore/` and `c2-build/`.
+hop: off to its left by a tenth of its length, or by 30 map units (a verse is 6) when that is
+further. A hop to the same verse or a verse or two on is about a pixel long on the whole map, so it
+still goes out and back, and a hop within one verse rises above it. So there is no corner at a verse
+and no sudden change in how sharply the line turns: Hodu reads as round loops. On a run of
+neighbouring verses the curve makes a small sawtooth rather than a swirl of loops. The loops scale
+with the map like everything else on it ([why](2026-12-22-siddur-least-bend.md)). Through stops
+only, the spline lost the bows and swung wide round short hops; through a quarter, half and three
+quarters of each hop it kept the old look but tried too hard. The pictures are in the retrospective
+folder `2026-12-19-liturgy-player/g2-explore/` and `c2-build/`.
 
 **Scrubbing.** Dragging the scrubber pauses playback. The map follows the thumb by playing the hops
 it passes, sped up, so the lines bounce through them rather than vanish; dragging back plays them in

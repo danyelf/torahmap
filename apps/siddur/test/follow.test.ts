@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { worldToScreen, type Camera } from '@torahmap/engine';
 import { approach, cameraFor, placesAhead } from '../src/follow.ts';
 import { stopsOf } from '../src/hops.ts';
+import { LEAST_BOW } from '../src/spline.ts';
 import { serviceOf } from './helpers/serviceFixture.ts';
 
 const view = { width: 1000, height: 600 };
@@ -39,7 +40,9 @@ describe('cameraFor', () => {
   });
 
   it('leaves room around a place for the loops and the large current verse', () => {
-    expect(cameraFor(from, view, bottom, [verse(497, 0)], range)).not.toBeNull();
+    const nearEdge = [verse(view.width / 2 - LEAST_BOW + 1, 0)];
+    const aim = cameraFor(from, view, bottom, nearEdge, range)!;
+    expect(shows(aim, [{ x: nearEdge[0].x + 1 + LEAST_BOW, y: 0 }])).toBe(true);
   });
 
   it('is content with its own answer', () => {

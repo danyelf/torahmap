@@ -4,13 +4,12 @@ import type { Cubics, Pointer } from '@torahmap/engine';
 
 type Point = { x: number; y: number };
 
-// How far, in CSS pixels, a hop's middle strays from the straight line at the least: a hop to a
-// neighbouring verse, a pixel long on the whole map, still goes out and back, and one within a
-// verse rises above it.
-export const LEAST_BOW = 16;
+// How far, in map units, a hop's middle strays from the straight line at the least: about five
+// verses' width, so a hop to a neighbouring verse still goes out and back, and one within a verse
+// rises above it.
+export const LEAST_BOW = 30;
 
-// How far a hop's middle strays to its left, as a share of its length; LEAST_BOW on screen at the
-// least, so a short hop loops out and back.
+// How far a hop's middle strays to its left, as a share of its length; LEAST_BOW at the least.
 const BOW = 0.1;
 // The way a hop within one verse goes, so its middle rises above the verse.
 const WITHIN_VERSE = { x: 1, y: 0 };
@@ -20,30 +19,23 @@ const WITHIN_VERSE = { x: 1, y: 0 };
 // nothing, which would divide by zero.
 const LEAST_KNOT = 1e-9;
 
-/** Where the curve passes halfway from `from` to `to` at `zoom`: off to the left of the straight
- *  line by BOW of its length, or by LEAST_BOW CSS pixels when that is further. */
-export function middleOf(from: Point, to: Point, zoom: number): Point {
+/** Where the curve passes halfway from `from` to `to`: off to the left of the straight line by
+ *  BOW of its length, or by LEAST_BOW when that is further. */
+export function middleOf(from: Point, to: Point): Point {
   const [dx, dy] = [to.x - from.x, to.y - from.y];
   const d = Math.hypot(dx, dy);
   const way = d > 0 ? { x: dx / d, y: dy / d } : WITHIN_VERSE;
-  const bend = Math.max(BOW * d, LEAST_BOW / zoom);
+  const bend = Math.max(BOW * d, LEAST_BOW);
   return { x: (from.x + to.x) / 2 + way.y * bend, y: (from.y + to.y) / 2 - way.x * bend };
 }
 
 /**
  * `hops` along a natural cubic spline solved over all of them at once, through every stop and
- * through each hop's middle at `zoom`, so long hops keep a bow and short ones still loop out. The
- * middles move with the zoom, as a hop's least bow is on screen.
+ * through each hop's middle, so long hops keep a bow and short ones still loop out.
  */
-export function smoothHops(
-  hops: readonly Pointer[],
-  zoom: number,
-): (Pointer & { cubics: Cubics })[] {
+export function smoothHops(hops: readonly Pointer[]): (Pointer & { cubics: Cubics })[] {
   if (hops.length === 0) return [];
-  const points = [
-    ...hops.flatMap(({ from, to }) => [from, middleOf(from, to, zoom)]),
-    hops.at(-1)!.to,
-  ];
+  const points = [...hops.flatMap(({ from, to }) => [from, middleOf(from, to)]), hops.at(-1)!.to];
   const controls = naturalSpline(points);
   return hops.map((hop, k) => {
     const [[b, c], [e, f]] = [controls[2 * k], controls[2 * k + 1]];

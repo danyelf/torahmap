@@ -1,6 +1,6 @@
 # Siddur: the least bend of a hop is a distance on the map
 
-**Status: proposed, waiting for Danyel's approval.**
+**Status: approved and built (issue #800).**
 
 ## The problem
 

@@ -47,9 +47,6 @@ import './siddur.css';
 
 /** The most one frame moves the clock: a page back from a hidden tab carries on from where it was. */
 const MAX_FRAME_MS = 100;
-/** The hops are solved again once the zoom moves this share from where they were solved: a least
- *  bow's middle then moves at most a third of a pixel on screen. */
-const RESOLVE_ZOOM = 0.02;
 
 async function start(): Promise<void> {
   const canvas = document.getElementById('canvas') as HTMLCanvasElement;
@@ -96,21 +93,12 @@ async function start(): Promise<void> {
 
   const renderState = createRenderState(context, map.items, dpr);
   const pointers = createPointerRenderer(context.gl);
-  // The zoom the hops were last solved at, since a hop's least bow is on screen, and the pace
-  // their lengths give. Lengths on the map serve: the pace goes by how they compare.
-  let shaped = { zoom: 0, pace: (position: number) => position };
-  function shapeHops(zoom: number): void {
-    if (Math.abs(zoom / shaped.zoom - 1) <= RESOLVE_ZOOM) return;
-    const smooth = smoothHops(hops, zoom);
-    pointers.setPointers(smooth);
-    shaped = {
-      zoom,
-      pace: smoothPace(
-        smooth.map((hop) => cubicsLength(hop)),
-        hopMs,
-      ),
-    };
-  }
+  const smooth = smoothHops(hops);
+  pointers.setPointers(smooth);
+  const pace = smoothPace(
+    smooth.map((hop) => cubicsLength(hop)),
+    hopMs,
+  );
 
   let clock = clockAt(Math.min(at, last));
   // The position the map was last drawn at, which the trail reaches back to; a jump moves it along.
@@ -165,7 +153,7 @@ async function start(): Promise<void> {
   /** The position the map shows, the lines and the colors alike: under reduced motion, stop by
    *  stop. */
   const shownPosition = () =>
-    reducedMotion.matches ? Math.floor(clock.position) : shaped.pace(clock.position);
+    reducedMotion.matches ? Math.floor(clock.position) : pace(clock.position);
 
   /** Turns the aim out to the places ahead, and moves the camera `ms` toward it. */
   function follow(ms: number): void {
@@ -199,7 +187,6 @@ async function start(): Promise<void> {
   }
 
   function draw(): void {
-    shapeHops(camera.zoom);
     const position = shownPosition();
     showPictures(position);
     pointers.set(trailAt(position, drawn, last));

@@ -122,10 +122,10 @@ test.describe('on the real map', () => {
         .filter((item) => ahead.has(item.id))
         .map((item) => ({
           name: item.id,
-          x: (item.x + pan[0]) * zoom - LEAST_BOW,
-          y: (item.y + pan[1]) * zoom - LEAST_BOW,
-          width: (item.width ?? item.size) * zoom + 2 * LEAST_BOW,
-          height: item.size * zoom + 2 * LEAST_BOW,
+          x: (item.x + pan[0] - LEAST_BOW) * zoom,
+          y: (item.y + pan[1] - LEAST_BOW) * zoom,
+          width: ((item.width ?? item.size) + 2 * LEAST_BOW) * zoom,
+          height: (item.size + 2 * LEAST_BOW) * zoom,
         }));
       return outsideOf(places, screen);
     }
@@ -177,6 +177,7 @@ test.describe('on the real map', () => {
     const items = tanakhItems();
     // The hops need no square's own color.
     const { hops } = drawingOf(file, stops, { items, baseColor: () => MAP_BACKGROUND });
+    const smooth = smoothHops(hops);
     const withinVerse = stops.findIndex(
       (s, i) => s.place.verses[0] === stops[i + 1]?.place.verses[0],
     );
@@ -186,8 +187,7 @@ test.describe('on the real map', () => {
      * quarters of the way. */
     const shown = async (k: number, at: number) => {
       await openMap(page, `at=${at}`, SIDDUR_PATH);
-      const hop = smoothHops(hops, (await pointerCamera(page)).zoom)[k];
-      return drawnAlong(page, hop, [0.25, 0.5, 0.75]);
+      return drawnAlong(page, smooth[k], [0.25, 0.5, 0.75]);
     };
     // Once made, the hop is the newest line, drawn whole.
     for (const k of [withinVerse, long]) {
