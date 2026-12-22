@@ -3,9 +3,9 @@
 
 /**
  * The drawn position at the clock's `position`, for hops `lengths` long on screen: the distance
- * travelled is a monotone cubic (Fritsch–Carlson) through the distance to each stop at its whole
- * position, its slope at a stop the harmonic mean of the speeds of the hops either side, nothing
- * at the ends.
+ * travelled is a monotone cubic (PCHIP, Fritsch–Butland) through the distance to each stop at its
+ * whole position, its slope at a stop the harmonic mean of the speeds of the hops either side,
+ * nothing at the ends.
  */
 export function smoothPace(lengths: readonly number[]): (position: number) => number {
   const n = lengths.length;

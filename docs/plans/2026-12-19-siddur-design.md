@@ -116,7 +116,7 @@ player's state is a position in the hops, fractional while a hop is growing.
 
 **Pace.** Every hop takes the same time, about 0.8 s at 1×, so the service takes about five minutes;
 Hodu takes 15 s. Within that beat the tip's speed is smoothed: the distance it has drawn is a
-monotone cubic (Fritsch–Carlson) through the distance to each stop at its whole position, with a
+monotone cubic (PCHIP, Fritsch–Butland) through the distance to each stop at its whole position, with a
 slope at each stop the harmonic mean of the speeds of the hops either side. So every verse is still
 reached on the beat, but the speed changes over about a hop instead of jumping at the verse: the tip
 slows into a run of short hops and speeds up out of it. The lines and the colors both follow this
@@ -141,16 +141,14 @@ heard, if the line has ended) and point 11 lights up. The arrowhead passes to th
 newest hop. The colors move with the lines, forwards and back. The aim is cinematic: one body moving
 through the text, never lines flicking on and off. The lines are #766's curved one-way lines.
 
-A hop to the same verse or a verse or two on is about a pixel long on the whole map, so a hop bows
-out at least a fixed distance on screen at its middle (16 CSS pixels): a short hop loops out past
-its end and back. A hop within one verse loops above it.
-
 **The path is one smooth curve.** The hops run along a natural cubic spline, centripetal knots,
-solved once over the whole service, through every stop and through the middle of each hop's own
-bowed curve. So there is no corner at a verse and no sudden change in how sharply the line turns:
+solved once over the whole service, through every stop and through a point in the middle of each
+hop: off to its left by a tenth of its length, or by 16 CSS pixels when that is further. A hop to
+the same verse or a verse or two on is about a pixel long on the whole map, so it still goes out and
+back, and a hop within one verse rises above it. So there is no corner at a verse and no sudden change in how sharply the line turns:
 Hodu reads as round loops. On a run of neighbouring verses the curve makes a small sawtooth rather
 than a swirl of loops. The middles of short hops depend on the zoom, so the spline is solved again
-whenever the zoom changes (about 0.2 ms for the 339 hops, and 0.7 ms more to measure them for the
+once the zoom has moved 2% from where it was solved (about 0.2 ms for the 339 hops, and 0.7 ms more to measure them for the
 pace). Through stops only, the spline lost the bows and swung wide round short hops; through a
 quarter, half and three quarters of each hop it kept the old look but tried too hard. The pictures
 are in the retrospective folder `2026-12-19-liturgy-player/g2-explore/` and `c2-build/`.
@@ -203,15 +201,20 @@ The generator moves over from #771 to `scripts/siddur/`, writing
   its opacity, its arrowhead. The renderer's own growing and fading stays as it is for Echoes and
   the EU AI Act. #773 changes the same file.
 - **Pointers along cubics.** A pointer can carry `cubics`, two cubic Béziers end to end from its
-  start through a middle point to its end, in place of its bow. The shader measures them in 64
-  steps, draws them in 32 pieces, and goes along them by share of length, so growing, the flare,
-  the fades, stopping short and the arrowhead work as on any pointer; `pointAlong` follows the same
-  measure. A pointer without cubics takes the same values and the same path in the shader as
-  before, so the Tanakh's and the AI Act's pointers draw as they did. To make room, the four on/off
-  inputs share one attribute: the program uses all 16 that WebGL 2 promises.
+  start through a middle point to its end, in place of its bow. Their length is measured once, in
+  64 steps, when the pointers are given; the shader draws them in 64 pieces and goes along them by
+  share of that length, so growing, the flare, the fades, stopping short and the arrowhead work as on
+  any pointer, and `pointAlong` follows the same measure. A list with no cubics draws in the same
+  16 pieces with the same values and the same path in the shader as before, so the Tanakh's and the
+  AI Act's pointers draw as they did. To make room, the four on/off inputs share one attribute: the
+  program uses all 16 that WebGL 2 promises. The engine knows no least bow: the siddur works out
+  each hop's middle itself.
 - **Tests** check behavior: the hop order of a line, the states and opacities at a position, that
-  scrubbing past hops plays each of them, that a gesture pauses, the camera box. Layout states for
-  the bar on a phone sideways, upright and on a desktop.
+  scrubbing past hops plays each of them, that a gesture pauses, the camera box; that the spline
+  goes through every stop and middle with no corner and no jump in how sharply it turns, and that
+  the pace reaches each stop on the beat with no jump in speed. On the real map, a hop and a bowed
+  References line are drawn where `pointAlong` says. Layout states for the bar on a phone sideways,
+  upright and on a desktop.
 
 ## Settled after a builder's read (my calls)
 

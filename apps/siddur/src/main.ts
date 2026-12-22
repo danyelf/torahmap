@@ -47,6 +47,9 @@ import './siddur.css';
 
 /** The most one frame moves the clock: a page back from a hidden tab carries on from where it was. */
 const MAX_FRAME_MS = 100;
+/** The hops are solved again once the zoom moves this share from where they were solved: a least
+ *  bow's middle then moves at most a third of a pixel on screen. */
+const RESOLVE_ZOOM = 0.02;
 
 async function start(): Promise<void> {
   const canvas = document.getElementById('canvas') as HTMLCanvasElement;
@@ -96,7 +99,7 @@ async function start(): Promise<void> {
   // their lengths give. Lengths on the map serve: the pace goes by how they compare.
   let shaped = { zoom: 0, pace: (position: number) => position };
   function shapeHops(zoom: number): void {
-    if (zoom === shaped.zoom) return;
+    if (Math.abs(zoom / shaped.zoom - 1) <= RESOLVE_ZOOM) return;
     const smooth = smoothHops(hops, zoom);
     pointers.setPointers(smooth);
     shaped = { zoom, pace: smoothPace(smooth.map((hop) => cubicsLength(hop))) };
