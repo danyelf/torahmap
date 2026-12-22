@@ -367,11 +367,13 @@ OPENERS = [
     ('ואבית תהלה',),
     ('מלך עליון',),
 ]
-# The prayers that close a service, by their opening words: Koren prints no header over them. Only
-# after a Kaddish, since the High Holidays' Musaf Amida says Aleinu too.
-CLOSING = {
+# Prayers Koren prints no header over, by their opening words: those that close a service, and
+# Friday night's Mishna. Only after a Kaddish, since the High Holidays' Musaf Amida says Aleinu too.
+UNHEADED = {
     'עלינו לשבח': Name('Aleinu', 'עלינו'),
     'אין כאלהינו': Name('Ein Keloheinu', 'אין כאלהינו'),
+    # Its first letter numbers the mishna.
+    'א במה מדליקין': Name('Bameh Madlikin', 'במה מדליקין'),
     'לדוד יהוה אורי': Name('Psalm 27', 'תהלים כ״ז'),
     'אדון עולם': Name('Adon Olam', 'אדון עולם'),
     'יגדל אלהים': Name('Yigdal', 'יגדל'),
@@ -517,7 +519,7 @@ def prayers(pieces, kaddish, service=''):
             )
             plain = [normal(s) for s in said]
             if any(is_full_length_kaddish(name) for name, _ in out):
-                next_name = next((n for o, n in CLOSING.items() if plain[0].startswith(o)), next_name)
+                next_name = next((n for o, n in UNHEADED.items() if plain[0].startswith(o)), next_name)
             if next_name is not None:
                 around = out[-1][0]
                 out.append((next_name, []))

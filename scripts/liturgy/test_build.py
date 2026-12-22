@@ -81,6 +81,11 @@ def test_a_closing_prayer_is_named_only_after_a_kaddish():
     assert names(CLOSING_KADDISH + amida) == [('Full Kaddish', 2), ('Aleinu', 2)]
 
 
+def test_the_mishna_of_the_sabbath_lamp_is_named():
+    mishna = pieces('א בַּמֶּה מַדְלִיקִין וּבַמָּה אֵין מַדְלִיקִין.', 'ב אֵין מַדְלִיקִין.')
+    assert names(CLOSING_KADDISH + mishna) == [('Full Kaddish', 2), ('Bameh Madlikin', 2)]
+
+
 def test_a_kaddish_ends_at_its_last_line():
     assert names(CLOSING_KADDISH + pieces('אא בב גג.', 'דד הה וו.')) == [('Full Kaddish', 2), ('', 2)]
 

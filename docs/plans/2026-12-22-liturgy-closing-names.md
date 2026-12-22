@@ -20,14 +20,15 @@ Mourner's Kaddish is also spelled with two different apostrophes.
 
 ![Yom Kippur Ma'ariv now and as proposed](images/2026-12-22-liturgy-closing-names/yom-kippur-maariv.png)
 
-In `build.py`, plus one blank row in the page's layout (5); the sentences and their ids do not
+In `build.py`, plus the page's layout (5 and 7); the sentences and their ids do not
 change. The names take rows, so squares move once.
 
 1. **A small table of closing prayers, by opening words**, like `OPENERS`: Aleinu, Ein Keloheinu,
    Psalm 27, Adon Olam, Yigdal, Psalms 1–4. A piece that opens with one starts a prayer of that name.
    The table applies only once its section has reached a Kaddish other than Half Kaddish. Otherwise it
    would cut up the Musaf Amida of the High Holidays, which says Aleinu. A seventh entry, with no
-   name, keeps Rosh Hashanah's greetings (לשנה טובה) out of Yigdal.
+   name, keeps Rosh Hashanah's greetings (לשנה טובה) out of Yigdal. Friday night's במה מדליקין, which
+   also has no header, is in the table too.
 2. **A Kaddish ends at its last line** (עושה שלום). What follows starts a new prayer: named by the
    table, or with no name, as the psalm of the day after Aleinu on Shabbat.
 3. **Three sections split at Full Kaddish**, with the ranges `DAYS` already allows, plus a name for
@@ -40,12 +41,15 @@ change. The names take rows, so squares move once.
    following psalm is said responsively"). Its opening words cannot name it: elsewhere it returns the
    Torah to the Ark, with more of that prayer after it. The prayer around it then resumes its name.
 
+7. **A name takes the rows it needs, and stands at the foot of them** (`layout.ts`). The estimate of a
+   name's width ran wide, so names like Mourner's Kaddish had an empty row under them.
+
 Tests, on hand-made pieces: a closing prayer after a Kaddish gets its name; the same words before one
 do not; a Kaddish's name stops at its last line; both apostrophes give one name.
 
 ## Approaches
 
-- **Opening words** (recommended): six entries cover every day.
+- **Opening words** (recommended): a few entries cover every day.
 - **A table by Sefaria reference**: exact, and needs no Kaddish rule, but an entry for every
   place on every day, and it breaks if Sefaria renumbers.
 - **Only end each Kaddish at its last line**: the least code. Nothing is misnamed, but Aleinu and

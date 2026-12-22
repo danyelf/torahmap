@@ -136,7 +136,7 @@ describe('computeLayout', () => {
     );
     const first = items.filter((i) => i.section.name === 'S');
     const second = items.filter((i) => i.section.name === 'T');
-    const rows = 1 + nameRows(second[0].section);
+    const rows = 1 + nameRows(second[0].section, 'section');
     expect(Math.min(...second.map((i) => i.y))).toBe(
       Math.max(...first.map((i) => i.y)) + (rows + 1) * 6,
     );
@@ -156,21 +156,28 @@ describe('computeLayout', () => {
     const first = items.find((i) => i.section.name === 'T')!;
     const name = names.find((n) => n.en === 'T')!;
     expect(name.x + name.width).toBe(first.x + first.size);
-    expect(name.y + nameRows(first.section) * 6).toBe(first.y);
+    expect(name.y + nameRows(first.section, 'section') * 6).toBe(first.y);
     expect(name.y).toBe(0);
     expect(first.x).toBeLessThan(Math.max(...items.map((i) => i.x)));
   });
 
   it('gives a longer name more rows', () => {
-    expect(nameRows({ name: 'Kedusha', he: 'קדושה' })).toBe(1);
+    expect(nameRows({ name: 'Kedusha', he: 'קדושה' }, 'section')).toBe(1);
     expect(
-      nameRows({ name: 'The Interpretive Principles of Rabbi Yishmael', he: 'ברייתא דרבי ישמעאל' }),
+      nameRows(
+        { name: 'The Interpretive Principles of Rabbi Yishmael', he: 'ברייתא דרבי ישמעאל' },
+        'section',
+      ),
     ).toBeGreaterThan(1);
   });
 
   it('wraps a name between its Hebrew and English before inside either', () => {
-    const line = nameRows({ name: 'Kedusha', he: 'קדושה' });
-    expect(nameRows({ name: 'Reading of the Torah', he: 'קריאת התורה' })).toBe(2 * line);
+    const line = nameRows({ name: 'Kedusha', he: 'קדושה' }, 'section');
+    expect(nameRows({ name: 'Reading of the Torah', he: 'קריאת התורה' }, 'section')).toBe(2 * line);
+  });
+
+  it('keeps one row for a name that just fits on one line', () => {
+    expect(nameRows({ name: "Mourner's Kaddish", he: 'קדיש יתום' }, 'prayer')).toBe(1);
   });
 
   it('names a service beside its band, right of the map, and starts the band at its name', () => {
