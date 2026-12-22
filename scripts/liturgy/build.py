@@ -560,9 +560,14 @@ def day(he, en, book, schema, services, kaddish):
     ]
 
 
+def prayers_in(services):
+    """Each prayer of a day, as its sentences."""
+    return [said for _, _, sections in services for _, ps in sections for _, said in ps]
+
+
 def said_in(services):
     """Every sentence of a day's services, in order."""
-    return [s for _, _, sections in services for _, ps in sections for _, said in ps for s in said]
+    return [s for said in prayers_in(services) for s in said]
 
 
 # The Tanakh prints a word as written, in parentheses, before how it is read; the siddur has
@@ -762,13 +767,7 @@ def main():
     kaddish = mourners_kaddish(*texts['siddur'])
     built = {slug: day(*texts[book], services, kaddish) for slug, (book, services) in DAYS.items()}
     groups = read_groups()
-    starts = {
-        said[0].piece
-        for services in built.values()
-        for _, _, sections in services
-        for _, ps in sections
-        for _, said in ps
-    }
+    starts = {said[0].piece for services in built.values() for said in prayers_in(services)}
     if missing := groups.keys() - starts:
         raise SystemExit(f'{COLLAPSE.name}: no prayer starts at {sorted(missing)}')
     built = {
