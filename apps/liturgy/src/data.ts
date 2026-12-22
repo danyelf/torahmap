@@ -18,10 +18,10 @@ export interface Square {
   id: string;
   /** Which of the texts' `pieces` holds it. */
   piece: number;
-  /** How many times the day says it, 1 to 5. */
-  repeats: number;
-  /** On how many of the five days it is said, 1 to 5. */
-  days: number;
+  /** How many times the day says it, 1 to 5; none for a sentence too short to count. */
+  repeats?: number;
+  /** On how many of the five days it is said, 1 to 5; none for a sentence too short to count. */
+  days?: number;
   /** Starts a new row. */
   row?: true;
   /** A piyut's refrain, set apart at the end of its stanzas' row. */

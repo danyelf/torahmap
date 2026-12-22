@@ -647,12 +647,10 @@ def day_data(slug, services, days, index):
 
     def square(id, s):
         k = key(s.text)
-        sq = {
-            'id': id,
-            'piece': pieces.setdefault(s.piece, len(pieces)),
-            'repeats': min(counts[k], 5) if k else 1,
-            'days': sum(k in d for d in days) if k else 1,
-        }
+        sq = {'id': id, 'piece': pieces.setdefault(s.piece, len(pieces))}
+        if k:
+            sq['repeats'] = min(counts[k], 5)
+            sq['days'] = sum(k in d for d in days)
         if s.row:
             sq['row'] = True
         if s.refrain:
@@ -713,7 +711,7 @@ def report(slug, structure, texts):
     ]
     words = sum(len(normal(t).split()) for t in texts['he'].values())
     quoted = [sq['sources'][0]['part'] for sq in squares if 'sources' in sq]
-    spread = sorted(Counter(sq['days'] for sq in squares).items())
+    spread = sorted(Counter(sq.get('days') for sq in squares if 'days' in sq).items())
     print(
         f'{slug}: {len(squares)} squares, {words} words; {len(quoted)} quote the Tanakh '
         f'({len(quoted) / len(squares):.0%}) {dict(Counter(quoted).most_common())}; '

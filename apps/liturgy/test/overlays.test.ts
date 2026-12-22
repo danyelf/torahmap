@@ -38,6 +38,12 @@ describe('the liturgy overlays', () => {
     expect(distinctHues(colors)).toBe(5);
   });
 
+  it('leaves a square with no counts its base color in repeats and days', () => {
+    const uncounted = item(0, { repeats: undefined, days: undefined });
+    expect(colorsOf('repeats', [uncounted])).toEqual([null]);
+    expect(colorsOf('days', [uncounted])).toEqual([null]);
+  });
+
   it('colors days 1 to 5 differently', () => {
     const colors = colorsOf(
       'days',

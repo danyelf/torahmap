@@ -38,11 +38,17 @@ export function swatchOverlay(
   };
 }
 
-/** A swatch overlay over a count from 1 up: one entry a count, the last for that count or more. */
+/**
+ * A swatch overlay over a count from 1 up: one entry a count, the last for that count or more. A
+ * square with no count keeps its base color.
+ */
 export function countOverlay(
   about: { id: string; name: string; description: string },
   entries: readonly Swatch[],
-  countOf: (item: SentenceItem) => number,
+  countOf: (item: SentenceItem) => number | undefined,
 ): Overlay<SentenceItem> {
-  return swatchOverlay(about, entries, (item) => Math.min(countOf(item), entries.length) - 1);
+  return swatchOverlay(about, entries, (item) => {
+    const count = countOf(item);
+    return count === undefined ? null : Math.min(count, entries.length) - 1;
+  });
 }

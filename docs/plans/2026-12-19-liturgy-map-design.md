@@ -200,11 +200,11 @@ a square by its first verse.
 All three are in the first version:
 
 - **Repeats.** How many times the day says the sentence: once, twice, three times, four, five or
-  more. A sentence of fewer than three words counts as said once. The sketch's `repeats` picture.
+  more. A sentence of fewer than three words (אמן, קדוש) is too short to count and keeps its plain color (Danyel's choice). The sketch's `repeats` picture.
 - **Sources.** The part of the Tanakh quoted: Torah, Prophets, Psalms, the other Writings; unquoted
   squares stay gray. The sketch's `sources` picture.
 - **Days.** On how many of the five days the sentence is said, one to five. A sentence of fewer
-  than three words counts as said on this day only. The sketch's `shared` picture.
+  than three words keeps its plain color, as in Repeats. The sketch's `shared` picture.
 
 Each is a fixed set of colors with a swatch legend, like IEEE VIS's Sections overlay. The colors
 from the sketch are a starting point.

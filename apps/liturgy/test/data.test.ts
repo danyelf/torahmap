@@ -46,12 +46,13 @@ describe.each(DAYS)('the shipped $slug', ({ slug }) => {
     for (const { ref } of texts.pieces) expect(ref).toMatch(/ \d+$/);
   });
 
-  it('counts repeats and days from 1 to 5', () => {
+  it('counts repeats and days from 1 to 5, or neither', () => {
     for (const { square } of squares) {
-      expect(square.repeats).toBeGreaterThanOrEqual(1);
-      expect(square.repeats).toBeLessThanOrEqual(5);
-      expect(square.days).toBeGreaterThanOrEqual(1);
-      expect(square.days).toBeLessThanOrEqual(5);
+      expect(square.repeats === undefined).toBe(square.days === undefined);
+      for (const count of [square.repeats, square.days].filter((c) => c !== undefined)) {
+        expect(count).toBeGreaterThanOrEqual(1);
+        expect(count).toBeLessThanOrEqual(5);
+      }
     }
   });
 
