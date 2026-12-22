@@ -5,6 +5,7 @@ import { apart, notShownInFull, outsideOf, overlapping, tooSmallToTouch } from '
 import { KNOWN, SMALL_CONTROLS } from './known.ts';
 import { openMap, viaMenu } from '../browser/page.ts';
 import { PANELS } from '@torahmap/shell/frame.ts';
+import { isPhone } from '../../packages/shell/src/phone.ts';
 import { asReturningReader, attachScreenshot, boxes, clippedText, shown } from './page.ts';
 
 /** The selectors the rules measure, which belong to the interface being tested. */
@@ -97,15 +98,16 @@ async function checkLayout(page: Page, state: State): Promise<void> {
 
 /** Waits for a phone's map to make room for the sheet, which main.ts measures after it changes height. */
 async function sheetMeasured(page: Page): Promise<void> {
+  if (!(await page.evaluate(isPhone))) return;
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const style = getComputedStyle(document.documentElement);
-        if (style.getPropertyValue('--layout').trim() !== 'phone') return true;
-        // Full height grows over the map, so main.ts leaves the recorded height alone.
         if (document.body.hasAttribute('data-full')) return true;
         const sheet = document.getElementById('panel')!;
-        return style.getPropertyValue('--sheet-shown') === `${sheet.offsetHeight}px`;
+        const recorded = getComputedStyle(document.documentElement).getPropertyValue(
+          '--sheet-shown',
+        );
+        return recorded === `${sheet.offsetHeight}px`;
       }),
     )
     .toBe(true);
