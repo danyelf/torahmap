@@ -1,56 +1,37 @@
-# Siddur: a title of its own
+# Siddur: the title without its tagline
 
 **Status: proposed (issue #822).**
 
 ## The problem
 
-The title painted on the siddur's map is the Tanakh map's: "Torahmap", "A visual concordance to the
-Hebrew Bible". The page draws the Tanakh map through `tanakhMap()`, and the title comes with it.
-The browser tab and link previews already say "Siddur Map", but the siddur's preview picture
-(`public/siddur-og-image.jpg`) shows the wrong title too.
+The title painted on the siddur's map is the Tanakh map's, because the page draws that map through
+`tanakhMap()`. Its tagline, "A visual concordance to the Hebrew Bible", is not what the siddur page
+shows. The page's link-preview picture (`public/siddur-og-image.jpg`) has the same line.
 
-## The wording
+## The change
 
-![The choices](images/siddur-title/choices.png)
+The siddur drops the tagline. "Torahmap" and מפת התנ״ך stay, at the same size and place.
 
-- **A. The page's own name and tagline** (recommended): "Siddur Map", "The Shabbat morning service on
-  a map of the Tanakh". It says what is on the map, in the words the link preview already uses.
-- **B. "A tour of the Tanakh from the siddur".** Shorter and warmer, but does not say which service.
-- **C. "A tour of the Torah from the siddur".** Danyel's first suggestion. The service also quotes
-  the Prophets and Psalms, and the map labels only the first row תורה.
-- **D. Only drop the tagline.** The page would still be called Torahmap.
+![The siddur on a desktop](images/siddur-title/desktop.png)
+![The siddur on a phone held sideways](images/siddur-title/phone.png)
 
-With B or C, the tagline in `apps/siddur/src/page.ts` changes to match, so the page has one tagline.
+Danyel chose this over a name of the siddur's own:
 
-The Hebrew line becomes מפת הסידור ("map of the siddur"), as the Tanakh's is מפת התנ״ך.
-
-![A on a desktop](images/siddur-title/a-desktop.png)
-![A on a phone held sideways](images/siddur-title/a-phone.png)
-
-The title keeps its place, width and type. "Siddur Map" is the longer name, so at the same width its
-letters are about a tenth smaller than Torahmap's.
+![The choices; this is D](images/siddur-title/choices.png)
 
 ## The code
 
-- `apps/siddur/src/mapTitle.svg`: the siddur's artwork, laid out as the Tanakh's is, in a wider
-  viewBox.
-- `tanakhMap(loaded, titleArtwork)` and `createMapTitle(…, artwork)` take the artwork from the
-  page that draws the map. `apps/tanakh/src/text.ts` passes the Tanakh's, `apps/siddur/src/main.ts` the
-  siddur's. Where the title goes and how it scales stay in `mapTitle.ts`, for both.
+- `apps/tanakh/src/mapTitle.svg`: the tagline gets a class, `title-tagline`, as the Hebrew line has
+  `title-he`.
+- `apps/siddur/src/siddur.css`: one rule hides `#map-title .title-tagline`.
+- The artwork's `aria-label`, which screen readers speak, also says the tagline, and CSS cannot
+  change it. It becomes "Torahmap" on both pages.
 - Redraw the siddur's preview picture with `npm run shots`.
-- Tests: `mapTitle.test.ts` passes artwork in, and its assertion on the title's wording goes, since
-  tests do not check text readers see.
 
-## Approaches
-
-1. **A second artwork file, passed in** (recommended). Few lines, and either title can be redrawn
-   alone. The two files repeat the type sizes and colors.
-2. **One artwork with the words filled in.** Says the type once, and could read the tagline from
-   `page.ts`. But each name's width would have to be measured or stated, and the Tanakh's artwork
-   would no longer be a picture that opens on its own; the wall print reads that file.
-3. **Change the words on the siddur page after the map draws them.** Smallest, but the longer name
-   overflows its box and sits off center.
+A second artwork file for the siddur would leave the Tanakh's label alone, but repeats the whole
+title to remove one line.
 
 ## Not changed
 
-The Tanakh map, the liturgy map, and the page's name.
+What the Tanakh map shows, the liturgy map, and the siddur's name and tagline in the browser tab
+and link previews ("Siddur Map").
