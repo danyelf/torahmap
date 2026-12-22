@@ -12,14 +12,11 @@ import { compileProgram } from './webgl.ts';
  * A tapered line from one map point toward another, `length` map units long at rest; with no
  * `length`, it shows only while grown or set. Grown, it reaches `reach` of the way, all of it if
  * unsaid. Going from its start to its end, it bows to the left by `bow` times a slight bow, to the
- * right when `bow` is negative, and runs straight when unsaid. With `leastBow`, it strays at least
- * that many CSS pixels from the straight line at its middle: one shorter than that loops out past
- * its end and back, and one whose ends are one point loops round it. Where it stops short of a box
- * is then found at zoom 1. With `fadesAtStart`, a grown one fades out over most of its length
- * toward its start; with `fadesIn`, it fades in over a fixed distance on screen from its start. With
- * `stopsShortOf`, it stops a fixed distance on screen before it last enters that box. With
- * `arrowAtEnd`, it ends in an arrowhead. With `cubics`, it runs along them instead of bowing, `t`
- * of the way along being that share of their length.
+ * right when `bow` is negative, and runs straight when unsaid. With `fadesAtStart`, a grown one
+ * fades out over most of its length toward its start; with `fadesIn`, it fades in over a fixed
+ * distance on screen from its start. With `stopsShortOf`, it stops a fixed distance on screen
+ * before it last enters that box. With `arrowAtEnd`, it ends in an arrowhead. With `cubics`, it runs
+ * along them instead of bowing, `t` of the way along being that share of their length.
  */
 export interface Pointer {
   from: Point;
@@ -28,7 +25,6 @@ export interface Pointer {
   color: Color;
   reach?: number;
   bow?: number;
-  leastBow?: number;
   fadesAtStart?: boolean;
   fadesIn?: boolean;
   stopsShortOf?: Box;
@@ -45,22 +41,12 @@ export type Cubics = readonly [Point, Point, Point, Point, Point];
 /** A pointer along cubics. */
 type AlongCubics = Pick<Pointer, 'from' | 'to'> & { cubics: Cubics };
 
-/** Where `pointer` is `t` of the way along at `zoom`: the curve the shader draws, in map units. */
-export function pointAlong(pointer: Pointer, t: number, zoom = 1): Point {
-  const { from, to, bow = 0, leastBow, cubics } = pointer;
+/** Where `pointer` is `t` of the way along: the curve the shader draws, in map units. */
+export function pointAlong({ from, to, bow = 0, cubics }: Pointer, t: number): Point {
   if (cubics) return alongCubics({ from, to, cubics }, t);
   const [dx, dy] = [to.x - from.x, to.y - from.y];
-  if (!leastBow) {
-    const out = bow * BOW * 4 * t * (1 - t);
-    return { x: from.x + dx * t + dy * out, y: from.y + dy * t - dx * out };
-  }
-  const d = Math.hypot(dx, dy);
-  const [ax, ay] = d > 0 ? [dx / d, dy / d] : LOOP_ALONG;
-  const bend = Math.sign(bow || 1) * Math.max(Math.abs(bow * BOW * d), leastBow / zoom);
-  const loop = Math.max(0, Math.abs(bend) - d) * LOOP_WIDTH;
-  const along = t * d + loop * Math.sin(2 * Math.PI * t);
-  const left = bend * 4 * t * (1 - t);
-  return { x: from.x + ax * along + ay * left, y: from.y + ay * along - ax * left };
+  const out = bow * BOW * 4 * t * (1 - t);
+  return { x: from.x + dx * t + dy * out, y: from.y + dy * t - dx * out };
 }
 
 /** Where `pointer`'s cubics are at `u`: 0 at its start, 1 where they meet, 2 at its end. The
@@ -158,16 +144,10 @@ const ARROW_HALF_WIDTH = 3;
 const BOW = 0.1;
 const PIECES = 16;
 // Even steps along a pointer's cubics, to measure them and go evenly along their length; and the
-// straight pieces that draw them, more than a bow's since a hop through stops turns harder.
+// straight pieces that draw them. At 32, a long hop curling into a short one's loop showed its
+// corners on the whole map at density 2.
 const CUBIC_STEPS = 64;
-const CUBIC_PIECES = 32;
-const VERTEX_PIECES = Math.max(PIECES, CUBIC_PIECES);
-// A pointer bowed further than it is long also loops along the straight line, out past its end and
-// back, by this share of the difference. Its length about 0.76 times its bow is where a loop turns
-// into an arch: there the curve stops at its middle and turns back, a cusp. One whose ends are one
-// point runs this way, so that bowed to the left its loop stands above its end.
-const LOOP_WIDTH = 0.5;
-const LOOP_ALONG = [1, 0] as const;
+const CUBIC_PIECES = 64;
 // A pointer that fades at its start is clear from this share of the distance on.
 const FADE_TO = 0.7;
 // How far, in CSS pixels, a pointer fades in from its start, and stops before entering its end's box;
@@ -191,9 +171,9 @@ const FADE_MS = 150;
 const REST_OPACITY = 0.5;
 const REST_OPACITY_MIN = 0.08;
 
-// from, to, length, color, reach, bow, leastBow, whether it runs along cubics, fadesAtStart, fadesIn,
-// stopsShort, where it enters the box, the cubics' control points
-const FLOATS_PER_POINTER = 26;
+// from, to, length, color, reach, bow, whether it runs along cubics, fadesAtStart, fadesIn,
+// stopsShort, where it enters the box, the cubics' control points and their length
+const FLOATS_PER_POINTER = 27;
 // grown, opacity, start, arrow, then grown and opacity for the copy fading out
 const FLOATS_PER_STATE = 6;
 
@@ -210,23 +190,20 @@ const VERTEX_SHADER = `#version 300 es
   // Which pass this is: 0 the pointers at rest, 1 the copies fading out over them, 2 the grown.
   uniform int u_pass;
   uniform float u_restOpacity;
-  // Device pixels to a CSS pixel.
-  uniform float u_dpr;
 
   in vec2 a_from;
   in vec2 a_to;
   in float a_length;
   in vec3 a_color;
   in float a_reach;
-  // Packed, since a shader has 16 attributes at most. bow, leastBow, and 1 when it runs along
-  // cubics instead.
-  in vec3 a_shape;
+  // Packed, since a shader has 16 attributes at most. bow, and 1 when it runs along cubics instead.
+  in vec2 a_shape;
   // fadesAtStart, fadesIn, stopsShort, and where it enters its end's box.
   in vec4 a_flags;
-  // The cubics' control points between its ends.
+  // The cubics' control points between its ends, then their length in map units.
   in vec4 a_cubic0;
   in vec4 a_cubic1;
-  in vec2 a_cubic2;
+  in vec4 a_cubic2;
   // How far it has grown, 0 at rest and 1 at its reach.
   in float a_grown;
   in float a_opacity;
@@ -242,13 +219,6 @@ const VERTEX_SHADER = `#version 300 es
     vec2(0, -1), vec2(1, -1), vec2(0, 1),
     vec2(0, 1), vec2(1, -1), vec2(1, 1)
   );
-
-  const float TAU = 6.2831853;
-
-  // Where a looping pointer is t of the way along: along the straight line and to its left.
-  vec2 curve(float t, float d, float bow, float loop) {
-    return vec2(t * d + loop * sin(TAU * t), bow * 4.0 * t * (1.0 - t));
-  }
 
   // A pointer along cubics: its start, the control points, its end, in device pixels.
   vec2 cubic[7];
@@ -274,26 +244,18 @@ const VERTEX_SHADER = `#version 300 es
       : bezierSlope(cubic[3], cubic[4], cubic[5], cubic[6], u - 1.0);
   }
 
-  float cubicStep(int i) {
-    return length(cubicsAt(2.0 * float(i) / ${CUBIC_STEPS}.0) -
-      cubicsAt(2.0 * float(i - 1) / ${CUBIC_STEPS}.0));
-  }
-
-  float cubicsLength() {
-    float len = 0.0;
-    for (int i = 1; i <= ${CUBIC_STEPS}; i++) len += cubicStep(i);
-    return len;
-  }
-
   // The u at which the cubics have gone s, from 0 to their length.
   float cubicsAlong(float s) {
     float at = 0.0;
+    vec2 last = cubic[0];
     for (int i = 1; i <= ${CUBIC_STEPS}; i++) {
-      float step = cubicStep(i);
+      vec2 next = cubicsAt(2.0 * float(i) / ${CUBIC_STEPS}.0);
+      float step = length(next - last);
       if (at + step >= s) {
         return 2.0 * (float(i - 1) + (step > 0.0 ? (s - at) / step : 0.0)) / ${CUBIC_STEPS}.0;
       }
       at += step;
+      last = next;
     }
     return 2.0;
   }
@@ -320,36 +282,14 @@ const VERTEX_SHADER = `#version 300 es
     float grown = fading ? a_fadeGrown : a_grown;
     float opacity = fading ? a_fadeOpacity : u_pass == 0 ? u_restOpacity : a_opacity;
     bool drawn = fading ? a_fadeOpacity > 0.0 : (a_grown > 0.0) == (u_pass == 2);
-    float leastBow = a_shape.y;
-    bool loops = leastBow > 0.0;
-    bool alongCubics = a_shape.z > 0.0;
-    // Ends at one point can land a rounding error apart on screen, which would aim a loop anywhere.
-    if (loops) d = length(a_to - a_from) * u_zoom;
-    // Every pointer is given the vertices of the most pieces; one that is not along cubics uses
-    // fewer.
+    bool alongCubics = a_shape.y > 0.0;
+    // How long it is, in device pixels.
+    float len = alongCubics ? a_cubic2.z * u_zoom : d;
+    // When some pointer runs along cubics, every one is given the vertices of their pieces.
     bool spare = !alongCubics && gl_VertexID >= 6 * ${PIECES};
-    if ((d == 0.0 && !loops && !alongCubics) || !drawn || spare) {
+    if (len == 0.0 || !drawn || spare) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
-    }
-    vec2 along = !loops ? (to - from) / d
-      : d > 0.0 ? (a_to - a_from) * u_zoom / d
-      : vec2(${LOOP_ALONG.join(', ')});
-    vec2 left = vec2(along.y, -along.x);
-    // How far the curve strays to the left at its middle: a parabola over the straight line.
-    float bow = a_shape.x * ${BOW} * d;
-    // How far it loops along the straight line, out and back: a sine over it.
-    float loop = 0.0;
-    // How long it is, in device pixels.
-    float len = d;
-    if (loops) {
-      bow = (a_shape.x < 0.0 ? -1.0 : 1.0) * max(abs(bow), leastBow * u_dpr);
-      loop = max(0.0, abs(bow) - d) * ${LOOP_WIDTH};
-      len = 0.0;
-      for (int i = 1; i <= ${PIECES}; i++) {
-        len += length(curve(float(i) / ${PIECES}.0, d, bow, loop) -
-          curve(float(i - 1) / ${PIECES}.0, d, bow, loop));
-      }
     }
     if (alongCubics) {
       cubic = vec2[7](
@@ -358,10 +298,9 @@ const VERTEX_SHADER = `#version 300 es
         (a_cubic0.zw + u_pan) * u_zoom,
         (a_cubic1.xy + u_pan) * u_zoom,
         (a_cubic1.zw + u_pan) * u_zoom,
-        (a_cubic2 + u_pan) * u_zoom,
+        (a_cubic2.xy + u_pan) * u_zoom,
         to
       );
-      len = cubicsLength();
     }
     float rest = min(a_length * u_zoom, len);
     float reach = max(len * a_reach, rest);
@@ -388,22 +327,20 @@ const VERTEX_SHADER = `#version 300 es
       vec2 slope = cubicsSlope(u);
       // Where the cubics stand still, the way they go is that of the curve around it.
       if (dot(slope, slope) < 1e-6) slope = cubicsAt(min(2.0, u + 0.01)) - cubicsAt(max(0.0, u - 0.01));
-      if (dot(slope, slope) < 1e-12) slope = vec2(${LOOP_ALONG.join(', ')});
+      if (dot(slope, slope) < 1e-12) slope = vec2(1, 0);
       vec2 tangent = normalize(slope);
       vec2 pos = cubicsAt(u) + tangent * (v_place.x - s) + vec2(-tangent.y, tangent.x) * v_place.y;
       gl_Position = vec4(((pos / u_resolution) * 2.0 - 1.0) * vec2(1, -1), 0, 1);
       return;
     }
-    float t = v_place.x / len;
-    vec2 slope = along * d + left * bow * 4.0 * (1.0 - 2.0 * t);
-    if (loops) slope += along * loop * TAU * cos(TAU * t);
-    // At a cusp the curve stands still: no way to point the ribbon but along the straight line.
-    if (loops && dot(slope, slope) < 1e-6) slope = along;
-    vec2 tangent = normalize(slope);
+    vec2 along = (to - from) / d;
+    vec2 left = vec2(along.y, -along.x);
+    // How far the curve strays to the left at its middle: a parabola over the straight line.
+    float bow = a_shape.x * ${BOW} * d;
+    float t = v_place.x / d;
+    vec2 tangent = normalize(along * d + left * bow * 4.0 * (1.0 - 2.0 * t));
     vec2 across = vec2(-tangent.y, tangent.x);
     vec2 pos = from + along * v_place.x + left * bow * 4.0 * t * (1.0 - t) + across * v_place.y;
-    // A looping pointer's place along it is a share of its length, not of the straight line.
-    if (loops) pos += along * (curve(t, d, bow, loop).x - v_place.x);
     vec2 clipSpace = (pos / u_resolution) * 2.0 - 1.0;
     gl_Position = vec4(clipSpace * vec2(1, -1), 0, 1);
   }
@@ -463,11 +400,11 @@ const ATTRIBUTES = {
   a_length: { size: 1, offset: 4 },
   a_color: { size: 3, offset: 5 },
   a_reach: { size: 1, offset: 8 },
-  a_shape: { size: 3, offset: 9 },
-  a_flags: { size: 4, offset: 12 },
-  a_cubic0: { size: 4, offset: 16 },
-  a_cubic1: { size: 4, offset: 20 },
-  a_cubic2: { size: 2, offset: 24 },
+  a_shape: { size: 2, offset: 9 },
+  a_flags: { size: 4, offset: 11 },
+  a_cubic0: { size: 4, offset: 15 },
+  a_cubic1: { size: 4, offset: 19 },
+  a_cubic2: { size: 4, offset: 23 },
 } as const;
 
 /**
@@ -487,7 +424,6 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
     restOpacity: uniform('u_restOpacity'),
     arrow: uniform('u_arrow'),
     near: uniform('u_near'),
-    dpr: uniform('u_dpr'),
   };
   const pointerBuffer = gl.createBuffer();
   const stateBuffer = gl.createBuffer();
@@ -519,6 +455,8 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
   // each pointer's place there, and how many are shown at rest.
   let slot = new Uint32Array(0);
   let shownAtRest = 0;
+  // The straight pieces every pointer is given vertices for.
+  let pieces = PIECES;
   // Each pointer's own arrowhead, 0 or 1.
   let ownArrow = new Float32Array(0);
   // What the state buffer holds, kept to be filled again.
@@ -565,7 +503,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       shownAtRest = pointers.filter(({ length }) => length).length;
       const next = [0, shownAtRest];
       pointers.forEach((pointer, i) => {
-        const { from, to, length = 0, color, reach = 1, bow = 0, leastBow = 0, cubics } = pointer;
+        const { from, to, length = 0, color, reach = 1, bow = 0, cubics } = pointer;
         slot[i] = next[length ? 0 : 1]++;
         const { stopsShortOf } = pointer;
         const flags = [
@@ -574,11 +512,14 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
           stopsShortOf ? 1 : 0,
           stopsShortOf ? entersBox(pointer, stopsShortOf) : 1,
         ];
-        const shape = [bow, leastBow, cubics ? 1 : 0];
+        const shape = [bow, cubics ? 1 : 0];
         const values = [from.x, from.y, to.x, to.y, length, ...color, reach, ...shape, ...flags];
-        const controls = cubics?.flatMap(({ x, y }) => [x, y]) ?? [];
+        const controls = cubics
+          ? [...cubics.flatMap(({ x, y }) => [x, y]), cubicsLength({ from, to, cubics })]
+          : [];
         data.set([...values, ...controls], slot[i] * FLOATS_PER_POINTER);
       });
+      pieces = pointers.some(({ cubics }) => cubics) ? CUBIC_PIECES : PIECES;
       gl.bindBuffer(gl.ARRAY_BUFFER, pointerBuffer);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       ownArrow = Float32Array.from(pointers, ({ arrowAtEnd }) => (arrowAtEnd ? 1 : 0));
@@ -671,7 +612,6 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
       gl.uniform2f(uniforms.pan, offset.x, offset.y);
       gl.uniform1f(uniforms.zoom, zoom * dpr);
-      gl.uniform1f(uniforms.dpr, dpr);
       gl.uniform1f(uniforms.restOpacity, 1 + (dimTo - 1) * dimmed);
       gl.uniform4f(
         uniforms.widths,
@@ -687,12 +627,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       for (const pass of [0, 1, 2]) {
         gl.uniform1i(uniforms.pass, pass);
-        gl.drawArraysInstanced(
-          gl.TRIANGLES,
-          0,
-          6 * VERTEX_PIECES,
-          pass === 0 ? shownAtRest : count,
-        );
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6 * pieces, pass === 0 ? shownAtRest : count);
       }
       gl.disable(gl.BLEND);
       gl.bindVertexArray(null);

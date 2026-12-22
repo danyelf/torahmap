@@ -167,55 +167,6 @@ describe('how far a pointer stops short of its end', () => {
   });
 });
 
-describe('a pointer with a least bow', () => {
-  const from = { x: 0, y: 0 };
-  const middle = (pointer: Pointer, zoom: number) => pointAlong(pointer, 0.5, zoom);
-  const strays = (pointer: Pointer, zoom: number) => {
-    const { x, y } = middle(pointer, zoom);
-    const [dx, dy] = [pointer.to.x - from.x, pointer.to.y - from.y];
-    const d = Math.hypot(dx, dy);
-    return d ? Math.abs(x * dy - y * dx) / d : Math.hypot(x, y);
-  };
-
-  it('strays that far on screen at its middle, whatever the zoom', () => {
-    const short = { from, to: { x: 1, y: 0 }, color, bow: 1, leastBow: 16 };
-    for (const zoom of [0.2, 1, 4]) expect(strays(short, zoom) * zoom).toBeCloseTo(16);
-  });
-
-  it('bows as without it once its own bow is further', () => {
-    const long = { from, to: { x: 1000, y: 0 }, color, bow: 1 };
-    for (const t of [0.25, 0.5, 0.75]) {
-      const [least, without] = [pointAlong({ ...long, leastBow: 16 }, t), pointAlong(long, t)];
-      expect(least.x).toBeCloseTo(without.x);
-      expect(least.y).toBeCloseTo(without.y);
-    }
-  });
-
-  it('bows to the side its bow says', () => {
-    const short = { from, to: { x: 1, y: 0 }, color, leastBow: 16 };
-    expect(middle({ ...short, bow: 1 }, 1).y).toBeLessThan(0);
-    expect(middle({ ...short, bow: -1 }, 1).y).toBeGreaterThan(0);
-  });
-
-  it('loops out past its end and back when shorter than its bow', () => {
-    const short = { from, to: { x: 1, y: 0 }, color, bow: 1, leastBow: 16 };
-    const xs = [0.1, 0.2, 0.3, 0.7, 0.8, 0.9].map((t) => pointAlong(short, t).x);
-    expect(Math.max(...xs)).toBeGreaterThan(short.to.x + 1);
-    expect(Math.min(...xs)).toBeLessThan(from.x - 1);
-  });
-
-  it('with its ends at one point, leaves it and comes back to it round a loop', () => {
-    const still = { from, to: from, color, bow: 1, leastBow: 16 };
-    expect(pointAlong(still, 0)).toEqual(from);
-    const end = pointAlong(still, 1);
-    expect(end.x).toBeCloseTo(from.x);
-    expect(end.y).toBeCloseTo(from.y);
-    const [out, back] = [pointAlong(still, 0.25), pointAlong(still, 0.75)];
-    expect(Math.abs(out.x - back.x)).toBeGreaterThan(1);
-    expect(strays(still, 1)).toBeCloseTo(16);
-  });
-});
-
 describe('a pointer along two cubics', () => {
   // Up from the origin and over to (20, 0), its first cubic far shorter than its second.
   const cubics: Cubics = [
@@ -253,9 +204,8 @@ describe('a pointer along two cubics', () => {
   });
 
   it('takes no bow, whatever its bow says', () => {
-    const bowed = { ...spline, bow: 3, leastBow: 16 };
-    for (const t of [0.25, 0.5, 0.75])
-      expect(pointAlong(bowed, t, 4)).toEqual(pointAlong(spline, t));
+    const bowed = { ...spline, bow: 3 };
+    for (const t of [0.25, 0.5, 0.75]) expect(pointAlong(bowed, t)).toEqual(pointAlong(spline, t));
   });
 
   it('enters a box where its curve crosses the box’s edge', () => {
@@ -316,11 +266,16 @@ describe('what the shader is given for each pointer', () => {
     color,
     reach: 0.5,
     bow: -1,
-    leastBow: 16,
     fadesAtStart: true,
     fadesIn: true,
   };
-  const spline: Pointer = { from: { x: 0, y: 0 }, to: { x: 6, y: 0 }, length: 5, color, cubics };
+  const spline = {
+    from: { x: 0, y: 0 },
+    to: { x: 6, y: 0 },
+    length: 5,
+    color,
+    cubics,
+  } satisfies Pointer;
 
   it('uses no more attributes than WebGL 2 promises', () => {
     expect(attributesFor([bowed]).attributes).toBeLessThanOrEqual(16);
@@ -337,14 +292,27 @@ describe('what the shader is given for each pointer', () => {
       a_length: [5],
       a_color: color,
       a_reach: [0.5],
-      a_shape: [-1, 16, 0],
+      a_shape: [-1, 0],
       a_flags: [1, 1, 0, 1],
     });
   });
 
   it('gives a pointer with cubics their control points, and marks it as along them', () => {
     const { a_shape, a_cubic0, a_cubic1, a_cubic2 } = attributesFor([bowed, spline]).of(1);
-    expect(a_shape[2]).toBe(1);
-    expect([...a_cubic0, ...a_cubic1, ...a_cubic2]).toEqual(cubics.flatMap(({ x, y }) => [x, y]));
+    expect(a_shape[1]).toBe(1);
+    const [x, y, length] = a_cubic2;
+    expect([...a_cubic0, ...a_cubic1, x, y]).toEqual(cubics.flatMap(({ x, y }) => [x, y]));
+    expect(length).toBeCloseTo(cubicsLength(spline), 4);
+  });
+
+  it('draws no more vertices for a list without cubics than its bows need', () => {
+    const verticesFor = (pointers: Pointer[]) => {
+      const gl = createMockWebGL2Context();
+      const renderer = createPointerRenderer(gl);
+      renderer.setPointers(pointers);
+      renderer.draw({ x: 0, y: 0 }, 1, 1);
+      return vi.mocked(gl.drawArraysInstanced).mock.calls[0][2];
+    };
+    expect(verticesFor([bowed, spline])).toBeGreaterThan(verticesFor([bowed]));
   });
 });

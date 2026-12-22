@@ -1,18 +1,35 @@
 // The hops as one smooth curve: no corner at a stop, and no sudden change in how sharply it turns.
 
-import { pointAlong, type Cubics, type Pointer } from '@torahmap/engine';
+import type { Cubics, Pointer } from '@torahmap/engine';
+import { LEAST_BOW } from './hops.ts';
 
 type Point = { x: number; y: number };
+
+// How far a hop's middle strays to its left, as a share of its length; LEAST_BOW on screen at the
+// least, so a short hop loops out and back. A hop within one verse goes this way, so that its
+// middle stands above the verse.
+const BOW = 0.1;
+const WITHIN_VERSE = { x: 1, y: 0 };
 
 // The knots are spaced by the square root of the distance between points (centripetal), so the
 // curve keeps close to a short hop instead of swinging wide past it. A gap never closes to
 // nothing, which would divide by zero.
 const LEAST_KNOT = 1e-9;
 
+/** Where the curve passes halfway from `from` to `to` at `zoom`: off to the left of the straight
+ *  line by BOW of its length, or by LEAST_BOW CSS pixels when that is further. */
+export function middleOf(from: Point, to: Point, zoom: number): Point {
+  const [dx, dy] = [to.x - from.x, to.y - from.y];
+  const d = Math.hypot(dx, dy);
+  const way = d > 0 ? { x: dx / d, y: dy / d } : WITHIN_VERSE;
+  const bend = Math.max(BOW * d, LEAST_BOW / zoom);
+  return { x: (from.x + to.x) / 2 + way.y * bend, y: (from.y + to.y) / 2 - way.x * bend };
+}
+
 /**
  * `hops` along a natural cubic spline solved over all of them at once, through every stop and
- * through each hop's own curve at its middle at `zoom`, so long hops keep their bow and short ones
- * still loop out. The middles move with the zoom, as a hop's least bow is on screen.
+ * through each hop's middle at `zoom`, so long hops keep a bow and short ones still loop out. The
+ * middles move with the zoom, as a hop's least bow is on screen.
  */
 export function smoothHops(
   hops: readonly Pointer[],
@@ -20,7 +37,7 @@ export function smoothHops(
 ): (Pointer & { cubics: Cubics })[] {
   if (hops.length === 0) return [];
   const points = [
-    ...hops.flatMap((hop) => [hop.from, pointAlong(hop, 0.5, zoom)]),
+    ...hops.flatMap(({ from, to }) => [from, middleOf(from, to, zoom)]),
     hops.at(-1)!.to,
   ];
   const controls = naturalSpline(points);

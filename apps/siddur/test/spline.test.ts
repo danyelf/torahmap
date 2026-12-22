@@ -1,17 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { cubicsLength, pointAlong, type Pointer } from '@torahmap/engine';
+import { cubicsLength, type Pointer } from '@torahmap/engine';
 import { LEAST_BOW } from '../src/hops.ts';
-import { smoothHops } from '../src/spline.ts';
+import { middleOf, smoothHops } from '../src/spline.ts';
 
 type Point = { x: number; y: number };
 const color: Pointer['color'] = [1, 1, 1];
-const hop = (from: Point, to: Point): Pointer => ({
-  from,
-  to,
-  color,
-  bow: 1,
-  leastBow: LEAST_BOW,
-});
+const hop = (from: Point, to: Point): Pointer => ({ from, to, color });
 /** Hops through `points` in turn. */
 const through = (points: Point[]) => points.slice(1).map((to, k) => hop(points[k], to));
 
@@ -56,7 +50,7 @@ describe('hops along one smooth curve', () => {
       through(STOPS).map(({ from, to }) => [from, to]),
     );
     smooth.forEach((smoothed, k) => {
-      expect(smoothed.cubics[2]).toEqual(pointAlong(through(STOPS)[k], 0.5, ZOOM));
+      expect(smoothed.cubics[2]).toEqual(middleOf(STOPS[k], STOPS[k + 1], ZOOM));
     });
   });
 
@@ -87,7 +81,37 @@ describe('hops along one smooth curve', () => {
 
   it('makes one hop of one, and none of none', () => {
     const [single] = smoothHops(through(STOPS.slice(0, 2)), ZOOM);
-    expect(single.cubics[2]).toEqual(pointAlong(through(STOPS)[0], 0.5, ZOOM));
+    expect(single.cubics[2]).toEqual(middleOf(STOPS[0], STOPS[1], ZOOM));
     expect(smoothHops([], ZOOM)).toEqual([]);
+  });
+});
+
+describe('the middle of a hop', () => {
+  const from = { x: 0, y: 0 };
+  /** How far `middle` is from the straight line between `from` and `to`, signed: left is more. */
+  const strays = (to: Point, middle: Point) => {
+    const d = Math.hypot(to.x, to.y);
+    return d ? (middle.x * to.y - middle.y * to.x) / d : -middle.y;
+  };
+
+  it('strays to the left by the least bow on screen, whatever the zoom', () => {
+    const to = { x: 1, y: 0 };
+    for (const zoom of [0.2, 1, 4]) {
+      expect(strays(to, middleOf(from, to, zoom)) * zoom).toBeCloseTo(LEAST_BOW);
+    }
+  });
+
+  it('strays by a share of a long hop’s length, the same at every zoom, halfway along', () => {
+    const to = { x: 1000, y: 0 };
+    const [near, far] = [middleOf(from, to, 0.2), middleOf(from, to, 4)];
+    expect(near).toEqual(far);
+    expect(near.x).toBeCloseTo(500);
+    expect(strays(to, near)).toBeGreaterThan(LEAST_BOW / 0.2);
+  });
+
+  it('stands above a verse a hop within it starts and ends at', () => {
+    const middle = middleOf(from, from, 1);
+    expect(middle.x).toBeCloseTo(0);
+    expect(middle.y).toBeCloseTo(-LEAST_BOW);
   });
 });
