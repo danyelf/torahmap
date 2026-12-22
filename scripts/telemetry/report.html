@@ -350,7 +350,7 @@
         return `<div class="legend">${legend}</div>${svg.outerHTML}`;
       }
 
-      // Each story as a row of its stops in order, so where readers drop off shows.
+      // Each story's visits by the furthest stop they reached, so where readers drop off shows.
       function storyStops(q) {
         const n = count(q);
         const stories = new Map();
@@ -361,15 +361,15 @@
         // Each story has its own scale: one shared with the busiest flattens the rest.
         return [...stories]
           .map(([story, stops]) => {
-            stops.sort((a, b) => a.stop_number - b.stop_number);
+            stops.sort((a, b) => a.furthest_stop - b.furthest_stop);
             const scale = niceTop(Math.max(1, ...stops.map((s) => Number(s[n]))));
             const W = 1000;
-            const H = 230;
-            const m = { t: 18, r: 4, b: 110, l: 40 };
+            const H = 150;
+            const m = { t: 18, r: 4, b: 30, l: 40 };
             const svg = document.createElementNS(SVG, 'svg');
             svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
             svg.setAttribute('role', 'img');
-            svg.setAttribute('aria-label', `Readers at each stop of ${story}`);
+            svg.setAttribute('aria-label', `Visits to ${story} by furthest stop reached`);
             const y = (v) => m.t + (H - m.t - m.b) * (1 - v / scale.top);
             gridlines(svg, scale, y, m.l, W - m.r);
             const slots = Math.max(stops.length, 12);
@@ -379,23 +379,13 @@
               const v = Number(s[n]);
               const cx = m.l + band * (i + 0.5);
               const g = svgEl(svg, 'g', {});
-              svgEl(g, 'title', {}, `${s.stop_number}. ${s.stop_id}: ${v}`);
+              svgEl(g, 'title', {}, `Furthest stop ${s.furthest_stop}: ${v}`);
               if (v)
                 svgEl(g, 'path', { d: column(cx - bw / 2, bw, y(0), y(v)), fill: 'var(--s1)' });
               svgEl(g, 'text', { x: cx, y: y(v) - 5, 'text-anchor': 'middle', class: 'ann' }, v);
-              svgEl(
-                g,
-                'text',
-                {
-                  x: cx,
-                  y: y(0) + 12,
-                  'text-anchor': 'end',
-                  transform: `rotate(-40 ${cx} ${y(0) + 12})`,
-                },
-                s.stop_id.length > 22 ? s.stop_id.slice(0, 21) + '…' : s.stop_id,
-              );
+              svgEl(g, 'text', { x: cx, y: y(0) + 16, 'text-anchor': 'middle' }, s.furthest_stop);
             });
-            return `<h3>${esc(story)}</h3>${svg.outerHTML}`;
+            return `<h3>${esc(story)}: furthest stop reached</h3>${svg.outerHTML}`;
           })
           .join('');
       }
