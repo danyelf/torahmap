@@ -19,6 +19,16 @@ function outputColumns(sql: string): string[] {
   return items.map((item) => item.trim().match(/\w+$/)![0]);
 }
 
+type Query = { name: string; sql: string; meta: object[]; data: object[] };
+
+function drawPage(queries: Query[]) {
+  const page = readFileSync(join(dir, 'report.html'), 'utf8');
+  const [, body, script] = page.match(/<body>(.*)<script>(.*)<\/script>/s)!;
+  document.body.innerHTML = body;
+  const data = { fetched: '2026-01-02T00:00Z', days: 3, queries };
+  new Function(script.replace('/*DATA*/ null', () => JSON.stringify(data)))();
+}
+
 it('draws a section for every query, so each link at the top leads somewhere', () => {
   const queries = readdirSync(dir)
     .filter((f) => f.endsWith('.sql'))
@@ -37,11 +47,7 @@ it('draws a section for every query, so each link at the top leads somewhere', (
         ],
       };
     });
-  const page = readFileSync(join(dir, 'report.html'), 'utf8');
-  const [, body, script] = page.match(/<body>(.*)<script>(.*)<\/script>/s)!;
-  document.body.innerHTML = body;
-  const data = { fetched: '2026-01-02T00:00Z', days: 3, queries };
-  new Function(script.replace('/*DATA*/ null', () => JSON.stringify(data)))();
+  drawPage(queries);
 
   const links = [...document.querySelectorAll('nav a')].map((a) =>
     a.getAttribute('href')!.slice(1),
@@ -50,4 +56,24 @@ it('draws a section for every query, so each link at the top leads somewhere', (
   for (const id of links) expect(document.getElementById(id), id).not.toBeNull();
   // What a chart shows for a column its query does not return.
   expect(document.body.innerHTML).not.toMatch(/undefined|NaN/);
+});
+
+it("keeps the place of a story stop that was nobody's furthest", () => {
+  const row = (furthest_stop: number) => ({ story: 'tour', furthest_stop, visits: 3 });
+  drawPage([
+    {
+      name: 'story-reach',
+      sql: '',
+      meta: [
+        { name: 'story', type: 'String' },
+        { name: 'furthest_stop', type: 'Float64' },
+        { name: 'visits', type: 'Float64' },
+      ],
+      data: [row(1), row(2), row(7)],
+    },
+  ]);
+  const [one, two, seven] = [...document.querySelectorAll('#story-reach svg path')].map((bar) =>
+    Number(bar.getAttribute('d')!.match(/^M([\d.]+)/)![1]),
+  );
+  expect((seven - one) / (two - one)).toBeCloseTo(6);
 });

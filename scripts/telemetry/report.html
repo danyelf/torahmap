@@ -361,7 +361,7 @@
         // Each story has its own scale: one shared with the busiest flattens the rest.
         return [...stories]
           .map(([story, stops]) => {
-            stops.sort((a, b) => a.furthest_stop - b.furthest_stop);
+            const last = Math.max(...stops.map((s) => Number(s.furthest_stop)));
             const scale = niceTop(Math.max(1, ...stops.map((s) => Number(s[n]))));
             const W = 1000;
             const H = 150;
@@ -372,18 +372,21 @@
             svg.setAttribute('aria-label', `Visits to ${story} by furthest stop reached`);
             const y = (v) => m.t + (H - m.t - m.b) * (1 - v / scale.top);
             gridlines(svg, scale, y, m.l, W - m.r);
-            const slots = Math.max(stops.length, 12);
+            const slots = Math.max(last, 12);
             const band = (W - m.l - m.r) / slots;
             const bw = Math.min(28, band - 6);
-            stops.forEach((s, i) => {
+            const center = (stop) => m.l + band * (stop - 0.5);
+            // Every stop up to the last, so one that was nobody's furthest shows as a gap.
+            for (let stop = 1; stop <= last; stop++)
+              svgEl(svg, 'text', { x: center(stop), y: y(0) + 16, 'text-anchor': 'middle' }, stop);
+            stops.forEach((s) => {
               const v = Number(s[n]);
-              const cx = m.l + band * (i + 0.5);
+              const cx = center(s.furthest_stop);
               const g = svgEl(svg, 'g', {});
               svgEl(g, 'title', {}, `Furthest stop ${s.furthest_stop}: ${v}`);
               if (v)
                 svgEl(g, 'path', { d: column(cx - bw / 2, bw, y(0), y(v)), fill: 'var(--s1)' });
               svgEl(g, 'text', { x: cx, y: y(v) - 5, 'text-anchor': 'middle', class: 'ann' }, v);
-              svgEl(g, 'text', { x: cx, y: y(0) + 16, 'text-anchor': 'middle' }, s.furthest_stop);
             });
             return `<h3>${esc(story)}: furthest stop reached</h3>${svg.outerHTML}`;
           })
