@@ -120,6 +120,12 @@
   text-decoration: underline solid color-mix(in srgb, var(--accent) 90%, transparent);
 }
 
+/* Tall enough to tap, in lines of their own height so that two never overlap. */
+#popup .ref-detail .text-link {
+  display: inline-block;
+  padding-block: 4px;
+}
+
 /* A reference shown where the text quotes nothing to link: smaller, and apart from the words. */
 #popup .popup-hebrew .text-reference {
   font-size: 0.7em;
