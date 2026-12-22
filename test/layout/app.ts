@@ -35,7 +35,7 @@ export const CHROME: Chrome = {
   text:
     '.map-legend-summary, .menu-title, .menu-item, .column-title, .panel-title, #panel label, ' +
     '.story-card-place, #popup .ref-text, .goto-ref, .goto-none, .goto-completion, .goto-example, ' +
-    '.player-caption, .player-caption span, .landscape-hint',
+    '.player-caption, .player-caption span, .player-speed, .landscape-hint',
 };
 
 /** Opens Go to through the ☰, types `typed` there, and takes the offer with Enter if `take`. */

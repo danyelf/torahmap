@@ -57,6 +57,20 @@ describe('the bar', () => {
     expect(on.toggle).toHaveBeenCalledTimes(2);
   });
 
+  it('cycles the speed on each click, and names the button with it', () => {
+    const button = container.querySelector<HTMLButtonElement>('.player-speed')!;
+    const speeds = [bar.speed];
+    const names = new Set([button.getAttribute('aria-label')]);
+    for (let i = 0; i < 4; i++) {
+      button.click();
+      speeds.push(bar.speed);
+      names.add(button.getAttribute('aria-label'));
+    }
+    expect(speeds).toEqual([1, 2, 4, 0.5, 1]);
+    expect(names.size).toBe(4);
+    expect(on.toggle).not.toHaveBeenCalled();
+  });
+
   it('seeks to the stop under a drag, and stays inside the service past its ends', () => {
     point('pointermove', 150);
     expect(on.seek).not.toHaveBeenCalled();

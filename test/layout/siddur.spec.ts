@@ -38,7 +38,7 @@ test('plays, and stops where a drag of the map finds it', async ({ page }) => {
   // Any place but the last, from which playing moves on.
   await openMap(page, 'at=93', SIDDUR_PATH);
   const place = () => page.locator('#player input').inputValue();
-  await page.locator('#player button').click();
+  await page.locator('.player-play').click();
   await expect.poll(place, PLAYING).not.toBe('93');
   const { width, height } = page.viewportSize()!;
   await page.mouse.move(width / 2, height / 2);

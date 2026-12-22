@@ -82,6 +82,9 @@ that point; it opens paused there.
 The whole Tanakh map, with a bar along the bottom (layout A below, chosen):
 
 - **▶ / ❚❚** at the left.
+- **The speed** beside it: a button that steps through ½×, 1×, 2× and 4× and shows the one in use.
+  It sets the pace of playing, the hop a pause finishes included, and leaves seeking as it is. It
+  lasts as long as the page and is not in the link.
 - **The scrubber**: the service from start to end, colored by its six parts, each part as wide as
   its share of the hops. Each line of the service gets a width in proportion to its hops, so the
   long mosaics read as long.
@@ -111,7 +114,7 @@ within a line through each of its places in turn, then on to the first place of 
 place is a run of consecutive verses in one chapter, drawn from its first verse, as in #771. The
 player's state is a position in the hops, fractional while a hop is growing.
 
-**Pace.** Every hop takes the same time, about 0.8 s, so the service takes about five minutes;
+**Pace.** Every hop takes the same time, about 0.8 s at 1×, so the service takes about five minutes;
 Hodu takes 15 s.
 
 **Each verse is in one of four states:**

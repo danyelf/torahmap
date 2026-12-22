@@ -199,7 +199,8 @@ async function start(): Promise<void> {
   function frame(now: number): void {
     request = null;
     const ms = frameAt === null ? 0 : Math.min(now - frameAt, MAX_FRAME_MS);
-    clock = tick(clock, ms, last);
+    // The speed is the bar's, not the clock's: clockAt starts a clock afresh in several places.
+    clock = tick(clock, ms, last, bar.speed);
     follow(ms);
     const before = drawn;
     draw();

@@ -31,6 +31,28 @@ describe('clock', () => {
     expect(clock.playing).toBe(true);
   });
 
+  it.each([0.5, 1, 2, 4])('plays one stop per HOP_MS / %d at that speed', (speed) => {
+    let clock = play(clockAt(10), LAST);
+    for (let i = 0; i < 10; i++) clock = tick(clock, HOP_MS / speed / 10, LAST, speed);
+    expect(clock.position).toBeCloseTo(11);
+    expect(clock.playing).toBe(true);
+  });
+
+  it('goes on from where it is when the speed changes mid-hop', () => {
+    const mid = tick(play(clockAt(10), LAST), 300, LAST, 1);
+    const next = tick(mid, FRAME, LAST, 4);
+    expect(next.position - mid.position).toBeCloseTo((4 * FRAME) / HOP_MS);
+  });
+
+  it.each([0.5, 1, 2, 4])('finishes a paused hop at the pace it plays at %d', (speed) => {
+    const hop = HOP_MS / speed;
+    let clock = pause(tick(play(clockAt(10), LAST), hop / 4, LAST, speed));
+    clock = tick(clock, hop / 2, LAST, speed);
+    expect(clock.position).toBeCloseTo(10.75);
+    clock = tick(clock, hop / 4, LAST, speed);
+    expect(clock).toEqual(clockAt(11));
+  });
+
   it('changes nothing for no time', () => {
     const clock = seek(clockAt(3), 50);
     expect(tick(clock, 0, LAST)).toEqual(clock);

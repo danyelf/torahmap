@@ -1,4 +1,4 @@
-// The player's bar: ▶, the scrubber, and the caption over them.
+// The player's bar: ▶, the speed, the scrubber, and the caption over them.
 
 import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
 import { colorToCss } from '@torahmap/utils';
@@ -8,6 +8,9 @@ import type { Stop } from './hops.ts';
 import type { Place, ServiceFile } from './service.ts';
 
 const ICONS = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z' };
+/** What the speed button steps through, as a multiple of the normal pace. */
+const SPEEDS = [0.5, 1, 2, 4];
+const speedName = (speed: number) => `${speed === 0.5 ? '½' : speed}×`;
 // What Space already works, when it has the focus.
 const USES_SPACE =
   'button, a, select, textarea, input:not([type="range"]), [contenteditable]:not([contenteditable="false"])';
@@ -56,7 +59,7 @@ export function createBar(
   file: ServiceFile,
   stops: Stop[],
   on: { toggle(): void; seek(stop: number): void },
-): { show(clock: Clock): void } {
+): { show(clock: Clock): void; readonly speed: number } {
   const last = stops.length - 1;
 
   const button = make('button', 'player-play');
@@ -69,6 +72,19 @@ export function createBar(
     if ((e.target as HTMLElement | null)?.closest?.(USES_SPACE)) return;
     e.preventDefault();
     if (!e.repeat) on.toggle();
+  });
+
+  const speedButton = make('button', 'player-speed');
+  speedButton.type = 'button';
+  let speed = 1;
+  const showSpeed = () => {
+    speedButton.textContent = speedName(speed);
+    speedButton.setAttribute('aria-label', `Speed ${speedName(speed)}`);
+  };
+  showSpeed();
+  speedButton.addEventListener('click', () => {
+    speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+    showSpeed();
   });
 
   const slider = make('input', '');
@@ -110,7 +126,7 @@ export function createBar(
   words.lang = 'he';
   const caption = make('p', 'player-caption', make('span', 'caption-place', part, section, verse));
   caption.append(words);
-  container.append(caption, button, scrubber);
+  container.append(caption, button, speedButton, scrubber);
 
   const namesOf = ({ line, place }: Stop): string[] => {
     const said = file.lines[line];
@@ -120,6 +136,9 @@ export function createBar(
   let captioned: Stop | null = null;
 
   return {
+    get speed() {
+      return speed;
+    },
     show(clock) {
       icon.setAttribute('d', clock.playing ? ICONS.pause : ICONS.play);
       button.setAttribute('aria-label', clock.playing ? 'Pause' : 'Play');
