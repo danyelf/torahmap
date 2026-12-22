@@ -1,6 +1,6 @@
 # The liturgy map
 
-**Status:** Built. Preview only: the live site does not build this page.
+**Status:** Built. Live at liturgy.torahmap.org; torahmap.org/liturgy/ redirects there.
 
 A map of the prayer service, one map per kind of day: a weekday, Shabbat, a festival day, the first
 day of Rosh Hashanah, and Yom Kippur. The reader picks a day and explores that day alone. Each
@@ -90,9 +90,9 @@ inside `apps/liturgy/`.
 `apps/liturgy/`, laid out like `apps/ieeevis/` and `apps/euaiact/`: `main.ts`, `text.ts`,
 `layout.ts`, `data.ts`, `files.ts`, `page.ts`, `site.ts`, `search.ts`, `baseColor.ts`,
 `overlays/`. A `LITURGY` entry in `packages/site/src/pages.ts` with `path: '/liturgy/'`,
-`dataDir: 'liturgy'`, `live: false`, and no host of its own (`hosts: []`). `wrangler.jsonc` gains
-`/liturgy` and `/liturgy/*` in `run_worker_first`, which `test/wrangler.test.ts` requires of every
-page.
+`dataDir: 'liturgy'`, `live: true` and the host `liturgy.torahmap.org`, a custom-domain route in
+`wrangler.jsonc` as the Talmud's has. `wrangler.jsonc` also gains `/liturgy` and `/liturgy/*` in
+`run_worker_first`, which `test/wrangler.test.ts` requires of every page.
 
 ### The day in the link
 
