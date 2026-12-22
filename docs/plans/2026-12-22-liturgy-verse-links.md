@@ -11,7 +11,7 @@ Talmud's popup already links its citations there.
 ## The change
 
 Each verse name in the popup becomes a link that opens the Tanakh map in a new tab, with that verse
-pinned at zoom 3.5 and the References overlay on Liturgy. The Torahmap's icon leads each name, to
+pinned at zoom 3.5 and the References overlay on Liturgy (since #816, the Liturgy overlay). The Torahmap's icon leads each name, to
 say where the link goes. The names stay where they are, separated as now, with the dotted underline the Talmud's
 quotations have.
 

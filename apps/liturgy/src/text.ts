@@ -8,7 +8,7 @@ import type { MapText } from '@torahmap/kit/contracts/text.ts';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import { anchor } from '@torahmap/kit/text/links.ts';
 import { verseIdOfRef } from '@torahmap/link/tanakh';
-import { referencesLink } from '@torahmap/overlay-catalog';
+import { liturgyLink } from '@torahmap/overlay-catalog';
 import { SITE_NAME, tanakhUrl } from '@torahmap/site';
 import type { Story } from '@torahmap/stories';
 import { sefariaUrl } from '@torahmap/utils';
@@ -29,15 +29,12 @@ function pieceUrl(ref: string): string {
   return sefariaUrl(ref.slice(0, at), [ref.slice(at + 1)]);
 }
 
-// The References overlay's category for the liturgy, as public/data/overlays/commentary/ names it.
-export const LITURGY_CATEGORY = 'Liturgy';
-
 /** How close the Tanakh's map opens on a quoted verse. */
 const VERSE_ZOOM = 3.5;
 
 /** A link to a verse on the Tanakh's map, led by that map's icon. */
 function verseLink(ref: string): HTMLAnchorElement {
-  const path = referencesLink(verseIdOfRef(ref), LITURGY_CATEGORY, VERSE_ZOOM);
+  const path = liturgyLink(verseIdOfRef(ref), VERSE_ZOOM);
   const link = anchor(tanakhUrl(path, __LIVE__), ref);
   const icon = document.createElement('img');
   icon.src = TORAHMAP_ICON;

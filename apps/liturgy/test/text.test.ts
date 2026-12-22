@@ -149,13 +149,13 @@ describe('the sources line in the popup', () => {
     expect(quotingOpen.popupText(quoter, loaded, null).refDetail).toBeUndefined();
   });
 
-  it('links each verse to itself on the Tanakh map, close up, with References on the liturgy', () => {
+  it('links each verse to itself on the Tanakh map, close up, with its Liturgy overlay', () => {
     const line = quotingOpen.popupText(quoter, loaded, on('sources')).refDetail as Element;
     const links = [...line.querySelectorAll('a')].map((a) => {
       const url = new URL(a.getAttribute('href')!, 'https://preview.example.dev/liturgy/');
       return [a.textContent, url.pathname, Object.fromEntries(url.searchParams)];
     });
-    const view = { overlay: 'references', category: 'Liturgy', zoom: '3.5' };
+    const view = { overlay: 'liturgy', zoom: '3.5' };
     expect(links).toEqual([
       ['Psalms 84:5', '/', { verse: 'Psalms.84.5', ...view }],
       ['II Samuel 7:14', '/', { verse: 'II.Samuel.7.14', ...view }],

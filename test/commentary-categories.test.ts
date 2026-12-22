@@ -3,7 +3,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
-import { LITURGY_CATEGORY } from '@torahmap/liturgy/text.ts';
 import { TALMUD_CATEGORY } from '@torahmap/talmud/text.ts';
 
 type Counts = Record<string, Record<string, Record<string, { categories: object }>>>;
@@ -17,6 +16,6 @@ const categories = new Set(
     .flatMap((verse) => Object.keys(verse.categories)),
 );
 
-it.each([LITURGY_CATEGORY, TALMUD_CATEGORY])('the commentary data counts %s', (category) => {
-  expect(categories).toContain(category);
+it('the commentary data counts the Talmud’s', () => {
+  expect(categories).toContain(TALMUD_CATEGORY);
 });

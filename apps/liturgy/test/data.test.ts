@@ -4,8 +4,10 @@ import { parseVerseId, verseIdOfRef } from '@torahmap/link/tanakh';
 import { DAYS } from '../src/days.ts';
 import {
   SAID_FILE,
+  VERSES_FILE,
   structureFile,
   textsFile,
+  type QuotedVerses,
   type Said,
   type Structure,
   type Texts,
@@ -14,6 +16,7 @@ import {
 const shipped = <T>(file: string): T =>
   JSON.parse(readFileSync(`public/data/${file}`, 'utf8')) as T;
 const said = shipped<Said>(SAID_FILE);
+const { days, quoted } = shipped<QuotedVerses>(VERSES_FILE);
 const verses = shipped<Record<string, Record<string, Record<string, unknown>>>>('all-texts.json');
 
 const verseExists = (ref: string): boolean => {
@@ -82,5 +85,11 @@ describe.each(DAYS)('the shipped $slug', ({ slug }) => {
   it('quotes only verses that are in the Tanakh', () => {
     for (const { square } of squares)
       for (const { ref } of square.sources ?? []) expect(verseExists(ref), ref).toBe(true);
+  });
+
+  it('counts the same verses as its squares quote', () => {
+    const quotes = new Set(squares.flatMap(({ square }) => square.sources ?? []).map((s) => s.ref));
+    const counted = Object.keys(quoted).filter((ref) => quoted[ref][days.indexOf(slug)] > 0);
+    expect(new Set(counted)).toEqual(quotes);
   });
 });

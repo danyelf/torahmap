@@ -449,6 +449,24 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    name: 'explore-liturgy',
+    link: 'overlay=liturgy',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select', '#map-legend'],
+  },
+  {
+    // Quoted on every day, the longest popup line.
+    name: 'explore-liturgy-pinned',
+    link: 'overlay=liturgy&verse=Exodus.3.6&zoom=2.5',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
+    name: 'explore-sefaria-liturgy',
+    link: 'overlay=references&category=Liturgy',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select', '#category-select', '#map-legend'],
+  },
+  {
     name: 'explore-text-dating',
     link: 'overlay=text-dating',
     shown: ['#map-legend'],
