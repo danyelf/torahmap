@@ -200,6 +200,20 @@ test.describe('on the real map', () => {
       return outsideOf(places, screen);
     }
 
+    test('untouched, the whole map is fitted again, closer in', async ({ page }) => {
+      desktopOnly('the turn is the same on every screen');
+      await page.addInitScript(recordPointerCamera);
+      await page.setViewportSize(UPRIGHT);
+      await openMap(page, '', SIDDUR_PATH);
+      const upright = await page.evaluate(() => window.pointerCamera!());
+      await page.setViewportSize(SIDEWAYS);
+      await expect
+        .poll(async () => (await page.evaluate(() => window.pointerCamera!())).zoom)
+        .toBeGreaterThan(upright.zoom);
+      const names = (await shown(page, '#book-labels > *')).map((name) => name.full);
+      expect(outsideOf(names, { x: 0, y: 0, ...SIDEWAYS })).toEqual([]);
+    });
+
     test('while following, the camera widens to keep the places ahead in view', async ({
       page,
     }) => {

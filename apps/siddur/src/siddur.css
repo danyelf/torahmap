@@ -226,6 +226,11 @@
     pointer-events: none;
   }
 
+  /* Full screen but upright: the browser refused the lock, so the button has nothing left to do. */
+  :fullscreen .landscape-hint {
+    display: none;
+  }
+
   .landscape-hint button {
     display: flex;
     flex-direction: column;

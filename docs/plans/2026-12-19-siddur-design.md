@@ -99,8 +99,10 @@ clear of the notch (layout A, chosen):
 **Held upright**, a phone shows the ⛶ symbol over the map, which still draws and plays. On
 Android the symbol is a button: it opens the page full screen and locks it to landscape. An
 iPhone's Safari allows neither for a page, so there the symbol is a picture with "Turn your phone
-sideways", and the page takes the landscape layout when the phone turns. An iPad gets the ordinary
-layout.
+sideways", and the page takes the landscape layout when the phone turns. A screen up to 768 px
+wide held upright counts as a phone, as in the shell, so an iPad mini held upright gets the symbol;
+other iPads get the ordinary layout. Full screen but still upright, where the browser refuses the
+lock, the symbol goes away.
 
 ## Playback
 

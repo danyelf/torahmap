@@ -129,9 +129,15 @@ async function start(): Promise<void> {
   // The sections' names stand right of the squares.
   const maxX = bounds.width + sectionLabelReach(SECTION_SIZE);
   const wholeMap = { minX: 0, minY: 0, maxX, maxY: bounds.height };
-  const { width, height } = viewport();
-  const bottom = player.offsetHeight + FIT_MARGIN;
-  let camera = cameraToFit(wholeMap, width, height, zoomRange, { bottom });
+  const fitWhole = (): Camera => {
+    const { width, height } = viewport();
+    const bottom = player.offsetHeight + FIT_MARGIN;
+    return cameraToFit(wholeMap, width, height, zoomRange, { bottom });
+  };
+  // The opening fit, while the reader and the following have left it as it is: each pan, zoom and
+  // glide makes a new camera.
+  let fitted = fitWhole();
+  let camera = fitted;
   // Where the camera is heading while it follows the service; null while the reader has the map.
   let aim: Camera | null = null;
 
@@ -212,6 +218,10 @@ async function start(): Promise<void> {
 
   new ResizeObserver(() => {
     origin = fitCanvas(canvas, dpr);
+    if (camera === fitted) {
+      camera = fitted = fitWhole();
+      if (aim !== null) aim = camera;
+    }
     follow(0);
     // At once, since sizing the canvas blanks it.
     draw();
