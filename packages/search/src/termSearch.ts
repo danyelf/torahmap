@@ -101,6 +101,8 @@ export interface TermSearchSpec<D, X> {
    * they find the same items the rows are quoted again in place.
    */
   onlyQuotesChange?(before: D, after: D): boolean;
+  /** Words to offer in place of `typed`, asked for only when the whole search finds nothing. */
+  wordsToTry?(data: D, typed: string): readonly string[];
   /** What records the search, built from what it counts. */
   telemetry?(search: SearchCounts<D>): SearchTelemetry<TermSettings, D>;
 }
@@ -398,6 +400,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   type SettingsChange = (update: SettingsUpdate<TermSettings>) => void;
   let searchResults: HTMLDivElement | null = null;
   let searchHitCaption: HTMLDivElement | null = null;
+  let searchOffers: HTMLDivElement | null = null;
   let searchClear: HTMLButtonElement | null = null;
   let requestChange: SettingsChange | null = null;
   let shown: TermSettings | null = null;
@@ -433,6 +436,40 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     }
 
     searchHitCaption.textContent = message;
+  }
+
+  /** Search for `word` in place of a term's text, matched as a word newly typed is. */
+  function takeOffer(id: string, word: string): void {
+    requestChange?.(({ terms }) => ({
+      terms: setTermText(terms, id, word).map((t) => (t.id === id ? { ...t, mode: null } : t)),
+    }));
+  }
+
+  /** Below the caption of a search that found nothing, what else to try for the listed word, or the first. */
+  function renderOffers(settings: TermSettings, data: D | null): void {
+    if (!searchOffers) return;
+    const { active, results } = data ? searchFor(data, settings) : NO_SEARCH;
+    const term = active[listedTermIndex(settings)] ?? active[0];
+    const words =
+      data && term && results.length === 0 ? (spec.wordsToTry?.(data, term.text) ?? []) : [];
+    searchOffers.hidden = words.length === 0;
+    searchOffers.replaceChildren(
+      'Try',
+      ...words.map((word) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = word;
+        button.addEventListener('click', (e) => {
+          takeOffer(term.id, word);
+          // The button is gone. A tap keeps out of the box, which would raise the phone's keyboard.
+          if (e.detail === 0) {
+            openRow(term.id);
+            rows?.selectOpen();
+          }
+        });
+        return button;
+      }),
+    );
   }
 
   const rtl = (term: SearchTerm) => languageOf(languages, term).rtl;
@@ -483,6 +520,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     if (openTerm(shown) === before) return;
     rows?.render();
     if (activeTerms(shown).length > 1 && listedTermIndex(shown) !== listed) {
+      renderOffers(shown, shownData);
       renderResults(shown, shownData);
     }
   }
@@ -640,10 +678,12 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
             <button type="button" id="search-clear-all">Clear</button>
           </div>
           <div id="search-hit-caption"></div>
+          <div id="search-offers" hidden></div>
           <div id="search-results" class="results-list results-fill"></div>
         `;
 
         searchHitCaption = container.querySelector('#search-hit-caption');
+        searchOffers = container.querySelector('#search-offers');
         searchResults = container.querySelector('#search-results');
         searchClear = container.querySelector('#search-clear-all');
         searchClear?.addEventListener('click', () => requestChange?.(() => ({ terms: noTerms() })));
@@ -710,6 +750,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       if (previous) followTerm(previous, settings);
       rows?.render();
       updateHitCaption(settings, data);
+      renderOffers(settings, data);
       renderResults(settings, data);
       if (searchClear) searchClear.disabled = typedTerms(settings).length === 0;
     },
@@ -744,6 +785,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       rows = null;
       searchResults = null;
       searchHitCaption = null;
+      searchOffers = null;
       searchClear = null;
       shown = null;
       listed = null;

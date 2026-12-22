@@ -481,6 +481,16 @@ export const STATES: State[] = [
     shown: ['#search-input', '#search-clear-all'],
   },
   {
+    // A search that finds nothing, offering a Hebrew word and a name.
+    name: 'explore-search-offers',
+    link: 'search=avraham',
+    then: async (page) => {
+      await viaMenu(page, 'search');
+      await openFirstTerm(page);
+    },
+    shown: ['#search-input', '#search-offers button'],
+  },
+  {
     // The second word is narrowed to one of its two meanings.
     name: 'explore-search-narrowed',
     link: `search=${encodeURIComponent('אברהם,אלהיך')}&m=${encodeURIComponent(',>LHJM/@heb')}`,

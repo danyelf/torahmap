@@ -1,6 +1,6 @@
 # A search that finds nothing offers a word that would
 
-Status: proposed (#803).
+Status: approved and built (#803).
 
 ## The problem
 
@@ -25,42 +25,24 @@ search that finds anything is left alone.
 
    ![A Hebrew word](2026-12-22-no-match-offers/hebrew.png)
 
-3. **Places.** When Go to can read the words typed ("exodus 27"), offer to go there.
-
 Names alone is the simplest version. Hebrew words answer the second group, and also catch names
-that names alone misses (rivkah). Places is small, since Go to already reads them; it does not
-know the names of the weekly portions.
+that names alone misses (rivkah). Hebrew words go first: where both offer something, the Hebrew is
+the right word in every case below.
 
-## What it would offer
+## What it offers
 
-`npx tsx scripts/search/no-match-report.ts` tries 1 and 2 on the failed searches in #803.
+`npx tsx scripts/search/no-match-report.ts` prints the offers for the failed searches in #803, or
+for words given to it.
 
-| Typed | Name | Hebrew |
-|---|---|---|
-| Beersheba, Be'er sheva | Beer-sheba | באר + שבע for the second |
-| rebecca | Rebekah | |
-| rivkah | | רבקה |
-| isac, issac | Isaac | |
-| Bezalal | Bezalel | |
-| asneth | Asenath | |
-| avraham | Abraham | אברהם |
-| hineni | Hanani (wrong) | הנני |
-| morasha | Mareshah (wrong) | מורשה |
-| tzaraat | | צרעת |
-| tzadik | Zadok (wrong) | צדיק |
-| tzohar | Zohar (wrong) | צחר, צהר, זהר |
-| toshav | | תושב |
-| vayigash, vayetze, pinchas | | ויגש, ויצא, פינחס |
-| messiah | Massah, Maaseiah, Massa (wrong) | |
-| maror | Marah, Mara (wrong) | |
-| pork | Park (wrong) | |
-| timshel, devil, hell, jesus, maccabee, homosexuality, intermarriage | | hell: חל (wrong) |
+- Right: Beersheba, Be'er sheva, rebecca, rivkah, isac, issac, Bezalal, asneth, avraham, hineni,
+  morasha, tzaraat, tzadik, toshav, vayigash, vayetze, pinchas.
+- Wrong: Massah for messiah, Marah for maror, Park for pork, חל for hell.
+- Nothing: shema yisrael, timshel, devil, jesus, maccabee, homosexuality, intermarriage, YHWH.
 
-When both offer something, the Hebrew word goes first: it includes the right word in every such case here.
-
-The rules were adjusted on these same words, so they will do somewhat worse on new ones. The time
-to build the two lists in the browser is not measured; they are needed only once a search fails.
+The rules were adjusted on these same words, so they do somewhat worse on new ones.
 
 ## Left out
 
-Topic searches (homosexuality, intermarriage), and YHWH, which the translation prints as GOD.
+- Places such as "exodus 27", and the portions by name: #827.
+- Topics such as homosexuality: #829.
+- YHWH, which the translation prints as GOD.

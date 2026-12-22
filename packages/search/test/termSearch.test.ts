@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { buildTextIndex, createTermSearch, english, type TermSettings } from '../src/index.ts';
 import { TERM_SEARCH_PARAMS } from '@torahmap/link';
 
@@ -250,5 +250,56 @@ describe("a term search's summary", () => {
     narrowing.tool.prebuild!(data);
     expect(shown()).toEqual(['gamma as built']);
     expect(builds).toBe(1);
+  });
+});
+
+describe('the words a search that finds nothing offers', () => {
+  const offering = createTermSearch<{ id: string }, Data>({
+    languages: [english],
+    data: { lines: 'lines.json' },
+    index: () => index,
+    noun: { one: 'line', many: 'lines' },
+    placeholder: 'Search…',
+    description: 'Any word.',
+    urlParams: TERM_SEARCH_PARAMS,
+    wordsToTry: (_data, typed) => (typed === 'gama' ? ['gamma', 'gammas'] : []),
+  });
+  let settings: TermSettings;
+  function draw(link: Record<string, string>): () => HTMLButtonElement[] {
+    settings = offering.tool.settingsFromUrl!(link);
+    const container = document.createElement('div');
+    const render = () =>
+      offering.tool.renderControls!(
+        container,
+        settings,
+        (update) => {
+          settings = (update as (s: TermSettings) => TermSettings)(settings);
+          render();
+        },
+        data,
+        () => {},
+      );
+    render();
+    return () => [...container.querySelectorAll<HTMLButtonElement>('#search-offers button')];
+  }
+  afterEach(() => offering.tool.destroy!());
+
+  it('replace the word typed when clicked, matched as a new word is', () => {
+    const offers = draw({ search: 'gama', mode: 'w' });
+    expect(offers().map((b) => b.textContent)).toEqual(['gamma', 'gammas']);
+
+    offers()[0].click();
+    expect(offering.tool.settingsToUrl!(settings)).toEqual({ search: 'gamma' });
+    expect(offers()).toEqual([]);
+  });
+
+  it('are left out while another term finds something', () => {
+    expect(draw({ search: 'gama,delta' })()).toEqual([]);
+  });
+
+  it('replace only the word they are for', () => {
+    const offers = draw({ search: 'gama,zzz' });
+    offers()[0].click();
+    expect(settings.terms.map((t) => t.text)).toEqual(['gamma', 'zzz']);
   });
 });
