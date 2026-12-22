@@ -109,8 +109,9 @@ const ARROW_HALF_WIDTH = 3;
 const BOW = 0.1;
 const PIECES = 16;
 // A pointer bowed further than it is long also loops along the straight line, out past its end and
-// back, by this share of the difference, so that it reads as a loop and not as a spike. One whose
-// ends are one point runs this way, so that bowed to the left its loop stands above its end.
+// back, by this share of the difference. Its length about 0.76 times its bow is where a loop turns
+// into an arch: there the curve stops at its middle and turns back, a cusp. One whose ends are one
+// point runs this way, so that bowed to the left its loop stands above its end.
 const LOOP_WIDTH = 0.5;
 const LOOP_ALONG = [1, 0] as const;
 // A pointer that fades at its start is clear from this share of the distance on.
@@ -222,7 +223,9 @@ const VERTEX_SHADER = `#version 300 es
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
     }
-    vec2 along = d > 0.0 ? (to - from) / d : vec2(${LOOP_ALONG.join(', ')});
+    vec2 along = !loops ? (to - from) / d
+      : d > 0.0 ? (a_to - a_from) * u_zoom / d
+      : vec2(${LOOP_ALONG.join(', ')});
     vec2 left = vec2(along.y, -along.x);
     // How far the curve strays to the left at its middle: a parabola over the straight line.
     float bow = a_bows.x * ${BOW} * d;
@@ -259,6 +262,8 @@ const VERTEX_SHADER = `#version 300 es
     float t = v_place.x / len;
     vec2 slope = along * d + left * bow * 4.0 * (1.0 - 2.0 * t);
     if (loops) slope += along * loop * TAU * cos(TAU * t);
+    // At a cusp the curve stands still: no way to point the ribbon but along the straight line.
+    if (loops && dot(slope, slope) < 1e-6) slope = along;
     vec2 tangent = normalize(slope);
     vec2 across = vec2(-tangent.y, tangent.x);
     vec2 pos = from + along * v_place.x + left * bow * 4.0 * t * (1.0 - t) + across * v_place.y;

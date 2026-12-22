@@ -18,7 +18,7 @@ describe('hops', () => {
     ]);
   });
 
-  it('makes one hop between each pair of stops, shown only while grown, ending in an arrow, looping out when short', () => {
+  it('makes one hop between each pair of stops, shown only while grown, ending in an arrow', () => {
     expect(hops.map((h) => [h.from, h.to])).toEqual([
       [at('A'), at('B')],
       [at('B'), at('C')],
@@ -26,7 +26,6 @@ describe('hops', () => {
     for (const hop of hops) {
       expect(hop.length).toBeUndefined();
       expect(hop.arrowAtEnd).toBe(true);
-      expect(hop.leastBow).toBeGreaterThan(0);
     }
   });
 

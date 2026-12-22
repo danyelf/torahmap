@@ -87,7 +87,8 @@ function recordPointerCamera(): void {
     const set = proto[method] as (this: unknown, ...args: unknown[]) => void;
     (proto[method] as unknown) = function (this: unknown, ...args: unknown[]) {
       const name = names.get(args[0] as WebGLUniformLocation);
-      // u_arrow is the pointers' own; their pan and zoom are set beside it.
+      // By name, the last value set: the pointers set u_pan and u_zoom after the squares do, each
+      // frame, so after a frame these are the pointers'.
       if (name) values[name] = args.slice(1) as number[];
       return set.apply(this, args);
     };
