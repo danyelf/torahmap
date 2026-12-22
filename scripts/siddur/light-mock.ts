@@ -18,12 +18,9 @@ const FRAME_MS = 40;
 /** The frames of the first hop in the still. */
 const STILL = [7, 17, 28, 35];
 
-const START = `if (Math.abs(position - previous) > 1) {
-  const nearest = Math.round(position);
-  return { from: nearest, to: nearest, fade: 0 };
-}
-const from = Math.floor(position), gone = position - from, to = Math.min(from + 1, last);
-const lit = Math.max(0, 1 - (1 - gone) / ${LIGHT_SHARE});`;
+const START = `const now = replacedFadeAt(position, previous, last);
+const { from, to, fade: lit } = now, gone = position - from;
+if (from === to) return now;`;
 
 /** What each choice puts in `fadeAt`; null leaves the page as it is. */
 const CHOICES = [
@@ -33,11 +30,16 @@ const CHOICES = [
     // Through a picture halfway, with no current verse.
     name: 'Old verse dims at once',
     body: `${START}
-      if (from === last) return { from, to, fade: 0 };
       if (gone < 0.5) return { from, to: from + 0.5, fade: Math.min(1, gone / ${LIGHT_SHARE}) };
       return { from: from + 0.5, to, fade: lit };`,
   },
 ];
+
+/** `source` with `from` made `to`; throws when the page's code no longer has it. */
+function swap(source: string, from: string, to: string): string {
+  if (!source.includes(from)) throw new Error(`The page's code has no "${from}"`);
+  return source.replace(from, to);
+}
 
 const frames = mkdtempSync(join(tmpdir(), 'siddur-light-'));
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] });
@@ -56,9 +58,11 @@ async function record({ name, body }: (typeof CHOICES)[number], index: number): 
     await rewrite(
       /siddur\/src\/picture\.ts/,
       (source) =>
-        source
-          .replace('export function fadeAt(', 'function replacedFadeAt(')
-          .replace('export function statesAt(', 'function wholeStatesAt(') +
+        swap(
+          swap(source, 'export function fadeAt(', 'function replacedFadeAt('),
+          'export function statesAt(',
+          'function wholeStatesAt(',
+        ) +
         `
 export function fadeAt(position, previous, last) { ${body} }
 export function statesAt(stop, stops) {
@@ -68,7 +72,7 @@ export function statesAt(stop, stops) {
 }`,
     );
     await rewrite(/siddur\/src\/drawing\.ts/, (source) =>
-      source.replace('stops[stop]', 'stops[Math.floor(stop)]'),
+      swap(source, 'stops[stop]', 'stops[Math.floor(stop)]'),
     );
   }
   page.on('pageerror', (error) => console.error(name, error.message));

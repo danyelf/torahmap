@@ -2,15 +2,11 @@
 // service: the numbers behind the hop times, and their picture.
 // Run with: node scripts/siddur/hop-lengths-report.ts [picture.png]
 
-import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { MAP_BACKGROUND, squareCenter } from '@torahmap/engine';
 import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
-import { HOP_STEPS, hopLength, hopPointers, stepOf, stopsOf } from '@torahmap/siddur/hops.ts';
-import { SERVICE_FILE, type ServiceFile } from '@torahmap/siddur/service.ts';
-import { initBookData } from '@torahmap/tanakh/books.ts';
-import { computeLayout, getLayoutBounds } from '@torahmap/tanakh/layout.ts';
-import { STRUCTURE_FILE, structureFrom } from '@torahmap/tanakh/verseTexts.ts';
+import { HOP_STEPS, hopLength, stepOf } from '@torahmap/siddur/hops.ts';
+import { getLayoutBounds } from '@torahmap/tanakh/layout.ts';
+import { items, pointers, stops } from './pageHops.ts';
 
 /** One time for every hop, to compare the steps with. */
 const EVEN_MS = 800;
@@ -18,20 +14,7 @@ const COLORS = { near: '#257de0', middle: '#f47230', far: '#00b894' };
 // Numbers 28:3-8 and the hops after it: a run of near hops, then all three kinds.
 const EXCERPT = { from: 57, to: 74 };
 
-const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, 'utf8'));
-const service = read(SERVICE_FILE('shabbat-morning')) as ServiceFile;
-const data = structureFrom(new Map([[STRUCTURE_FILE, read(STRUCTURE_FILE)]]));
-initBookData(data);
-const items = computeLayout(data, console.error);
-const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
-
-const stops = stopsOf(service);
 const verseOf = (stop: number) => parseVerseId(stops[stop].place.verses[0])!;
-const pointers = hopPointers(
-  stops,
-  (verse) => centers.get(verse)!,
-  () => MAP_BACKGROUND,
-);
 const hops = pointers.map((hop, k) => {
   const [from, to] = [verseOf(k), verseOf(k + 1)];
   let text = 'another book';

@@ -1,33 +1,17 @@
 // How long the next verse takes to light, and how far off the tip is when it starts, for each share
 // of a hop, on the page's own pace. Run with: node scripts/siddur/light-numbers.ts
 
-import { readFileSync } from 'node:fs';
-import { cubicsLength, squareCenter } from '@torahmap/engine';
-import { hopPointers, stepOf, stopsOf } from '@torahmap/siddur/hops.ts';
+import { cubicsLength } from '@torahmap/engine';
+import { stepOf } from '@torahmap/siddur/hops.ts';
 import { smoothPace } from '@torahmap/siddur/pace.ts';
 import { smoothHops } from '@torahmap/siddur/spline.ts';
-import { SERVICE_FILE, type ServiceFile } from '@torahmap/siddur/service.ts';
-import { initBookData } from '@torahmap/tanakh/books.ts';
-import { computeLayout } from '@torahmap/tanakh/layout.ts';
-import { STRUCTURE_FILE, structureFrom } from '@torahmap/tanakh/verseTexts.ts';
+import { pointers } from './pageHops.ts';
 
 /** About the zoom that fits the whole map on a desktop. */
 const ZOOM = 0.25;
 
-const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, 'utf8'));
-const stops = stopsOf(read(SERVICE_FILE('shabbat-morning')) as ServiceFile);
-const data = structureFrom(new Map([[STRUCTURE_FILE, read(STRUCTURE_FILE)]]));
-initBookData(data);
-const centers = new Map(
-  computeLayout(data, console.error).map((item) => [item.id, squareCenter(item)]),
-);
-const hops = hopPointers(
-  stops,
-  (verse) => centers.get(verse)!,
-  () => [1, 1, 1],
-);
-const lengths = smoothHops(hops, ZOOM).map((hop) => cubicsLength(hop));
-const hopMs = hops.map((hop) => stepOf(hop).ms);
+const lengths = smoothHops(pointers, ZOOM).map((hop) => cubicsLength(hop));
+const hopMs = pointers.map((hop) => stepOf(hop).ms);
 const pace = smoothPace(lengths, hopMs);
 
 const STEPS = 2000;
