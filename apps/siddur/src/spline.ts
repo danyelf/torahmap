@@ -9,7 +9,7 @@ type Point = { x: number; y: number };
 // rises above it.
 export const LEAST_BOW = 30;
 
-// How far a hop's middle strays to its left, as a share of its length; LEAST_BOW at the least.
+// How far a hop's middle strays to its left, as a share of its length.
 const BOW = 0.1;
 // The way a hop within one verse goes, so its middle rises above the verse.
 const WITHIN_VERSE = { x: 1, y: 0 };
@@ -31,7 +31,7 @@ export function middleOf(from: Point, to: Point): Point {
 
 /**
  * `hops` along a natural cubic spline solved over all of them at once, through every stop and
- * through each hop's middle, so long hops keep a bow and short ones still loop out.
+ * through each hop's middle.
  */
 export function smoothHops(hops: readonly Pointer[]): (Pointer & { cubics: Cubics })[] {
   if (hops.length === 0) return [];
