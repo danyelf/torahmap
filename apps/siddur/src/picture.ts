@@ -62,8 +62,8 @@ export const LIGHT_SHARE = 0.3;
 
 /**
  * The two stops whose pictures the map moves between at `position`, and how far the colors have
- * gone from one to the other. When more than one stop has passed since `previous`, it is the nearer stop
- * alone, since the next frame needs neither.
+ * gone from one to the other. When more than one stop has passed since `previous`, it is the
+ * nearer stop alone, since the next frame needs neither.
  */
 export function fadeAt(
   position: number,

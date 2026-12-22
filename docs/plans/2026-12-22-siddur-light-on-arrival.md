@@ -23,12 +23,12 @@ time, except during the handover.
 
 | Share of the hop | The fade takes (shortest / middle / longest) | The line is this far off when it starts (middle hop) |
 |---|---|---|
-| 10% | 0.04 / 0.08 / 0.21 s | 14 px |
-| 20% | 0.09 / 0.16 / 0.31 s | 28 px |
-| **30%** | **0.15 / 0.24 / 0.38 s** | **42 px** |
-| 100% | 0.8 s | 139 px |
+| 10% | 0.04 / 0.11 / 0.30 s | 14 px |
+| 20% | 0.08 / 0.23 / 0.46 s | 28 px |
+| **30%** | **0.12 / 0.34 / 0.59 s** | **42 px** |
+| 100% | 0.6 / 1.0 / 1.4 s | 139 px |
 
-At 10% the shortest fades last about three frames, which is a snap. At 30% the light starts well
+At 10% the shortest fades last about two frames, which is a snap. At 30% the light starts well
 ahead of the line on the longest hops, up to 254 px off.
 
 **What stays as it is:**
@@ -44,9 +44,8 @@ ahead of the line on the longest hops, up to 254 px off.
 `LIGHT_SHARE` of the hop, and 0 before that. The tests of `fadeAt` cover: no fade until the last
 stretch, whole at the place, the same going back.
 
-**With the hop times (#795).** The share is of the hop's length, so it needs no change when hops take
-different times: a slower hop gets a slower light. The two can land in either order. **With a pause on
-big places (#798)** the line waits at the place, so the place stays lit.
+**With the hop times (#795).** The share is of the hop's length, so a slower hop gets a slower light. **With a
+pause on big places (#798)** the line waits at the place, so the place stays lit.
 
 ## Approaches considered
 

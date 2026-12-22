@@ -13,10 +13,10 @@ import { chromium } from 'playwright';
 const [url, out] = process.argv.slice(2);
 /** From Numbers 28:10 to Malachi 3:4, Ezra 5:11, Psalm 30 and I Chronicles 16:8. */
 const AT = 81;
-const FRAMES = 84;
+const FRAMES = 144;
 const FRAME_MS = 40;
 /** The frames of the first hop in the still. */
-const STILL = [4, 10, 16, 20];
+const STILL = [7, 17, 28, 35];
 
 const START = `if (Math.abs(position - previous) > 1) {
   const nearest = Math.round(position);

@@ -3,7 +3,7 @@
 
 import { readFileSync } from 'node:fs';
 import { cubicsLength, squareCenter } from '@torahmap/engine';
-import { stopsOf, hopPointers } from '@torahmap/siddur/hops.ts';
+import { hopPointers, stepOf, stopsOf } from '@torahmap/siddur/hops.ts';
 import { smoothPace } from '@torahmap/siddur/pace.ts';
 import { smoothHops } from '@torahmap/siddur/spline.ts';
 import { SERVICE_FILE, type ServiceFile } from '@torahmap/siddur/service.ts';
@@ -11,7 +11,6 @@ import { initBookData } from '@torahmap/tanakh/books.ts';
 import { computeLayout } from '@torahmap/tanakh/layout.ts';
 import { STRUCTURE_FILE, structureFrom } from '@torahmap/tanakh/verseTexts.ts';
 
-const HOP_MS = 800;
 /** About the zoom that fits the whole map on a desktop. */
 const ZOOM = 0.25;
 
@@ -28,14 +27,15 @@ const hops = hopPointers(
   () => [1, 1, 1],
 );
 const lengths = smoothHops(hops, ZOOM).map((hop) => cubicsLength(hop));
-const pace = smoothPace(lengths);
+const hopMs = hops.map((hop) => stepOf(hop).ms);
+const pace = smoothPace(lengths, hopMs);
 
 const STEPS = 2000;
 for (const share of [0.1, 0.2, 0.3, 0.4, 1]) {
   const times = lengths.map((_, k) => {
     let i = STEPS;
     while (i > 0 && pace(k + (i - 1) / STEPS) >= k + 1 - share) i--;
-    return (1 - i / STEPS) * HOP_MS;
+    return (1 - i / STEPS) * hopMs[k];
   });
   const off = lengths.map((length) => length * share * ZOOM);
   const at = (values: number[], q: number) =>

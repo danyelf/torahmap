@@ -138,9 +138,9 @@ A verse the service never quotes looks the same as one not heard yet: watching i
 **The lines: a trail of five hops.** At step 10, the map shows 5→6 faintest, each hop after it
 brighter, 9→10 at full strength with its arrowhead, and point 10 bright. Moving on to 11, over one
 hop's time and together: 5→6 pulls in from 5 toward 6 like a tail, the others each step down one
-brightness, 10→11 grows from 10 to its arrowhead. As it nears point 11, point 10
-dims to its line's soft glow (or to heard, if the line has ended) and point 11 lights up. The
-arrowhead passes to the newest hop. The colors move with the lines, forwards and back. The aim is cinematic: one body moving
+brightness, 10→11 grows from 10 to its arrowhead. As it nears point 11, point 10 dims to its line's
+soft glow (or to heard, if the line has ended) and point 11 lights up. The arrowhead passes to the
+newest hop. The colors move with the lines, forwards and back. The aim is cinematic: one body moving
 through the text, never lines flicking on and off. The lines are #766's curved one-way lines.
 
 **The path is one smooth curve.** The hops run along a natural cubic spline, centripetal knots,
