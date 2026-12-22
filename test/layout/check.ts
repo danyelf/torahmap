@@ -5,6 +5,7 @@ import { apart, notShownInFull, outsideOf, overlapping, tooSmallToTouch } from '
 import { KNOWN, SMALL_CONTROLS } from './known.ts';
 import { openMap, viaMenu } from '../browser/page.ts';
 import { PANELS } from '@torahmap/shell/frame.ts';
+import { isPhone } from '../../packages/shell/src/phone.ts';
 import { asReturningReader, attachScreenshot, boxes, clippedText, shown } from './page.ts';
 
 /** The selectors the rules measure, which belong to the interface being tested. */
@@ -95,6 +96,23 @@ async function checkLayout(page: Page, state: State): Promise<void> {
   }
 }
 
+/** Waits for a phone's map to make room for the sheet, which main.ts measures after it changes height. */
+async function sheetMeasured(page: Page): Promise<void> {
+  if (!(await page.evaluate(isPhone))) return;
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        if (document.body.hasAttribute('data-full')) return true;
+        const sheet = document.getElementById('panel')!;
+        const recorded = getComputedStyle(document.documentElement).getPropertyValue(
+          '--sheet-shown',
+        );
+        return recorded === `${sheet.offsetHeight}px`;
+      }),
+    )
+    .toBe(true);
+}
+
 /** A test for each of `states` on the page at `path`: open it, screenshot it, and check its layout. */
 export function testStates(states: readonly State[], path = '/'): void {
   for (const state of states) {
@@ -102,6 +120,7 @@ export function testStates(states: readonly State[], path = '/'): void {
       if (state.returning) await asReturningReader(page);
       const errors = await openMap(page, state.link, path);
       await state.then?.(page);
+      await sheetMeasured(page);
       expect(errors, `page errors after opening ${state.name}`).toEqual([]);
       await attachScreenshot(page, info);
       await checkLayout(page, state);
