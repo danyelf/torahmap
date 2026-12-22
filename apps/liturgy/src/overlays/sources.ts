@@ -1,6 +1,8 @@
+import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import { colorMark } from '@torahmap/search';
 import type { SourcePart } from '../data.ts';
+import type { SentenceItem } from '../layout.ts';
 import { swatches, swatchOverlay } from './swatchOverlay.ts';
 
 const PARTS: readonly SourcePart[] = ['torah', 'prophets', 'psalms', 'writings'];
@@ -9,7 +11,7 @@ const SWATCHES = swatches(
   ['Torah', 'Prophets', 'Psalms', 'Other Writings'],
 );
 
-const overlay = swatchOverlay(
+const overlay: Overlay<SentenceItem> = swatchOverlay(
   {
     id: 'sources',
     name: 'Sources',

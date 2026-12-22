@@ -97,3 +97,15 @@
   color: #bbb;
   font-weight: 400;
 }
+
+/* The Days overlay's list in the popup: a row a day, its links beside its name. */
+.other-days {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.other-days > div {
+  grid-column: 1 / -1;
+}

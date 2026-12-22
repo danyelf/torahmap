@@ -93,3 +93,24 @@ test('on a small sideways phone every day can be reached above the legend and an
   await last.click({ timeout: 5000 });
   await page.waitForURL(/day=yom-kippur/);
 });
+
+test('a link in the Days popup opens the other day with that sentence pinned', async ({ page }) => {
+  await asReturningReader(page);
+  const errors = await openMap(
+    page,
+    'day=weekday&overlay=days&at=shacharit.622&zoom=3',
+    LITURGY_PATH,
+  );
+  const sentence = await page.locator('#popup .popup-hebrew').textContent();
+  await Promise.all([
+    page.waitForURL(/day=yom-kippur/),
+    page.locator('.other-days a[href*="yom-kippur"]').first().click(),
+  ]);
+  await expect(page.locator('#popup.pinned .other-days')).toBeVisible();
+  // The two books point a sentence differently.
+  const letters = (text: string | null) => text!.replace(/[^\u05d0-\u05ea]/g, '');
+  expect(letters(await page.locator('#popup .popup-hebrew').textContent())).toBe(letters(sentence));
+  const params = new URL(page.url()).searchParams;
+  expect(params.get('overlay')).toBe('days');
+  expect(errors).toEqual([]);
+});

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import type { Square } from '../src/data.ts';
 import type { SentenceItem } from '../src/layout.ts';
-import { LITURGY_OVERLAYS } from '../src/overlays/index.ts';
+import { liturgyOverlays } from '../src/overlays/index.ts';
+
+const LITURGY_OVERLAYS = liturgyOverlays('weekday', 'at');
 
 const item = (n: number, square: Partial<Square>): SentenceItem =>
   ({
@@ -10,7 +12,7 @@ const item = (n: number, square: Partial<Square>): SentenceItem =>
     x: n,
     y: 0,
     size: 1,
-    square: { id: `s.${n}`, piece: 0, repeats: 1, days: 1, ...square },
+    square: { id: `s.${n}`, piece: 0, repeats: 1, ...square },
   }) as SentenceItem;
 
 const overlay = (id: string) => LITURGY_OVERLAYS.find((o) => o.id === id)!;
@@ -38,18 +40,8 @@ describe('the liturgy overlays', () => {
     expect(distinctHues(colors)).toBe(5);
   });
 
-  it('leaves a square with no counts its base color in repeats and days', () => {
-    const uncounted = item(0, { repeats: undefined, days: undefined });
-    expect(colorsOf('repeats', [uncounted])).toEqual([null]);
-    expect(colorsOf('days', [uncounted])).toEqual([null]);
-  });
-
-  it('colors days 1 to 5 differently', () => {
-    const colors = colorsOf(
-      'days',
-      ONE_TO_FIVE.map((d, n) => item(n, { days: d })),
-    );
-    expect(distinctHues(colors)).toBe(5);
+  it('leaves a square with no count its base color in repeats', () => {
+    expect(colorsOf('repeats', [item(0, { repeats: undefined })])).toEqual([null]);
   });
 
   it('colors each source part its own way and leaves an unquoted square its base color', () => {
@@ -66,7 +58,6 @@ describe('the liturgy overlays', () => {
     const reading = item(0, {
       reading: true,
       repeats: 3,
-      days: 3,
       sources: [{ part: 'torah', ref: 'x', words: [] }],
     });
     for (const { id } of LITURGY_OVERLAYS) expect(colorsOf(id, [reading])).toEqual([null]);

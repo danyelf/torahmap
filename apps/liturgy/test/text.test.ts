@@ -19,8 +19,8 @@ const structure: Structure = {
               name: 'Ashrei',
               he: 'שם',
               squares: [
-                { id: 'shacharit.0', piece: 0, repeats: 1, days: 5 },
-                { id: 'shacharit.1', piece: 0, repeats: 1, days: 5 },
+                { id: 'shacharit.0', piece: 0, repeats: 1, said: 0 },
+                { id: 'shacharit.1', piece: 0, repeats: 1, said: 0 },
               ],
             },
           ],
@@ -32,7 +32,7 @@ const structure: Structure = {
             {
               name: 'Torah reading',
               he: 'שם',
-              squares: [{ id: 'shacharit.2', piece: 1, repeats: 1, days: 1, reading: true }],
+              squares: [{ id: 'shacharit.2', piece: 1, repeats: 1, said: 0, reading: true }],
             },
           ],
         },
@@ -121,7 +121,7 @@ describe('the sources line in the popup', () => {
                     id: 'shacharit.0',
                     piece: 0,
                     repeats: 1,
-                    days: 5,
+                    said: 0,
                     sources: [
                       { part: 'psalms', ref: 'Psalms 84:5', words: [] },
                       { part: 'prophets', ref: 'II Samuel 7:14', words: [] },

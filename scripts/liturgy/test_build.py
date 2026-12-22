@@ -144,7 +144,8 @@ def test_ids_count_within_a_service():
         ('maariv', build.Name("Ma'ariv", 'מעריב'), [(build.Name('Evening', 'ערב'), maariv)]),
         ('shacharit', build.Name('Shacharit', 'שחרית'), [(build.Name('Morning', 'בוקר'), shacharit)]),
     ]
-    structure, texts = build.day_data('weekday', services, [], {})
+    _, numbers = build.said_data({'weekday': services})
+    structure, texts = build.day_data('weekday', services, numbers, {})
     ids = {
         service['slug']: [
             sq['id']
@@ -157,6 +158,45 @@ def test_ids_count_within_a_service():
     shacharit_ids = [f'shacharit.{n}' for n in range(2 + build.WIDTH * build.READING_ROWS['shacharit'])]
     assert ids == {'maariv': ['maariv.0', 'maariv.1'], 'shacharit': shacharit_ids}
     assert set(texts['he']) == {'maariv.0', 'maariv.1', shacharit_ids[0], shacharit_ids[-1]}
+
+
+def service(slug, name, *sections):
+    return (slug, build.Name(name, ''), [(build.Name(en, ''), build.prayers(ps, [])) for en, ps in sections])
+
+
+def test_said_lists_the_first_square_in_each_section_that_says_a_sentence():
+    twice, other, short = 'אא בב גג.', 'דד הה וו.', 'אא בב.'
+    data, numbers = build.said_data(
+        {
+            'weekday': [service('maariv', "Ma'ariv", ('Evening', pieces(short, twice, twice)))],
+            'shabbat': [
+                service(
+                    'minha',
+                    'Minha',
+                    ('Minha', pieces(other)),
+                    ('Tashlikh', pieces(twice)),
+                    ('Minha', pieces(twice)),
+                )
+            ],
+        }
+    )
+    # The one section of a service, and one named as its service is, go by the service alone.
+    assert data['sections'] == [
+        {'day': 'weekday', 'service': "Ma'ariv"},
+        {'day': 'shabbat', 'service': 'Minha'},
+        {'day': 'shabbat', 'service': 'Minha', 'section': 'Tashlikh'},
+    ]
+    assert data['said'][numbers['אא בב גג']] == [[0, 'maariv.1'], [2, 'minha.1'], [1, 'minha.2']]
+    assert data['said'][numbers['דד הה וו']] == [[1, 'minha.0']]
+    assert 'אא בב' not in numbers
+
+
+def test_tefillin_are_said_on_the_weekday_alone():
+    says = {
+        day: any(build.TEFILLIN in sections for _, _, sections in services)
+        for day, (_, services) in build.DAYS.items()
+    }
+    assert [day for day, said in says.items() if said] == ['weekday']
 
 
 @pytest.fixture(scope='module')

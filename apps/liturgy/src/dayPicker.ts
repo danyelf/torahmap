@@ -1,20 +1,8 @@
 // The map's title as a button that lists the five days.
 
-import { VIEW_KEYS } from '@torahmap/link';
-import { LITURGY_PATH } from './page.ts';
-import { DAY_KEY, DAYS, dayName, type DaySlug } from './days.ts';
+import { dayLink } from './dayLink.ts';
+import { DAYS, dayName, type DaySlug } from './days.ts';
 import './liturgy.css';
-
-/** The link's keys a day change drops: the camera, square and story; the overlay stays. */
-const DROPPED_KEYS: readonly string[] = VIEW_KEYS.filter((key) => key !== 'overlay');
-
-/** The query that opens `day` with the same search and overlay and a fresh camera. */
-export function dayLink(search: string, day: DaySlug, squareKey: string): string {
-  const params = new URLSearchParams(search);
-  for (const key of [squareKey, ...DROPPED_KEYS]) params.delete(key);
-  params.set(DAY_KEY, day);
-  return `?${params}`;
-}
 
 /** Fills `title` with the button and its list; `current` is the day shown. */
 export function fillDayPicker(title: HTMLElement, current: DaySlug, squareKey: string): void {
@@ -46,7 +34,7 @@ export function fillDayPicker(title: HTMLElement, current: DaySlug, squareKey: s
   // The address changes as the reader searches, so each link is built as the list opens.
   const aim = () => {
     for (const link of list.querySelectorAll('a')) {
-      link.href = LITURGY_PATH + dayLink(location.search, link.dataset.day as DaySlug, squareKey);
+      link.href = dayLink(location.search, link.dataset.day as DaySlug, squareKey);
     }
   };
   const setOpen = (open: boolean) => {
