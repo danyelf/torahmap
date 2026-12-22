@@ -1062,6 +1062,11 @@ export const LITURGY_STATES: State[] = [
     then: (page) => page.locator('#popup .close-btn').click(),
   },
   {
+    name: 'liturgy-closing',
+    link: 'day=yom-kippur&at=maariv.757&zoom=2.2',
+    then: (page) => page.locator('#popup .close-btn').click(),
+  },
+  {
     name: 'liturgy-picker-open',
     link: 'day=weekday',
     returning: true,

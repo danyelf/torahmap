@@ -106,6 +106,8 @@ interface Block {
   prayer: Prayer;
   heads: { named: Named; kind: MapName['kind']; rows: number }[];
   rows: (Square | null)[][];
+  /** Whether a blank row sets it apart from what is above it. */
+  apart: boolean;
   /** Its rows, with its names and the blank row above them. */
   height: number;
 }
@@ -132,12 +134,16 @@ function blocksOf(section: Section, prayersAreSections: boolean): Block[] {
         rows: nameRows(prayer),
       });
     const headRows = heads.reduce((sum, h) => sum + h.rows, 0);
-    return paragraphsOf(prayer).map((rows, i) => ({
-      prayer,
-      heads: i ? [] : heads,
-      rows,
-      height: (i ? 0 : headRows && 1 + headRows) + rows.length,
-    }));
+    return paragraphsOf(prayer).map((rows, i) => {
+      const apart = i === 0 && (p > 0 || headRows > 0);
+      return {
+        prayer,
+        heads: i ? [] : heads,
+        rows,
+        apart,
+        height: (apart ? 1 : 0) + (i ? 0 : headRows) + rows.length,
+      };
+    });
   });
 }
 
@@ -177,8 +183,8 @@ export function computeLayout({ services }: Structure): Layout {
           filled += 1;
         }
         const x = column * (COLUMN_WIDTH + COLUMN_GAP);
-        // A blank row, then its names; the blank row is dropped at the top of a column.
-        if (block.heads.length && row > 0) row += 1;
+        // The blank row is dropped at the top of a column.
+        if (block.apart && row > 0) row += 1;
         for (const { named, kind, rows } of block.heads) {
           names.push({
             he: named.he,

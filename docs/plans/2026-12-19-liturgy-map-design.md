@@ -157,7 +157,7 @@ each band starting at the right and flowing down columns 12 squares wide and up 
 column breaking only between paragraphs, with a long section balanced over its columns. Rows fill
 from the right. Each section and each named prayer in it starts with a blank row and the rows its
 names wrap to (a prayer's name in plainer type than its section's, and left out when it repeats
-the section's). A piyut whose stanzas are each one sentence, with a refrain between them (Eleh
+the section's); a prayer with no name starts with the blank row alone. A piyut whose stanzas are each one sentence, with a refrain between them (Eleh
 Ezkerah), runs a row per turn of the poem: its stanzas, two blank squares, then
 the refrain, so the refrains stand in a column of their own. The refrains are a hand-picked list in
 the script (Danyel's choice: few services are ever added), from what `refrains.py` finds. A piyut
@@ -176,7 +176,8 @@ puts its English on a line of its own, so neither language breaks unless it alon
 (Danyel asked for smarter wrapping than "Reading of" beside the Hebrew and "the Torah" below).
 They are Koren's section names (Pesukei DeZimra, the Amida, Selihot), and the prayers' names inside
 them (the Amida's blessings, Divine Might among them), in plainer type; a service of a single
-section has its prayers' names as section names. Section names in Hebrew come from Sefaria's schema; prayer names from Koren's Hebrew headers; services' from a table in the
+section has its prayers' names as section names. Section names in Hebrew come from Sefaria's schema; prayer names from Koren's Hebrew headers, and from a table in the script for the closing prayers
+Koren prints none over (`2026-12-22-liturgy-closing-names.md`); services' from a table in the
 script. The layout estimates how many lines a name wraps to from its letters. `mapNames.ts` draws
 them: the kit's tabs grow upward from a book's first row, where these need room kept above a
 section's first row.

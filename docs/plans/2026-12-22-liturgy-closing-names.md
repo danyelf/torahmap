@@ -1,6 +1,6 @@
 # Naming the prayers that close a service
 
-Status: proposed (issue #785).
+Status: built (issue #785).
 
 ## Problem
 
@@ -20,19 +20,25 @@ Mourner's Kaddish is also spelled with two different apostrophes.
 
 ![Yom Kippur Ma'ariv now and as proposed](images/2026-12-22-liturgy-closing-names/yom-kippur-maariv.png)
 
-All in `build.py`; the page, the sentences and their ids do not change. The names take rows, so
-squares move once.
+In `build.py`, plus one blank row in the page's layout (5); the sentences and their ids do not
+change. The names take rows, so squares move once.
 
 1. **A small table of closing prayers, by opening words**, like `OPENERS`: Aleinu, Ein Keloheinu,
    Psalm 27, Adon Olam, Yigdal, Psalms 1–4. A piece that opens with one starts a prayer of that name.
    The table applies only once its section has reached a Kaddish other than Half Kaddish. Otherwise it
-   would cut up the Musaf Amida of the High Holidays, which says Aleinu.
+   would cut up the Musaf Amida of the High Holidays, which says Aleinu. A seventh entry, with no
+   name, keeps Rosh Hashanah's greetings (לשנה טובה) out of Yigdal.
 2. **A Kaddish ends at its last line** (עושה שלום). What follows starts a new prayer: named by the
    table, or with no name, as the psalm of the day after Aleinu on Shabbat.
 3. **Three sections split at Full Kaddish**, with the ranges `DAYS` already allows, plus a name for
    the second half: Yom Kippur Ma'ariv, Rosh Hashanah Musaf and Yom Tov Musaf. The second half is
    "Conclusion of the Service", סיום התפילה, the name Sefaria gives the same prayers on a weekday.
 4. **One apostrophe**: `title()` turns ’ into '.
+5. **A blank row above a prayer with no name**, as above a named one (`layout.ts`). Without it what
+   follows a Kaddish still looks like part of it.
+6. **Psalm 24 on the High Holidays' evenings**, named by the rubric printed over it there ("the
+   following psalm is said responsively"). Its opening words cannot name it: elsewhere it returns the
+   Torah to the Ark, with more of that prayer after it. The prayer around it then resumes its name.
 
 Tests, on hand-made pieces: a closing prayer after a Kaddish gets its name; the same words before one
 do not; a Kaddish's name stops at its last line; both apostrophes give one name.
@@ -47,9 +53,6 @@ do not; a Kaddish's name stops at its last line; both apostrophes give one name.
 
 ## Left out
 
-- Psalm 24, said before Full Kaddish on the High Holidays: it stays in Avinu Malkenu on Yom Kippur and
-  under Prayer For Sustenance on Rosh Hashanah. The table cannot name it without also renaming what
-  follows it in other services.
 - Yom Kippur's printed Mourner's Kaddish lacks its last line in Sefaria's text, so it is a square
   short.
 - The weekday map is a Monday, but also shows the psalms of Tuesday, Wednesday and Thursday.

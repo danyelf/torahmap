@@ -142,6 +142,13 @@ describe('computeLayout', () => {
     );
   });
 
+  it('sets a prayer with no name below a blank row, apart from the named one before it', () => {
+    const named = { ...prayer(WIDTH), name: 'P', he: 'שם' };
+    const { items } = laid(structure(service('a', section('S', named, prayer(WIDTH)))));
+    const [first, second] = rowsOf(items);
+    expect(second - first).toBe(2 * 6);
+  });
+
   it('sets a section’s name in the rows above its first, with no blank row atop a new column', () => {
     const { items, names } = laid(
       structure(service('a', section('S', prayer(40 * WIDTH)), section('T', prayer(20 * WIDTH)))),
