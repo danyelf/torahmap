@@ -66,7 +66,7 @@ export interface Layout {
 }
 
 /**
- * The rows of a prayer's squares, breaking at a square marked `row` and at 12. A blank gap sets
+ * The rows of a prayer's squares, breaking at a square marked `row` and at PRAYER_WIDTH. A blank gap sets
  * a refrain apart from the stanza before it, and an opener from the stanza after; a gap is a null.
  */
 function rowsOf(prayer: Prayer): (Square | null)[][] {
@@ -222,7 +222,7 @@ export function computeLayout({ services }: Structure): Layout {
     });
     bandTop += tallest + SERVICE_GAP / SQUARE_SIZE;
   }
-  // Laid out left to right above, then turned around, so each band starts at the right.
+  // Laid out left to right, turned around here, so each band starts at the right.
   return {
     items: items.map((item) => ({ ...item, x: width - item.x - SQUARE_SIZE })),
     names: [

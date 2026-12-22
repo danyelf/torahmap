@@ -26,15 +26,14 @@ export interface ViewState {
   camera: Camera;
 }
 
-/**
- * A stop link, or one that names nothing at all, is the story. Any other link
- * is Explore, including one that carries only a camera. A stop link is read
- * as writeLink writes it, by its story and stop alone.
- */
 const namesAPlace = (url: UrlState) =>
   url.square !== undefined || url.x !== undefined || url.y !== undefined;
 
 /**
+ * A stop link, or one that names nothing at all, is the story. Any other link
+ * is Explore, including one that carries only a camera. A stop link is read
+ * as writeLink writes it, by its story and stop alone.
+ *
  * A link that names no zoom opens at `linkZoom`, the zoom a written link leaves out, when it names
  * a place; one that names neither a zoom nor a place opens on the map's start camera.
  */

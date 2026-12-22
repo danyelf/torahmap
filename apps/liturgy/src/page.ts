@@ -13,7 +13,7 @@ export const LITURGY_PAGE: PageCopy = {
   name: 'Liturgy Map',
   tagline: 'A map of the prayer services of five days.',
   url: `${ORIGIN}${LITURGY_PATH}`,
-  // The Tanakh's picture, until the map has one of its own.
+  // The Tanakh's picture: the liturgy map has none of its own.
   image: {
     url: `${ORIGIN}/og-image.jpg`,
     alt: 'A map of squares, each a small colored square standing in a fixed place.',

@@ -32,7 +32,7 @@ function sourceLine({ square }: SentenceItem): Node | undefined {
   return line;
 }
 
-// The shell opens on a story, so the day has one stop showing all of it until a real story is written.
+// The shell opens on a story; the day's story is one stop showing all of it.
 const wholeDay = (name: string): Story => ({
   id: 'liturgy',
   data: {

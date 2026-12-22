@@ -44,19 +44,17 @@ export function fillDayPicker(title: HTMLElement, current: DaySlug, squareKey: s
       link.href = LITURGY_PATH + dayLink(location.search, link.dataset.day as DaySlug, squareKey);
     }
   };
-  let isOpen = false;
   const setOpen = (open: boolean) => {
     if (open) aim();
-    isOpen = open;
     list.hidden = !open;
     button.setAttribute('aria-expanded', String(open));
   };
-  button.addEventListener('click', () => setOpen(!isOpen));
+  button.addEventListener('click', () => setOpen(list.hidden === true));
   document.addEventListener('pointerdown', (event) => {
     if (!title.contains(event.target as Node)) setOpen(false);
   });
   title.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !isOpen) return;
+    if (event.key !== 'Escape' || list.hidden) return;
     event.stopPropagation();
     setOpen(false);
     button.focus();

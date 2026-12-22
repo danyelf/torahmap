@@ -1,6 +1,6 @@
-import { swatches, swatchOverlay } from './swatchOverlay.ts';
+import { countOverlay, swatches } from './swatchOverlay.ts';
 
-export const daysOverlay = swatchOverlay(
+export const daysOverlay = countOverlay(
   {
     id: 'days',
     name: 'Days',
@@ -16,5 +16,5 @@ export const daysOverlay = swatchOverlay(
       'On every day',
     ],
   ),
-  (item) => Math.min(item.square.days, 5) - 1,
+  (item) => item.square.days,
 );

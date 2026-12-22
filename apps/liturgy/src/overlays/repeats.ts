@@ -1,6 +1,6 @@
-import { swatches, swatchOverlay } from './swatchOverlay.ts';
+import { countOverlay, swatches } from './swatchOverlay.ts';
 
-export const repeatsOverlay = swatchOverlay(
+export const repeatsOverlay = countOverlay(
   {
     id: 'repeats',
     name: 'Repeats',
@@ -10,5 +10,5 @@ export const repeatsOverlay = swatchOverlay(
     ['#c9ced4', '#e6c229', '#e8833a', '#c2257a', '#5b2a86'],
     ['Said once that day', 'Twice', '3 times', '4 times', '5 or more'],
   ),
-  (item) => Math.min(item.square.repeats, 5) - 1,
+  (item) => item.square.repeats,
 );

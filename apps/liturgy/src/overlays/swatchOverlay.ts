@@ -37,3 +37,12 @@ export function swatchOverlay(
     summary: () => ({ swatches: [entries.map(({ color }) => ({ color: colorToCss(color) }))] }),
   };
 }
+
+/** A swatch overlay over a count from 1 up: one entry a count, the last for that count or more. */
+export function countOverlay(
+  about: { id: string; name: string; description: string },
+  entries: readonly Swatch[],
+  countOf: (item: SentenceItem) => number,
+): Overlay<SentenceItem> {
+  return swatchOverlay(about, entries, (item) => Math.min(countOf(item), entries.length) - 1);
+}

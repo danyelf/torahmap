@@ -5,6 +5,7 @@ import { hoverIn, mapPart } from './page.ts';
 import { CITING, SEARCHED } from './visTexts.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
 import { HOVER_REST_MS } from '../../packages/shell/src/restingHover.ts';
+import { DAYS } from '../../apps/liturgy/src/days.ts';
 
 const GO_TO_BOX = `#${GO_TO_BOX_ID}`;
 
@@ -997,9 +998,9 @@ export const IEEEVIS_STATES: State[] = [
 /** The liturgy map's page, at /liturgy/ (liturgy.spec.ts). */
 export const LITURGY_STATES: State[] = [
   { name: 'liturgy-default', link: 'day=weekday', returning: true, shown: ['.day-button'] },
-  ...['shabbat', 'yom-tov', 'rosh-hashanah', 'yom-kippur'].map((day) => ({
-    name: `liturgy-${day}`,
-    link: `day=${day}`,
+  ...DAYS.slice(1).map(({ slug }) => ({
+    name: `liturgy-${slug}`,
+    link: `day=${slug}`,
     returning: true,
     shown: ['.day-button'],
   })),
