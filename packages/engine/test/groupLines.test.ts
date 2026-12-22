@@ -26,11 +26,11 @@ describe('lines between groups of squares', () => {
     expect([out.from, out.to, out.bow]).toEqual([into.from, into.to, into.bow]);
   });
 
-  it('fade in out of a group, and stop short of the box of the group they go into', () => {
+  it('fade in out of a group, stop short of the box of the group they go into, and end in an arrowhead either way', () => {
     const shown = lines([['b1', 'a1']]);
     const [out] = shown('b');
     const [into] = shown('a');
-    expect([out.fadesIn, out.arrowAtEnd]).toEqual([true, undefined]);
+    expect([out.fadesIn, out.arrowAtEnd]).toEqual([true, true]);
     expect(into.stopsShortOf).toEqual({ left: 0, top: 0, right: 14, bottom: 10 });
     expect(into.arrowAtEnd).toBe(true);
   });

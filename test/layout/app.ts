@@ -235,10 +235,22 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    // Ibn Ezra cites this verse in his comment on Leviticus 16:8, which cites ten other verses.
+    name: 'explore-commentator-busy-comment-pinned',
+    link: 'overlay=references&category=Ibn%20Ezra&zoom=1.3&verse=Leviticus.14.4',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     // Ibn Ezra cites this verse only in his comment on Numbers 7:53, in the same chapter.
     name: 'explore-commentator-same-chapter-pinned',
     link: 'overlay=references&category=Ibn%20Ezra&zoom=1&verse=Numbers.7.88',
     then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#popup', '#map-legend'],
+  },
+  {
+    // Radak cites this verse only in his comment on the verse next door.
+    name: 'explore-commentator-next-door-pinned',
+    link: 'overlay=references&category=Radak&zoom=4.95&verse=Genesis.27.28',
     shown: ['#popup', '#map-legend'],
   },
   {

@@ -150,6 +150,8 @@ interface OverlayMembers<T, S, D> {
   // grow to halfway for the focus: pointersFor's list is the same for the same settings and data.
   pointersFor?(args: Omit<PictureArgs<T, S, D>, 'focus'>): Pointer[];
   grownPointersFor?(args: PictureArgs<T, S, D>): GrownPointer[];
+  // While some are grown, the others dim, all but the ones at these places in the list.
+  brightPointersFor?(args: PictureArgs<T, S, D>): number[];
 
   // The panel may be drawn without the overlay's data; then data is null.
   //
