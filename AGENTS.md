@@ -19,7 +19,7 @@ https://github.com/danyelf/torahmap/issues. Cloudflare deploys every push to mai
   no preview link.
 - **Issues** get at least one type (`bug`, `enhancement`, `task`, `chore`, `documentation`), one
   priority (`P0`–`P4`, default `P2`) and one text (`tanakh`, `talmud`, `ieeevis`, `euaiact`,
-  `general`). When you take one, label it `in-progress` and comment the branch it lives in; remove
+  `liturgy`, `general`). When you take one, label it `in-progress` and comment the branch it lives in; remove
   the label if you stop without a PR.
 - **Work on an issue ends with a PR** against main whose body says `Closes #N`. Push and open it
   yourself; it merges by itself once Danyel approves it and the checks are green.

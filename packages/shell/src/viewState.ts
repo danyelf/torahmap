@@ -26,14 +26,21 @@ export interface ViewState {
   camera: Camera;
 }
 
+const namesAPlace = (url: UrlState) =>
+  url.square !== undefined || url.x !== undefined || url.y !== undefined;
+
 /**
  * A stop link, or one that names nothing at all, is the story. Any other link
  * is Explore, including one that carries only a camera. A stop link is read
  * as writeLink writes it, by its story and stop alone.
+ *
+ * A link that names no zoom opens at `linkZoom`, the zoom a written link leaves out, when it names
+ * a place; one that names neither a zoom nor a place opens on the map's start camera.
  */
 export function resolveViewState(
   link: UrlState,
-  defaultCamera: Camera,
+  startCamera: Camera,
+  linkZoom: number,
   isOverlay: (id: string) => boolean,
 ): ViewState {
   const kind = linkKind(link);
@@ -50,9 +57,9 @@ export function resolveViewState(
     searchParams: url.searchParams ?? {},
     square: url.square ?? null,
     camera: {
-      zoom: url.zoom ?? defaultCamera.zoom,
-      x: url.x ?? defaultCamera.x,
-      y: url.y ?? defaultCamera.y,
+      zoom: url.zoom ?? (namesAPlace(url) ? linkZoom : startCamera.zoom),
+      x: url.x ?? startCamera.x,
+      y: url.y ?? startCamera.y,
     },
   };
 }

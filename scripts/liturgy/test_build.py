@@ -1,0 +1,180 @@
+"""Tests for the liturgy data script.
+
+Run with:  uvx pytest scripts/liturgy/test_build.py
+"""
+
+import importlib.util
+import os
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _load_build():
+    spec = importlib.util.spec_from_file_location("build", os.path.join(HERE, "build.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+build = _load_build()
+
+READING_RUBRIC = '<i class="instruction">After the reading, the oleh says:</i>'
+
+
+def pieces(*hebrew):
+    """Hand-made (Hebrew, English, ref) pieces, the English left empty."""
+    return [(he, '', f'Book, Section {n + 1}') for n, he in enumerate(hebrew)]
+
+
+def row_starts(hebrew):
+    """For each piece, which of its sentences start a row."""
+    said = [s for _, ss in build.prayers(pieces(*hebrew), []) for s in ss]
+    by_piece = {}
+    for s in said:
+        by_piece.setdefault(s.piece, []).append(s.row)
+    return [by_piece[f'Book, Section {n + 1}'] for n in range(len(hebrew))]
+
+
+def test_half_lines_are_squares():
+    assert len(list(build.sentences('א ב ג / ד ה ו<br>ז ח ט / י כ ל'))) == 4
+
+
+def test_a_lone_letter_starts_the_next_sentence():
+    said = [s.text for _, ss in build.prayers(pieces('אא בב. וְ', 'חָנֵּנוּ גג.'), []) for s in ss]
+    assert said == ['אא בב', 'וְחָנֵּנוּ גג']
+
+
+def test_a_prayer_is_named_by_its_header_in_both_languages():
+    header = [('<b>קַדִּישׁ יָתוֹם</b>', "<b>MOURNER'S KADDISH</b>", 'Book, Section 1')]
+    [(name, said)] = build.prayers(header + pieces('אא בב גג.'), [])
+    assert name == build.Name("Mourner's Kaddish", 'קדיש יתום')
+    assert [s.text for s in said] == ['אא בב גג']
+
+
+def test_a_section_is_named_by_its_schema_node():
+    schema = {'nodes': [{'enTitle': 'Musaf', 'heTitle': 'מוסף', 'nodes': [
+        {'enTitle': 'Viduy', 'heTitle': 'וידוי'},
+    ]}]}
+    assert build.heading(schema, ['Musaf', 'Viduy']) == 'וידוי'
+
+
+def test_a_refrain_ends_its_row():
+    refrain = 'חָטָֽאנוּ צוּרֵֽנוּ, סְלַח לָֽנוּ יוֹצְרֵֽנוּ.'
+    said = [s for _, ss in build.prayers(pieces('אא בב גג.', 'דד הה וו.', refrain, 'זז חח טט.'), []) for s in ss]
+    assert [s.refrain for s in said] == [False, False, True, False]
+    assert said[3].row and not said[2].row
+
+
+def test_an_opener_is_marked_at_its_last_line():
+    said = [s for _, ss in build.prayers(pieces('לְיוֹשֵׁב תְּהִלּוֹת. לְרוֹכֵב עֲרָבוֹת. קָדוֹשׁ וּבָרוּךְ. אא בב.'), []) for s in ss]
+    assert [s.opener for s in said] == [False, False, True, False]
+
+
+def test_stretches_are_the_words_holding_a_quoted_word():
+    text = 'כַּכָּתוּב בְּתוֹרָתֶֽךָ: צִוָּה יהוה לַעֲשֹׂת־זֶה'
+    # Normal words: ככתוב בתורתך צוה יהוה לעשת זה; the last two share a written word.
+    assert build.stretches(text, {2, 3, 4}) == [2, 5]
+    assert build.stretches(text, {0, 5}) == [0, 1, 4, 5]
+
+
+def test_row_starts():
+    paragraph = 'אא בב גג. דד הה וו. זז חח טט. יי כך לל.'
+    short = 'אא בב גג.'
+    line = 'אא בב גג / דד הה וו'
+    stanza = 'אא בב גג / דד הה וו<br>זז חח טט / יי כך לל'
+    refrain = 'אא בב גג דד הה וו'
+    prose = 'אא בב גג דד הה וו זז'
+    assert row_starts([short, paragraph, short, short]) == [
+        [False],
+        [True, False, False, False],
+        [True],
+        [False],
+    ]
+    # Verse meets prose, both ways; a short refrain between lines of verse is verse.
+    assert row_starts([short, line, refrain, line, prose]) == [
+        [False],
+        [True, False],
+        [False],
+        [False, False],
+        [True],
+    ]
+    assert row_starts([line, line, stanza, stanza]) == [
+        [True, False],
+        [False, False],
+        [True, False, False, False],
+        [True, False, False, False],
+    ]
+
+
+def test_ids_count_within_a_service():
+    maariv = build.prayers(pieces('אא בב גג. דד הה וו.'), [])
+    shacharit = build.prayers(
+        [
+            ('אא בב גג.', '', 'Book, Shacharit 1'),
+            ('', READING_RUBRIC, 'Book, Shacharit 2'),
+            ('דד הה וו.', '', 'Book, Shacharit 3'),
+        ],
+        [],
+        'shacharit',
+    )
+    services = [
+        ('maariv', build.Name("Ma'ariv", 'מעריב'), [(build.Name('Evening', 'ערב'), maariv)]),
+        ('shacharit', build.Name('Shacharit', 'שחרית'), [(build.Name('Morning', 'בוקר'), shacharit)]),
+    ]
+    structure, texts = build.day_data('weekday', services, [], {})
+    ids = {
+        service['slug']: [
+            sq['id']
+            for section in service['sections']
+            for prayer in section['prayers']
+            for sq in prayer['squares']
+        ]
+        for service in structure['services']
+    }
+    shacharit_ids = [f'shacharit.{n}' for n in range(2 + build.WIDTH * build.READING_ROWS['shacharit'])]
+    assert ids == {'maariv': ['maariv.0', 'maariv.1'], 'shacharit': shacharit_ids}
+    assert set(texts['he']) == {'maariv.0', 'maariv.1', shacharit_ids[0], shacharit_ids[-1]}
+
+
+@pytest.fixture(scope='module')
+def index():
+    return build.tanakh_index()
+
+def refs(text, index):
+    return [s['ref'] for s in build.sources(text, index)]
+
+
+def test_sources_read_ketiv_and_vowel_letters(index):
+    # Ps 145:16 with a vowel letter left out of פותח and added to כל.
+    assert build.sources('פֹּתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכוֹל חַי רָצוֹן', index) == [
+        {'ref': 'Psalms 145:16', 'part': 'psalms', 'words': [0, 7]}
+    ]
+    # Ps 6:4 prints the ketiv ואת before the qere ואתה; the siddur has only the qere.
+    assert refs('וְנַפְשִׁי נִבְהֲלָה מְאֹד וְאַתָּה יהוה עַד מָתָי', index) == ['Psalms 6:4']
+    # The end of Ps 117:2, where the Tanakh writes הללו־יה as two words.
+    assert refs('וֶאֱמֶת יהוה לְעוֹלָם הַלְלוּיָהּ', index) == ['Psalms 117:2']
+    phrase, (book, chapter, verse) = next(iter(build.QUOTES.items()))
+    assert refs(phrase, index) == [f'{book} {chapter}:{verse}']
+    blessing = 'ברוך אתה יהוה אלהינו מלך העולם אשר קדשנו במצותיו וצונו להניח תפילין'
+    assert build.sources(blessing, index) == []
+
+
+def test_a_quote_inside_a_longer_sentence_marks_only_its_words(index):
+    sentence = 'וְעַל יְדֵי עֲבָדֶיךָ הַנְּבִיאִים כָּתוּב לֵאמֹר פֹּתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכָל חַי רָצוֹן'
+    assert build.sources(sentence, index)[0]['words'] == [6, 13]
+    # Four words of Ps 51:12 in a sentence of nineteen; the siddur's לנו is the verse's לי.
+    long = 'ובכן לב טהור ברא לנו אלהים ורוח נכון חדש בקרבנו ורשפי התעוררות לבנו באהבתך ובתורתך יתמידו ויתרבו בלי הפסק'
+    assert build.sources(long, index) == [{'ref': 'Psalms 51:12', 'part': 'psalms', 'words': [5, 9]}]
+
+
+def test_a_sentence_quoting_two_verses_has_both(index):
+    sentence = 'העושה גדולות עד אין חקר ונפלאות עד אין מספר השם נפשנו בחיים ולא נתן למוט רגלנו'
+    found = build.sources(sentence, index)
+    assert [s['ref'] for s in found] == ['Job 9:10', 'Psalms 66:9']
+    assert [s['words'] for s in found] == [[1, 9], [9, 16]]
+
+
+def test_of_parallel_verses_only_the_first_is_a_source(index):
+    assert len(build.sources('הודו ליהוה קראו בשמו הודיעו בעמים עלילותיו', index)) == 1

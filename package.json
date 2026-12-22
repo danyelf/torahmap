@@ -56,6 +56,7 @@
     "@torahmap/ieeevis": "*",
     "@torahmap/kit": "*",
     "@torahmap/link": "*",
+    "@torahmap/liturgy": "*",
     "@torahmap/overlay-catalog": "*",
     "@torahmap/shell": "*",
     "@torahmap/site": "*",

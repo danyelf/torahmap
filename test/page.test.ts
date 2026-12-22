@@ -13,7 +13,7 @@ import { euaiactText } from '@torahmap/euaiact/text.ts';
 const TEMPLATE = readFileSync(join(__dirname, '../index.html'), 'utf8');
 
 describe('pageAt', () => {
-  const [tanakh, talmud, euaiact] = PAGES;
+  const [tanakh, talmud, euaiact, , liturgy] = PAGES;
 
   it('gives each address its own text’s page, query or not', () => {
     for (const path of ['/', '/index.html', '/?verse=Genesis.1.1'])
@@ -22,6 +22,7 @@ describe('pageAt', () => {
       expect(pageAt(path)).toBe(talmud);
     for (const path of ['/euaiact/', '/euaiact/index.html', '/euaiact/?at=6(2)'])
       expect(pageAt(path)).toBe(euaiact);
+    for (const path of ['/liturgy/', '/liturgy/?day=shabbat']) expect(pageAt(path)).toBe(liturgy);
   });
 
   it('gives each text the copy its site shows', () => {

@@ -5,6 +5,7 @@
 // what the search currently holds.
 import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
 import {
+  type Color,
   colorToCss,
   colorToCssAlpha,
   joinAdjacent,
@@ -25,19 +26,25 @@ export interface TermMatcher {
 
 const MARK_ALPHA = 0.4;
 
+/** A mark in `color`, as a term's mark looks; the Liturgy's Sources overlay marks quotes so. */
+export function colorMark(text: string, color: Color): HTMLElement {
+  const element = document.createElement('mark');
+  element.style.background = colorToCssAlpha(color, MARK_ALPHA);
+  element.style.color = '#fff';
+  element.textContent = text;
+  return element;
+}
+
 /**
  * A term's mark, in the term's color. Both highlighters in this file go through here. A
  * translation's look is the `mark.translation` rule, in the color it is given here.
  */
 export function mark(text: string, colorIndex: number, translation = false): HTMLElement {
-  const element = document.createElement('mark');
   const color = TERM_PALETTE[colorIndex];
-  if (translation) {
-    element.className = 'translation';
-    element.style.setProperty('--mark-color', colorToCss(color));
-  } else {
-    element.style.background = colorToCssAlpha(color, MARK_ALPHA);
-  }
+  if (!translation) return colorMark(text, color);
+  const element = document.createElement('mark');
+  element.className = 'translation';
+  element.style.setProperty('--mark-color', colorToCss(color));
   element.style.color = '#fff';
   element.textContent = text;
   return element;

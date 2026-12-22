@@ -51,7 +51,15 @@ export const IEEEVIS = {
   ownHost: true,
 } as const satisfies TextPage;
 
-export const TEXT_PAGES = [TANAKH, TALMUD, EUAIACT, IEEEVIS] as const;
+export const LITURGY = {
+  name: 'liturgy',
+  path: '/liturgy/',
+  dataDir: 'liturgy',
+  live: false,
+  hosts: [],
+} as const satisfies TextPage;
+
+export const TEXT_PAGES = [TANAKH, TALMUD, EUAIACT, IEEEVIS, LITURGY] as const;
 
 /** Every page but the Tanakh's, which is the site's root. */
 export const PAGES_BESIDE_TANAKH: readonly TextPage[] = TEXT_PAGES.filter(
