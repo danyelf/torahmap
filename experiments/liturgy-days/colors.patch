@@ -1,0 +1,57 @@
+diff --git a/apps/liturgy/src/overlays/days.ts b/apps/liturgy/src/overlays/days.ts
+index df221ecb..a604e3c0 100644
+--- a/apps/liturgy/src/overlays/days.ts
++++ b/apps/liturgy/src/overlays/days.ts
+@@ -74,26 +74,33 @@ export function daysOverlay(
+   day: DaySlug,
+   squareKey: string,
+ ): Overlay<SentenceItem, unknown, DaysData> {
+-  const others = DAYS.map(({ slug }) => slug).filter((slug) => slug !== day);
+-  const kinds: { color: string; name: string; holds(days: DaySlug[]): boolean }[] = [
+-    { color: ONLY, name: `Only ${dayName(day)}`, holds: (days) => days.length === 1 },
+-    ...others.map((other) => ({
+-      color: DAY_COLORS[other],
+-      name: `Also ${dayName(other)}`,
+-      holds: (days: DaySlug[]) => days.length === 2 && days.includes(other),
++  const variant = new URLSearchParams(location.search).get('variant') ?? 'b';
++  type Kind = { color: string; name: string; holds(days: DaySlug[]): boolean };
++  const only: Kind = { color: ONLY, name: 'Only this day', holds: (d) => d.length === 1 };
++  const every: Kind = { color: '#098c65', name: 'Every day', holds: (d) => d.length === 5 };
++  const festive: Kind = {
++    color: '#5a9ce3',
++    name: 'Every day but Weekday',
++    holds: (d) => d.length === 4 && !d.includes('weekday'),
++  };
++  const high: Kind = {
++    color: '#c2257a',
++    name: 'Rosh Hashanah and Yom Kippur',
++    holds: (d) => d.join() === 'rosh-hashanah,yom-kippur',
++  };
++  const other: Kind = { color: '#b08a4f', name: 'Other mixes', holds: () => true };
++  const showsFestive = day === 'weekday' ? [] : [festive];
++  const showsHigh = day === 'rosh-hashanah' || day === 'yom-kippur' ? [high] : [];
++  const kinds: Kind[] = {
++    a: [only, every, { ...other, name: 'Some of the other days' }],
++    b: [only, every, ...showsFestive, other],
++    c: [only, every, ...showsFestive, ...showsHigh, other],
++    d: ['#c9ced4', '#b5e0cc', '#6cc3a0', '#1b9e77', '#0b5a43'].map((color, i) => ({
++      color,
++      name: ['Only this day', 'On 2 of the days', 'On 3 of the days', 'On 4 of the days', 'On every day'][i],
++      holds: (d: DaySlug[]) => d.length === i + 1,
+     })),
+-    ...(day === 'weekday'
+-      ? []
+-      : [
+-          {
+-            color: ALL_BUT_WEEKDAY,
+-            name: `Every day but ${dayName('weekday')}`,
+-            holds: (days: DaySlug[]) => days.length === 4 && !days.includes('weekday'),
+-          },
+-        ]),
+-    { color: EVERY, name: 'Every day', holds: (days) => days.length === DAYS.length },
+-    { color: OTHER, name: 'Other mixes', holds: () => true },
+-  ];
++  }[variant]!;
+ 
+   return {
+     ...swatchOverlay<DaysData>(

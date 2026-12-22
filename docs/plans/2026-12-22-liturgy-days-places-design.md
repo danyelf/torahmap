@@ -1,6 +1,7 @@
 # The liturgy's Days overlay: which days, and links to them
 
-**Status:** Built, for #797.
+**Status:** Built, for #797, but for the colors, which are being chosen again. The code still has
+the eight it was built with.
 
 ## Why
 
@@ -24,25 +25,33 @@ days, or which of them say the sentence in front of you, and gave no way to go a
 
 ### The colors
 
-- **A. By how many days**, as it was, with the five days listed above the legend.
-- **B. By which days** (Danyel's choice).
+As built, each day has its own color for "also said on this day", with more for every day, every day
+but Weekday, only this day and other mixes. That is seven colors on the weekday's map and eight on
+the rest, and each map's legend lists different ones. The choices below have at most five. In each,
+a color means the same on every map, and the popup names the days.
 
-The mockup of B named the weekday's commonest mixes and folded the rest into "Other mixes". Shabbat
-was missing from it, which confused Danyel: only 30 weekday sentences are said on Shabbat and no
-other day, against 162 for Yom Kippur. So the legend goes by day instead, and always lists every
-one:
+- **A. Three colors:** only this day, every day, some of the other days.
+- **B. Four colors** (recommended): A, with "Every day but Weekday" taken out of the rest. It is the
+  largest mix after every day on Shabbat and Yom Tov (447 and 347 squares), and shows as solid
+  blocks. The weekday's map has no such sentence, so its legend leaves the line out and has three.
+- **C. Five colors:** B, with "Rosh Hashanah and Yom Kippur" taken out too, on those two maps only.
+- **D. Five shades by how many days**, as before #797. It cannot tell the weekday apart from any
+  other missing day.
 
-- only this day, in gray;
-- "Also Shabbat", "Also Yom Kippur" and so on, for a sentence said on this day and one other. A
-  day has the same color on every map, and is listed even where no sentence has it, as Rosh
-  Hashanah on the weekday's map;
-- every day but Weekday, left off the weekday's own map: on each of the other four it is most of
-  the sentences said on three or four days;
-- every day;
-- other mixes. The popup names the days.
+"Other mixes" as a share of each map's counted squares:
 
-The colors were picked by a search for the set whose closest two, with the gray, are furthest
-apart for readers with and without color blindness.
+| | Weekday | Shabbat | Yom Tov | Rosh Hashanah | Yom Kippur |
+|---|---|---|---|---|---|
+| A | 19% | 37% | 32% | 33% | 24% |
+| B | 19% | 15% | 14% | 19% | 16% |
+| C | 19% | 15% | 14% | 8% | 10% |
+
+What B gives up is seeing on the weekday's map that 162 squares are shared with Yom Kippur alone.
+
+![A, three colors](images/liturgy-days/colors-a.png)
+![B, four colors](images/liturgy-days/colors-b.png)
+![C, five colors](images/liturgy-days/colors-c.png)
+![D, by how many days](images/liturgy-days/colors-d.png)
 
 ### The list
 
@@ -103,4 +112,5 @@ squares. The Rosh Hashanah and Yom Kippur machzorim print no Tefillin section.
 ## The pictures
 
 The popups above are mockups. `experiments/liturgy-days/see.mjs` draws the overlay as built, on
-every day's map and in the popup.
+every day's map and in the popup. `colors.mjs` there draws the color choices, and `mixes.mjs` counts
+the squares of each mix.
