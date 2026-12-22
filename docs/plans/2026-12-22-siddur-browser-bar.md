@@ -1,6 +1,7 @@
 # Siddur: a swipe hides the browser's bar on a phone held sideways
 
-**Status: proposed (issue #813).** A prototype is on the branch; it needs a try on a real iPhone.
+**Status: proposed (issue #813).** A is chosen: on Danyel's iPhone only its swipe hid Safari's bar and
+kept it away. Not built yet.
 
 ## The problem
 
@@ -12,8 +13,8 @@ turns the browser's own touch handling off (`touch-action: none`), so a swipe do
 
 | | What the reader does | For | Against |
 |---|---|---|---|
-| **A. A layer over the map (recommended)** | Turns the phone, sees "Swipe up to hide the browser's bar", swipes anywhere on the map | Readers find it; a big target | Covers the map until the swipe, or a tap to dismiss it |
-| B. The player's caption takes the swipe | Swipes up on the line of text above the scrubber | Nothing drawn, the smallest change | Nobody would know; a 34px target at the screen's edge |
+| **A. A layer over the map (chosen)** | Turns the phone, sees "Swipe up to hide the browser's bar", swipes anywhere on the map | Readers find it; a big target | Covers the map until the swipe, or a tap to dismiss it |
+| B. The player's caption takes the swipe | Swipes up on the line of text above the scrubber | Nothing drawn, the smallest change | Did not work on the iPhone; nobody would know; a 34px target at the screen's edge |
 | C. Add to Home Screen | Installs the page, opens it from its icon | Opens without Safari's bar | Only for readers who install it |
 
 ![A, on an emulated phone with a pretend 50px bar; the blue numbers are the prototype's](images/siddur-browser-bar/layer-before.png)
@@ -34,16 +35,13 @@ every site added to the Home Screen opens as an app by default.
 - Nothing asks which browser it is. A page opened from the Home Screen has no bar, so no layer.
 - The upright ⛶ hint stays as it is.
 
-## What only a phone can say
+## What the phone said
 
-Emulation shows that both swipes scroll the page and that dragging the map does not. It has no
-browser bar, so these are open:
+Tried by Danyel in Safari on an iPhone: the swipe on the layer hides the bar, and it stays hidden
+while dragging the map and pressing play. The swipe on the caption does not.
 
-1. Does the swipe hide the bar?
-2. Does the bar stay hidden while dragging the map, pressing play and moving the scrubber?
-3. Does the map fill the space, with no gap or cut-off player?
-
-If neither swipe hides the bar, the page can do nothing about it on an iPhone, and C is what is left.
+Still to check on the phone, once built: that it stays hidden while moving the scrubber, and that
+the map fills the space with no gap or cut-off player.
 
 ## Building it
 
