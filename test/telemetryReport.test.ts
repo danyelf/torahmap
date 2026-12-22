@@ -48,4 +48,6 @@ it('draws a section for every query, so each link at the top leads somewhere', (
   );
   expect(links).toEqual(queries.map((q) => q.name));
   for (const id of links) expect(document.getElementById(id), id).not.toBeNull();
+  // What a chart shows for a column its query does not return.
+  expect(document.body.innerHTML).not.toMatch(/undefined|NaN/);
 });

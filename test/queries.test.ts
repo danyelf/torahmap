@@ -72,10 +72,14 @@ describe('telemetry queries', () => {
     }
   });
 
-  it.each(queries)('%s has at most one subquery: Analytics Engine rejects a nested one', (file) => {
-    const sql = readFileSync(join(dir, file), 'utf8').replace(/\/\*.*?\*\//gs, '');
-    expect((sql.match(/FROM\s*\(/gi) ?? []).length).toBeLessThanOrEqual(1);
-  });
+  it.each(queries)(
+    '%s nests no subquery and names nothing inside a function call: Analytics Engine rejects both',
+    (file) => {
+      const sql = readFileSync(join(dir, file), 'utf8').replace(/\/\*.*?\*\//gs, '');
+      expect((sql.match(/FROM\s*\(/gi) ?? []).length).toBeLessThanOrEqual(1);
+      expect(sql).not.toMatch(/\w\([^()]*\sAS\s/i);
+    },
+  );
 
   it('query.sh expands {{SITE}} to rows whose host column equals the site', () => {
     const script = readFileSync(join(dir, 'query.sh'), 'utf8');
