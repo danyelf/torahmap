@@ -9,7 +9,7 @@ import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import { anchor } from '@torahmap/kit/text/links.ts';
 import { verseIdOfRef } from '@torahmap/link/tanakh';
 import { referencesLink } from '@torahmap/overlay-catalog';
-import { tanakhUrl } from '@torahmap/site';
+import { SITE_NAME, tanakhUrl } from '@torahmap/site';
 import type { Story } from '@torahmap/stories';
 import { sefariaUrl } from '@torahmap/utils';
 import { baseColor, isReading, READING_RING } from './baseColor.ts';
@@ -41,7 +41,7 @@ function verseLink(ref: string): HTMLAnchorElement {
   const link = anchor(tanakhUrl(path, __LIVE__), ref);
   const icon = document.createElement('img');
   icon.src = TORAHMAP_ICON;
-  icon.alt = 'Torahmap';
+  icon.alt = SITE_NAME;
   link.prepend(icon);
   return link;
 }

@@ -20,9 +20,9 @@ export function verseRef(v: { book: string; chapter: number; verse: number }): s
 
 /** The id of a verse written as verseRef writes it: "I Samuel 1:5" -> "I.Samuel.1.5". */
 export function verseIdOfRef(ref: string): string {
-  const cut = ref.lastIndexOf(' ');
-  const [chapter, verse] = ref.slice(cut + 1).split(':');
-  return verseId(ref.slice(0, cut), Number(chapter), Number(verse));
+  const match = /^(.+) (\d+):(\d+)$/.exec(ref);
+  if (!match) throw new Error(`Not a verse: ${ref}`);
+  return verseId(match[1], Number(match[2]), Number(match[3]));
 }
 
 /** A chapter, or a verse of one. */

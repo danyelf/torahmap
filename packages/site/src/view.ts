@@ -3,6 +3,8 @@
 import type { UrlState } from '@torahmap/link';
 import { TANAKH } from './pages.ts';
 
+/** The Tanakh's site, by name. */
+export const SITE_NAME = 'Torahmap';
 export const ORIGIN = 'https://torahmap.org';
 /** Where a reader writes to the maps' maker. */
 export const MAKER_EMAIL = 'danyel@torahmap.org';

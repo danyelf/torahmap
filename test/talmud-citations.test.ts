@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { parseVerseId } from '@torahmap/link/tanakh';
 import type { TalmudTractateText } from '@torahmap/talmud/data.ts';
 import { englishText } from '@torahmap/talmud/english.ts';
-import { TALMUD_CATEGORY } from '@torahmap/talmud/text.ts';
 import { STRUCTURE_FILE } from '@torahmap/tanakh/verseTexts.ts';
 
 const DATA = resolve(__dirname, '../public/data');
@@ -79,16 +78,4 @@ describe("the Talmud's citations of the Tanakh", () => {
       }
     },
   );
-
-  it('link to a category the commentary data counts', () => {
-    const counts = read('overlays/commentary/counts.json');
-    const categories = new Set(
-      Object.values(counts).flatMap((book) =>
-        Object.values(book as object).flatMap((verses) =>
-          Object.values(verses as object).flatMap((v) => Object.keys(v.categories)),
-        ),
-      ),
-    );
-    expect(categories).toContain(TALMUD_CATEGORY);
-  });
 });

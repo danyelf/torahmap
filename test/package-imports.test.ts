@@ -226,12 +226,13 @@ describe('the code each page runs', () => {
     ).toEqual([]);
   });
 
-  it.each(['talmud', 'liturgy'])(
-    'for the %s, is none of the Tanakh’s but what it may import',
-    (app) => {
-      const may = TANAKH_IMPORTS[`@torahmap/${app}`] as readonly string[];
-      const allowed = may.map((spec) => relative(ROOT, target(ROOT, spec)!));
-      const tanakh = reached(`apps/${app}/src/main.ts`).filter(TANAKH_CODE);
+  it.each(Object.entries(TANAKH_IMPORTS).filter(([, may]) => may !== 'all'))(
+    'for %s, is none of the Tanakh’s but what it may import',
+    (name, may) => {
+      const allowed = [...may].map((spec) => relative(ROOT, target(ROOT, spec)!));
+      const tanakh = reached(name.replace('@torahmap', 'apps') + '/src/main.ts').filter(
+        TANAKH_CODE,
+      );
       expect(tanakh.filter((file) => !allowed.includes(file))).toEqual([]);
     },
   );
