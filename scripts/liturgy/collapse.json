@@ -6,49 +6,49 @@
       {
         "prayer": "For an oleh",
         "keep": true,
-        "pieces": [
-          "siddur/Shabbat/Reading of the Torah/54-55",
-          "rh/First Day/Reading of the Torah/41-42",
-          "yk/Shaharit/Reading of the Torah/41-42"
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 55",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 42",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Reading of the Torah 42"
         ]
       },
       {
         "prayer": "For a sick man",
-        "keep": false,
-        "pieces": [
-          "siddur/Shabbat/Reading of the Torah/56-57",
-          "rh/First Day/Reading of the Torah/43-44",
-          "yk/Shaharit/Reading of the Torah/43-44"
+        "keep": true,
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 57",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 44",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Reading of the Torah 44"
         ]
       },
       {
         "prayer": "For a sick woman",
-        "keep": false,
-        "pieces": [
-          "siddur/Shabbat/Reading of the Torah/58-59",
-          "rh/First Day/Reading of the Torah/45-46",
-          "yk/Shaharit/Reading of the Torah/45-46"
+        "keep": true,
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 59",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 46",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Reading of the Torah 46"
         ]
       },
       {
         "prayer": "On the birth of a son",
-        "keep": false,
-        "pieces": ["siddur/Shabbat/Reading of the Torah/60-61"]
+        "keep": true,
+        "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 61"]
       },
       {
         "prayer": "On the birth of a daughter",
-        "keep": false,
-        "pieces": ["siddur/Shabbat/Reading of the Torah/62-63"]
+        "keep": true,
+        "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 63"]
       },
       {
         "prayer": "For a bar mitzva",
-        "keep": false,
-        "pieces": ["siddur/Shabbat/Reading of the Torah/64-65"]
+        "keep": true,
+        "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 65"]
       },
       {
         "prayer": "For a bat mitzva",
-        "keep": false,
-        "pieces": ["siddur/Shabbat/Reading of the Torah/66-67"]
+        "keep": true,
+        "starts": ["The Koren Shalem Siddur; Ashkenaz, Shabbat, Reading of the Torah 67"]
       }
     ]
   },
@@ -59,64 +59,64 @@
       {
         "prayer": "Welfare of the American government",
         "keep": true,
-        "pieces": [
-          "siddur/Shabbat/Prayer for the Welfare of the Government/1-3",
-          "rh/First Day/Reading of the Torah/90-92",
-          "yk/Shaharit/Yekum Purkan/5-7"
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 3",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 92",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 7"
         ]
       },
       {
         "prayer": "Safety of the American military",
         "keep": false,
-        "pieces": [
-          "siddur/Shabbat/Prayer for the Welfare of the Government/4-6",
-          "rh/First Day/Reading of the Torah/93-95",
-          "yk/Shaharit/Yekum Purkan/8-10"
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 6",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 95",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 10"
         ]
       },
       {
         "prayer": "Welfare of the Canadian government",
         "keep": false,
-        "pieces": [
-          "siddur/Shabbat/Prayer for the Welfare of the Government/7-9",
-          "rh/First Day/Reading of the Torah/96-98",
-          "yk/Shaharit/Yekum Purkan/11-13"
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 9",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 98",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 13"
         ]
       },
       {
         "prayer": "Safety of the Canadian military",
         "keep": false,
-        "pieces": [
-          "siddur/Shabbat/Prayer for the Welfare of the Government/10-12",
-          "rh/First Day/Reading of the Torah/99-101",
-          "yk/Shaharit/Yekum Purkan/14-16"
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the Welfare of the Government 12",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 101",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 16"
         ]
       },
       {
         "prayer": "The State of Israel",
         "keep": false,
-        "pieces": [
-          "siddur/Shabbat/Prayer for the State of Israel/1-5",
-          "rh/First Day/Reading of the Torah/102-108",
-          "yk/Shaharit/Yekum Purkan/17-23"
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for the State of Israel 1",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 104",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 19"
         ]
       },
       {
         "prayer": "Israel's Defense Forces",
         "keep": false,
-        "pieces": [
-          "siddur/Shabbat/Prayer for Israel's Defense Forces/1-2",
-          "rh/First Day/Reading of the Torah/109-111",
-          "yk/Shaharit/Yekum Purkan/24-26"
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for Israel's Defense Forces 2",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 111",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 26"
         ]
       },
       {
         "prayer": "Those held in captivity",
         "keep": false,
-        "pieces": [
-          "siddur/Shabbat/Prayer for Israel's Defense Forces/3-5",
-          "rh/First Day/Reading of the Torah/112-114",
-          "yk/Shaharit/Yekum Purkan/27-29"
+        "starts": [
+          "The Koren Shalem Siddur; Ashkenaz, Shabbat, Prayer for Israel's Defense Forces 5",
+          "The Koren Rosh HaShana Mahzor; Ashkenaz, First Day, Reading of the Torah 114",
+          "The Koren Yom Kippur Mahzor; Ashkenaz, Shaharit, Yekum Purkan 29"
         ]
       }
     ]

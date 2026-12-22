@@ -316,6 +316,8 @@ MOURNERS_KADDISH = "Mourner's Kaddish"
 
 REPO = Path(__file__).parents[2]
 TANAKH = REPO / 'public' / 'data'
+# The prayers said only on occasion, in groups; edited by hand.
+COLLAPSE = Path(__file__).parent / 'collapse.json'
 OUT = TANAKH / 'liturgy'
 # A sentence quotes a verse when it shares a run of RUN words with it.
 RUN = 4
@@ -507,6 +509,44 @@ def mourners_kaddish(he, en, book, _schema):
             if name.he == 'קדיש יתום' or name.en.lower().replace('’', "'") == MOURNERS_KADDISH.lower():
                 return said
     raise SystemExit("no Mourner's Kaddish printed")
+
+
+def read_groups():
+    """collapse.json as {the ref of a prayer's first piece of text: (its group's Name, keep)}."""
+    return {
+        ref: (Name(group['name'], group['he']), prayer['keep'])
+        for group in json.loads(COLLAPSE.read_text())
+        for prayer in group['prayers']
+        for ref in prayer['starts']
+    }
+
+
+def collapse(sections, groups):
+    """A service's sections with each group's prayers run together under its name, a row each, and
+    the prayers not kept left out. A section left with only a group takes its name, and joins the
+    section before it if that is the same group."""
+    names = {name for name, _ in groups.values()}
+    out = []
+    for section, ps in sections:
+        kept = []
+        for name, said in ps:
+            group, keep = groups.get(said[0].piece, (None, True))
+            if not keep:
+                continue
+            if group:
+                name, said = group, [s._replace(row=i == 0) for i, s in enumerate(said)]
+            if group and kept and kept[-1][0] == group:
+                kept[-1][1].extend(said)
+            else:
+                kept.append((name, said))
+        if len(kept) == 1 and kept[0][0] in names:
+            section = kept[0][0]
+            if out and out[-1][0] == section:
+                out[-1][1][0][1].extend(kept[0][1])
+                continue
+        if kept:
+            out.append((section, kept))
+    return out
 
 
 def day(he, en, book, schema, services, kaddish):
@@ -724,6 +764,20 @@ def main():
     texts = books(raw)
     kaddish = mourners_kaddish(*texts['siddur'])
     built = {slug: day(*texts[book], services, kaddish) for slug, (book, services) in DAYS.items()}
+    groups = read_groups()
+    starts = {
+        said[0].piece
+        for services in built.values()
+        for _, _, sections in services
+        for _, ps in sections
+        for _, said in ps
+    }
+    if missing := groups.keys() - starts:
+        raise SystemExit(f'{COLLAPSE.name}: no prayer starts at {sorted(missing)}')
+    built = {
+        slug: [(service, name, collapse(sections, groups)) for service, name, sections in services]
+        for slug, services in built.items()
+    }
     days = [{key(s.text) for s in said_in(services)} for services in built.values()]
     index = tanakh_index()
     for slug, services in built.items():
