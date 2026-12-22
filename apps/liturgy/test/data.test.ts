@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DAYS } from '../src/days.ts';
+import { LITURGY_CATEGORY } from '../src/text.ts';
 import { structureFile, textsFile, type Structure, type Texts } from '../src/data.ts';
 
 const shipped = <T>(file: string): T =>
@@ -60,4 +61,13 @@ describe.each(DAYS)('the shipped $slug', ({ slug }) => {
     for (const { square } of squares)
       for (const { ref } of square.sources ?? []) expect(verseExists(ref), ref).toBe(true);
   });
+});
+
+it('links quoted verses to a category the commentary data counts', () => {
+  type Counts = Record<string, Record<string, Record<string, { categories: object }>>>;
+  const categories = Object.values(shipped<Counts>('overlays/commentary/counts.json'))
+    .flatMap((book) => Object.values(book))
+    .flatMap((chapter) => Object.values(chapter))
+    .flatMap((verse) => Object.keys(verse.categories));
+  expect(new Set(categories)).toContain(LITURGY_CATEGORY);
 });

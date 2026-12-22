@@ -3,6 +3,9 @@
 import { MAP_BACKGROUND } from '@torahmap/engine';
 import { colorToCss, escapeHtml } from '@torahmap/utils';
 
+/** The Torahmap's icon, at the root of every text's host. */
+export const TORAHMAP_ICON = '/favicon.png';
+
 /** What a text's page says before the map runs, and to link previews; plain text throughout. */
 export interface PageCopy {
   name: string;
@@ -44,7 +47,7 @@ export function fillPage(html: string, copy: PageCopy, entry: string, body?: str
     SITE_NAME: escapeHtml(copy.name),
     TAGLINE: escapeHtml(copy.tagline),
     URL: escapeHtml(copy.url),
-    ICON: escapeHtml(copy.icon ?? '/favicon.png'),
+    ICON: escapeHtml(copy.icon ?? TORAHMAP_ICON),
     PREVIEW: preview.join(''),
     NO_SCRIPT: escapeHtml(copy.noScript),
     NO_WEBGL: escapeHtml(copy.noWebGl),

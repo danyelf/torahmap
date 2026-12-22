@@ -1,6 +1,6 @@
 # Verses quoted in the liturgy link to the Tanakh map
 
-Status: approved, approach A (#783).
+Status: built as approach B (#783).
 
 ## The problem
 
@@ -11,20 +11,21 @@ Talmud's popup already links its citations there.
 ## The change
 
 Each verse name in the popup becomes a link that opens the Tanakh map in a new tab, with that verse
-pinned. The names stay where they are, separated as now, with the dotted underline the Talmud's
+pinned at zoom 3.5 and the References overlay on Liturgy. The Torahmap's icon leads each name, to
+say where the link goes. The names stay where they are, separated as now, with the dotted underline the Talmud's
 quotations have.
 
-![The popup with the verse name underlined (mockup)](2026-12-22-liturgy-verse-links/popup.png)
+![The popup with the verse name underlined (mockup, without the icon)](2026-12-22-liturgy-verse-links/popup.png)
 
 Not included: linking the quoting words in the Hebrew, or naming the verses when Sources is off.
 
 ## Approaches: what the link opens
 
-**A. The verse alone (recommended).** The verse pinned on the plain map, with its Hebrew and English.
+**A. The verse alone.** The verse pinned on the plain map, with its Hebrew and English.
 
 ![Leviticus 8:34 on the plain map](2026-12-22-liturgy-verse-links/leviticus-plain.png)
 
-**B. The verse with the References overlay on Liturgy.** This is the Talmud's way, and it also shows
+**B. The verse with the References overlay on Liturgy (chosen).** This is the Talmud's way, and it also shows
 which other verses the liturgy cites. But its counts are Sefaria's links, while the liturgy map found
 its quotations by comparing the words. Of the 1,251 different verses the liturgy map names, 194 (16%)
 have no Liturgy count. For those the Tanakh map says "no references in the liturgy" to a reader who

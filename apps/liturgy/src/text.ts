@@ -3,11 +3,12 @@
 import { cameraToFit } from '@torahmap/engine';
 import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
+import { TORAHMAP_ICON } from '@torahmap/kit/contracts/page.ts';
 import type { MapText } from '@torahmap/kit/contracts/text.ts';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import { anchor } from '@torahmap/kit/text/links.ts';
 import { verseIdOfRef } from '@torahmap/link/tanakh';
-import { verseLink } from '@torahmap/overlay-catalog';
+import { referencesLink } from '@torahmap/overlay-catalog';
 import { tanakhUrl } from '@torahmap/site';
 import type { Story } from '@torahmap/stories';
 import { sefariaUrl } from '@torahmap/utils';
@@ -28,13 +29,30 @@ function pieceUrl(ref: string): string {
   return sefariaUrl(ref.slice(0, at), [ref.slice(at + 1)]);
 }
 
+// The References overlay's category for the liturgy, as public/data/overlays/commentary/ names it.
+export const LITURGY_CATEGORY = 'Liturgy';
+
+/** How close the Tanakh's map opens on a quoted verse. */
+const VERSE_ZOOM = 3.5;
+
+/** A link to a verse on the Tanakh's map, led by that map's icon. */
+function verseLink(ref: string): HTMLAnchorElement {
+  const path = referencesLink(verseIdOfRef(ref), LITURGY_CATEGORY, VERSE_ZOOM);
+  const link = anchor(tanakhUrl(path, __LIVE__), ref);
+  const icon = document.createElement('img');
+  icon.src = TORAHMAP_ICON;
+  icon.alt = 'Torahmap';
+  link.prepend(icon);
+  return link;
+}
+
 /** Links to the verses a square quotes, for its popup, or nothing when it quotes none. */
 function sourceLine({ square }: SentenceItem): Node | undefined {
   if (!square.sources) return undefined;
   const line = document.createElement('div');
   square.sources.forEach(({ ref }, i) => {
     if (i > 0) line.append('; ');
-    line.append(anchor(tanakhUrl(verseLink(verseIdOfRef(ref)), __LIVE__), ref));
+    line.append(verseLink(ref));
   });
   return line;
 }

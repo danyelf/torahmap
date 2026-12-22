@@ -126,6 +126,12 @@
   padding-block: 4px;
 }
 
+#popup .ref-detail .text-link img {
+  height: 1.1em;
+  margin-inline-end: 0.3em;
+  vertical-align: -0.2em;
+}
+
 /* A reference shown where the text quotes nothing to link: smaller, and apart from the words. */
 #popup .popup-hebrew .text-reference {
   font-size: 0.7em;
