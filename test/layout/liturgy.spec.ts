@@ -51,3 +51,28 @@ test('the day button stays tappable at Yom Kippur’s fitted zoom', async ({ pag
   expect(box!.height).toBeGreaterThanOrEqual(16);
   expect(errors).toEqual([]);
 });
+
+test('nothing on the map is painted over the open day list', async ({ page }) => {
+  await asReturningReader(page);
+  await openMap(page, 'day=weekday', LITURGY_PATH);
+  await page.locator('.day-button').click();
+  // elementFromPoint skips whatever takes no pointer events, as the names do.
+  await page.addStyleTag({ content: '#map-labels * { pointer-events: auto !important; }' });
+  const { under, over } = await page.locator('.day-list').evaluate((list) => {
+    const box = list.getBoundingClientRect();
+    const under = [...document.querySelectorAll('.map-name')].filter((name) => {
+      const b = name.getBoundingClientRect();
+      return b.left < box.right && b.right > box.left && b.top < box.bottom && b.bottom > box.top;
+    });
+    const over = new Set<string>();
+    for (let x = box.left + 8; x < box.right - 8; x += 4) {
+      for (let y = box.top + 8; y < box.bottom - 8; y += 4) {
+        const top = document.elementFromPoint(x, y);
+        if (!list.contains(top)) over.add(top?.textContent ?? 'nothing');
+      }
+    }
+    return { under: under.length, over: [...over] };
+  });
+  expect(under, 'names the list covers').toBeGreaterThan(0);
+  expect(over).toEqual([]);
+});

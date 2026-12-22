@@ -17,30 +17,50 @@
   position: absolute;
   right: 0;
   top: 100%;
+  box-sizing: border-box;
+  min-width: 100%;
   margin: 0.2em 0 0;
-  padding: 0.2em 0;
+  padding: 6px 0;
   list-style: none;
   font-size: 16px;
   font-weight: 400;
-  background: #222;
-  border: 1px solid #555;
+  background: #111;
+  border: 1px solid #444;
   border-radius: 6px;
 }
 
 .day-list a {
-  display: block;
-  padding: 0.3em 1em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 16px;
   color: #eee;
   text-decoration: none;
 }
 
 .day-list a:hover,
 .day-list a:focus-visible {
-  background: #444;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.day-list a::before {
+  content: '';
+  width: 1em;
+}
+
+.day-list a[aria-current]::before {
+  content: '✓';
 }
 
 .day-list a[aria-current] {
   font-weight: 700;
+}
+
+.day-he {
+  margin-left: auto;
+  padding-left: 1em;
+  color: #aaa;
 }
 
 .map-name {

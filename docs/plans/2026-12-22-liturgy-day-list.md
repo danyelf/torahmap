@@ -1,6 +1,6 @@
 # The liturgy map's day list, readable over the map
 
-**Status: proposed.**
+**Status: option C, approved 2026-12-22 and built.**
 
 ## The problem
 
@@ -18,7 +18,7 @@ at least 44px (`--tap`).
 
 - **A. Put the title and its list on top.** One `z-index` on the title. The names no longer show
   through; the rows stay small.
-- **B. A, and rows like the ☰ menu's (recommended).** Rows are `--tap` tall, the list is at least as
+- **B. A, and rows like the ☰ menu's.** Rows are `--tap` tall, the list is at least as
   wide as the title, its colors are the menu's, and a ✓ marks the day shown. It covers more of the
   map while it is open.
 - **C. B, with each day's Hebrew name.** Matches the Hebrew and English names on the map, but the
@@ -30,7 +30,8 @@ Showing all five days in a row instead of a list was dropped: they do not fit ac
 
 - `apps/liturgy/src/mapTitle.ts`: the title gets the `z-index`. On `.day-list` it would do nothing,
   since the title's `filter` and `transform` confine it.
-- `apps/liturgy/src/liturgy.css`: the rows, width, colors and ✓. `dayPicker.ts` does not change.
+- `apps/liturgy/src/liturgy.css`: the rows, width, colors and ✓.
+- `apps/liturgy/src/days.ts` holds each day's Hebrew name; `dayPicker.ts` adds it to the row.
 - A browser test in `test/layout/liturgy.spec.ts`: with the list open on a desktop weekday, nothing
   is painted over it. It has to let the names take pointer events while it looks, because
   `elementFromPoint` skips them otherwise.
