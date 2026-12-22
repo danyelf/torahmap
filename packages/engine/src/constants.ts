@@ -75,7 +75,7 @@ export const STANDOUT_GLOW = {
   ALPHA: 0.45,
 } as const;
 
-/** How many times its size a large standout is drawn, dot or square, centered on its own. */
+/** How many times its size a large standout is drawn, dot or square, about its own center. */
 export const STANDOUT_LARGE = 2;
 
 /**

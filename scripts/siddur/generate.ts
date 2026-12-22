@@ -3,10 +3,11 @@
  * Tanakh, in order, each with its part of the service, its section and the places it quotes, in the
  * order said.
  *
- * Reads the links export References downloads (scripts/overlays/commentary/refresh.sh); sections.txt
- * beside this file, which orders the sections, sorts them into the six parts of the service and
- * marks those left out, and names the words of a few quotes; the Hebrew of Siddur Ashkenaz (download.sh beside this file); and the
- * Hebrew of the Tanakh, to find the words a line takes from its verses. Every link from a kept line
+ * Reads the links export References downloads (scripts/overlays/commentary/refresh.sh);
+ * sections.txt beside this file, which orders the sections, sorts them into the six parts of the
+ * service and marks those left out, and names the words of a few quotes; the Hebrew of Siddur
+ * Ashkenaz (download.sh beside this file); and the Hebrew of the Tanakh, to find the words a line
+ * takes from its verses. Every link from a kept line
  * to the Tanakh counts, whatever its type; a range counts every verse in it.
  *
  * Run with: node scripts/siddur/generate.ts

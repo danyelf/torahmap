@@ -39,8 +39,9 @@ it belongs to, no circular dependencies.
 - The page never works out where it is running by matching its hostname. Dev server, preview or
   live comes from the build: a `define` in `vite.config.ts`, or `import.meta.env`.
 - Every animated change to what the map shows goes through the renderer's picture cross-fade
-  (`ColorLayer`, the `fade` uniform in `rendering.ts`). The one exception is the pointers that
-  grow from a hovered verse (`pointers.ts`), since a cross-fade cannot grow a line.
+  (`ColorLayer`, the `fade` uniform in `rendering.ts`). The one exception is the lines of
+  `pointers.ts`, grown from a hovered verse or set from a position (the siddur's trail), since a
+  cross-fade cannot grow a line.
 - Much of how the squares are drawn avoids moiré (the light and dark bands a grid of tiny squares
   makes against the screen's pixels); comments mark each piece. Before changing one, look at zoom
   0.25 and 0.22 on screens of density 1.5 and 2, at rest and while panning.

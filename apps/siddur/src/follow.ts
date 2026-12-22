@@ -70,9 +70,9 @@ const within = (inner: WorldBox, outer: WorldBox, slack: number): boolean =>
   inner.maxX <= outer.maxX + slack &&
   inner.maxY <= outer.maxY + slack;
 
-/** Where the camera should head so `places` (the head's line and the next stop) are on screen,
- *  widening from `from`; null when they already are. Never closer in than `from` is; `inset` is kept
- *  clear for the bar, the caption and the notch. */
+/** Where the camera should head so `places` are on screen, widening from `from`; null when they
+ *  already are. Never closer in than `from` is; `inset` is kept clear for the bar, the caption and
+ *  the notch. */
 export function cameraFor(
   from: Camera,
   view: Viewport,
@@ -131,8 +131,7 @@ function screenMove(a: Camera, b: Camera, view: Viewport): number {
   );
 }
 
-/** The camera `ms` later on its way to `aim`: `lerpCamera` by `1 - exp(-ms / 200)`, and `aim` itself
- *  once within half a pixel of it. */
+/** The camera `ms` later on its way to `aim`, and `aim` itself once within half a pixel. */
 export function approach(camera: Camera, aim: Camera, view: Viewport, ms: number): Camera {
   const next = lerpCamera(camera, aim, 1 - Math.exp(-ms / APPROACH_MS));
   return screenMove(next, aim, view) <= THERE_PX ? aim : next;

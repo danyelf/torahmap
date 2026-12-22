@@ -26,7 +26,7 @@ export const clockAt = (position: number): Clock => ({
 export const isMoving = (clock: Clock): boolean => clock.playing || clock.position !== clock.target;
 
 /** The clock `ms` later. It moves to its target at `rate`, slowing as it nears it, so the trail
- *  shrinks back to three. From there, playing moves one stop per HOP_MS, up to `last`. */
+ *  shrinks back. From there, playing moves one stop per HOP_MS, up to `last`. */
 export function tick(clock: Clock, ms: number, last: number): Clock {
   if (ms <= 0) return clock;
   const remaining = Math.abs(clock.target - clock.position);

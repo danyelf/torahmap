@@ -498,7 +498,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       state.fill(0);
       for (let i = 0; i < count; i++) state[slot[i] * FLOATS_PER_STATE + 3] = ownArrow[i];
       for (const { index, opacity, start, end, arrow } of shown) {
-        state.set([end, opacity, start, arrow], slot[index] * FLOATS_PER_STATE);
+        if (index in slot) state.set([end, opacity, start, arrow], slot[index] * FLOATS_PER_STATE);
       }
       uploadState();
     },

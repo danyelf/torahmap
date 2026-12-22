@@ -17,7 +17,8 @@ const ROOT = resolve(__dirname, '..');
 // The Tanakh's own code: a package's /tanakh entry, the catalog of its overlays, and its app.
 const TANAKH = /^@torahmap\/([^/]+\/tanakh(\.ts)?|overlay-catalog|tanakh)(\/|$)/;
 // What of it each package may import: all of it, for the Tanakh's app, the Worker that serves its
-// site, and the siddur, which draws the Tanakh's map; for the Talmud, which links the verses it cites to the Tanakh's map, only the catalog.
+// site, and the siddur, which draws the Tanakh's map; for the Talmud, which links the verses it
+// cites to the Tanakh's map, only the catalog.
 const TANAKH_IMPORTS: Readonly<Record<string, 'all' | readonly string[]>> = {
   '@torahmap/tanakh': 'all',
   '@torahmap/worker': 'all',

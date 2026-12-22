@@ -99,6 +99,14 @@ describe('pointers set as given', () => {
     expect(stateOf(onlyGrown)).toMatchObject({ grown: 0, start: 0, arrow: 1 });
   });
 
+  it('draw nothing for an index no pointer has', () => {
+    const { renderer, stateOf } = setUp();
+    renderer.set([{ ...partway, index: 2 }]);
+    for (const pointer of [onlyGrown, atRest]) {
+      expect(stateOf(pointer)).toMatchObject({ grown: 0, opacity: 0, start: 0 });
+    }
+  });
+
   it('stop whatever was growing, fading or dimmed', () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     const { gl, renderer, draw, stateOf } = setUp();

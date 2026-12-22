@@ -1,5 +1,3 @@
-// The Tanakh's squares and what draws them, apart from its tools.
-
 import type { Bounds } from '@torahmap/engine';
 import { LINK_KEYS } from '@torahmap/overlay-catalog';
 import { reportError } from '@torahmap/kit/data/report.ts';
