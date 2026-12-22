@@ -4,15 +4,16 @@
 
 ## The problem
 
-`draws a hop where pointAlong says` fails about every second CI run at the 30-second limit, and the
-browser tests are a required check, so each failure holds a merge until a rerun. Two more siddur
+`draws a hop where pointAlong says` hit the 30-second limit in five CI runs on 2026-12-22, on three
+pull requests (#809, #815, #820). The browser tests are a required check, so each failure holds a
+merge until a rerun. Two more siddur
 tests fail the same way on a busy Mac. Nothing they check is wrong: they run out of time.
 
 The time goes into the first drawing of the map. CI has no graphics card, so the browser draws in
 software, and with four tests at once that first drawing takes 4 to 5 seconds on the Mac and longer
 on CI. The hop test loads the page four times, so it pays four times.
 
-Nine CI runs of 2026-12-22, seconds:
+Seconds on the desktop screen (line 67: phone too) in those five runs and the four reruns:
 
 | Test in `siddur.spec.ts` | Runs | Slowest |
 |---|---|---|
