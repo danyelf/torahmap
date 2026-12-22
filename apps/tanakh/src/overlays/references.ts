@@ -155,6 +155,13 @@ function focusedCitations(data: ReferencesData, name: Commentator, focus: Focus<
   };
 }
 
+/** The verses at the far ends of the focused verse's lines, by why each is there. */
+function farEnds({ verse, sources, cited }: NonNullable<ReturnType<typeof focusedCitations>>) {
+  const ids = (rows: Row[]) =>
+    new Set(rows.flatMap((row) => (row.verse && row.verse !== verse.id ? [row.verse] : [])));
+  return { sources: ids(sources), cited: ids(cited) };
+}
+
 /** Whether moving from `before` to `after` changes which verse grows its lines. */
 function citationsDiffer(
   before: TanakhLayout | null,
@@ -257,8 +264,8 @@ function farStubs(
   const found = focusedCitations(data, name, focus);
   if (!found) return [];
   const { stubs } = citationPointers(items)(data, name);
-  const ends = new Set([...found.sources, ...found.cited].map(({ verse }) => verse));
-  return [...ends].flatMap((verse) => (verse && stubs.get(verse)) || []);
+  const { sources, cited } = farEnds(found);
+  return [...new Set([...sources, ...cited])].flatMap((verse) => stubs.get(verse) ?? []);
 }
 
 /** A heading and a row per verse, which travels there, with a link to each work's comment on Sefaria. */
@@ -391,16 +398,20 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
   pictureFor({ items, settings, data, focus }) {
     const name = settings.category;
     const found = isCommentator(name) && focusedCitations(data, name, focus);
-    if (!found) return { colors: items.map((item) => referencesColorAt(data, item, name)) };
-    // A verse at a line's far end keeps bright the half of its square for why it is there.
-    const ids = (rows: Row[]) => new Set(rows.map(({ verse }) => verse));
-    const sources = ids(found.sources);
-    const cited = ids(found.cited);
+    const ends = found && farEnds(found);
+    // A verse cited only in its own comment, or in an introduction, grows no line.
+    if (!ends || ends.sources.size + ends.cited.size === 0) {
+      return { colors: items.map((item) => referencesColorAt(data, item, name)) };
+    }
     return {
       colors: items.map((item) => {
         const entry = entryAt(data, item);
         if (item.id === found.verse.id) return commentatorColorAt(data, entry, name);
-        const bright = { comments: sources.has(item.id), cites: cited.has(item.id) };
+        // A verse at a line's far end keeps bright the half of its square for why it is there, or
+        // the whole of it when the data does not count the comment there.
+        const comments = ends.sources.has(item.id);
+        const uncounted = comments && !roleOf(entry, name).comments;
+        const bright = { comments, cites: ends.cited.has(item.id) || uncounted };
         if (bright.comments || bright.cites) return commentatorColorAt(data, entry, name, bright);
         return brightenBands(commentatorColorAt(data, entry, name), UNFOCUSED_BRIGHTNESS);
       }),

@@ -55,10 +55,10 @@ commented color. So a line matches the square at its far end, and the colors nee
 Each panel list is headed by a swatch of the same color. #703 drew every line in the cited color.
 
 Each line runs whole between the hovered verse and the far one (Danyel, 2026-12-07). Which way
-it grows, its arrowhead and its stubs are in
-[2026-12-18-dim-for-commentator-lines.md](2026-12-18-dim-for-commentator-lines.md). The color says whether the line goes to a verse he cites or to a comment
-citing this verse. Echoes keeps its two half lines, grown from each end, since its pairs have no
-direction.
+it grows, its color, its arrowhead and its stubs at rest are now as in
+[2026-12-18-dim-for-commentator-lines.md](2026-12-18-dim-for-commentator-lines.md), which
+replaces what this document says of them. Echoes keeps its two half lines, grown from each end,
+since its pairs have no direction.
 
 **The arc.** Each line bows gently to one side instead of running straight. Two things decide how:
 

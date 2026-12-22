@@ -988,6 +988,29 @@ describe('References overlay', () => {
       expect(sum(focused[unlinked])).toBeLessThan(sum(rest[unlinked]));
     });
 
+    it('dims nothing for a verse whose citations grow no line', () => {
+      testData.Genesis['1']['1'].citedBy = {
+        Rashi: {
+          text: 'Rashi on Genesis',
+          from: ['Rashi on Genesis 1:1:1', 'Rashi on Genesis, Introduction 1'],
+        },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      expect(grownFor(genesis1)).toEqual([]);
+      expect(paint(genesis1)).toEqual(paint(null));
+    });
+
+    it('keeps bright a far end whose comment the data does not count', () => {
+      testData.Isaiah['1']['1'] = {
+        total: 1,
+        categories: {},
+        citedBy: { Rashi: { text: 'Rashi on Exodus', from: ['Rashi on Exodus 1:1:1'] } },
+      };
+      referencesOverlay.setData({ counts: structuredClone(testData) });
+      const i = items.indexOf(isaiah1);
+      expect(paint(genesis1)[i]).toEqual(paint(null)[i]);
+    });
+
     it('keeps bright the stubs at the far ends of the lines, and only those', () => {
       const { settings, data } = referencesOverlay;
       const pointers = overlay.pointersFor!({ items, settings, data });

@@ -10,13 +10,13 @@ the lines cross a field of squares in the same two colors (where the commentator
 cited scale) and read faint. Echoes had the same problem and now dims everything but the focused
 verse and its echoes ([2026-12-16-dim-for-grown-pointers.md](2026-12-16-dim-for-grown-pointers.md)).
 
-| | Now | Every other verse dimmed (proposed) |
+| | Now | Every other verse dimmed |
 |---|---|---|
 | Ibn Ezra, Exodus 2:2 pinned: 43 verses it cites | ![now](images/dim-for-commentator-lines/now-cites-here.png) | ![dimmed](images/dim-for-commentator-lines/dimmed-cites-here.png) |
 | Ibn Ezra, I Samuel 1:20 pinned: cited on two verses | ![now](images/dim-for-commentator-lines/now-sources.png) | ![dimmed](images/dim-for-commentator-lines/dimmed-sources.png) |
 
-The right-hand pictures come from a throwaway spike of the design below. Each line's far end
-stays lit, so the verses it reaches show as points of color at the ends of the lines.
+In the right-hand pictures each line's far end stays lit, so the verses it reaches show as points
+of color at the ends of the lines.
 
 ## The design
 
@@ -58,21 +58,9 @@ Act's lines ([2026-12-18-act-reference-lines.md](2026-12-18-act-reference-lines.
 
 ## Approaches considered
 
-1. **In References' picture (proposed).** Mirrors Echoes: a few lines in one overlay, using
+1. **In References' picture (chosen).** Mirrors Echoes: a few lines in one overlay, using
    hover and pin handling that already exist.
 2. **In the shell, for any overlay with grown lines.** Rejected on #729 and still rejected: the shell
    sees a grown line only as an index into a list of points, not as the verses it joins, and
    Echoes would dim twice unless its own out-of-focus tint moved into the shell too. With two
    overlays doing it, the dim factor is shared (above), which is the part that must change together.
-
-## Left to the builder
-
-- Unit tests in `apps/tanakh/test/unit/overlays/` that, with a verse focused under a commentator, a
-  verse it is not linked to is darker than unfocused, and the focused verse and its line ends are
-  not; that a non-commentator category is unchanged by focus; and that `hoverChangesPicture` is
-  true only when the focused verse changes.
-- Status line of `2026-12-16-dim-for-grown-pointers.md`: drop "Cross-references keeps its undimmed
-  commentator lines for now".
-- Look at zoom 0.25 and 0.22 (moiré), and with a search on, where search's own 45% non-match dim
-  compounds with this one (as it already does in Echoes).
-- Shots: `explore-commentator-cites-here-pinned`, `explore-commentator-sources-pinned`.
