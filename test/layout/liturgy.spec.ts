@@ -1,7 +1,7 @@
 // The liturgy map's page, at /liturgy/.
 import { expect, type Page } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
-import { openMap } from '../browser/page.ts';
+import { onlyOn, openMap, viaMenu } from '../browser/page.ts';
 import { LITURGY_STATES } from './app.ts';
 import { testPanelsOpen, testStates } from './check.ts';
 import { asReturningReader } from './page.ts';
@@ -50,4 +50,46 @@ test('the day button stays tappable at Yom Kippur’s fitted zoom', async ({ pag
   const box = await page.locator('.day-button').boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(16);
   expect(errors).toEqual([]);
+});
+
+test('nothing on the map is painted over the open day list', async ({ page }) => {
+  await asReturningReader(page);
+  await openMap(page, 'day=weekday', LITURGY_PATH);
+  await page.locator('.day-button').click();
+  // elementFromPoint skips whatever takes no pointer events, as the names do.
+  await page.addStyleTag({ content: '#map-labels * { pointer-events: auto !important; }' });
+  const { under, over } = await page.locator('.day-list').evaluate((list) => {
+    const box = list.getBoundingClientRect();
+    const under = [...document.querySelectorAll('.map-name')].filter((name) => {
+      const b = name.getBoundingClientRect();
+      return b.left < box.right && b.right > box.left && b.top < box.bottom && b.bottom > box.top;
+    });
+    const over = new Set<string>();
+    for (let x = box.left + 8; x < box.right - 8; x += 4) {
+      for (let y = box.top + 8; y < box.bottom - 8; y += 4) {
+        const top = document.elementFromPoint(x, y);
+        if (!list.contains(top)) over.add(top?.textContent ?? 'nothing');
+      }
+    }
+    return { under: under.length, over: [...over] };
+  });
+  expect(under, 'names the list covers').toBeGreaterThan(0);
+  expect(over).toEqual([]);
+});
+
+test('on a small sideways phone every day can be reached above the legend and an open panel', async ({
+  page,
+}) => {
+  onlyOn(['phone'], 'only a phone has the sheet');
+  await asReturningReader(page);
+  await page.setViewportSize({ width: 667, height: 331 });
+  await openMap(page, 'day=weekday&overlay=sources', LITURGY_PATH);
+  await viaMenu(page, 'overlay');
+  await page.locator('.day-button').click();
+  await expect(page.locator('#map-legend')).toBeVisible();
+  const last = page.locator('.day-list a').last();
+  await last.scrollIntoViewIfNeeded();
+  expect(await page.locator('#map-labels').evaluate((layer) => layer.scrollTop)).toBe(0);
+  await last.click({ timeout: 5000 });
+  await page.waitForURL(/day=yom-kippur/);
 });

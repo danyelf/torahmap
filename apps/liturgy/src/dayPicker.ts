@@ -28,9 +28,14 @@ export function fillDayPicker(title: HTMLElement, current: DaySlug, squareKey: s
   const list = document.createElement('ul');
   list.className = 'day-list';
   list.hidden = true;
-  for (const { slug, name } of DAYS) {
+  for (const { slug, name, he } of DAYS) {
     const link = document.createElement('a');
-    link.textContent = name;
+    link.className = 'menu-item';
+    const hebrew = document.createElement('span');
+    hebrew.className = 'day-he';
+    hebrew.lang = 'he';
+    hebrew.textContent = he;
+    link.append(name, ' ', hebrew);
     link.dataset.day = slug;
     if (slug === current) link.setAttribute('aria-current', 'true');
     const item = document.createElement('li');

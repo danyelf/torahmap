@@ -24,9 +24,10 @@ export function createMapTitle(
 ): (offset: { x: number; y: number }, zoom: number) => void {
   const title = document.createElement('div');
   fillDayPicker(title, day, squareKey);
-  // Its line box is the title's height; the labels layer would stretch it to the layer's edges.
+  // The z-index keeps the open list over the prayers' names, which come later in the layer.
+  // The title's line box is its height; the labels layer would stretch it to the layer's edges.
   title.style.cssText =
-    'position:absolute;right:auto;bottom:auto;white-space:nowrap;color:#eee;font-weight:700;line-height:1;' +
+    'position:absolute;z-index:1;right:auto;bottom:auto;white-space:nowrap;color:#eee;font-weight:700;line-height:1;' +
     'font-family:var(--heading-font);filter:drop-shadow(0 2px 7px #000);transform:translateX(-100%)';
   container.append(title);
 
@@ -35,6 +36,8 @@ export function createMapTitle(
     title.style.fontSize = `${fontSize}px`;
     title.style.left = `${(right + offset.x) * zoom}px`;
     // Its bottom edge stays on the map, so a title held at its minimum size grows upward.
-    title.style.top = `${(TITLE_TOP + offset.y + TITLE_HEIGHT) * zoom - fontSize}px`;
+    const bottom = (TITLE_TOP + offset.y + TITLE_HEIGHT) * zoom;
+    title.style.top = `${bottom - fontSize}px`;
+    title.style.setProperty('--title-bottom', `${bottom}px`);
   };
 }

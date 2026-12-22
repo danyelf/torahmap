@@ -17,30 +17,55 @@
   position: absolute;
   right: 0;
   top: 100%;
+  box-sizing: border-box;
+  min-width: 100%;
   margin: 0.2em 0 0;
-  padding: 0.2em 0;
+  padding: 6px 0;
   list-style: none;
   font-size: 16px;
   font-weight: 400;
-  background: #222;
-  border: 1px solid #555;
+  background: #111;
+  border: 1px solid #444;
   border-radius: 6px;
+  /* Down to a phone's sheet, or the legend above it; a longer list scrolls. */
+  max-height: calc(100dvh - var(--sheet-shown) - var(--legend-shown) - var(--title-bottom) - 0.2em);
+  overflow-y: auto;
 }
 
 .day-list a {
-  display: block;
-  padding: 0.3em 1em;
-  color: #eee;
+  width: auto;
+  font-size: inherit;
   text-decoration: none;
 }
 
-.day-list a:hover,
+/* So that all five days fit above the story's sheet on a phone held sideways. */
+@media (max-height: 450px) {
+  .day-list a {
+    min-height: 32px;
+  }
+}
+
 .day-list a:focus-visible {
-  background: #444;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.day-list a::before {
+  content: '';
+  width: 1em;
+}
+
+.day-list a[aria-current]::before {
+  content: '✓' / '';
 }
 
 .day-list a[aria-current] {
   font-weight: 700;
+}
+
+.day-he {
+  margin-left: auto;
+  padding-left: 1em;
+  color: #aaa;
 }
 
 .map-name {

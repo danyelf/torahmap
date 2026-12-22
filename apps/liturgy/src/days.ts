@@ -1,11 +1,11 @@
 // The five days the map shows, one page each, named by the link.
 
 export const DAYS = [
-  { slug: 'weekday', name: 'Weekday' },
-  { slug: 'shabbat', name: 'Shabbat' },
-  { slug: 'yom-tov', name: 'Yom Tov' },
-  { slug: 'rosh-hashanah', name: 'Rosh Hashanah' },
-  { slug: 'yom-kippur', name: 'Yom Kippur' },
+  { slug: 'weekday', name: 'Weekday', he: 'חול' },
+  { slug: 'shabbat', name: 'Shabbat', he: 'שבת' },
+  { slug: 'yom-tov', name: 'Yom Tov', he: 'יום טוב' },
+  { slug: 'rosh-hashanah', name: 'Rosh Hashanah', he: 'ראש השנה' },
+  { slug: 'yom-kippur', name: 'Yom Kippur', he: 'יום כיפור' },
 ] as const;
 
 export type DaySlug = (typeof DAYS)[number]['slug'];
