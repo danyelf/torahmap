@@ -8,8 +8,7 @@ import {
   type Picture,
   type Pointer,
 } from '@torahmap/engine';
-import { getDefaultColor } from '@torahmap/tanakh/baseColor.ts';
-import type { TanakhLayout } from '@torahmap/tanakh/types.ts';
+import type { tanakhMap } from '@torahmap/tanakh/map.ts';
 import { lineColor } from './colors.ts';
 import { hopPointers, type Stop } from './hops.ts';
 import { pictureAt, statesAt, verseColors } from './picture.ts';
@@ -22,11 +21,11 @@ const UNHEARD = 0.45;
 export function drawingOf(
   file: ServiceFile,
   stops: Stop[],
-  items: readonly TanakhLayout[],
+  { items, baseColor }: Pick<ReturnType<typeof tanakhMap>['map'], 'items' | 'baseColor'>,
 ): { hops: Pointer[]; pictureOf(stop: number): Picture<ItemColor> } {
   const colorOfLine = (line: number) => lineColor(file, line);
   const colors = verseColors(stops, colorOfLine);
-  const unheard = items.map((_, i) => lerpColor(MAP_BACKGROUND, getDefaultColor(i), UNHEARD));
+  const unheard = items.map((item, i) => lerpColor(MAP_BACKGROUND, baseColor(item, i), UNHEARD));
   const centers = new Map(items.map((item) => [item.id, squareCenter(item)]));
   return {
     hops: hopPointers(stops, (verse) => centers.get(verse)!, colorOfLine),

@@ -10,11 +10,6 @@ export interface Stop {
   place: Place;
 }
 
-// How far, in CSS pixels, a hop's middle strays from the straight line at the least: a hop to a
-// neighbouring verse, a pixel long on the whole map, still goes out and back, and one within a
-// verse rises above it.
-export const LEAST_BOW = 16;
-
 /** Every place of the service, in order. */
 export const stopsOf = (file: ServiceFile): Stop[] =>
   file.lines.flatMap((line, i) => line.places.map((place) => ({ line: i, place })));
@@ -32,5 +27,4 @@ export const hopPointers = (
     from: at(stops[k].place.verses[0]),
     to: at(place.verses[0]),
     color: colorOf(line),
-    arrowAtEnd: true,
   }));

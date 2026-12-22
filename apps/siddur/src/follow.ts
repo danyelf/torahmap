@@ -2,8 +2,10 @@
 
 import {
   boxAround,
+  cameraToFit,
   clampZoom,
   lerpCamera,
+  screenToWorld,
   STANDOUT_LARGE,
   worldToScreen,
   type Camera,
@@ -12,15 +14,8 @@ import {
   type WorldBox,
   type ZoomRange,
 } from '@torahmap/engine';
-import { LEAST_BOW, type Stop } from './hops.ts';
-
-/** CSS pixels of the canvas the map is covered by. */
-export interface Insets {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
-}
+import type { Stop } from './hops.ts';
+import { LEAST_BOW } from './spline.ts';
 
 // Kept clear around a place, in CSS pixels: a hop loops this far out of its verse, which is further
 // than the current verse's halo reaches.
@@ -45,16 +40,11 @@ export function placesAhead(stops: readonly Stop[], position: number): string[] 
   return [...new Set(ahead.flatMap((stop) => stop?.place.verses ?? []))];
 }
 
-/** The map that `camera` shows inside the insets. */
-function shownBy(camera: Camera, view: Viewport, inset: Insets): WorldBox {
-  const left = camera.x - view.width / 2 / camera.zoom;
-  const top = camera.y - view.height / 2 / camera.zoom;
-  return {
-    minX: left + inset.left / camera.zoom,
-    minY: top + inset.top / camera.zoom,
-    maxX: left + (view.width - inset.right) / camera.zoom,
-    maxY: top + (view.height - inset.bottom) / camera.zoom,
-  };
+/** The map that `camera` shows above the bottom `bottom` CSS pixels. */
+function shownBy(camera: Camera, view: Viewport, bottom: number): WorldBox {
+  const min = screenToWorld({ x: 0, y: 0 }, camera, view);
+  const max = screenToWorld({ x: view.width, y: view.height - bottom }, camera, view);
+  return { minX: min.x, minY: min.y, maxX: max.x, maxY: max.y };
 }
 
 const grown = (box: WorldBox, by: number): WorldBox => ({
@@ -71,12 +61,12 @@ const within = (inner: WorldBox, outer: WorldBox, slack: number): boolean =>
   inner.maxY <= outer.maxY + slack;
 
 /** Where the camera should head so `places` are on screen, widening from `from`; null when they
- *  already are. Never closer in than `from` is; `inset` is kept clear for the bar, the caption and
- *  the notch. */
+ *  already are. Never closer in than `from` is; the bottom `bottom` CSS pixels are kept clear for
+ *  the bar. */
 export function cameraFor(
   from: Camera,
   view: Viewport,
-  inset: Insets,
+  bottom: number,
   places: readonly ItemBox[],
   range: ZoomRange,
 ): Camera | null {
@@ -91,7 +81,7 @@ export function cameraFor(
     };
   });
   const wanted = boxAround(large);
-  const shown = shownBy(from, view, inset);
+  const shown = shownBy(from, view, bottom);
   if (within(grown(wanted, CLEAR_PX / from.zoom), shown, THERE_PX / from.zoom)) return null;
 
   const all = {
@@ -100,28 +90,20 @@ export function cameraFor(
     maxX: Math.max(wanted.maxX, shown.maxX),
     maxY: Math.max(wanted.maxY, shown.maxY),
   };
-  const width = view.width - inset.left - inset.right - 2 * CLEAR_PX;
-  const height = view.height - inset.top - inset.bottom - 2 * CLEAR_PX;
+  const width = view.width - 2 * CLEAR_PX;
+  const height = view.height - bottom - 2 * CLEAR_PX;
   const fits = Math.min(width / (all.maxX - all.minX), height / (all.maxY - all.minY));
   const zoom = clampZoom(Math.min(from.zoom, fits), range);
   // Too wide to show it all: the places come first, and the answer no longer depends on where it starts.
   const box = zoom > fits ? wanted : all;
-  const middle = {
-    x: inset.left + (view.width - inset.left - inset.right) / 2,
-    y: inset.top + (view.height - inset.top - inset.bottom) / 2,
-  };
-  return {
-    x: (box.minX + box.maxX) / 2 - (middle.x - view.width / 2) / zoom,
-    y: (box.minY + box.maxY) / 2 - (middle.y - view.height / 2) / zoom,
-    zoom,
-  };
+  return cameraToFit(box, view.width, view.height, range, { zoom, top: 0, bottom });
 }
 
 /** How far a point on screen moves between `a` and `b`, at most, in CSS pixels. */
 function screenMove(a: Camera, b: Camera, view: Viewport): number {
   const corners = [
-    { x: a.x - view.width / 2 / a.zoom, y: a.y - view.height / 2 / a.zoom },
-    { x: a.x + view.width / 2 / a.zoom, y: a.y + view.height / 2 / a.zoom },
+    screenToWorld({ x: 0, y: 0 }, a, view),
+    screenToWorld({ x: view.width, y: view.height }, a, view),
   ];
   return Math.max(
     ...corners.flatMap((corner) => {

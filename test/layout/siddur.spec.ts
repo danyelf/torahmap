@@ -1,9 +1,10 @@
 // The siddur's page, at /siddur/: the Tanakh's map with none of the app's panels.
 import { expect, type Page } from '@playwright/test';
+import { MAP_BACKGROUND } from '@torahmap/engine';
 import { drawingOf } from '@torahmap/siddur/drawing.ts';
 import { placesAhead } from '@torahmap/siddur/follow.ts';
-import { LEAST_BOW, stopsOf } from '@torahmap/siddur/hops.ts';
-import { smoothHops } from '@torahmap/siddur/spline.ts';
+import { stopsOf } from '@torahmap/siddur/hops.ts';
+import { LEAST_BOW, smoothHops } from '@torahmap/siddur/spline.ts';
 import { test } from '../browser/fakeMap.ts';
 import { canvasShot, desktopOnly, drawnPixels, openMap, param } from '../browser/page.ts';
 import { drawnAlong, pointerCamera, recordPointerCamera, tanakhItems } from './lines.ts';
@@ -114,19 +115,17 @@ test.describe('on the real map', () => {
       const file = readService();
       const items = tanakhItems();
       const ahead = new Set(placesAhead(stopsOf(file), AT + 1));
-      const { pan, zoom } = await page.evaluate(() => window.pointerCamera!());
-      const dpr = await page.evaluate(() => devicePixelRatio);
-      const scale = zoom / dpr;
+      const { pan, zoom } = await pointerCamera(page);
       const [bar] = await boxes(page, '#player');
       const screen = { x: 0, y: 0, width: SIDEWAYS.width, height: bar.y };
       const places = items
         .filter((item) => ahead.has(item.id))
         .map((item) => ({
           name: item.id,
-          x: (item.x + pan[0]) * scale - LEAST_BOW,
-          y: (item.y + pan[1]) * scale - LEAST_BOW,
-          width: (item.width ?? item.size) * scale + 2 * LEAST_BOW,
-          height: item.size * scale + 2 * LEAST_BOW,
+          x: (item.x + pan[0]) * zoom - LEAST_BOW,
+          y: (item.y + pan[1]) * zoom - LEAST_BOW,
+          width: (item.width ?? item.size) * zoom + 2 * LEAST_BOW,
+          height: item.size * zoom + 2 * LEAST_BOW,
         }));
       return outsideOf(places, screen);
     }
@@ -176,7 +175,8 @@ test.describe('on the real map', () => {
     const file = readService();
     const stops = stopsOf(file);
     const items = tanakhItems();
-    const { hops } = drawingOf(file, stops, items);
+    // The hops need no square's own color.
+    const { hops } = drawingOf(file, stops, { items, baseColor: () => MAP_BACKGROUND });
     const withinVerse = stops.findIndex(
       (s, i) => s.place.verses[0] === stops[i + 1]?.place.verses[0],
     );

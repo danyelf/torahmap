@@ -5,32 +5,27 @@ import { stopsOf } from '../src/hops.ts';
 import { serviceOf } from './helpers/serviceFixture.ts';
 
 const view = { width: 1000, height: 600 };
-const inset = { top: 0, right: 0, bottom: 100, left: 0 };
+const bottom = 100;
 const range = { min: 0.1, max: 10, start: 1 };
 const from: Camera = { x: 0, y: 0, zoom: 1 };
 const verse = (x: number, y: number) => ({ x, y, size: 1 });
 
-/** Whether every point is inside the view less the insets under `camera`. */
+/** Whether every point is inside the view above the bottom under `camera`. */
 function shows(camera: Camera, points: { x: number; y: number }[]): boolean {
   return points.every((p) => {
     const s = worldToScreen(p, camera, view);
-    return (
-      s.x >= inset.left &&
-      s.x <= view.width - inset.right &&
-      s.y >= inset.top &&
-      s.y <= view.height - inset.bottom
-    );
+    return s.x >= 0 && s.x <= view.width && s.y >= 0 && s.y <= view.height - bottom;
   });
 }
 
 describe('cameraFor', () => {
   it('stays where the places are already on screen', () => {
-    expect(cameraFor(from, view, inset, [verse(0, 0), verse(-300, 100)], range)).toBeNull();
+    expect(cameraFor(from, view, bottom, [verse(0, 0), verse(-300, 100)], range)).toBeNull();
   });
 
   it('widens to show a place off screen and all it showed before, never closer', () => {
     const place = verse(900, -50);
-    const aim = cameraFor(from, view, inset, [verse(0, 0), place], range)!;
+    const aim = cameraFor(from, view, bottom, [verse(0, 0), place], range)!;
     expect(aim.zoom).toBeLessThan(from.zoom);
     const before = [
       { x: -500, y: -300 },
@@ -40,20 +35,20 @@ describe('cameraFor', () => {
   });
 
   it('counts a place under the bar as off screen', () => {
-    expect(cameraFor(from, view, inset, [verse(0, 250)], range)).not.toBeNull();
+    expect(cameraFor(from, view, bottom, [verse(0, 250)], range)).not.toBeNull();
   });
 
   it('leaves room around a place for the loops and the large current verse', () => {
-    expect(cameraFor(from, view, inset, [verse(497, 0)], range)).not.toBeNull();
+    expect(cameraFor(from, view, bottom, [verse(497, 0)], range)).not.toBeNull();
   });
 
   it('is content with its own answer', () => {
-    const aim = cameraFor(from, view, inset, [verse(900, -50), verse(-40, 700)], range)!;
-    expect(cameraFor(aim, view, inset, [verse(900, -50), verse(-40, 700)], range)).toBeNull();
+    const aim = cameraFor(from, view, bottom, [verse(900, -50), verse(-40, 700)], range)!;
+    expect(cameraFor(aim, view, bottom, [verse(900, -50), verse(-40, 700)], range)).toBeNull();
   });
 
   it('goes no further out than the range allows', () => {
-    const aim = cameraFor(from, view, inset, [verse(100_000, 0)], range)!;
+    const aim = cameraFor(from, view, bottom, [verse(100_000, 0)], range)!;
     expect(aim.zoom).toBe(range.min);
   });
 });

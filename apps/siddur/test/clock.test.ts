@@ -263,10 +263,9 @@ describe('clock', () => {
     }
   });
 
-  it('play during a seek to the last stop arrives there and stops', () => {
-    const mid = tick(seek(clockAt(0), LAST), 200, LAST);
-    const { clock: end } = run(play(mid, LAST), 5000);
-    expect(end).toEqual(clockAt(LAST));
+  it('play during a seek to the last stop starts from 0', () => {
+    const clock = play(tick(seek(clockAt(0), LAST), 200, LAST), LAST);
+    expect(clock).toEqual({ ...clockAt(0), playing: true });
   });
 
   it('play during a seek away from the last stop does not start over', () => {

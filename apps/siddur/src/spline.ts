@@ -1,9 +1,13 @@
 // The hops as one smooth curve: no corner at a stop, and no sudden change in how sharply it turns.
 
 import type { Cubics, Pointer } from '@torahmap/engine';
-import { LEAST_BOW } from './hops.ts';
 
 type Point = { x: number; y: number };
+
+// How far, in CSS pixels, a hop's middle strays from the straight line at the least: a hop to a
+// neighbouring verse, a pixel long on the whole map, still goes out and back, and one within a
+// verse rises above it.
+export const LEAST_BOW = 16;
 
 // How far a hop's middle strays to its left, as a share of its length; LEAST_BOW on screen at the
 // least, so a short hop loops out and back.

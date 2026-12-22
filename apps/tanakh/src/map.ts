@@ -11,13 +11,18 @@ import { structureFrom } from './verseTexts.ts';
 import { initBookData } from './books.ts';
 import { getDefaultColor } from './baseColor.ts';
 import { createCamera } from './camera.ts';
-import type { TanakhLayout } from './types.ts';
+import type { Book, TanakhLayout } from './types.ts';
+import type { Color } from '@torahmap/utils';
 
-/** The Tanakh's squares and what draws them, with its books for the rest of the text. */
+/** The Tanakh's squares and what draws them, with its books and their sections for the rest of the
+ *  text. */
 export function tanakhMap(loaded: Loaded): {
   data: ReturnType<typeof structureFrom>;
+  sections: Map<string, Book['section']>;
   bounds: Bounds;
-  map: Pick<OpenText<TanakhLayout>, 'items' | 'startCamera' | 'baseColor' | 'labels'>;
+  map: Pick<OpenText<TanakhLayout>, 'items' | 'startCamera' | 'labels'> & {
+    baseColor(item: TanakhLayout, index: number): Color;
+  };
 } {
   const data = structureFrom(loaded);
   initBookData(data);
@@ -27,6 +32,7 @@ export function tanakhMap(loaded: Loaded): {
 
   return {
     data,
+    sections,
     bounds,
     map: {
       items,

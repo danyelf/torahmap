@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cubicsLength, type Pointer } from '@torahmap/engine';
-import { LEAST_BOW } from '../src/hops.ts';
-import { middleOf, smoothHops } from '../src/spline.ts';
+import { LEAST_BOW, middleOf, smoothHops } from '../src/spline.ts';
 
 type Point = { x: number; y: number };
 const color: Pointer['color'] = [1, 1, 1];

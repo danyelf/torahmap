@@ -81,7 +81,7 @@ async function start(): Promise<void> {
   const file = loaded.get(SERVICE_FILE(service)) as ServiceFile;
   const stops = stopsOf(file);
   const last = stops.length - 1;
-  const { hops, pictureOf } = drawingOf(file, stops, map.items);
+  const { hops, pictureOf } = drawingOf(file, stops, map);
   const itemOf = new Map(map.items.map((item) => [item.id, item]));
 
   const labelLayer = document.createElement('div');
@@ -164,8 +164,7 @@ async function start(): Promise<void> {
   function follow(ms: number): void {
     if (aim === null) return;
     const places = placesAhead(stops, shownPosition()).map((verse) => itemOf.get(verse)!);
-    const inset = { top: 0, right: 0, bottom: player.offsetHeight, left: 0 };
-    aim = cameraFor(aim, viewport(), inset, places, zoomRange) ?? aim;
+    aim = cameraFor(aim, viewport(), player.offsetHeight, places, zoomRange) ?? aim;
     camera = reducedMotion.matches ? aim : approach(camera, aim, viewport(), ms);
   }
 

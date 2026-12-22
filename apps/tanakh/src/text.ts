@@ -23,8 +23,7 @@ export const tanakhText: MapText<TanakhLayout, SearchSettings> = {
 
   open(loaded) {
     registerAllOverlays();
-    const { data, map } = tanakhMap(loaded);
-    const sections = new Map(data.books.map((b) => [b.name, b.section]));
+    const { data, sections, map } = tanakhMap(loaded);
 
     return {
       ...map,
