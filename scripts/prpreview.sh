@@ -40,6 +40,10 @@ else
   created=$worktree
 fi
 
+[ -f "$worktree/pnpm-lock.yaml" ] || {
+  echo "PR #$pr is from before the repo moved to pnpm. Rebase it on main." >&2
+  exit 1
+}
 [ -d "$worktree/node_modules" ] || (cd "$worktree" && pnpm install)
 
 echo "PR #$pr · $title"

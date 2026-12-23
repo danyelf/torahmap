@@ -23,7 +23,7 @@ the loader and `viewFiles.ts` (the comment above `createLoader` lists it), or wh
 overlay or the search asks for.
 
 Each suite runs twice: the tests on the fake map four at a time, then those that draw the real map
-(tagged `REAL_MAP`, `test/browser/realMap.ts`) one at a time. `-- --map=fake` or `-- --map=real`
+(tagged `REAL_MAP`, `test/browser/realMap.ts`) one at a time. `--map=fake` or `--map=real`
 runs one half; GitHub runs each in a job of its own.
 
 ## The pre-commit hook
