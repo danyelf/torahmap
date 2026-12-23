@@ -9,6 +9,7 @@ describe('grepFor', () => {
   it('matches the named states and the share cards', () => {
     expect(grep.test('check.ts vis-default')).toBe(true);
     expect(grep.test('check.ts act-search')).toBe(true);
+    expect(grep.test('check.ts act-search @some-tag')).toBe(true);
     expect(grep.test('shareCards.spec.ts share cards the Tanakh card shows the whole map')).toBe(
       true,
     );
@@ -17,6 +18,7 @@ describe('grepFor', () => {
   it('matches no other state, even one whose name holds a named one', () => {
     expect(grep.test('check.ts vis-default-pinned')).toBe(false);
     expect(grep.test('check.ts act-search-panel')).toBe(false);
+    expect(grep.test('check.ts act-search-panel @some-tag')).toBe(false);
   });
 });
 

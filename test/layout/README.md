@@ -16,9 +16,9 @@ The VIS states are served made-up paper text (`visTexts.ts`) in place of `p.bin`
 
 ## What a run does
 
-For every state in `app.ts` (a URL, plus optionally a click), at every screen size, it opens the
-map, takes a screenshot and checks six rules. The laptop has the desktop's layout with less height,
-so it runs only the states with little room to spare, marked `laptopToo`:
+For every state in `app.ts` (a URL, plus optionally a click), on a desktop, a tablet and a phone,
+it opens the map, takes a screenshot and checks six rules. The laptop has the desktop's layout with
+less height, so it runs only the states with little room to spare, marked `laptopToo`:
 
 | Rule                 | Fails when                                                                   |
 | -------------------- | ---------------------------------------------------------------------------- |
@@ -33,7 +33,7 @@ The last rule matters because the others measure whatever their selectors find. 
 renames an element, they find nothing and have nothing to report; `shown` turns that into a failure.
 
 `npm run test:layout:shots` also draws the real map and, at the end, writes
-`layout-report/index.html`: every state at every size, side by side,
+`layout-report/index.html`: each state at its sizes, side by side,
 with failures marked in red. Look at it; the rules catch overlaps and clipping, not ugliness.
 It takes several minutes, so it is run by hand; a pull request shows only the states it touches,
 drawn by `npm run shots -- <state>...`.

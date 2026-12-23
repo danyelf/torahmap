@@ -305,24 +305,27 @@ test.describe('the drawn map', { tag: REAL_MAP }, () => {
     expect(errors).toEqual([]);
   });
 
-  test('a search typed before its files land keeps the box and finds the word when they do', async ({
-    page,
-  }) => {
-    const { release, errors } = await open(page, 'story=tour&stop=intro', SEARCH_REQUIRED);
-    await page.keyboard.press('Escape');
-    await viaMenu(page, 'search');
-    const box = page.locator('#search-input');
-    await box.fill('light');
-    await expect(box).toBeFocused();
-    await expectPlainMap(page);
-    release();
-    await expect.poll(() => page.locator('.search-result').count()).toBeGreaterThan(0);
-    await expect(box).toHaveValue('light');
-    await expect(box).toBeFocused();
-    await allLoaded(page);
-    expect(param(page, 'search')).toBe('light');
-    expect(errors).toEqual([]);
-  });
+  // On a phone, typing opens the sheet to full height.
+  test(
+    'a search typed before its files land keeps the box and finds the word when they do',
+    PHONE_TOO,
+    async ({ page }) => {
+      const { release, errors } = await open(page, 'story=tour&stop=intro', SEARCH_REQUIRED);
+      await page.keyboard.press('Escape');
+      await viaMenu(page, 'search');
+      const box = page.locator('#search-input');
+      await box.fill('light');
+      await expect(box).toBeFocused();
+      await expectPlainMap(page);
+      release();
+      await expect.poll(() => page.locator('.search-result').count()).toBeGreaterThan(0);
+      await expect(box).toHaveValue('light');
+      await expect(box).toBeFocused();
+      await allLoaded(page);
+      expect(param(page, 'search')).toBe('light');
+      expect(errors).toEqual([]);
+    },
+  );
 
   // A phone eases to a new stop where a desktop cuts to it.
   test(

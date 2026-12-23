@@ -17,7 +17,6 @@ export default defineConfig({
     baseURL: process.env[ORIGIN_ENV],
     launchOptions: { args: LAUNCH_ARGS },
   },
-  // What loads when does not depend on the screen, so a phone runs only the tests tagged for it.
   projects: SCREENS.filter((s) => DESKTOP_AND_PHONE.includes(s.name)).map((s) => ({
     name: s.name,
     use: s.use,

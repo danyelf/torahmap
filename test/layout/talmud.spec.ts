@@ -103,14 +103,15 @@ test('the dapim are numbered only if the perakim are named, inside their books',
   page,
 }) => {
   desktopAndPhoneOnly();
-  await openMap(page, 'at=Berakhot.2a.1', TALMUD);
+  const link = 'at=Berakhot.2a.1';
+  await openMap(page, link, TALMUD);
   for (const [zoom, labeled] of [
     [0.6, false],
     [0.7, true],
     [0.8, true],
     [2, true],
   ] as const) {
-    await backTo(page, `at=Berakhot.2a.1&zoom=${zoom}`);
+    await backTo(page, `${link}&zoom=${zoom}`);
     const at = `at zoom ${zoom}`;
     const numbered = (await boxes(page, '#talmud-daf-labels .row-number')).length > 0;
     expect.soft(numbered, at).toBe(labeled);
@@ -125,9 +126,10 @@ test('the dapim are numbered only if the perakim are named, inside their books',
 test('no daf number touches a square', async ({ page }) => {
   desktopAndPhoneOnly();
   // Shabbat wraps into several columns, each numbered beside the next.
-  await openMap(page, 'at=Shabbat.2a.1', TALMUD);
+  const link = 'at=Shabbat.2a.1';
+  await openMap(page, link, TALMUD);
   for (const zoom of [0.7, 1, 1.5]) {
-    await backTo(page, `at=Shabbat.2a.1&zoom=${zoom}`);
+    await backTo(page, `${link}&zoom=${zoom}`);
     const at = `at zoom ${zoom}`;
     const dapim = await boxes(page, '#talmud-daf-labels .row-number');
     expect.soft(dapim, at).not.toEqual([]);

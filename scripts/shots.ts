@@ -4,8 +4,8 @@
 //
 //   npm run shots -- explore-search act-search
 //
-// The states are named in test/layout/app.ts. Every state on every screen, with the contact
-// sheet at layout-report/index.html, is npm run test:layout:shots.
+// The states are named in test/layout/app.ts. The whole layout suite, with the
+// contact sheet at layout-report/index.html, is npm run test:layout:shots.
 //
 // Main does not track the pictures: two branches that redraw the same one cannot be merged. They
 // go to `refs/shots/<branch>`, a commit holding only them. A clone fetches branches and tags only,
@@ -27,7 +27,8 @@ const SHOTS_DIR = 'layout-report/shots';
 /** Playwright's --grep for the tests that draw `states`, and the share cards. */
 export function grepFor(states: string[]): string {
   const names = states.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-  return `(^| )(${names})$|shareCards\\.spec\\.ts`;
+  // Playwright matches a test's tags too, after its title.
+  return `(^| )(${names})( @|$)|shareCards\\.spec\\.ts`;
 }
 
 /** The screenshot of each state on each screen, `<state>--<screen>.png`. */
