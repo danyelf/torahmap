@@ -2,17 +2,22 @@
 
 ## Source Format: `text-dating-source.json`
 
-The source file is a flat JSON array. Each entry dates one chapter, one range
-of chapters, or (with `"all"`) a whole book, to a single point estimate:
+The source file is a flat JSON array. Each entry places one chapter, some
+chapters, or (with `"all"`) a whole book in an era:
 
 - **book**: Book name (must match names in `tanakh-structure.json`)
 - **chapters**: `"15"`, a range like `"1-14"`, comma-separated ranges like
   `"1-14,16-40"`, or `"all"` for every chapter in the book
-- **verses**: `"all"`, a single verse (`"5"`), or a range (`"1-11"`)
-- **era**: one of the six eras in `apps/tanakh/src/overlays/text-dating.ts`
-- **date_bce**: a single estimated year BCE
+- **verses**: the same, within each of those chapters; `"6-end"` runs to the
+  chapter's last verse
+- **era**: the `id` of one of the `ERAS` in
+  `apps/tanakh/src/overlays/text-dating/data.ts`
 - **note**: explanation of the dating (source attribution, scholarly view)
 - **citation**: optional URL, appended to the note as a link
+
+Where two entries cover a verse, the earlier era wins: Exodus is Persian as a
+whole, and the Song of the Sea in it Pre-Monarchic. Two entries in the same era
+for one verse, or an era that is not in `ERAS`, stop the build.
 
 ### Example
 
@@ -21,9 +26,8 @@ of chapters, or (with `"all"`) a whole book, to a single point estimate:
   {
     "book": "Exodus",
     "chapters": "15",
-    "verses": "all",
+    "verses": "1-18",
     "era": "pre_monarchic",
-    "date_bce": 1250,
     "note": "Song of the Sea - Late 13th century BCE, one of the earliest Hebrew poems.",
     "citation": "https://en.wikipedia.org/wiki/Dating_the_Bible"
   }
@@ -32,24 +36,8 @@ of chapters, or (with `"all"`) a whole book, to a single point estimate:
 
 ## Runtime Format: `public/data/text-dating.json`
 
-`scripts/generate-text-dating.ts` expands every entry to one record per verse,
-converting each `date_bce` to a `[min, max]` range (±25 years), deduplicating
-notes into a lookup array, and producing a per-book, per-chapter, per-verse
-structure for O(1) lookup by verse coordinates:
-
-```json
-{
-  "notes": ["P source (Priestly)", "J source (Yahwist)"],
-  "books": {
-    "Genesis": [
-      [{ "d": [-950, -900], "n": 0 }, { "d": [-950, -900], "n": 0 }]
-    ]
-  }
-}
-```
-
-`d` is the date range `[min, max]`; `n` is the index into `notes`. Where two
-entries date the same verse, the earlier one wins.
+Written by `scripts/generate-text-dating.ts`; its shape is `TextDatingFile` in
+`apps/tanakh/src/overlays/text-dating/data.ts`.
 
 ## Regenerating
 
