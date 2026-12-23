@@ -25,24 +25,20 @@ function moved(search: string, day: DaySlug, squareKey: string, kept: string[]):
 export const dayLink = (search: string, day: DaySlug, squareKey: string): string =>
   `${LITURGY_PATH}?${moved(search, day, squareKey, ['overlay'])}`;
 
-/** The address `search` moved to one of `day`'s squares, with the same search, overlay and zoom. */
-function movedToSquare(
-  search: string,
-  day: DaySlug,
-  squareKey: string,
-  id: string,
-): URLSearchParams {
+/** Opens `day` at one of its squares, with the same search, overlay and zoom. */
+export function squareLink(search: string, day: DaySlug, squareKey: string, id: string): string {
   const params = moved(search, day, squareKey, ['overlay', 'zoom']);
   params.set(squareKey, id);
-  return params;
+  return `${LITURGY_PATH}?${params}`;
 }
-
-/** Opens `day` at one of its squares, with the same search, overlay and zoom. */
-export const squareLink = (search: string, day: DaySlug, squareKey: string, id: string): string =>
-  `${LITURGY_PATH}?${movedToSquare(search, day, squareKey, id)}`;
 
 /** From the Tanakh's map: opens `day` at a square that quotes it, with the Sources overlay naming the verse. */
 export function quoteLink(day: DaySlug, id: string, live: boolean): string {
-  const view = new URLSearchParams({ overlay: SOURCES_OVERLAY_ID, zoom: QUOTE_ZOOM });
-  return hostedUrl(LITURGY, `${movedToSquare(`${view}`, day, SQUARE_KEY, id)}`, live);
+  const params = new URLSearchParams({
+    [DAY_KEY]: day,
+    [SQUARE_KEY]: id,
+    overlay: SOURCES_OVERLAY_ID,
+    zoom: QUOTE_ZOOM,
+  });
+  return hostedUrl(LITURGY, `${params}`, live);
 }

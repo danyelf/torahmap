@@ -15,6 +15,7 @@ export const TANAKH_PATH = TANAKH.path;
  * since on a text's own host a bare path reaches that text again.
  */
 export const tanakhUrl = (path: string, live: boolean): string => (live ? ORIGIN : '') + path;
+
 /**
  * A text's page at `query`, as another text links to it: at the root of its own host in a live
  * build, and at its path on the same host otherwise.
@@ -24,6 +25,7 @@ export const hostedUrl = (
   query: string,
   live: boolean,
 ): string => `${live ? `https://${page.hosts[0]}/` : page.path}?${query}`;
+
 export const SEPARATOR = ' · ';
 
 /** A view's title on any text's site: what it pins, then its search, then the site's name. */
