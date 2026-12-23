@@ -14,12 +14,13 @@ import type { Story } from '@torahmap/stories';
 import { sefariaUrl } from '@torahmap/utils';
 import { baseColor, isReading, READING_RING } from './baseColor.ts';
 import { placeOf, structureFrom, textsFile, type Texts } from './data.ts';
+import { SOURCES_OVERLAY_ID, SQUARE_KEY } from './dayLink.ts';
 import { DAY_KEY, dayName, type DaySlug } from './days.ts';
 import { liturgyFiles } from './files.ts';
 import { computeLayout, dayBox, type SentenceItem } from './layout.ts';
 import { createMapNames } from './mapNames.ts';
 import { createMapTitle } from './mapTitle.ts';
-import { liturgyOverlays, SOURCES_OVERLAY_ID } from './overlays/index.ts';
+import { liturgyOverlays } from './overlays/index.ts';
 import { liturgySearch } from './search.ts';
 import { liturgySite } from './site.ts';
 
@@ -75,7 +76,7 @@ const wholeDay = (name: string): Story => ({
 export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
   const name = dayName(day);
   const link: LinkKeys = {
-    square: 'at',
+    square: SQUARE_KEY,
     search: TERM_SEARCH_PARAMS,
     overlayParams: () => undefined,
     zoom: { min: 0.08, max: 12, start: 1 },

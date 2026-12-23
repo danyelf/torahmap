@@ -114,3 +114,13 @@ test('a link in the Days popup opens the other day with that sentence pinned', a
   expect(params.get('overlay')).toBe('days');
   expect(errors).toEqual([]);
 });
+
+test('a verse on the Tanakh map links to the sentence that quotes it', async ({ page }) => {
+  await asReturningReader(page);
+  await openMap(page, 'overlay=liturgy&verse=Leviticus.8.34&zoom=2.5');
+  const [liturgy] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.locator('#popup .overlay-info a').click(),
+  ]);
+  await expect(liturgy.locator('#popup.pinned .ref-detail')).toContainText('Leviticus 8:34');
+});

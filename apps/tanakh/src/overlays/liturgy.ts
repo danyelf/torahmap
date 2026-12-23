@@ -1,9 +1,11 @@
-// How many times the liturgy map's five days quote each verse.
+// How many times the liturgy map's five days quote each verse, and links to where.
 
 import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
+import { anchor } from '@torahmap/kit/text/links.ts';
 import { verseRef } from '@torahmap/link/tanakh';
 import { VERSES_FILE, type QuotedVerses } from '@torahmap/liturgy/data.ts';
 import { dayName } from '@torahmap/liturgy/days.ts';
+import { quoteLink } from '@torahmap/liturgy/dayLink.ts';
 import { liturgySite } from '@torahmap/liturgy/site.ts';
 import { LITURGY_OVERLAY } from '@torahmap/overlay-catalog';
 import { memoByValue } from '@torahmap/utils';
@@ -14,13 +16,15 @@ export interface LiturgyData {
   verses: QuotedVerses;
 }
 
-const sum = (counts: readonly number[]) => counts.reduce((a, b) => a + b, 0);
+type Quotes = QuotedVerses['quoted'][string];
+
+const timesIn = (quotes: Quotes) => quotes.reduce((sum, [, times]) => sum + times, 0);
 
 const heatmapFor = memoByValue(({ quoted }: QuotedVerses) =>
-  heatmapTo(Math.max(1, ...Object.values(quoted).map(sum))),
+  heatmapTo(Math.max(1, ...Object.values(quoted).map(timesIn))),
 );
 
-const countsOf = ({ verses }: LiturgyData, verse: TanakhIdentity): readonly number[] =>
+const quotesOf = ({ verses }: LiturgyData, verse: TanakhIdentity): Quotes =>
   verses.quoted[verseRef(verse)] ?? [];
 
 export const liturgyOverlay: Overlay<TanakhIdentity, void, LiturgyData> = {
@@ -30,7 +34,7 @@ export const liturgyOverlay: Overlay<TanakhIdentity, void, LiturgyData> = {
 
   pictureFor({ items, data }) {
     const { colorOf } = heatmapFor(data.verses);
-    return { colors: items.map((item) => colorOf(sum(countsOf(data, item)))) };
+    return { colors: items.map((item) => colorOf(timesIn(quotesOf(data, item)))) };
   },
 
   renderLegend(container, _settings, data) {
@@ -39,14 +43,21 @@ export const liturgyOverlay: Overlay<TanakhIdentity, void, LiturgyData> = {
 
   summary: (_settings, data) => ({ strip: heatmapStrip(heatmapFor(data.verses)) }),
 
-  getHoverInfo(verse, _settings, data) {
-    const counts = countsOf(data, verse);
-    const total = sum(counts);
-    if (total === 0) return 'Not quoted in these services';
-    const on = data.verses.days.flatMap((day, i) =>
-      counts[i] ? [{ name: dayName(day), times: counts[i] }] : [],
-    );
-    const days = on.map(({ name, times }) => (on.length > 1 ? `${name} ${times}` : name));
-    return `Quoted ${total === 1 ? 'once' : `${total} times`}: ${days.join(', ')}`;
+  renderSidebarInfo(verse, _isPinned, _settings, data) {
+    const quotes = quotesOf(data, verse);
+    const line = document.createElement('div');
+    if (quotes.length === 0) {
+      line.textContent = 'Not quoted in these services';
+      return line;
+    }
+    const total = timesIn(quotes);
+    line.append(`Quoted ${total === 1 ? 'once' : `${total} times`}: `);
+    quotes.forEach(([number, times, id], i) => {
+      const day = data.verses.days[number];
+      if (i > 0) line.append(', ');
+      line.append(anchor(quoteLink(day, id), dayName(day)));
+      if (quotes.length > 1) line.append(` ${times}`);
+    });
+    return line;
   },
 };
