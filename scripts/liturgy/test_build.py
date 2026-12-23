@@ -60,6 +60,61 @@ def test_a_section_is_named_by_its_schema_node():
     assert build.heading(schema, ['Musaf', 'Viduy']) == 'וידוי'
 
 
+CLOSING_KADDISH = [
+    ('<b>קַדִּישׁ שָׁלֵם</b>', '<b>FULL KADDISH</b>', 'Book, Kaddish 1'),
+    ('יִתְגַּדַּל וְיִתְקַדַּשׁ.', '', 'Book, Kaddish 2'),
+    ('עֹשֶׂה הַשָּׁלוֹם בִּמְרוֹמָיו.', '', 'Book, Kaddish 3'),
+]
+ALEINU = 'עָלֵֽינוּ לְשַׁבֵּֽחַ לַאֲדוֹן הַכֹּל.'
+
+
+def names(section):
+    """Each prayer's English name and how many sentences it has."""
+    return [(name.en, len(said)) for name, said in build.prayers(section, [])]
+
+
+def test_a_closing_prayer_is_named_only_after_a_kaddish():
+    amida = pieces(ALEINU, 'אא בב גג.')
+    assert names(amida) == [('', 2)]
+    half = [('<b>חֲצִי קַדִּישׁ</b>', '<b>HALF KADDISH</b>', 'Book, Half 1')]
+    assert names(half + amida) == [('Half Kaddish', 2)]
+    assert names(CLOSING_KADDISH + amida) == [('Full Kaddish', 2), ('Aleinu', 2)]
+
+
+def test_the_mishna_of_the_sabbath_lamp_is_named():
+    mishna = pieces('א בַּמֶּה מַדְלִיקִין וּבַמָּה אֵין מַדְלִיקִין.', 'ב אֵין מַדְלִיקִין.')
+    assert names(CLOSING_KADDISH + mishna) == [('Full Kaddish', 2), ('Bameh Madlikin', 2)]
+
+
+def test_a_kaddish_ends_at_its_last_line():
+    assert names(CLOSING_KADDISH + pieces('אא בב גג.', 'דד הה וו.')) == [('Full Kaddish', 2), ('', 2)]
+
+
+def test_a_psalm_said_responsively_leaves_the_prayer_around_it_its_name():
+    header = [('<b>תְּפִלָּה</b>', '<b>PRAYER</b>', 'Book, Prayer 1')]
+    rubric = [('', '<i class="instruction">The following psalm is said responsively:</i>', 'Book, Prayer 2')]
+    psalm = pieces('לְדָוִד מִזְמוֹר, לַיהוה הָאָֽרֶץ וּמְלוֹאָהּ.')
+    after = pieces('אא בב גג.')
+    assert names(header + rubric + psalm + after) == [('Psalm 24', 1), ('Prayer', 1)]
+    assert names(header + psalm + after) == [('Prayer', 2)]
+
+
+def test_both_apostrophes_give_one_name():
+    assert build.title('MOURNER’S KADDISH') == build.title("MOURNER'S KADDISH") == "Mourner's Kaddish"
+
+
+def test_a_part_of_a_section_can_have_its_own_name():
+    schema = {'nodes': [{'enTitle': 'Evening', 'heTitle': 'ערב'}]}
+    text = {'Evening': ['אא בב.', 'גג דד.']}
+    end = build.Name('End', 'סוף')
+    services = [('maariv', "Ma'ariv", [('Evening', 0, 1), ('Evening', 1, None, end)])]
+    [(_, _, sections)] = build.day(text, {'Evening': ['', '']}, 'Book', schema, services, [])
+    assert [(name, [s.text for _, said in ps for s in said]) for name, ps in sections] == [
+        (build.Name('Evening', 'ערב'), ['אא בב']),
+        (end, ['גג דד']),
+    ]
+
+
 def test_a_refrain_ends_its_row():
     refrain = 'חָטָֽאנוּ צוּרֵֽנוּ, סְלַח לָֽנוּ יוֹצְרֵֽנוּ.'
     said = [s for _, ss in build.prayers(pieces('אא בב גג.', 'דד הה וו.', refrain, 'זז חח טט.'), []) for s in ss]

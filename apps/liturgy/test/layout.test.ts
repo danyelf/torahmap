@@ -136,10 +136,17 @@ describe('computeLayout', () => {
     );
     const first = items.filter((i) => i.section.name === 'S');
     const second = items.filter((i) => i.section.name === 'T');
-    const rows = 1 + nameRows(second[0].section);
+    const rows = 1 + nameRows(second[0].section, 'section');
     expect(Math.min(...second.map((i) => i.y))).toBe(
       Math.max(...first.map((i) => i.y)) + (rows + 1) * 6,
     );
+  });
+
+  it('sets a prayer with no name below a blank row, apart from the named one before it', () => {
+    const named = { ...prayer(WIDTH), name: 'P', he: 'שם' };
+    const { items } = laid(structure(service('a', section('S', named, prayer(WIDTH)))));
+    const [first, second] = rowsOf(items);
+    expect(second - first).toBe(2 * 6);
   });
 
   it('sets a section’s name in the rows above its first, with no blank row atop a new column', () => {
@@ -149,21 +156,28 @@ describe('computeLayout', () => {
     const first = items.find((i) => i.section.name === 'T')!;
     const name = names.find((n) => n.en === 'T')!;
     expect(name.x + name.width).toBe(first.x + first.size);
-    expect(name.y + nameRows(first.section) * 6).toBe(first.y);
-    expect(name.y).toBe(0);
+    expect(name.y).toBe(first.y);
+    expect(first.y).toBe(nameRows(first.section, 'section') * 6);
     expect(first.x).toBeLessThan(Math.max(...items.map((i) => i.x)));
   });
 
   it('gives a longer name more rows', () => {
-    expect(nameRows({ name: 'Kedusha', he: 'קדושה' })).toBe(1);
+    expect(nameRows({ name: 'Kedusha', he: 'קדושה' }, 'section')).toBe(1);
     expect(
-      nameRows({ name: 'The Interpretive Principles of Rabbi Yishmael', he: 'ברייתא דרבי ישמעאל' }),
+      nameRows(
+        { name: 'The Interpretive Principles of Rabbi Yishmael', he: 'ברייתא דרבי ישמעאל' },
+        'section',
+      ),
     ).toBeGreaterThan(1);
   });
 
   it('wraps a name between its Hebrew and English before inside either', () => {
-    const line = nameRows({ name: 'Kedusha', he: 'קדושה' });
-    expect(nameRows({ name: 'Reading of the Torah', he: 'קריאת התורה' })).toBe(2 * line);
+    const line = nameRows({ name: 'Kedusha', he: 'קדושה' }, 'section');
+    expect(nameRows({ name: 'Reading of the Torah', he: 'קריאת התורה' }, 'section')).toBe(2 * line);
+  });
+
+  it('keeps one row for a name that just fits on one line', () => {
+    expect(nameRows({ name: "Mourner's Kaddish", he: 'קדיש יתום' }, 'prayer')).toBe(1);
   });
 
   it('names a service beside its band, right of the map, and starts the band at its name', () => {
@@ -177,7 +191,7 @@ describe('computeLayout', () => {
     const band = items.filter((i) => i.service.slug === 'b');
     const sectionName = names.find((n) => n.en === 'T')!;
     expect(name.x).toBeGreaterThan(bounds.width);
-    expect(name.y).toBe(sectionName.y);
+    expect(name.y).toBe(sectionName.y - nameRows(band[0].section, 'section') * 6);
     expect(name.width).toBe(Math.max(...band.map((i) => i.y + i.size)) - name.y);
   });
 

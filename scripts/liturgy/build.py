@@ -19,6 +19,13 @@ from functools import cache
 from itertools import count
 from pathlib import Path
 
+# What a service, section or prayer is called, in English and Hebrew.
+Name = namedtuple('Name', 'en he')
+NO_NAME = Name('', '')
+# What Sefaria calls the end of a weekday's Shacharit; elsewhere it files these prayers under the
+# section before them.
+CONCLUSION = Name('Conclusion of the Service', 'סיום התפילה')
+
 TEFILLIN = 'Weekdays/Tefillin'
 # Koren prints the morning's opening once, under Weekdays.
 SIDDUR_MORNING = [
@@ -67,7 +74,8 @@ MACHZOR_MORNING = [
     ]
 ]
 # {day: (book, [(service, its name, sections)])}, services in the order said, evening first. A
-# section is a path into the book, or (path, start, stop) for the pieces of it said that day.
+# section is a path into the book, or (path, start, stop) for the pieces of it said that day, with
+# a Name after them where Sefaria's is wrong for those pieces.
 DAYS = {
     # A Monday.
     'weekday': (
@@ -165,7 +173,7 @@ DAYS = {
                     'Festivals/Musaf for Festivals',
                     'Festivals/Birkat Kohanim',
                     'Festivals/Hoshanot',
-                    ('Shabbat/Musaf for Shabbat', 91, None),
+                    ('Shabbat/Musaf for Shabbat', 91, None, CONCLUSION),
                 ],
             ),
             (
@@ -201,7 +209,12 @@ DAYS = {
             (
                 'musaf',
                 'Musaf',
-                ["First Day/Leader's Prayer", 'First Day/Musaf', "First Day/Leader's Repetition for Musaf"],
+                [
+                    "First Day/Leader's Prayer",
+                    'First Day/Musaf',
+                    ("First Day/Leader's Repetition for Musaf", 0, 357),
+                    ("First Day/Leader's Repetition for Musaf", 357, None, CONCLUSION),
+                ],
             ),
             # On a weekday Minha has no Torah reading.
             ('minha', 'Minha', [('Minha', 0, 15), ('Minha', 63, None), 'Tashlikh']),
@@ -216,7 +229,11 @@ DAYS = {
                 "Ma'ariv",
                 [
                     'Yom Kippur Evening/' + s
-                    for s in ["Ma'ariv for Yom Kippur", 'Selihot', 'Viduy', 'Avinu Malkenu']
+                    for s in ["Ma'ariv for Yom Kippur", 'Selihot', 'Viduy']
+                ]
+                + [
+                    ('Yom Kippur Evening/Avinu Malkenu', 0, 55),
+                    ('Yom Kippur Evening/Avinu Malkenu', 55, None, CONCLUSION),
                 ],
             ),
             (
@@ -314,7 +331,7 @@ MARKS = re.compile(r'[\u0591-\u05c7\u034f\u25b8\u25be\u25c2]')
 INLINE = re.compile(r'</?(b|big|strong)>')
 NOT_LETTER = re.compile(r'[^\u05d0-\u05ea ]+')
 KADDISH_REFERENCE = re.compile(r"^Mourner[’']s Kaddish \(\s*(page \d+|(on )?previous page)\)$")
-MOURNERS_KADDISH = "Mourner's Kaddish"
+MOURNERS_KADDISH = Name("Mourner's Kaddish", 'קדיש יתום')
 
 REPO = Path(__file__).parents[2]
 TANAKH = REPO / 'public' / 'data'
@@ -324,9 +341,6 @@ OUT = TANAKH / 'liturgy'
 # A sentence quotes a verse when it shares a run of RUN words with it.
 RUN = 4
 
-# What a service, section or prayer is called, in English and Hebrew.
-Name = namedtuple('Name', 'en he')
-NO_NAME = Name('', '')
 # The services' Hebrew names, by slug; their English names are in DAYS.
 SERVICE_HE = {
     'maariv': 'מעריב',
@@ -353,6 +367,26 @@ OPENERS = [
     ('ואבית תהלה',),
     ('מלך עליון',),
 ]
+# Prayers Koren prints no header over, by their opening words: those that close a service, and
+# Friday night's Mishna. Only after a full-length Kaddish, since the High Holidays' Musaf Amida says
+# Aleinu too.
+UNHEADED = {
+    'עלינו לשבח': Name('Aleinu', 'עלינו'),
+    'אין כאלהינו': Name('Ein Keloheinu', 'אין כאלהינו'),
+    # Its first letter numbers the mishna.
+    'א במה מדליקין': Name('Bameh Madlikin', 'במה מדליקין'),
+    'לדוד יהוה אורי': Name('Psalm 27', 'תהלים כ״ז'),
+    'אדון עולם': Name('Adon Olam', 'אדון עולם'),
+    'יגדל אלהים': Name('Yigdal', 'יגדל'),
+    'אשרי האיש': Name('Psalms 1–4', 'תהלים א׳–ד׳'),
+    # The greetings after Rosh Hashanah's Yigdal.
+    'לשנה טובה תכתב ותחתם': NO_NAME,
+}
+KADDISH_END = re.compile('עשה ה?שלום')
+# The rubric over Psalm 24 on the High Holidays' evenings. Its opening words cannot name it: on
+# other days it returns the Torah to the Ark, with more of that prayer after it.
+PSALM_24_RUBRIC = re.compile('the following psalm is said responsively', re.I)
+PSALM_24 = Name('Psalm 24', 'תהלים כ״ד')
 
 # One square: its Hebrew sentence (None for the Torah reading), the Sefaria ref of the piece it is
 # in, and whether it starts a row.
@@ -397,7 +431,11 @@ def heading(schema, path):
 
 
 def title(name):
-    return ' '.join(w.capitalize() for w in name.split())
+    return ' '.join(w.capitalize() for w in name.replace('’', "'").split())
+
+
+def is_full_length_kaddish(name):
+    return 'קדיש' in name.he and 'חצי' not in name.he
 
 
 def shape(piece, english):
@@ -434,6 +472,8 @@ def prayers(pieces, kaddish, service=''):
     """
     out, skipping, reading, previous = [(NO_NAME, [])], False, False, 0
     was_verse, after_rubric, after_refrain = False, False, False
+    # The name the next piece starts a prayer of, when it is known before the piece is read.
+    next_name = None
     # A letter Koren prints apart from the rest of its word, as the ו before an insert.
     prefix = ''
     for he, en, ref in pieces:
@@ -450,10 +490,11 @@ def prayers(pieces, kaddish, service=''):
             reading = bool(READING_TEXT.match(name))
             if not reading:
                 out.append((Name(title(name), unpointed(he)), []))
+                next_name = None
         elif reading:
             continue
         elif kaddish_here:
-            out += [(Name(MOURNERS_KADDISH, 'קדיש יתום'), list(kaddish)), (NO_NAME, [])]
+            out += [(MOURNERS_KADDISH, list(kaddish)), (NO_NAME, [])]
         elif r and READING.match(r) and service in READING_ROWS:
             block = [Sentence(None, ref, False)] * WIDTH * READING_ROWS[service]
             out += [(Name('Torah reading', 'קריאת התורה'), block), (NO_NAME, [])]
@@ -461,6 +502,8 @@ def prayers(pieces, kaddish, service=''):
             said = list(sentences(he))
             if not said:
                 after_rubric = True
+                if r and PSALM_24_RUBRIC.search(r):
+                    next_name = PSALM_24
                 continue
             said[0], prefix = prefix + said[0], ''
             if len(normal(said[-1])) == 1:
@@ -476,6 +519,14 @@ def prayers(pieces, kaddish, service=''):
                 or after_refrain
             )
             plain = [normal(s) for s in said]
+            if any(is_full_length_kaddish(name) for name, _ in out):
+                next_name = next((n for o, n in UNHEADED.items() if plain[0].startswith(o)), next_name)
+            if next_name is not None:
+                around = out[-1][0]
+                out.append((next_name, []))
+                next_name = around if next_name is PSALM_24 else None
+            if is_full_length_kaddish(out[-1][0]) and KADDISH_END.match(plain[0]):
+                next_name = NO_NAME
             opened = next((len(o) - 1 for o in OPENERS if tuple(plain[: len(o)]) == o), None)
             out[-1][1].extend(
                 Sentence(s, ref, new_row and i == 0, refrain, i == opened)
@@ -496,7 +547,7 @@ def books(raw):
 
 def pairs(he, en, book, section):
     """A section's (Hebrew, English, ref) pieces; a range of them counts the Hebrew pieces."""
-    path, start, stop = section if isinstance(section, tuple) else (section, None, None)
+    path, start, stop, *_ = section if isinstance(section, tuple) else (section, None, None)
     keys = path.split('/')
     for key in keys:
         he, en = he[key], en[key]
@@ -508,7 +559,7 @@ def pairs(he, en, book, section):
 def mourners_kaddish(he, en, book, _schema):
     for section in he['Weekdays']:
         for name, said in prayers(pairs(he, en, book, f'Weekdays/{section}'), []):
-            if name.he == 'קדיש יתום' or name.en.lower().replace('’', "'") == MOURNERS_KADDISH.lower():
+            if name.he == MOURNERS_KADDISH.he or name.en == MOURNERS_KADDISH.en:
                 return said
     raise SystemExit("no Mourner's Kaddish printed")
 
@@ -552,8 +603,9 @@ def day(he, en, book, schema, services, kaddish):
     """[(service, its Name, [(section Name, prayers)])]."""
 
     def section(s, service):
-        path = (s[0] if isinstance(s, tuple) else s).split('/')
-        name = Name(path[-1], heading(schema, path))
+        path, *part = s if isinstance(s, tuple) else (s,)
+        path = path.split('/')
+        name = part[2] if len(part) > 2 else Name(path[-1], heading(schema, path))
         return name, prayers(pairs(he, en, book, s), kaddish, service)
 
     return [

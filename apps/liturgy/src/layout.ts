@@ -28,10 +28,11 @@ const SERVICE_NAME_GAP = 2 * SQUARE_SIZE;
 /** How far right of the map a service's name reaches. */
 export const SERVICE_NAME_REACH = SERVICE_NAME_GAP + SERVICE_NAME_SIZE * NAME_LINE_EM;
 
-// How wide a name sets, in ems a letter: a rough mean for David Libre's Hebrew and the bold sans
-// English. The layout keeps rows for as many lines as this says the name wraps to.
-const HEBREW_EM = 0.5 * HEBREW_LABEL_SCALE;
-const ENGLISH_EM = 0.58;
+// How wide a name sets, in ems a letter and for the space between its languages: fitted to how the
+// days' names wrap in Chrome on a Mac. A section's name is bold, a prayer's is not.
+const HEBREW_EM = 0.48 * HEBREW_LABEL_SCALE;
+const ENGLISH_EM = { section: 0.54, prayer: 0.51 };
+const SPACE_EM = 0.5;
 
 // The map's title stands this tall above the day, this far clear of it.
 export const TITLE_HEIGHT = 8 * SQUARE_SIZE;
@@ -46,8 +47,10 @@ export interface SentenceItem extends MapItem {
 }
 
 /**
- * A name set on the map, Hebrew then English, in a box `width` wide whose top left is `x`, `y`. A
- * service's name is turned a quarter clockwise about that corner, to read down beside its band.
+ * A name set on the map, Hebrew then English, `width` wide from `x`. A section's or prayer's stands
+ * on `y`, so one that wraps to more lines than the layout guessed runs into the blank row above it,
+ * not onto its squares. A service's hangs from `y`, turned a quarter clockwise about its top left to
+ * read down beside its band.
  */
 export interface MapName {
   he: string;
@@ -83,20 +86,21 @@ function rowsOf(prayer: Prayer): (Square | null)[][] {
   return rows;
 }
 
+type Named = { name: string; he: string };
+type NameKind = 'section' | 'prayer';
+
 /**
  * How many rows a name takes in its column. It sets on one line if it fits; if not, its English
  * starts a line of its own, so each language wraps only when it alone is too long for a line.
  */
-export function nameRows({ name, he }: { name: string; he: string }): number {
+export function nameRows({ name, he }: Named, kind: NameKind): number {
   const line = COLUMN_WIDTH / NAME_SIZE; // ems
   const hebrew = he.length * HEBREW_EM;
-  const english = name.length * ENGLISH_EM;
+  const english = name.length * ENGLISH_EM[kind];
   const lines =
-    hebrew + 1 + english <= line ? 1 : Math.ceil(hebrew / line) + Math.ceil(english / line);
+    hebrew + SPACE_EM + english <= line ? 1 : Math.ceil(hebrew / line) + Math.ceil(english / line);
   return (lines * NAME_SIZE * NAME_LINE_EM) / SQUARE_SIZE;
 }
-
-type Named = { name: string; he: string };
 
 /**
  * A paragraph as the layout places it: the names above it, if it opens its prayer, then its rows.
@@ -104,9 +108,11 @@ type Named = { name: string; he: string };
  */
 interface Block {
   prayer: Prayer;
-  heads: { named: Named; kind: MapName['kind']; rows: number }[];
+  heads: { named: Named; kind: NameKind; rows: number }[];
   rows: (Square | null)[][];
-  /** Its rows, with its names and the blank row above them. */
+  /** Whether a blank row sets it apart from what is above it. */
+  apart: boolean;
+  /** Its rows, its names, and the blank row if it is set apart. */
   height: number;
 }
 
@@ -124,20 +130,22 @@ function blocksOf(section: Section, prayersAreSections: boolean): Block[] {
   return section.prayers.flatMap((prayer, p) => {
     const heads: Block['heads'] = [];
     if (!prayersAreSections && p === 0)
-      heads.push({ named: section, kind: 'section', rows: nameRows(section) });
-    if (prayer.name && !(heads.length && prayer.name === section.name))
-      heads.push({
-        named: prayer,
-        kind: prayersAreSections ? 'section' : 'prayer',
-        rows: nameRows(prayer),
-      });
+      heads.push({ named: section, kind: 'section', rows: nameRows(section, 'section') });
+    if (prayer.name && !(heads.length && prayer.name === section.name)) {
+      const kind = prayersAreSections ? 'section' : 'prayer';
+      heads.push({ named: prayer, kind, rows: nameRows(prayer, kind) });
+    }
     const headRows = heads.reduce((sum, h) => sum + h.rows, 0);
-    return paragraphsOf(prayer).map((rows, i) => ({
-      prayer,
-      heads: i ? [] : heads,
-      rows,
-      height: (i ? 0 : headRows && 1 + headRows) + rows.length,
-    }));
+    return paragraphsOf(prayer).map((rows, i) => {
+      const apart = i === 0 && (p > 0 || headRows > 0);
+      return {
+        prayer,
+        heads: i ? [] : heads,
+        rows,
+        apart,
+        height: (apart ? 1 : 0) + (i ? 0 : headRows) + rows.length,
+      };
+    });
   });
 }
 
@@ -177,9 +185,10 @@ export function computeLayout({ services }: Structure): Layout {
           filled += 1;
         }
         const x = column * (COLUMN_WIDTH + COLUMN_GAP);
-        // A blank row, then its names; the blank row is dropped at the top of a column.
-        if (block.heads.length && row > 0) row += 1;
+        // The blank row is dropped at the top of a column.
+        if (block.apart && row > 0) row += 1;
         for (const { named, kind, rows } of block.heads) {
+          row += rows;
           names.push({
             he: named.he,
             en: named.name,
@@ -189,7 +198,6 @@ export function computeLayout({ services }: Structure): Layout {
             y: (bandTop + row) * SQUARE_SIZE,
             width: COLUMN_WIDTH,
           });
-          row += rows;
         }
         block.rows.forEach((squares, r) =>
           squares.forEach((square, n) => {

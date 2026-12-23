@@ -83,6 +83,12 @@
   display: inline-block;
 }
 
+/* Stands on its `top`; see MapName. */
+.section-name,
+.prayer-name {
+  transform: translateY(-100%);
+}
+
 /* Turned about its top left to read down, its line right of that corner, as the Talmud map names an order. */
 .service-name {
   color: #aaa;
