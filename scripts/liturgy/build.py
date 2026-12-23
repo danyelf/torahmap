@@ -822,10 +822,10 @@ def day_data(slug, services, numbers, index):
 
 
 def quotings(structure, he):
-    """How many times a day quotes each verse, by its ref. Squares in a row that quote different
-    words of a verse, such as its two halves, quote it once between them, also when each half is
-    said twice before the next."""
-    times = Counter()
+    """How many times a day quotes each verse and the first square that does, by the verse's ref.
+    Squares in a row that quote different words of a verse, such as its two halves, quote it once
+    between them, also when each half is said twice before the next."""
+    quotes = {}
     for service in structure['services']:
         before = {}
         for sq in (sq for s in service['sections'] for p in s['prayers'] for sq in p['squares']):
@@ -841,19 +841,22 @@ def quotings(structure, he):
                 sayings = here[ref] = before.get(ref, [])
                 unfinished = next((s for s in sayings if len(words & s) < RUN), None)
                 if unfinished is None:
-                    times[ref] += 1
+                    quotes.setdefault(ref, [0, sq['id']])[0] += 1
                     sayings.append(words)
                 else:
                     unfinished |= words
             before = here
-    return times
+    return quotes
 
 
-def verses_data(times):
-    """verses.json: for each verse quoted, how many times each day quotes it, in the order of `days`.
-    times: each day's quotings(), by its slug."""
-    refs = sorted(set().union(*times.values()))
-    return {'days': list(times), 'quoted': {ref: [t[ref] for t in times.values()] for ref in refs}}
+def verses_data(quotes):
+    """verses.json: for each verse quoted, each day that quotes it, by its place in `days`, with how
+    many times and the first square. quotes: each day's quotings(), by its slug."""
+    refs = sorted(set().union(*quotes.values()))
+    return {
+        'days': list(quotes),
+        'quoted': {ref: [[i, *q[ref]] for i, q in enumerate(quotes.values()) if ref in q] for ref in refs},
+    }
 
 
 def write(path, data):
@@ -899,14 +902,14 @@ def main():
     said, numbers = said_data(built)
     write(OUT / 'said.json', said)
     index = tanakh_index()
-    times = {}
+    quotes = {}
     for slug, services in built.items():
         structure, day_texts = day_data(slug, services, numbers, index)
         write(OUT / slug / 'structure.json', structure)
         write(OUT / slug / 'texts.json', day_texts)
         report(slug, structure, day_texts, said)
-        times[slug] = quotings(structure, day_texts['he'])
-    write(OUT / 'verses.json', verses_data(times))
+        quotes[slug] = quotings(structure, day_texts['he'])
+    write(OUT / 'verses.json', verses_data(quotes))
 
 
 if __name__ == '__main__':

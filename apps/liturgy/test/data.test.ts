@@ -89,7 +89,18 @@ describe.each(DAYS)('the shipped $slug', ({ slug }) => {
 
   it('counts the same verses as its squares quote', () => {
     const quotes = new Set(squares.flatMap(({ square }) => square.sources ?? []).map((s) => s.ref));
-    const counted = Object.keys(quoted).filter((ref) => quoted[ref][days.indexOf(slug)] > 0);
+    const counted = Object.keys(quoted).filter((ref) =>
+      quoted[ref].some(([day]) => days[day] === slug),
+    );
     expect(new Set(counted)).toEqual(quotes);
+  });
+
+  it('is linked to from each verse at the first square that quotes it', () => {
+    const first = new Map<string, string>();
+    for (const { square } of squares)
+      for (const { ref } of square.sources ?? []) if (!first.has(ref)) first.set(ref, square.id);
+    for (const [ref, places] of Object.entries(quoted))
+      for (const [day, , id] of places)
+        if (days[day] === slug) expect(id, ref).toBe(first.get(ref));
   });
 });

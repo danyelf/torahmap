@@ -5,7 +5,6 @@ Run with:  uvx pytest scripts/liturgy/test_build.py
 
 import importlib.util
 import os
-from collections import Counter
 
 import pytest
 
@@ -251,7 +250,7 @@ def test_a_verse_split_between_squares_is_quoted_once():
     halves = ['אא בב גג דד', 'הה וו זז חח']
     whole = ' '.join(halves)
 
-    def times(*texts):
+    def quoted(*texts):
         squares = [
             {'id': str(i), 'sources': [{'ref': 'Psalms 1:1', 'words': [0, len(t.split())]}]} if t else {'id': str(i)}
             for i, t in enumerate(texts)
@@ -260,17 +259,24 @@ def test_a_verse_split_between_squares_is_quoted_once():
         prayers = [{'squares': squares}]
         return build.quotings({'services': [{'sections': [{'prayers': prayers}]}]}, he)['Psalms 1:1']
 
+    def times(*texts):
+        return quoted(*texts)[0]
+
     assert times(*halves) == 1
     assert times(*halves, *halves) == 2
     assert times(halves[0], halves[0], halves[1], halves[1]) == 2
     assert times(whole, whole) == 2
     assert times(whole, halves[1]) == 2
     assert times(halves[0], '', halves[1]) == 2
+    assert quoted('', *halves, *halves) == [2, '1']
 
 
-def test_verses_count_each_day_in_order():
-    data = build.verses_data({'weekday': Counter({'Psalms 1:1': 2}), 'shabbat': Counter({'Micah 1:1': 1})})
-    assert data == {'days': ['weekday', 'shabbat'], 'quoted': {'Micah 1:1': [0, 1], 'Psalms 1:1': [2, 0]}}
+def test_verses_list_the_days_that_quote_them():
+    data = build.verses_data({'weekday': {'Psalms 1:1': [2, 'minha.3']}, 'shabbat': {'Micah 1:1': [1, 'musaf.0']}})
+    assert data == {
+        'days': ['weekday', 'shabbat'],
+        'quoted': {'Micah 1:1': [[1, 1, 'musaf.0']], 'Psalms 1:1': [[0, 2, 'minha.3']]},
+    }
 
 
 def test_tefillin_are_said_on_the_weekday_alone():

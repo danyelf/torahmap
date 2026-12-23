@@ -2,6 +2,7 @@ import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import { colorMark } from '@torahmap/search';
 import type { SourcePart } from '../data.ts';
+import { SOURCES_OVERLAY_ID } from '../dayLink.ts';
 import type { SentenceItem } from '../layout.ts';
 import { swatches, swatchOverlay } from './swatchOverlay.ts';
 
@@ -13,7 +14,7 @@ const SWATCHES = swatches(
 
 const overlay: Overlay<SentenceItem> = swatchOverlay(
   {
-    id: 'sources',
+    id: SOURCES_OVERLAY_ID,
     name: 'Sources',
     description: 'The sentences that quote the Tanakh, by where the verse stands.',
   },

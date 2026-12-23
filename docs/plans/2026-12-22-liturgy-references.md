@@ -1,6 +1,6 @@
 # The liturgy as a layer of its own on the Tanakh map
 
-Status: built (#816).
+Status: built (#816, links back #817).
 
 ## The problem
 
@@ -32,6 +32,13 @@ A verse is often printed as two squares, one for each half, as Isaiah 6:3 is in 
 Squares in a row that quote different words of a verse count once between them; when they share four
 words, the verse is said again.
 
+## Links back to the liturgy map
+
+Each day named in the popup is a link. It opens the liturgy map in a new tab, on that day, at the first
+sentence there that quotes the verse, pinned under the Sources overlay, which marks the quoting words
+and names the verse. A day that quotes the verse more than once still has one link. A live build's
+links go to liturgy.torahmap.org; any other build's go to its own `/liturgy/`.
+
 ## The stories
 
 Ten stops in two stories showed References on Liturgy, and show the new overlay. "The Guided Tour"
@@ -43,9 +50,7 @@ to the Israelites.
 ## How it is built
 
 - `build.py` also writes `public/data/liturgy/verses.json`: for each verse, how many times each day
-  quotes it. 34 KB.
+  quotes it, and the first square that does. 97 KB, 34 KB of it the counts.
 - `apps/tanakh/src/overlays/liturgy.ts` is the new overlay. It reads the day names, the file's shape
   and the credits from `apps/liturgy`.
 - `heatmap.ts` holds the scale it shares with References.
-
-Not included: links from the popup to the places on the liturgy map (#817).
