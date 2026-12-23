@@ -5,6 +5,8 @@
 //   npm run test:browser            pick the tests, then run them
 //   npm run test:browser -- --list  only say which, and why
 //   npm run test:browser -- --all   every test in both suites
+//   npm run test:browser -- --map=fake|real
+//                                   only the tests on the fake map, or on the real one
 //
 // The first rule a file matches decides the suites; a file no rule names runs
 // both. A file of one text's own (its app, its data, its tests) runs that
@@ -13,8 +15,23 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { REAL_MAP } from '../test/browser/realMap.ts';
 
 export type Suite = 'layout' | 'loading';
+
+/** Playwright's arguments for the tests on each map. A text can have none that draw the real one. */
+const MAPS = {
+  fake: ['--grep-invert', REAL_MAP],
+  real: ['--grep', REAL_MAP, '--workers=1', '--pass-with-no-tests'],
+};
+
+/** The maps `args` ask for: both, or the one --map names. */
+export function mapsOf(args: readonly string[]): (keyof typeof MAPS)[] {
+  const named = args.find((arg) => arg.startsWith('--map'))?.replace(/^--map=?/, '');
+  if (named === undefined) return ['fake', 'real'];
+  if (named !== 'fake' && named !== 'real') throw new Error('--map is --map=fake or --map=real');
+  return [named];
+}
 
 const NEITHER: Suite[] = [];
 const LAYOUT: Suite[] = ['layout'];
@@ -174,6 +191,7 @@ function planChanges(): Map<Suite, Run> {
 }
 
 function main(args: string[]): void {
+  const maps = mapsOf(args);
   const all = args.includes('--all');
   if (all) console.log('Every test in both suites.');
   // Playwright's arguments for each suite: none for every test, else the spec files to run.
@@ -196,12 +214,18 @@ function main(args: string[]): void {
           : ''),
     );
 
-  const failed = [...filters].filter(
-    ([suite, specs]) =>
-      spawnSync('npm', ['run', `test:${suite}`, '--', ...specs], { stdio: 'inherit' }).status !== 0,
-  );
+  const failed = maps
+    .flatMap((map) => [...filters].map(([suite, specs]) => ({ map, suite, specs })))
+    .filter(
+      ({ map, suite, specs }) =>
+        spawnSync('npm', ['run', `test:${suite}`, '--', ...specs, ...MAPS[map]], {
+          stdio: 'inherit',
+        }).status !== 0,
+    );
   if (failed.length > 0) {
-    console.error(`Failed: ${failed.map(([suite]) => suite).join(', ')}.`);
+    console.error(
+      `Failed: ${failed.map(({ map, suite }) => `${suite} on the ${map} map`).join(', ')}.`,
+    );
     process.exit(1);
   }
   if (!all && filters.has('layout'))

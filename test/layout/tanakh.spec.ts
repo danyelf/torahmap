@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
+import { REAL_MAP } from '../browser/realMap.ts';
 import { ABRAHAM, CHROME, STATES } from './app.ts';
 import { measureLayout, testPanelsOpen, testStates } from './check.ts';
 import { NO_OVERLAY } from '@torahmap/kit/contracts/overlay.ts';
@@ -171,10 +172,7 @@ test('the title face loads', async ({ page }) => {
   );
 });
 
-// What the map draws, on the real map.
-test.describe('the drawn map', () => {
-  test.use({ realMap: true });
-
+test.describe('the drawn map', { tag: REAL_MAP }, () => {
   test('the render check sees a map that drew nothing', async ({ page }) => {
     // No draw call runs; the clear still does.
     await page.addInitScript(() => {

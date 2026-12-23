@@ -45,7 +45,7 @@ function cardCamera(
 
 test.describe('share cards', () => {
   test.skip(!process.env.SCREENSHOTS, 'the cards are redrawn only by the screenshot run');
-  test.use({ realMap: true, viewport: CARD, deviceScaleFactor: 2 });
+  test.use({ viewport: CARD, deviceScaleFactor: 2 });
 
   const draw = async (
     page: import('@playwright/test').Page,

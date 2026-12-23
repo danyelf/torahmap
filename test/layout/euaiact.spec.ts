@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
+import { REAL_MAP } from '../browser/realMap.ts';
 import { ACT_STATES } from './app.ts';
 import { testPanelsOpen, testStates } from './check.ts';
 import { apart, outsideOf, overlapping, type Box } from './geometry.ts';
@@ -54,9 +55,9 @@ test('a recital is pinned by a click on its right half', async ({ page }) => {
   await expect(page.locator('#popup.visible .ref-text')).toHaveText('Recital 1');
 });
 
-test.describe('on a dense screen', () => {
+test.describe('on a dense screen', { tag: REAL_MAP }, () => {
   // A ring is 2.5 CSS pixels; at three device pixels to each, a thin edge is several pixels thin.
-  test.use({ deviceScaleFactor: 3, realMap: true });
+  test.use({ deviceScaleFactor: 3 });
 
   test('a search hit on a recital is ringed as thick along its top as down its side', async ({
     page,

@@ -3,6 +3,7 @@
 // the case sets rather than a race it hopes to win.
 import { expect, type Page } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
+import { REAL_MAP } from '../browser/realMap.ts';
 import {
   allLoaded,
   desktopOnly,
@@ -201,10 +202,7 @@ test('load timing says when the texts landed, after the first frame', async ({ p
   expect(errors).toEqual([]);
 });
 
-// What the map draws, on the real map.
-test.describe('the drawn map', () => {
-  test.use({ realMap: true });
-
+test.describe('the drawn map', { tag: REAL_MAP }, () => {
   test('the bare address draws the map and opens the story before any data', async ({ page }) => {
     const { release, errors } = await open(page, '', EVERYTHING);
     await expectPlainMap(page);
