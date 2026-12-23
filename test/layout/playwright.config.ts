@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import { LAUNCH_ARGS, SCREENS } from '../browser/screens.ts';
+import { LAUNCH_ARGS, ON_A_LAPTOP_TOO, SCREENS } from '../browser/screens.ts';
 import { ORIGIN_ENV } from '../browser/globalSetup.ts';
 
 export default defineConfig({
@@ -24,5 +24,6 @@ export default defineConfig({
     name: s.name,
     use: s.use,
     testMatch: '*.spec.ts',
+    grep: s.name === 'laptop' ? new RegExp(ON_A_LAPTOP_TOO) : undefined,
   })),
 });

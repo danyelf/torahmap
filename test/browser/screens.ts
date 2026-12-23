@@ -23,3 +23,9 @@ export const DESKTOP_AND_PHONE = ['desktop', 'phone'];
 
 /** The tablet besides: the desktop layout on a touch screen, whose controls differ. */
 export const DESKTOP_TABLET_AND_PHONE = ['desktop', 'tablet', 'phone'];
+
+/** The tag of a layout test that the laptop runs too: it has the desktop's layout, with less height. */
+export const ON_A_LAPTOP_TOO = '@on-a-laptop-too';
+
+/** The tag of a loading test that a phone runs too, since its layout changes what the test sees. */
+export const ON_A_PHONE_TOO = '@on-a-phone-too';

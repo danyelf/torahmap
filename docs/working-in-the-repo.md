@@ -44,7 +44,7 @@ clear of the map; no clipped text; on the touch screens (tablet and phone), touc
 24×24 (WCAG 2.2 AA); the elements each state must show, shown in full; and, on the few checks
 that read pixels, a map that actually drew. Text ending in a deliberate ellipsis counts as fitting. `test/layout/known.ts` lists the
 failures accepted for now and why. `npm run test:layout:shots` draws the real map with software WebGL and writes
-`layout-report/index.html`, every state at every size side by side.
+`layout-report/index.html`, each state at its sizes side by side.
 
 It runs on four workers, and is not part of the pre-commit hook.
 
@@ -59,7 +59,7 @@ where a failed build shows up.
 ## Loading tests
 
 The map draws before its data and fills in as each file lands. `npm run test:loading` tests that
-in a real browser at one desktop and one phone size.
+in a real browser at a desktop's size, and at a phone's where a phone behaves differently.
 
 The two browser suites take turns across the machine, whichever checkout starts them: a run waits,
 saying for whom, until the one before it ends. `SUITE_LOCK=off` skips the wait.

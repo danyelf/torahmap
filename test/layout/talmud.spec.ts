@@ -80,60 +80,62 @@ test('the Talmud map draws, and names its tractates only once they are big enoug
   expect(await boxes(page, '#book-labels .book-label')).toEqual([]);
 });
 
-for (const zoom of [0.4, 1, 2]) {
-  test(`at zoom ${zoom}, each tractate's name sits inside its book, clear of the perek names`, async ({
-    page,
-  }) => {
-    desktopAndPhoneOnly();
-    await openMap(page, '', TALMUD);
-    // Berakhot's top-right corner, near the canvas's top-right.
-    const corner = berakhotCorner;
-    const [view] = await boxes(page, '#canvas');
+test("each tractate's name sits inside its book, clear of the perek names", async ({ page }) => {
+  desktopAndPhoneOnly();
+  await openMap(page, '', TALMUD);
+  // Berakhot's top-right corner, near the canvas's top-right.
+  const corner = berakhotCorner;
+  const [view] = await boxes(page, '#canvas');
+  for (const zoom of [0.4, 1, 2]) {
     const x = Math.round(corner.x - (view.width / 2 - 100) / zoom);
     const y = Math.round(corner.y + (view.height / 2 - 100) / zoom);
     await backTo(page, `zoom=${zoom}&x=${x}&y=${y}`);
 
+    const at = `at zoom ${zoom}`;
     const names = await full(page, '#book-labels .book-label');
-    expect(names).not.toEqual([]);
-    expect(await outsideOneCover(page, names)).toEqual([]);
-    expect(apart(names, await full(page, '#talmud-perek-labels > *'))).toEqual([]);
-  });
-}
+    expect.soft(names, at).not.toEqual([]);
+    expect.soft(await outsideOneCover(page, names), at).toEqual([]);
+    expect.soft(apart(names, await full(page, '#talmud-perek-labels > *')), at).toEqual([]);
+  }
+});
 
-for (const [zoom, labeled] of [
-  [0.6, false],
-  [0.8, true],
-] as const) {
-  test(`at zoom ${zoom}, the dapim are numbered only if the perakim are named`, async ({
-    page,
-  }) => {
-    desktopAndPhoneOnly();
-    await openMap(page, `at=Berakhot.2a.1&zoom=${zoom}`, TALMUD);
-    expect((await boxes(page, '#talmud-daf-labels .row-number')).length > 0).toBe(labeled);
-    expect((await boxes(page, '#talmud-perek-labels > *')).length > 0).toBe(labeled);
-  });
-}
-
-for (const zoom of [0.7, 2]) {
-  test(`at zoom ${zoom}, every daf number sits inside its book`, async ({ page }) => {
-    desktopAndPhoneOnly();
-    await openMap(page, `at=Berakhot.2a.1&zoom=${zoom}`, TALMUD);
+test('the dapim are numbered only if the perakim are named, inside their books', async ({
+  page,
+}) => {
+  desktopAndPhoneOnly();
+  const link = 'at=Berakhot.2a.1';
+  await openMap(page, link, TALMUD);
+  for (const [zoom, labeled] of [
+    [0.6, false],
+    [0.7, true],
+    [0.8, true],
+    [2, true],
+  ] as const) {
+    await backTo(page, `${link}&zoom=${zoom}`);
+    const at = `at zoom ${zoom}`;
+    const numbered = (await boxes(page, '#talmud-daf-labels .row-number')).length > 0;
+    expect.soft(numbered, at).toBe(labeled);
+    const named = (await boxes(page, '#talmud-perek-labels > *')).length > 0;
+    expect.soft(named, at).toBe(labeled);
+    if (!labeled) continue;
     const dapim = await full(page, '#talmud-daf-labels .row-number');
-    expect(dapim).not.toEqual([]);
-    expect(await outsideOneCover(page, dapim)).toEqual([]);
-  });
-}
+    expect.soft(await outsideOneCover(page, dapim), at).toEqual([]);
+  }
+});
 
-for (const zoom of [0.7, 1, 1.5]) {
-  test(`at zoom ${zoom}, no daf number touches a square`, async ({ page }) => {
-    desktopAndPhoneOnly();
-    // Shabbat wraps into several columns, each numbered beside the next.
-    await openMap(page, `at=Shabbat.2a.1&zoom=${zoom}`, TALMUD);
+test('no daf number touches a square', async ({ page }) => {
+  desktopAndPhoneOnly();
+  // Shabbat wraps into several columns, each numbered beside the next.
+  const link = 'at=Shabbat.2a.1';
+  await openMap(page, link, TALMUD);
+  for (const zoom of [0.7, 1, 1.5]) {
+    await backTo(page, `${link}&zoom=${zoom}`);
+    const at = `at zoom ${zoom}`;
     const dapim = await boxes(page, '#talmud-daf-labels .row-number');
-    expect(dapim).not.toEqual([]);
-    expect(apart(dapim, await squaresOnScreen(page))).toEqual([]);
-  });
-}
+    expect.soft(dapim, at).not.toEqual([]);
+    expect.soft(apart(dapim, await squaresOnScreen(page)), at).toEqual([]);
+  }
+});
 
 test('the Talmud opens with every seder’s label on the map', async ({ page }) => {
   await openMap(page, '', TALMUD);

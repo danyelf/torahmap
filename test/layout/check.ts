@@ -4,6 +4,7 @@ import { CHROME, type State } from './app.ts';
 import { apart, notShownInFull, outsideOf, overlapping, tooSmallToTouch } from './geometry.ts';
 import { KNOWN, SMALL_CONTROLS } from './known.ts';
 import { openMap, viaMenu } from '../browser/page.ts';
+import { ON_A_LAPTOP_TOO } from '../browser/screens.ts';
 import { PANELS } from '@torahmap/shell/frame.ts';
 import { isPhone } from '../../packages/shell/src/phone.ts';
 import { asReturningReader, attachScreenshot, boxes, clippedText, shown } from './page.ts';
@@ -116,7 +117,7 @@ async function sheetMeasured(page: Page): Promise<void> {
 /** A test for each of `states` on the page at `path`: open it, screenshot it, and check its layout. */
 export function testStates(states: readonly State[], path = '/'): void {
   for (const state of states) {
-    test(state.name, async ({ page }, info) => {
+    test(state.name, { tag: state.laptopToo ? ON_A_LAPTOP_TOO : [] }, async ({ page }, info) => {
       if (state.returning) await asReturningReader(page);
       const errors = await openMap(page, state.link, path);
       await state.then?.(page);

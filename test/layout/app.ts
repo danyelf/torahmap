@@ -18,6 +18,8 @@ export interface State {
   returning?: boolean;
   /** Elements that must show in full, so a selector that stops matching fails rather than measuring nothing. */
   shown?: string[];
+  /** Checked on the laptop besides, whose lower screen leaves this state little room. */
+  laptopToo?: boolean;
 }
 
 // The frame (index.html, packages/shell/src/styles/frame.css). The menu and the ☰ are left
@@ -160,6 +162,7 @@ export const STATES: State[] = [
   },
   {
     name: 'explore-menu-down',
+    laptopToo: true,
     link: 'overlay=references',
     then: (page) => page.locator('#menu-toggle').click(),
     shown: ['#menu', '.menu-item[data-action="share"]', '#map-legend'],
@@ -517,6 +520,7 @@ export const STATES: State[] = [
   {
     // One of them added as a term of its own.
     name: 'explore-search-related-added',
+    laptopToo: true,
     link: `search=${encodeURIComponent('ממלכה')}`,
     then: async (page) => {
       await viaMenu(page, 'search');
@@ -642,6 +646,7 @@ export const STATES: State[] = [
   // A story's squares, shown once their files have landed and colored them.
   {
     name: 'story-squares-search',
+    laptopToo: true,
     link: 'story=tour&stop=name_in_list_worldwide_three_names',
     shown: [`${stop('name_in_list_worldwide_three_names')} .story-swatch[style*="background"]`],
   },
@@ -704,6 +709,7 @@ export const ACT_STATES: State[] = [
   },
   {
     name: 'act-references-legend',
+    laptopToo: true,
     link: 'overlay=references&article=6',
     then: async (page) => {
       await viaMenu(page, 'overlay');
@@ -743,6 +749,7 @@ export const ACT_STATES: State[] = [
   {
     // Stepping the pin into the next article moves the lines and the list to it.
     name: 'act-references-stepped',
+    laptopToo: true,
     link: 'overlay=references&article=52&at=52(6)',
     then: async (page) => {
       await viaMenu(page, 'overlay');
@@ -768,6 +775,7 @@ export const ACT_STATES: State[] = [
   },
   {
     name: 'act-goto-completing',
+    laptopToo: true,
     link: 'zoom=0.6',
     then: (page) => goTo(page, 'a'),
     shown: [GO_TO_BOX, '.goto-completion'],
