@@ -45,9 +45,9 @@ test('the map’s title drops the Tanakh map’s tagline and keeps its names', a
   const tagline = page.locator('#map-title .title-tagline');
   await expect(tagline).toBeAttached();
   await expect(tagline).toBeHidden();
-  await expect(page.locator('#map-title text:not(.title-tagline)')).toHaveCount(2);
-  for (const name of await page.locator('#map-title text:not(.title-tagline)').all())
-    await expect(name).toBeVisible();
+  const names = page.locator('#map-title text:not(.title-tagline)');
+  await expect(names).toHaveCount(2);
+  for (const name of await names.all()) await expect(name).toBeVisible();
 });
 
 // On the real map, drawn in software, a hop takes several seconds.

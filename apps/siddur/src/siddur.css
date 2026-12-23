@@ -4,7 +4,7 @@
   --player-height: calc(86px + env(safe-area-inset-bottom));
 }
 
-/* The map and its title are the Tanakh map's; the tagline describes that page, not this one. */
+/* The tagline describes the Tanakh map's page, not this one. */
 #map-title .title-tagline {
   display: none;
 }
