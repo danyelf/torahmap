@@ -27,15 +27,15 @@ But nearby is rich midrashic fodder. A few passages later, Moses comes before th
 
 That ordering -- acting before hearing -- intrigued storytellers and sages across generations.
 
-<!-- stop: liturgy | camera: Exodus | overlay: references | category: Liturgy -->
+<!-- stop: liturgy | camera: Exodus | overlay: liturgy -->
 
 Much of the prayerbook draws heavily from the Tanakh.
 
-<!-- stop: liturgy_1 | camera: Torah | overlay: references | category: Liturgy -->
+<!-- stop: liturgy_1 | camera: Torah | overlay: liturgy -->
 
 ... but very little from the Torah makes it into the prayerbooks.
 
-<!-- stop: liturgy_2 | camera: Psalms | overlay: references | category: Liturgy -->
+<!-- stop: liturgy_2 | camera: Psalms | overlay: liturgy -->
 
 Many of the Psalms are carried into, and quoted, in the prayer book.
 
@@ -55,7 +55,7 @@ and so does the Midrash,
 
 and the legal codes,
 
-<!-- stop: shema_liturgy | camera: Deuteronomy.6.4 | zoom: 2 | pin: Deuteronomy.6.4 | overlay: references | category: Liturgy -->
+<!-- stop: shema_liturgy | camera: Deuteronomy.6.4 | zoom: 2 | pin: Deuteronomy.6.4 | overlay: liturgy -->
 
 and the prayer book, which says it twice a day.
 

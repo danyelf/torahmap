@@ -7,6 +7,7 @@ import {
   TERM_SEARCH_PARAMS,
   writeLink,
   type LinkKeys,
+  type UrlState,
   type UrlParamSpec,
   type OverlayParamSpecLookup,
 } from '@torahmap/link';
@@ -37,6 +38,14 @@ export const REFERENCES = {
     'the brighter the verse, the more commentary Sefaria records on it. Filter by type of ' +
     'commentary, or choose a commentator to see where they comment.',
   urlParams: REFERENCES_PARAMS,
+} as const satisfies OverlayEntry;
+
+export const LITURGY_OVERLAY = {
+  id: 'liturgy',
+  name: 'Liturgy',
+  description:
+    'How many times five days of Ashkenazi prayer services quote each verse. The days are a ' +
+    'weekday, Shabbat, Yom Tov, Rosh Hashanah and Yom Kippur, from the Koren prayer books.',
 } as const satisfies OverlayEntry;
 
 /** The two chant systems the trop overlay has a tab for, the first shown by default. */
@@ -101,7 +110,15 @@ export const TEXT_DATING = {
 } as const satisfies OverlayEntry;
 
 /** Every overlay the menu offers, in the order it offers them. */
-export const OVERLAYS = [REFERENCES, TROP, HAFTARAH, VERSE_LENGTH, ECHOES, TEXT_DATING] as const;
+export const OVERLAYS = [
+  REFERENCES,
+  LITURGY_OVERLAY,
+  TROP,
+  HAFTARAH,
+  VERSE_LENGTH,
+  ECHOES,
+  TEXT_DATING,
+] as const;
 
 export type OverlayId = (typeof OVERLAYS)[number]['id'];
 
@@ -132,11 +149,12 @@ export const LINK_KEYS: LinkKeys = {
 /** An overlay's display name, by id; undefined for an unknown id. */
 export const overlayName = (id: string): string | undefined => BY_ID.get(id)?.name;
 
-/** The Tanakh's map on `verse`, at `zoom`, with the References overlay shaded by `category`. */
-export function referencesLink(verse: string, category: string, zoom?: number): string {
-  const query = writeLink(
-    { square: verse, zoom, overlay: REFERENCES.id, overlayParams: { category } },
-    LINK_KEYS,
-  );
-  return `${TANAKH_PATH}${query}`;
-}
+const tanakhLink = (view: UrlState) => `${TANAKH_PATH}${writeLink(view, LINK_KEYS)}`;
+
+/** The Tanakh's map on `verse`, with the References overlay shaded by `category`. */
+export const referencesLink = (verse: string, category: string): string =>
+  tanakhLink({ square: verse, overlay: REFERENCES.id, overlayParams: { category } });
+
+/** The Tanakh's map on `verse`, at `zoom`, with the Liturgy overlay. */
+export const liturgyLink = (verse: string, zoom: number): string =>
+  tanakhLink({ square: verse, zoom, overlay: LITURGY_OVERLAY.id, overlayParams: {} });

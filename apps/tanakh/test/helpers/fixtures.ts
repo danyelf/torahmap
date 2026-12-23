@@ -6,6 +6,7 @@ import type { ReferenceCounts } from '../../src/overlays/references/data.ts';
 import { HAFTARAH_FILES, type HaftarahMappings } from '../../src/overlays/haftarah/readings.ts';
 import { referencesOverlay } from '../../src/overlays/references.ts';
 import { echoesOverlay } from '../../src/overlays/echoes.ts';
+import { liturgyOverlay } from '../../src/overlays/liturgy.ts';
 import { textDatingOverlay } from '../../src/overlays/text-dating.ts';
 import type { Loaded } from '@torahmap/kit/data/files.ts';
 import { STRUCTURE_FILE, TEXTS_FILE } from '../../src/verseTexts.ts';
@@ -253,6 +254,7 @@ export const SAMPLE_LOADED: Loaded = new Map<string, unknown>([
   [TEXTS_FILE, SAMPLE_VERSE_TEXTS],
   [HAFTARAH_FILES.mappings, SAMPLE_HAFTARAH_MAPPINGS],
   [echoesOverlay.data.echoes, {}],
+  [liturgyOverlay.data.verses, { days: [], quoted: {} }],
   [textDatingOverlay.data.dates, { notes: [], books: {} }],
   [STRUCTURE_FILE, SAMPLE_STRUCTURE],
   ...(Object.keys(DICTIONARY_FILES) as (keyof DictionaryFiles)[]).map(

@@ -54,39 +54,39 @@ And then he almost disappears.
 
 The other four books of the Torah name him in just a handful of verses.
 
-<!-- stop: name_in_list | camera: Exodus.3.15 | zoom: 2.5 | pin: Exodus.3.15 | search: אברם,אברהם, -->
+<!-- stop: name_in_list | camera: Exodus.3.6 | zoom: 2.5 | pin: Exodus.3.6 | search: אברם,אברהם, -->
 
 When he does appear, he is usually the first of the forefathers: Abraham, Isaac, and Jacob.
 
-<!-- stop: name_in_list_with_isaac | camera: Exodus.3.15 | zoom: 2.5 | pin: Exodus.3.15 | search: אברם,אברהם,יצחק,יעקב, -->
+<!-- stop: name_in_list_with_isaac | camera: Exodus.3.6 | zoom: 2.5 | pin: Exodus.3.6 | search: אברם,אברהם,יצחק,יעקב, -->
 
-At the burning bush, God tells Moses to tell the Israelites that he was sent by “the God of {■ אברהם} Abraham, the God of {■ יצחק} Isaac, and the God of {■ יעקב} Jacob.”
+At the burning bush, God tells Moses, “I am the God of your father—the God of {■ אברהם} Abraham, the God of {■ יצחק} Isaac, and the God of {■ יעקב} Jacob.”
 
-<!-- stop: name_in_list_worldwide_three_names | camera: everything | pin: Exodus.3.15 | search: אברם,אברהם,יצחק,יעקב -->
+<!-- stop: name_in_list_worldwide_three_names | camera: everything | pin: Exodus.3.6 | search: אברם,אברהם,יצחק,יעקב -->
 
 After Genesis, he is usually named alongside {■ יצחק} Isaac and {■ יעקב} Jacob.
 
-<!-- stop: liturgy_verse | camera: Exodus.3.15 | zoom: 2.5 | overlay: references | category: Liturgy -->
+<!-- stop: liturgy_verse | camera: Exodus.3.6 | zoom: 2.5 | overlay: liturgy -->
 
-Now we switch from search to the References overlay, which shows how often the prayer book quotes each verse.
+Now we switch from search to the Liturgy overlay, which shows how often the prayer book quotes each verse.
 
-<!-- stop: liturgy_verse_II | camera: Exodus.3.15 | zoom: 2.5 | pin: Exodus.3.15 | overlay: references | category: Liturgy -->
+<!-- stop: liturgy_verse_II | camera: Exodus.3.6 | zoom: 2.5 | pin: Exodus.3.6 | overlay: liturgy -->
 
 The Amidah prayer, the central prayer said three times a day, opens with the words of this verse: “God of Abraham, God of Isaac, and God of Jacob.”
 
-<!-- stop: liturgy_verse_III | camera: Exodus.3.15 | zoom: 2.5 | pin: Exodus.3.15 | overlay: references | category: Liturgy -->
+<!-- stop: liturgy_verse_III | camera: Exodus.3.6 | zoom: 2.5 | pin: Exodus.3.6 | overlay: liturgy -->
 
-Of all the verses that name Abraham, this is the one the prayer book cites most. You can click on the Sefaria link to see the citations on their website.
+Of all the verses that name Abraham, this is the one the prayer book quotes most.
 
-<!-- stop: liturgy_zoom_out | camera: Exodus.3.15 | zoom: 1.5 | pin: Exodus.3.15 | overlay: references | category: Liturgy -->
+<!-- stop: liturgy_zoom_out | camera: Exodus.3.6 | zoom: 1.5 | pin: Exodus.3.6 | overlay: liturgy -->
 
 The prayer book’s Abraham comes from the places that look back at him: the burning bush;
 
-<!-- stop: liturgy_leviticus | camera: Leviticus.26.42 | zoom: 1.5 | pin: Leviticus.26.42 | overlay: references | category: Liturgy -->
+<!-- stop: liturgy_leviticus | camera: Leviticus.26.42 | zoom: 1.5 | pin: Leviticus.26.42 | overlay: liturgy -->
 
 Leviticus’s “I will remember My covenant with Abraham”;
 
-<!-- stop: liturgy_micah | camera: Micah.7.20 | zoom: 2 | pin: Micah.7.20 | overlay: references | category: Liturgy -->
+<!-- stop: liturgy_micah | camera: Micah.7.20 | zoom: 2 | pin: Micah.7.20 | overlay: liturgy -->
 
 and Micah’s “loyalty to Abraham”.
 

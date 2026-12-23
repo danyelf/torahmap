@@ -8,7 +8,6 @@ import {
 } from '@torahmap/engine';
 import {
   type Color,
-  type ColorStop,
   brighten,
   colorToCss,
   interpolateGradient,
@@ -28,7 +27,8 @@ import { type Row, citationsOf, hasLines, rowsOf } from './references/citations.
 import { COMMENTATOR_COLORS, type Commentator } from './references/colors.ts';
 import type { ReferencesData, VerseReferences } from './references/data.ts';
 import './references.css';
-import { axisStrip, legendCaption, renderAxis, renderAxisWithZero } from './legend.ts';
+import { heatmapLegend, heatmapStrip, heatmapTo, NONE } from './heatmap.ts';
+import { legendCaption, renderAxis } from './legend.ts';
 import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { needsDrawing } from '@torahmap/kit/panel/needsDrawing.ts';
@@ -37,18 +37,6 @@ import { STUB_LENGTH, stubShare } from './stubs.ts';
 import { REFERENCES, COMMENTATORS } from '@torahmap/overlay-catalog';
 import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import collected from '../collected.json';
-
-const HEATMAP_STOPS: ColorStop[] = [
-  { t: 0, color: [0.14, 0.21, 0.33] },
-  { t: 0.25, color: [0.1, 0.23, 0.38] },
-  { t: 0.5, color: [0.2, 0.43, 0.33] },
-  { t: 0.75, color: [0.9, 0.33, 0.13] },
-  { t: 1.0, color: [1.0, 0.23, 0.18] },
-];
-
-// A verse no one has linked to sits one shade above the background: a hint of
-// where the verse is, not a count.
-const NEVER_LINKED = MAP_BACKGROUND.map((c) => c + 0.01) as Color;
 
 /** How each category reads after "42 references in …". */
 const WHERE: Record<string, string> = {
@@ -64,7 +52,7 @@ const WHERE: Record<string, string> = {
   'Kabbalah': 'Kabbalah',
   'Chasidut': 'Chasidut',
   'Musar': 'Musar',
-  'Liturgy': 'the liturgy',
+  'Liturgy': 'Sefaria’s liturgy',
   'Second Temple': 'Second Temple texts',
 };
 
@@ -74,6 +62,9 @@ const CAPTIONS: Record<string, string> = {
   'Quoting Commentary':
     'Commentaries that quote this verse while explaining another passage, as Abarbanel on ' +
     'Amos 1:11 quotes Genesis 49:28.',
+  'Liturgy':
+    'Links from every text Sefaria files under Liturgy: prayer books of several rites, Selichot, ' +
+    'the Haggadah. Links to more than ten verses at once are not counted.',
 };
 
 /** Names too wide for the map's one-line legend card. */
@@ -332,7 +323,7 @@ function commentatorColorAt(
     ...(comments ? [shade(colors.comments, bright.comments)] : []),
     ...(cited ? [shade(cited, bright.cites)] : []),
   ];
-  if (shown.length === 0) return NEVER_LINKED;
+  if (shown.length === 0) return NONE;
   return shown.length === 1 ? shown[0] : shown;
 }
 
@@ -346,12 +337,10 @@ function entryAt(data: ReferencesData, verse: TanakhIdentity): VerseReferences |
   return data.counts[verse.book]?.[String(verse.chapter)]?.[String(verse.verse)];
 }
 
-// Each category's highest count and color scale, worked out once per data value. The scale
-// starts at 1: zero is drawn apart, as `NEVER_LINKED`.
-const scaleFor = memoByValueAndKey((data: ReferencesData, category: string) => {
-  const max = highest(data, (entry) => countIn(entry, category));
-  return { max, scale: scale(1, max, LOG, HEATMAP_STOPS) };
-});
+// Each category's scale, worked out once per data value.
+const scaleFor = memoByValueAndKey((data: ReferencesData, category: string) =>
+  heatmapTo(highest(data, (entry) => countIn(entry, category))),
+);
 
 function referencesColorAt(
   data: ReferencesData,
@@ -360,9 +349,7 @@ function referencesColorAt(
 ): Color | Color[] | null {
   const entry = entryAt(data, verse);
   if (isCommentator(category)) return commentatorColorAt(data, entry, category);
-  const count = countIn(entry, category);
-  if (count === 0) return NEVER_LINKED;
-  return scaleFor(data, category).scale.colorOf(count);
+  return scaleFor(data, category).colorOf(countIn(entry, category));
 }
 
 export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, ReferencesData> = {
@@ -472,7 +459,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
             <option value="Kabbalah">Kabbalah</option>
             <option value="Chasidut">Chasidut</option>
             <option value="Musar">Musar</option>
-            <option value="Liturgy">Liturgy</option>
+            <option value="Liturgy">Liturgy (Sefaria)</option>
             <option value="Second Temple">Second Temple</option>
           </optgroup>
         </select>
@@ -498,7 +485,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
       const cited = citedScaleFor(data, settings.category);
       const [comments, neither] = swatchList([
         { color: colors.comments, name: `${settings.category} comments` },
-        { color: NEVER_LINKED, name: 'Neither' },
+        { color: NONE, name: 'Neither' },
       ]);
       const citesIt = document.createElement('div');
       citesIt.className = 'legend-row apart cited-scale';
@@ -508,19 +495,9 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
       container.insertAdjacentHTML('beforeend', legendCaption(COMMENTATOR_BIOS[settings.category]));
       return;
     }
-    const { max: maxValue, scale: linkScale } = scaleFor(data, settings.category);
-
-    const ticks: number[] = [];
-    for (let value = 1; value <= maxValue; value *= 10) {
-      ticks.push(value);
-    }
-    if (ticks[ticks.length - 1] < maxValue) {
-      ticks.push(maxValue);
-    }
-
     const caption = CAPTIONS[settings.category];
     container.innerHTML =
-      renderAxisWithZero(NEVER_LINKED, linkScale, ticks) + (caption ? legendCaption(caption) : '');
+      heatmapLegend(scaleFor(data, settings.category)) + (caption ? legendCaption(caption) : '');
   },
 
   summary(settings, data) {
@@ -536,7 +513,7 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
         settings.category === 'total'
           ? undefined
           : (SHORT_NAMES[settings.category] ?? settings.category),
-      strip: axisStrip(scaleFor(data, settings.category).scale, ['few', 'many']),
+      strip: heatmapStrip(scaleFor(data, settings.category)),
     };
   },
 

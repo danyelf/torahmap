@@ -4,8 +4,8 @@
 
 <raw-dir> (default ~/data/torahmap/liturgy/raw, filled by download.sh) holds Sefaria's merged
 Koren siddur and its Rosh HaShana and Yom Kippur machzorim, Hebrew and English, as BOOKS names
-them. Writes public/data/liturgy/<day>/structure.json and texts.json, and said.json for the five
-days together, and prints each day's squares, words and how much of it quotes the Tanakh. The
+them. Writes public/data/liturgy/<day>/structure.json and texts.json, and said.json and verses.json
+for the five days together, and prints each day's squares, words and how much of it quotes the Tanakh. The
 English edition is read alongside the Hebrew, piece for piece: it names each prayer and carries the
 rubrics.
 """
@@ -821,6 +821,41 @@ def day_data(slug, services, numbers, index):
     return structure, texts
 
 
+def quotings(structure, he):
+    """How many times a day quotes each verse, by its ref. Squares in a row that quote different
+    words of a verse, such as its two halves, quote it once between them, also when each half is
+    said twice before the next."""
+    times = Counter()
+    for service in structure['services']:
+        before = {}
+        for sq in (sq for s in service['sections'] for p in s['prayers'] for sq in p['squares']):
+            here = {}
+            for source in sq.get('sources', []):
+                ref, ends = source['ref'], source['words']
+                text = he[sq['id']].split()
+                words = {
+                    w
+                    for start, end in zip(ends[::2], ends[1::2])
+                    for w in normal(' '.join(text[start:end])).split()
+                }
+                sayings = here[ref] = before.get(ref, [])
+                unfinished = next((s for s in sayings if len(words & s) < RUN), None)
+                if unfinished is None:
+                    times[ref] += 1
+                    sayings.append(words)
+                else:
+                    unfinished |= words
+            before = here
+    return times
+
+
+def verses_data(times):
+    """verses.json: for each verse quoted, how many times each day quotes it, in the order of `days`.
+    times: each day's quotings(), by its slug."""
+    refs = sorted(set().union(*times.values()))
+    return {'days': list(times), 'quoted': {ref: [t[ref] for t in times.values()] for ref in refs}}
+
+
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n')
@@ -864,11 +899,14 @@ def main():
     said, numbers = said_data(built)
     write(OUT / 'said.json', said)
     index = tanakh_index()
+    times = {}
     for slug, services in built.items():
         structure, day_texts = day_data(slug, services, numbers, index)
         write(OUT / slug / 'structure.json', structure)
         write(OUT / slug / 'texts.json', day_texts)
         report(slug, structure, day_texts, said)
+        times[slug] = quotings(structure, day_texts['he'])
+    write(OUT / 'verses.json', verses_data(times))
 
 
 if __name__ == '__main__':

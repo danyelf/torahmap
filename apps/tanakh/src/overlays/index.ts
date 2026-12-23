@@ -1,6 +1,7 @@
 import type { TanakhOverlay } from './tanakhTypes.ts';
 import { registerOverlay, clearOverlays } from './registry.ts';
 import { referencesOverlay } from './references.ts';
+import { liturgyOverlay } from './liturgy.ts';
 import { tropOverlay } from './trop.ts';
 import { haftarahOverlay } from './haftarah.ts';
 import { verseLengthOverlay } from './verse-length.ts';
@@ -15,6 +16,7 @@ export { registerOverlay, getOverlay, getAllOverlays } from './registry.ts';
 // supplies the drawing code for each.
 const IMPLEMENTATIONS: Record<OverlayId, TanakhOverlay> = {
   references: referencesOverlay,
+  liturgy: liturgyOverlay,
   trop: tropOverlay,
   haftarah: haftarahOverlay,
   'verse-length': verseLengthOverlay,
