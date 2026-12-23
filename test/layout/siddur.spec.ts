@@ -6,7 +6,7 @@ import { placesAhead } from '@torahmap/siddur/follow.ts';
 import { stopsOf } from '@torahmap/siddur/hops.ts';
 import { LEAST_BOW, smoothHops } from '@torahmap/siddur/spline.ts';
 import { test } from '../browser/fakeMap.ts';
-import { canvasShot, desktopOnly, drawnPixels, openMap, param } from '../browser/page.ts';
+import { canvasShot, desktopOnly, drawnPixels, onlyOn, openMap, param } from '../browser/page.ts';
 import { drawnAlong, pointerCamera, recordPointerCamera, tanakhItems } from './lines.ts';
 import { SIDDUR_STATES } from './app.ts';
 import { testStates } from './check.ts';
@@ -14,6 +14,17 @@ import { boxes, desktopAndPhoneOnly, shown } from './page.ts';
 import { outsideOf } from './geometry.ts';
 import { readService, stopAt } from './siddur.ts';
 import { SIDDUR_PATH } from '@torahmap/siddur/page.ts';
+
+declare global {
+  interface Window {
+    /** The height of the pretended browser's bar. */
+    pretendBar?: number;
+    turned?: Promise<void>;
+  }
+}
+
+const UPRIGHT = { width: 390, height: 844 };
+const SIDEWAYS = { width: 844, height: 390 };
 
 testStates(SIDDUR_STATES, SIDDUR_PATH);
 
@@ -61,6 +72,120 @@ test('says so, and downloads nothing, in a browser without WebGL 2', async ({ pa
   expect(asked.filter((path) => path.startsWith('/data/'))).toEqual([]);
 });
 
+test.describe('on a phone held sideways, under the browser’s bar', () => {
+  const HINT = '.browser-bar-hint';
+
+  /** Opens the page with a pretended bar, since an emulated phone has none: the window says it is
+   *  `bar` pixels shorter than it is, until the page is scrolled. */
+  async function openUnderBar(page: Page, bar = 50) {
+    onlyOn(['phone'], 'only a phone held sideways has the layer');
+    await page.setViewportSize(SIDEWAYS);
+    await page.addInitScript((height) => {
+      const real = Object.getOwnPropertyDescriptor(window, 'innerHeight')!.get!;
+      window.pretendBar = height;
+      Object.defineProperty(window, 'innerHeight', {
+        get: () => real.call(window) - window.pretendBar!,
+      });
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 30) window.pretendBar = 0;
+      });
+    }, bar);
+    await openMap(page, 'at=93', SIDDUR_PATH);
+  }
+
+  async function barReturns(page: Page) {
+    await page.evaluate(() => {
+      window.pretendBar = 50;
+      window.dispatchEvent(new Event('resize'));
+    });
+  }
+
+  /** Turns the phone, and waits for the page to hear of it. */
+  async function turn(page: Page, size: { width: number; height: number }) {
+    await page.evaluate(() => {
+      window.turned = new Promise((heard) =>
+        window.addEventListener('resize', () => heard(), { once: true }),
+      );
+    });
+    await page.setViewportSize(size);
+    await page.evaluate(() => window.turned);
+  }
+
+  /** Drags a finger 120px up from the middle of the map, and waits for the page to be still. */
+  async function swipeUp(page: Page) {
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: y === undefined ? [] : [{ x: SIDEWAYS.width / 2, y }],
+      });
+    await touch('touchStart', 200);
+    for (let y = 190; y >= 80; y -= 10) await touch('touchMove', y);
+    await touch('touchEnd');
+    await page.evaluate(async () => {
+      let at = NaN;
+      for (let still = 0; still < 10; still++) {
+        if (window.scrollY !== at) still = 0;
+        at = window.scrollY;
+        await new Promise(requestAnimationFrame);
+      }
+    });
+  }
+
+  const scrolled = (page: Page) => page.evaluate(() => window.scrollY);
+
+  test('a swipe on the layer scrolls the page, and then the map has its drags', async ({
+    page,
+  }) => {
+    await openUnderBar(page);
+    await expect(page.locator(HINT)).toBeVisible();
+    await swipeUp(page);
+    await expect(page.locator(HINT)).toBeHidden();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await swipeUp(page);
+    expect(await scrolled(page)).toBe(0);
+  });
+
+  test('the layer returns with the bar, with room for another swipe', async ({ page }) => {
+    await openUnderBar(page);
+    await swipeUp(page);
+    await expect(page.locator(HINT)).toBeHidden();
+    await barReturns(page);
+    await expect(page.locator(HINT)).toBeVisible();
+    await expect.poll(() => scrolled(page)).toBe(0);
+  });
+
+  test('a tap puts the layer away until the phone is turned', async ({ page }) => {
+    await openUnderBar(page);
+    await page.locator(HINT).tap();
+    await expect(page.locator(HINT)).toBeHidden();
+    await barReturns(page);
+    await expect(page.locator(HINT)).toBeHidden();
+    await turn(page, UPRIGHT);
+    await expect(page.locator('.landscape-hint')).toBeVisible();
+    await turn(page, SIDEWAYS);
+    await expect(page.locator(HINT)).toBeVisible();
+  });
+
+  test('the player and the zoom buttons stay in use beside it', async ({ page }) => {
+    await openUnderBar(page);
+    await page.locator('#zoom-in').tap();
+    await page.locator('.player-speed').tap();
+    await expect(page.locator(HINT)).toBeVisible();
+  });
+
+  test('there is no layer without a bar', async ({ page }) => {
+    await openUnderBar(page, 0);
+    await expect(page.locator(HINT)).toBeHidden();
+  });
+
+  test('there is no layer on a phone held upright', async ({ page }) => {
+    await openUnderBar(page);
+    await turn(page, UPRIGHT);
+    await expect(page.locator(HINT)).toBeHidden();
+  });
+});
+
 test.describe('on the real map', () => {
   test.use({ realMap: true });
 
@@ -92,8 +217,6 @@ test.describe('on the real map', () => {
   test.describe('turned from upright to sideways', () => {
     // Yehi Chevod, whose places run from Psalms up to Exodus: sideways, they no longer fit.
     const AT = stopAt('Psalms.104.31');
-    const UPRIGHT = { width: 390, height: 844 };
-    const SIDEWAYS = { width: 844, height: 390 };
 
     /** The camera once the map has been zoomed in and the scrubber moved one stop on. */
     async function following(page: Page) {
