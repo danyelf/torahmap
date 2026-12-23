@@ -36,7 +36,8 @@ words, the verse is said again.
 
 Each day named in the popup is a link. It opens the liturgy map in a new tab, on that day, at the first
 sentence there that quotes the verse, pinned under the Sources overlay, which marks the quoting words
-and names the verse. A day that quotes the verse more than once still has one link.
+and names the verse. A day that quotes the verse more than once still has one link. A live build's
+links go to liturgy.torahmap.org; any other build's go to its own `/liturgy/`.
 
 ## The stories
 

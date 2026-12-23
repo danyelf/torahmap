@@ -822,9 +822,9 @@ def day_data(slug, services, numbers, index):
 
 
 def quotings(structure, he):
-    """How many times a day quotes each verse and the first square that does, by the verse's ref. Squares in a row that quote different
-    words of a verse, such as its two halves, quote it once between them, also when each half is
-    said twice before the next."""
+    """How many times a day quotes each verse and the first square that does, by the verse's ref.
+    Squares in a row that quote different words of a verse, such as its two halves, quote it once
+    between them, also when each half is said twice before the next."""
     quotes = {}
     for service in structure['services']:
         before = {}

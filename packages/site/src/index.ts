@@ -1,4 +1,12 @@
-export { MAKER_EMAIL, ORIGIN, SITE_NAME, TANAKH_PATH, tanakhUrl, viewTitle } from './view.ts';
+export {
+  hostedUrl,
+  MAKER_EMAIL,
+  ORIGIN,
+  SITE_NAME,
+  TANAKH_PATH,
+  tanakhUrl,
+  viewTitle,
+} from './view.ts';
 export {
   EUAIACT,
   folderOf,

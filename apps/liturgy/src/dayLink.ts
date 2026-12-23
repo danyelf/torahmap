@@ -1,6 +1,7 @@
 // Links to a day's map, from another day's or from the Tanakh's.
 
 import { VIEW_KEYS } from '@torahmap/link';
+import { hostedUrl, LITURGY } from '@torahmap/site';
 import { DAY_KEY, type DaySlug } from './days.ts';
 import { LITURGY_PATH } from './page.ts';
 
@@ -24,18 +25,24 @@ function moved(search: string, day: DaySlug, squareKey: string, kept: string[]):
 export const dayLink = (search: string, day: DaySlug, squareKey: string): string =>
   `${LITURGY_PATH}?${moved(search, day, squareKey, ['overlay'])}`;
 
-/** Opens `day` at one of its squares, with the same search, overlay and zoom. */
-export function squareLink(search: string, day: DaySlug, squareKey: string, id: string): string {
+/** The address `search` moved to one of `day`'s squares, with the same search, overlay and zoom. */
+function movedToSquare(
+  search: string,
+  day: DaySlug,
+  squareKey: string,
+  id: string,
+): URLSearchParams {
   const params = moved(search, day, squareKey, ['overlay', 'zoom']);
   params.set(squareKey, id);
-  return `${LITURGY_PATH}?${params}`;
+  return params;
 }
 
-/** Opens `day` at a square that quotes the Tanakh, with the Sources overlay naming the verse. */
-export const quoteLink = (day: DaySlug, id: string): string =>
-  squareLink(
-    `${new URLSearchParams({ overlay: SOURCES_OVERLAY_ID, zoom: QUOTE_ZOOM })}`,
-    day,
-    SQUARE_KEY,
-    id,
-  );
+/** Opens `day` at one of its squares, with the same search, overlay and zoom. */
+export const squareLink = (search: string, day: DaySlug, squareKey: string, id: string): string =>
+  `${LITURGY_PATH}?${movedToSquare(search, day, squareKey, id)}`;
+
+/** From the Tanakh's map: opens `day` at a square that quotes it, with the Sources overlay naming the verse. */
+export function quoteLink(day: DaySlug, id: string, live: boolean): string {
+  const view = new URLSearchParams({ overlay: SOURCES_OVERLAY_ID, zoom: QUOTE_ZOOM });
+  return hostedUrl(LITURGY, `${movedToSquare(`${view}`, day, SQUARE_KEY, id)}`, live);
+}
