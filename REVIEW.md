@@ -24,5 +24,5 @@ works. In this order:
 
 ## Skip
 
-`package-lock.json`, `docs/plans/`, and the generated files: `public/data/` and
+`pnpm-lock.yaml`, `docs/plans/`, and the generated files: `public/data/` and
 `packages/stories/src/generated.ts`.

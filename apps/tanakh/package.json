@@ -6,16 +6,16 @@
     "./*": "./src/*"
   },
   "dependencies": {
-    "@torahmap/engine": "*",
-    "@torahmap/hebrew": "*",
-    "@torahmap/kit": "*",
-    "@torahmap/link": "*",
-    "@torahmap/liturgy": "*",
-    "@torahmap/overlay-catalog": "*",
-    "@torahmap/search": "*",
-    "@torahmap/shell": "*",
-    "@torahmap/site": "*",
-    "@torahmap/stories": "*",
-    "@torahmap/utils": "*"
+    "@torahmap/engine": "workspace:*",
+    "@torahmap/hebrew": "workspace:*",
+    "@torahmap/kit": "workspace:*",
+    "@torahmap/link": "workspace:*",
+    "@torahmap/liturgy": "workspace:*",
+    "@torahmap/overlay-catalog": "workspace:*",
+    "@torahmap/search": "workspace:*",
+    "@torahmap/shell": "workspace:*",
+    "@torahmap/site": "workspace:*",
+    "@torahmap/stories": "workspace:*",
+    "@torahmap/utils": "workspace:*"
   }
 }

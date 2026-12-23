@@ -23,18 +23,18 @@ __pycache__/
 # Local state from `wrangler dev`
 .wrangler
 
-# Layout test output (npm run test:layout)
+# Layout test output (pnpm test:layout)
 test-results/
 layout-report/
 playwright-report/
 
-# Rendered video (npm run video)
+# Rendered video (pnpm video)
 video/out/
 
 # Written from packages/stories/markdown/ by packages/stories/generate.mjs
 packages/stories/src/generated.ts
 
-# Wall print output (npm run print)
+# Wall print output (pnpm print)
 scripts/print/out/
 
 # Written by scripts/telemetry/usage.sh and report-html.sh

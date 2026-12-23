@@ -9,10 +9,10 @@ in `docs/plans/2026-09-27-video-harness-design.md`.
 
 | Command | Does |
 |---|---|
-| `npm run video -- video/scripts/x.md` | Renders a script to `video/out/x.mp4`. `--fps 10 --scale 0.5` for a quick draft, `--from`/`--to` for a stretch, `--out` to name the file. |
-| `npm run rehearse` | Plays a script in the browser while you read the narration (`?script=x` in its URL picks one); a key press starts each scene, and *Copy timings* hands over the times to save as `x.times.json`. |
-| `npm run capture` | The same page with no script: as you explore, captures views as scene lines, or as story stops. |
-| `npm run mix -- video/out/x.mp4 voice.m4a --to S` | Lays a recorded voiceover under a render. `--from`/`--to` trim the recording, `--at` places it, `--cut A-B` drops a stretch, `--pause AT:S` adds silence; loudness comes out at −14 LUFS. |
+| `pnpm video video/scripts/x.md` | Renders a script to `video/out/x.mp4`. `--fps 10 --scale 0.5` for a quick draft, `--from`/`--to` for a stretch, `--out` to name the file. |
+| `pnpm rehearse` | Plays a script in the browser while you read the narration (`?script=x` in its URL picks one); a key press starts each scene, and *Copy timings* hands over the times to save as `x.times.json`. |
+| `pnpm capture` | The same page with no script: as you explore, captures views as scene lines, or as story stops. |
+| `pnpm mix video/out/x.mp4 voice.m4a --to S` | Lays a recorded voiceover under a render. `--from`/`--to` trim the recording, `--at` places it, `--cut A-B` drops a stretch, `--pause AT:S` adds silence; loudness comes out at −14 LUFS. |
 
 ## Files
 

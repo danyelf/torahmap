@@ -1,9 +1,9 @@
-#!/usr/bin/env npx tsx
+#!/usr/bin/env -S pnpm exec tsx
 /**
  * Bundle all verse text JSON files into a single all-texts.json file.
  * This reduces 78 HTTP requests to 1 at runtime.
  *
- * Usage: npx tsx scripts/bundle-texts.ts
+ * Usage: pnpm exec tsx scripts/bundle-texts.ts
  */
 
 import * as fs from 'fs';

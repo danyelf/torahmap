@@ -8,7 +8,7 @@
     "./vite-plugin": "./vite-plugin.mjs"
   },
   "dependencies": {
-    "@torahmap/engine": "*",
-    "@torahmap/overlay-catalog": "*"
+    "@torahmap/engine": "workspace:*",
+    "@torahmap/overlay-catalog": "workspace:*"
   }
 }

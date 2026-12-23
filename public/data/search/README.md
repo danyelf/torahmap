@@ -140,7 +140,7 @@ Deuteronomy 5 and Numbers 25, and the script carries an explicit mapping for
 those three chapters.
 
 That check covers whether the verses line up, not how many words the index
-names. For that, run `npm run report:click-resolution` afterwards and compare
+names. For that, run `pnpm report:click-resolution` afterwards and compare
 against the baseline it keeps in `scripts/search/`.
 
 ## One thing to watch

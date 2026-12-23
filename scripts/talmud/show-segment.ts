@@ -3,7 +3,7 @@
  * Print shipped Talmud segments and the words each of their citations links, to write or check an
  * entry of citation-corrections.json.
  *
- * Usage: npx tsx scripts/talmud/show-segment.ts "Ketubot 8b:10" ["Nedarim 65a:1" ...]
+ * Usage: pnpm exec tsx scripts/talmud/show-segment.ts "Ketubot 8b:10" ["Nedarim 65a:1" ...]
  */
 
 import { readFileSync } from 'node:fs';

@@ -16,7 +16,7 @@ What AGENTS.md leaves out because most tasks don't need it.
 
 ## Which browser tests to run
 
-`npm run test:browser` reads the files changed since `origin/main` and runs the layout suite, the
+`pnpm test:browser` reads the files changed since `origin/main` and runs the layout suite, the
 loading suite or both, by the rules in `scripts/test-browser.ts`, and of each only the tests of the
 texts the change belongs to. Run the loading suite by hand after changing what `main.ts` asks of
 the loader and `viewFiles.ts` (the comment above `createLoader` lists it), or which files an
@@ -37,18 +37,18 @@ tests its copy by running it directly.
 
 ## Layout tests
 
-`npm run test:layout` tests the interface for layout in a real browser, at four screen sizes, from
+`pnpm test:layout` tests the interface for layout in a real browser, at four screen sizes, from
 a phone to a desktop. It draws no map (see `test/browser/fakeMap.ts`), and checks every state in `test/layout/app.ts`: no control
 off screen; the panel, the zoom buttons and the verse popup clear of each other, and the panel
 clear of the map; no clipped text; on the touch screens (tablet and phone), touch targets at least
 24×24 (WCAG 2.2 AA); the elements each state must show, shown in full; and, on the few checks
 that read pixels, a map that actually drew. Text ending in a deliberate ellipsis counts as fitting. `test/layout/known.ts` lists the
-failures accepted for now and why. `npm run test:layout:shots` draws the real map with software WebGL and writes
+failures accepted for now and why. `pnpm test:layout:shots` draws the real map with software WebGL and writes
 `layout-report/index.html`, each state at its sizes side by side.
 
 It runs on four workers, and is not part of the pre-commit hook.
 
-`npm run shots -- <state>...` draws the states a change touches on a desktop and a phone, pushes
+`pnpm shots <state>...` draws the states a change touches on a desktop and a phone, pushes
 the pictures to `refs/shots/<branch>` (main does not track them), prints the Markdown that embeds
 them, and redraws the share cards in `public/`.
 
@@ -58,7 +58,7 @@ where a failed build shows up.
 
 ## Loading tests
 
-The map draws before its data and fills in as each file lands. `npm run test:loading` tests that
+The map draws before its data and fills in as each file lands. `pnpm test:loading` tests that
 in a real browser at a desktop's size, and at a phone's where a phone behaves differently.
 
 The two browser suites take turns across the machine, whichever checkout starts them: a run waits,
@@ -76,7 +76,7 @@ built page sends its analytics events to `/api/event`, which the server answers 
 
 ## Test harness
 
-`http://localhost:5173/test-harness/` (`npm run harness`) provides the search input flow on its
+`http://localhost:5173/test-harness/` (`pnpm harness`) provides the search input flow on its
 own, without the map. Source lives in `test-harness/`.
 
 ## Formatting
@@ -102,7 +102,7 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
 
 ## Project structure in detail
 
-- `apps/` — each an npm workspace package with its own `test/`: `tanakh` (the Tanakh's map: its
+- `apps/` — each a pnpm workspace package with its own `test/`: `tanakh` (the Tanakh's map: its
   layout, labels, title, verse texts, search and `overlays/`), `talmud`, `euaiact`, `siddur` (which
   draws the Tanakh's map straight on the engine, without the app shell's `createApp`) and `worker`.
   Each text's `src/main.ts` is its page's entry, and each text exports every module at its own
@@ -114,7 +114,7 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
 - `test/` — that each package and app keeps to its imports and each page runs only its own text's
   code, the saved telemetry queries, the shell's tests that need a text's data, and the browser
   suites.
-- `packages/`, as npm workspace packages:
+- `packages/`, as pnpm workspace packages:
   - `link` — reading and writing links, under each text's keys.
   - `utils` — small helpers that depend on nothing else here.
   - `engine` — drawing the squares, the camera, hit testing and the cross-fade, knowing nothing of
@@ -153,11 +153,11 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
 - `data/` — see DATA_REGENERATION.md.
 - `scripts/` — besides the data tooling, `demo/`, `talmud/` and the `telemetry/` queries.
 - `experiments/` — prototypes that never shipped.
-- `video/` — scripted video of the map: `npm run rehearse` to time a script against your
-  narration, `npm run video -- <script.md>` to render it to MP4, `npm run mix` to lay a recorded
-  voiceover under it. `npm run capture` turns views of the map into `story.md` stops or script
+- `video/` — scripted video of the map: `pnpm rehearse` to time a script against your
+  narration, `pnpm video <script.md>` to render it to MP4, `pnpm mix` to lay a recorded
+  voiceover under it. `pnpm capture` turns views of the map into `story.md` stops or script
   scenes as you explore. See `docs/plans/2026-09-27-video-harness-design.md`.
-- `scripts/print/` — `npm run print` writes print-ready PDFs. See its README.
+- `scripts/print/` — `pnpm print` writes print-ready PDFs. See its README.
 
 ## Tech stack
 
@@ -224,8 +224,8 @@ downloads. Commit `structure.json` and `cited.json`, after recording the date of
 it (needs `wrangler login`):
 
 ```bash
-npx tsx scripts/ieeevis/pack-texts.ts
-npx wrangler r2 object put torahmap-ieeevis/p.bin \
+pnpm exec tsx scripts/ieeevis/pack-texts.ts
+pnpm dlx wrangler r2 object put torahmap-ieeevis/p.bin \
   --file public/data/ieeevis/p.bin --content-type application/octet-stream --remote
 ```
 
@@ -234,7 +234,7 @@ to redeploy. A browser keeps its copy only until it next asks, since the Worker 
 ETag. To check the bucket is current, fetch it and compare:
 
 ```bash
-npx wrangler r2 object get torahmap-ieeevis/p.bin --remote --file /tmp/p-remote.bin
+pnpm dlx wrangler r2 object get torahmap-ieeevis/p.bin --remote --file /tmp/p-remote.bin
 cmp /tmp/p-remote.bin public/data/ieeevis/p.bin && echo current
 ```
 

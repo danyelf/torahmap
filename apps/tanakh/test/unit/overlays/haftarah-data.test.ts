@@ -7,7 +7,7 @@
 // Tanakh actually has.
 //
 // Regenerate the file with:
-//   npx tsx scripts/overlays/haftarah/generate.ts
+//   pnpm exec tsx scripts/overlays/haftarah/generate.ts
 
 import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';

@@ -32,11 +32,11 @@
     "./text/words.ts": "./src/text/words.ts"
   },
   "dependencies": {
-    "@torahmap/engine": "*",
-    "@torahmap/hebrew": "*",
-    "@torahmap/link": "*",
-    "@torahmap/stories": "*",
-    "@torahmap/telemetry": "*",
-    "@torahmap/utils": "*"
+    "@torahmap/engine": "workspace:*",
+    "@torahmap/hebrew": "workspace:*",
+    "@torahmap/link": "workspace:*",
+    "@torahmap/stories": "workspace:*",
+    "@torahmap/telemetry": "workspace:*",
+    "@torahmap/utils": "workspace:*"
   }
 }

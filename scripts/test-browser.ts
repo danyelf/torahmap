@@ -2,11 +2,11 @@
 // layout suite for the interface, the loading suite for what downloads when,
 // and of each only the tests of the texts the change belongs to.
 //
-//   npm run test:browser            pick the tests, then run them
-//   npm run test:browser -- --list  only say which, and why
-//   npm run test:browser -- --all   every test in both suites
-//   npm run test:browser -- --map=fake|real
-//                                   only the tests on the fake map, or on the real one
+//   pnpm test:browser         pick the tests, then run them
+//   pnpm test:browser --list  only say which, and why
+//   pnpm test:browser --all   every test in both suites
+//   pnpm test:browser --map=fake|real
+//                             only the tests on the fake map, or on the real one
 //
 // The first rule a file matches decides the suites; a file no rule names runs
 // both. A file of one text's own (its app, its data, its tests) runs that
@@ -59,9 +59,9 @@ const RULES: [RegExp, Suite[]][] = [
   [/^test\/browser\//, BOTH],
   [/^test\/layout\//, LAYOUT],
   // The page, its build and its dependencies. A dependency changes
-  // package-lock.json; package.json alone is scripts and settings.
+  // pnpm-lock.yaml; package.json alone is scripts and settings.
   [/^index\.html$/, LAYOUT],
-  [/^(vite\.config\.ts|pages\.ts|build\.ts|package-lock\.json)$/, BOTH],
+  [/^(vite\.config\.ts|pages\.ts|build\.ts|pnpm-(lock|workspace)\.yaml)$/, BOTH],
   // The VIS layout tests pack their stand-in text with it.
   [/^scripts\/ieeevis\/pack\.ts$/, LAYOUT],
   // Unit tests' helpers, the Worker, tooling and configuration.
@@ -210,7 +210,7 @@ function main(args: string[]): void {
     console.log(
       'This is the run a pull request needs.' +
         (filters.has('layout')
-          ? ' While working, check one layout state at a time: npm run test:layout -- -g <state>'
+          ? ' While working, check one layout state at a time: pnpm test:layout -g <state>'
           : ''),
     );
 
@@ -218,7 +218,7 @@ function main(args: string[]): void {
     .flatMap((map) => [...filters].map(([suite, specs]) => ({ map, suite, specs })))
     .filter(
       ({ map, suite, specs }) =>
-        spawnSync('npm', ['run', `test:${suite}`, '--', ...specs, ...MAPS[map]], {
+        spawnSync('pnpm', [`test:${suite}`, ...specs, ...MAPS[map]], {
           stdio: 'inherit',
         }).status !== 0,
     );
@@ -231,7 +231,7 @@ function main(args: string[]): void {
   if (!all && filters.has('layout'))
     console.log(
       'Passed. To show the change in its pull request, draw the states it touches, named in ' +
-        'test/layout/app.ts: npm run shots -- <state>...',
+        'test/layout/app.ts: pnpm shots <state>...',
     );
 }
 

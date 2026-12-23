@@ -220,8 +220,8 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
   // What main.ts asks of the loader and viewFiles is the loading suite's to
   // check: creating them, starting the downloads, asking for a fetch, what
   // showLoadState redraws, and what the map does as a file lands or fails.
-  // npm run test:browser sees a change to this file as the interface's, so run
-  // npm run test:loading after changing one of them.
+  // pnpm test:browser sees a change to this file as the interface's, so run
+  // pnpm test:loading after changing one of them.
   const loader = createLoader({
     loaded: first,
     overlays: allOverlays,

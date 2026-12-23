@@ -4,9 +4,9 @@ Two 36×24 inch prints of the map, the haftarah overlay and a search for five
 names, as `docs/plans/2026-09-29-wall-print-design.md` describes.
 
 ```bash
-npm run print             # scripts/print/out/: haftarah and search as .svg, .pdf, .png; proof.pdf
-npm run print -- --marks  # the same, with crop marks on a slug outside the bleed
-npm run print -- --link '<site link>'  # search.svg, .pdf, .png of the link's search alone
+pnpm print          # scripts/print/out/: haftarah and search as .svg, .pdf, .png; proof.pdf
+pnpm print --marks  # the same, with crop marks on a slug outside the bleed
+pnpm print --link '<site link>'  # search.svg, .pdf, .png of the link's search alone
 ```
 
 A link's search terms must be single Hebrew words searched by meaning, the

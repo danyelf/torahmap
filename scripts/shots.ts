@@ -2,10 +2,10 @@
 // cards, and publishes the pictures for the pull request, printing their Markdown. A share card
 // is published when the branch changes it.
 //
-//   npm run shots -- explore-search act-search
+//   pnpm shots explore-search act-search
 //
 // The states are named in test/layout/app.ts. The whole layout suite, with the
-// contact sheet at layout-report/index.html, is npm run test:layout:shots.
+// contact sheet at layout-report/index.html, is pnpm test:layout:shots.
 //
 // Main does not track the pictures: two branches that redraw the same one cannot be merged. They
 // go to `refs/shots/<branch>`, a commit holding only them. A clone fetches branches and tags only,

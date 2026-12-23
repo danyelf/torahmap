@@ -10,7 +10,7 @@
  * Every reference is checked against tanakh-structure.json before anything is
  * written, so a mangled range fails here rather than in the browser.
  *
- * Run with: npx tsx scripts/overlays/haftarah/generate.ts
+ * Run with: pnpm exec tsx scripts/overlays/haftarah/generate.ts
  */
 
 import { writeFile, mkdir, readFile } from 'node:fs/promises';

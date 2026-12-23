@@ -40,8 +40,8 @@ else
   created=$worktree
 fi
 
-[ -d "$worktree/node_modules" ] || (cd "$worktree" && npm install)
+[ -d "$worktree/node_modules" ] || (cd "$worktree" && pnpm install)
 
 echo "PR #$pr · $title"
 echo "branch $branch · $worktree"
-(cd "$worktree" && npx vite --open)
+(cd "$worktree" && pnpm exec vite --open)

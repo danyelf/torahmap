@@ -1,6 +1,6 @@
 // Lays a voiceover under a rendered video.
 //
-//   npm run mix -- video/out/reel.mp4 voice.m4a --from 3.85 --to 60.3 --at 0.85
+//   pnpm mix video/out/reel.mp4 voice.m4a --from 3.85 --to 60.3 --at 0.85
 //     [--cut 24.9-30.1 ...] [--pause 24.9:4.3 ...] [--out file.mp4]
 //
 // The recording is cut to --from..--to seconds, which drops the room noise
@@ -33,7 +33,7 @@ const { values, positionals } = parseArgs({
 const [video, voice] = positionals;
 if (!video || !voice || values.to === undefined) {
   throw new Error(
-    'usage: npm run mix -- <video.mp4> <voice> --to S [--from S] [--at S]' +
+    'usage: pnpm mix <video.mp4> <voice> --to S [--from S] [--at S]' +
       ' [--cut S-E ...] [--pause S:SECONDS ...] [--out file]',
   );
 }

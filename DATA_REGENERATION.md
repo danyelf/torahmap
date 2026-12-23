@@ -36,7 +36,7 @@ It refuses a source the map's file does not already list.
 bash scripts/download-texts.sh
 
 # Bundle verse texts into single file (required after downloading)
-npx tsx scripts/bundle-texts.ts
+pnpm exec tsx scripts/bundle-texts.ts
 ```
 
 The download records both editions' dates.
@@ -98,7 +98,7 @@ if you pulled a newer lexical index, `node scripts/stamp-collected.ts tanakh bdb
 Afterwards, check what the new index can name:
 
 ```bash
-npm run report:click-resolution
+pnpm report:click-resolution
 ```
 
 It walks every word of every verse, asks which dictionary word each one is in
@@ -151,7 +151,7 @@ commit they were taken from, how to read an entry, and the curl commands that
 refresh them. Once the files are refreshed:
 
 ```bash
-npx tsx scripts/overlays/haftarah/generate.ts
+pnpm exec tsx scripts/overlays/haftarah/generate.ts
 ```
 
 Then run `node scripts/stamp-collected.ts tanakh hebcal`.
@@ -177,8 +177,8 @@ decide whether to follow the change before editing the test to match.
 ## Echoes
 
 ```bash
-npm run generate:echoes   # writes public/data/overlays/echoes/echoes.json
-npm run report:echoes     # pairs at each length of phrase, and the famous parallels
+pnpm generate:echoes   # writes public/data/overlays/echoes/echoes.json
+pnpm report:echoes     # pairs at each length of phrase, and the famous parallels
 ```
 
 The echoes are computed from the bundled verse texts, so rerun the generator
@@ -189,7 +189,7 @@ whenever `all-texts.json` changes. How verses are paired is in `scripts/overlays
 
 ```bash
 # Regenerate text dating data (requires data/text-dating-source.json)
-npm run generate:text-dating
+pnpm generate:text-dating
 ```
 
 This reads the hand-curated ranges in `data/text-dating-source.json` rather than
@@ -299,9 +299,9 @@ lives outside the checkout, in `~/data/torahmap/talmud/raw/`.
 
 ```bash
 # Download each tractate's text, English, chapter boundaries and cited verses (~99MB), and check them
-npx tsx scripts/talmud/verify-coverage.ts
+pnpm exec tsx scripts/talmud/verify-coverage.ts
 # Build public/data/talmud/
-npx tsx scripts/talmud/bundle.ts
+pnpm exec tsx scripts/talmud/bundle.ts
 ```
 
 The download keeps what is already on disk; `--force` fetches it again. It

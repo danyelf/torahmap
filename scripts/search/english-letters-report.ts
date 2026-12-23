@@ -6,7 +6,7 @@
  * a–z. This prints every non-ASCII character in the English of each text, with
  * a count and an example, so that list can be checked against the data:
  *
- *     npm run report:english-letters
+ *     pnpm report:english-letters
  */
 
 import { readFileSync, readdirSync } from 'node:fs';
