@@ -1,6 +1,7 @@
 // What the Talmud's page downloads and when, and what it says when a file fails.
 import { expect } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
+import { REAL_MAP } from '../browser/realMap.ts';
 import {
   allLoaded,
   canvasShot,
@@ -141,10 +142,7 @@ test("a link's search reaches the Talmud's own search, not the Tanakh's", async 
   expect(searchFiles).toEqual([]);
 });
 
-// What the map draws, on the real map.
-test.describe('the drawn map', () => {
-  test.use({ realMap: true });
-
+test.describe('the drawn map', { tag: REAL_MAP }, () => {
   test('a returning reader on the bare address gets the map in its colors, not a plain gray', async ({
     page,
   }) => {

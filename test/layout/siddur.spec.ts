@@ -6,6 +6,7 @@ import { placesAhead } from '@torahmap/siddur/follow.ts';
 import { stopsOf } from '@torahmap/siddur/hops.ts';
 import { LEAST_BOW, smoothHops } from '@torahmap/siddur/spline.ts';
 import { test } from '../browser/fakeMap.ts';
+import { REAL_MAP } from '../browser/realMap.ts';
 import { canvasShot, desktopOnly, drawnPixels, onlyOn, openMap, param } from '../browser/page.ts';
 import { drawnAlong, pointerCamera, recordPointerCamera, tanakhItems } from './lines.ts';
 import { SIDDUR_STATES } from './app.ts';
@@ -186,9 +187,7 @@ test.describe('on a phone held sideways, under the browser’s bar', () => {
   });
 });
 
-test.describe('on the real map', () => {
-  test.use({ realMap: true });
-
+test.describe('on the real map', { tag: REAL_MAP }, () => {
   test('a drag pans it, the buttons zoom it, and a resize redraws it', async ({ page }) => {
     desktopAndPhoneOnly();
     await openMap(page, '', SIDDUR_PATH);

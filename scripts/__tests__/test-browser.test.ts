@@ -1,8 +1,19 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { plan, specsOf, suitesFor, textsOf } from '../test-browser.ts';
+import { mapsOf, plan, specsOf, suitesFor, textsOf } from '../test-browser.ts';
 
 const suites = (path: string) => suitesFor(path).suites;
+
+describe('mapsOf', () => {
+  it('runs the tests on both maps unless --map names one', () => {
+    expect(mapsOf(['--all'])).toEqual(['fake', 'real']);
+    expect(mapsOf(['--all', '--map=real'])).toEqual(['real']);
+  });
+
+  it('refuses a map it does not know, rather than run nothing', () => {
+    for (const arg of ['--map', '--map=', '--map=reel']) expect(() => mapsOf([arg])).toThrow();
+  });
+});
 
 describe('suitesFor', () => {
   it('sends a change to what downloads when to the loading suite alone', () => {

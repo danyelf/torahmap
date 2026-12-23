@@ -13,10 +13,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  browser:
-    name: Browser tests
+  # The tests that draw the real map have a machine to themselves: see test/browser/realMap.ts.
+  map:
+    name: On the ${{ matrix.map }} map
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [fake, real]
     runs-on: ubuntu-latest
-    # A full run takes about 11 minutes.
     timeout-minutes: 30
     steps:
       # test:browser diffs against origin/main, so it needs the history.
@@ -36,10 +40,20 @@ jobs:
           sudo apt-get install -y fonts-inter
           mkdir -p ~/.config/fontconfig && cp .github/fonts.conf ~/.config/fontconfig/fonts.conf
           fc-cache -f
-      - run: npm run test:browser
+      - run: npm run test:browser -- --map=${{ matrix.map }}
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: test-results-${{ matrix.map }}
           path: test-results/
           if-no-files-found: ignore
+
+  # The check main's ruleset requires, by this name. It always runs, because GitHub counts a
+  # skipped check as passed.
+  browser:
+    name: Browser tests
+    needs: map
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.map.result }}" = success

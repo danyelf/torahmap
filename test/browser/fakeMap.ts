@@ -3,6 +3,7 @@
 // starts as it does with real WebGL, minus the software rendering that dominates the layout
 // suite's time. A WebGL call that would throw in a real browser is not caught here.
 import { test as base } from '@playwright/test';
+import { REAL_MAP } from './realMap.ts';
 
 /** A run that wants screenshots needs the real map to take them of. */
 export const SCREENSHOTS = !!process.env.SCREENSHOTS;
@@ -47,12 +48,12 @@ function installFakeWebGL2(): void {
 }
 
 /**
- * `test` with the map faked unless `realMap` is set, by `test.use({ realMap: true })` for a check
- * that reads pixels or by SCREENSHOTS in the environment.
+ * `test` with the map faked, except for a test tagged REAL_MAP, as a check that reads pixels is,
+ * and under SCREENSHOTS.
  */
-export const test = base.extend<{ realMap: boolean }>({
-  realMap: [SCREENSHOTS, { option: true }],
-  context: async ({ context, realMap }, use, testInfo) => {
+export const test = base.extend({
+  context: async ({ context }, use, testInfo) => {
+    const realMap = SCREENSHOTS || testInfo.tags.includes(REAL_MAP);
     if (!realMap) await context.addInitScript(installFakeWebGL2);
     // A limit of 0, as under --debug, is none.
     else if (testInfo.timeout > 0)

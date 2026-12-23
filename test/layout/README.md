@@ -43,7 +43,7 @@ The page starts only once the map has a WebGL context: the story moves the camer
 panel after that, so measuring earlier measures a half-built page. Headless Chromium has none
 without software rendering, which is slow, so the layout checks run against a context that draws
 nothing (`test/browser/fakeMap.ts`). The checks that read pixels, and `test:layout:shots`, use the
-real map: `test.use({ realMap: true })`. `the render check sees a map that drew nothing` switches
+real map: they are tagged `REAL_MAP` (`test/browser/realMap.ts`). `the render check sees a map that drew nothing` switches
 drawing off to prove the real map's wait can't pass on a blank canvas.
 
 ## Files
