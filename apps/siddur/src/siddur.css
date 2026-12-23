@@ -4,6 +4,11 @@
   --player-height: calc(86px + env(safe-area-inset-bottom));
 }
 
+/* The tagline describes the Tanakh map's page, not this one. */
+#map-title .title-tagline {
+  display: none;
+}
+
 /* The bar lies over the map, which draws to the window's edges. */
 #player {
   position: fixed;

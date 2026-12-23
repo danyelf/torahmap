@@ -40,6 +40,17 @@ test('opens on the whole map, from the window’s edge', async ({ page }) => {
   expect(outsideOf(names, screen)).toEqual([]);
 });
 
+test('the map’s title drops the Tanakh map’s tagline and keeps its names', async ({ page }) => {
+  desktopAndPhoneOnly();
+  await openMap(page, '', SIDDUR_PATH);
+  const tagline = page.locator('#map-title .title-tagline');
+  await expect(tagline).toBeAttached();
+  await expect(tagline).toBeHidden();
+  const names = page.locator('#map-title text:not(.title-tagline)');
+  await expect(names).toHaveCount(2);
+  for (const name of await names.all()) await expect(name).toBeVisible();
+});
+
 // On the real map, drawn in software, a hop takes several seconds.
 const PLAYING = { timeout: 20_000 };
 
