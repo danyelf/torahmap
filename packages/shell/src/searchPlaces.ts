@@ -5,10 +5,10 @@ import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { MOST_TYPED } from './goTo.ts';
 import './styles/search-places.css';
 
-// A word that starts more names than this, as "article" does in the Act, picks out none of them.
+// A word that fits more names than this, as "article" does in the Act, picks out none of them.
 const MOST_NAMES = 3;
 
-/** The place `word` names, or the few whose names it starts, as "Samuel" starts two. */
+/** The place `word` names, or the few with a word it starts, as "Samuel" does in two. */
 export function placesNamed(goTo: Pick<GoTo, 'read' | 'complete'>, word: string): Reference[] {
   if (word.length > MOST_TYPED) return [];
   const found = goTo.read(word, true);
@@ -32,7 +32,7 @@ export function drawSearchPlaces(
     ),
   );
   // Redrawing the same offers would drop the focus from one.
-  const shown = [...offers.keys()].join('\n');
+  const shown = [...offers].map(([ref, { word }]) => `${ref}\t${word}`).join('\n');
   if (container.dataset.shown === shown) return;
   container.dataset.shown = shown;
   container.replaceChildren(

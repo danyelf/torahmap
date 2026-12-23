@@ -9,8 +9,3 @@
 #search-places:empty {
   display: none;
 }
-
-.search-place {
-  border-color: var(--accent);
-  color: var(--accent);
-}

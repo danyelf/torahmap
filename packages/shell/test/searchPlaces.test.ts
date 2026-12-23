@@ -48,6 +48,13 @@ describe('the places search offers', () => {
     expect(buttons()).toHaveLength(0);
   });
 
+  it('hands over the word as it now stands when the place has not changed', () => {
+    const { take, redraw, buttons } = draw('ex');
+    redraw('exodus');
+    buttons()[0].click();
+    expect(take).toHaveBeenCalledWith({ ref: 'Exodus', ids: ['Exodus'] }, 'exodus');
+  });
+
   it('leaves an offer in place when a redraw changes nothing', () => {
     const { redraw, buttons } = draw('exodus');
     const before = buttons()[0];
