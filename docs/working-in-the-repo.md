@@ -59,7 +59,7 @@ where a failed build shows up.
 ## Loading tests
 
 The map draws before its data and fills in as each file lands. `npm run test:loading` tests that
-in a real browser at one desktop and one phone size.
+in a real browser at a desktop's size, and at a phone's the tests tagged `ON_A_PHONE_TOO`.
 
 The two browser suites take turns across the machine, whichever checkout starts them: a run waits,
 saying for whom, until the one before it ends. `SUITE_LOCK=off` skips the wait.

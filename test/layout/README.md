@@ -17,7 +17,8 @@ The VIS states are served made-up paper text (`visTexts.ts`) in place of `p.bin`
 ## What a run does
 
 For every state in `app.ts` (a URL, plus optionally a click), at every screen size, it opens the
-map, takes a screenshot and checks six rules:
+map, takes a screenshot and checks six rules. The laptop has the desktop's layout with less height,
+so it runs only the states with little room to spare, marked `laptopToo`:
 
 | Rule                 | Fails when                                                                   |
 | -------------------- | ---------------------------------------------------------------------------- |

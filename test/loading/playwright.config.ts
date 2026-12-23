@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import { DESKTOP_AND_PHONE, LAUNCH_ARGS, SCREENS } from '../browser/screens.ts';
+import { DESKTOP_AND_PHONE, LAUNCH_ARGS, ON_A_PHONE_TOO, SCREENS } from '../browser/screens.ts';
 import { ORIGIN_ENV } from '../browser/globalSetup.ts';
 
 export default defineConfig({
@@ -17,9 +17,10 @@ export default defineConfig({
     baseURL: process.env[ORIGIN_ENV],
     launchOptions: { args: LAUNCH_ARGS },
   },
-  // One desktop screen and one phone: this checks what loads when, not layout.
+  // What loads when does not depend on the screen, so a phone runs only the tests tagged for it.
   projects: SCREENS.filter((s) => DESKTOP_AND_PHONE.includes(s.name)).map((s) => ({
     name: s.name,
     use: s.use,
+    grep: s.name === 'phone' ? new RegExp(ON_A_PHONE_TOO) : undefined,
   })),
 });

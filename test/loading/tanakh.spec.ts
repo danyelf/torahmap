@@ -6,7 +6,6 @@ import { test } from '../browser/fakeMap.ts';
 import { REAL_MAP } from '../browser/realMap.ts';
 import {
   allLoaded,
-  desktopOnly,
   hold,
   openFirstTerm,
   param,
@@ -24,6 +23,7 @@ import {
   SEARCH_REQUIRED,
   TEXTS_FILE,
 } from '../browser/files.ts';
+import { ON_A_PHONE_TOO } from '../browser/screens.ts';
 import {
   expectPlainMap,
   fail,
@@ -33,6 +33,8 @@ import {
   sentLoadTiming,
   stillShot,
 } from './page.ts';
+
+const PHONE_TOO = { tag: ON_A_PHONE_TOO };
 
 const WORD = 'אלהים';
 const overlayRow = '.map-legend-row[data-panel="overlay"]';
@@ -121,15 +123,19 @@ async function expectPopupNotice(page: Page, state: 'loading' | 'failed'): Promi
   await expect(page.locator('#popup .popup-english')).toBeHidden();
 }
 
-test("a story stop's verse says its text is loading in the text's place", async ({ page }) => {
-  const { release, errors } = await open(page, 'story=tour&stop=verses', [TEXTS_FILE]);
-  await expectPopupNotice(page, 'loading');
-  release();
-  await allLoaded(page);
-  await expect(page.locator('#popup.visible .popup-word').first()).toBeVisible();
-  await expect(page.locator('#popup .load-notice')).toHaveCount(0);
-  expect(errors).toEqual([]);
-});
+test(
+  "a story stop's verse says its text is loading in the text's place",
+  PHONE_TOO,
+  async ({ page }) => {
+    const { release, errors } = await open(page, 'story=tour&stop=verses', [TEXTS_FILE]);
+    await expectPopupNotice(page, 'loading');
+    release();
+    await allLoaded(page);
+    await expect(page.locator('#popup.visible .popup-word').first()).toBeVisible();
+    await expect(page.locator('#popup .load-notice')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  },
+);
 
 test("a story stop's verse says its text failed in the text's place", async ({ page }) => {
   await fail(page, [TEXTS_FILE]);
@@ -144,7 +150,6 @@ test("a story stop's verse says its text failed in the text's place", async ({ p
 });
 
 test('a search typed before its files land is recorded once they do', async ({ page }) => {
-  desktopOnly('what is recorded does not depend on the screen');
   const { release, errors } = await open(page, 'overlay=haftarah', SEARCH_REQUIRED);
   await recordEvents(page);
   await viaMenu(page, 'search');
@@ -159,7 +164,6 @@ test('a search typed before its files land is recorded once they do', async ({ p
 test('a lexicon search cannot build from fails its prebuild alone, and the rest still load', async ({
   page,
 }) => {
-  desktopOnly('what loads does not depend on the screen');
   const parseLanded = page.waitForResponse(`**/data/${PARSE}`, { timeout: 120_000 });
   // The parse and the alignment are held until the first attempt has failed:
   // landing before the last required file, they would make that the only attempt.
@@ -191,7 +195,6 @@ test('a lexicon search cannot build from fails its prebuild alone, and the rest 
 });
 
 test('load timing says when the texts landed, after the first frame', async ({ page }) => {
-  desktopOnly('what loads does not depend on the screen');
   const { release, errors } = await open(page, '', [TEXTS_FILE]);
   await recordEvents(page);
   release();
@@ -203,15 +206,19 @@ test('load timing says when the texts landed, after the first frame', async ({ p
 });
 
 test.describe('the drawn map', { tag: REAL_MAP }, () => {
-  test('the bare address draws the map and opens the story before any data', async ({ page }) => {
-    const { release, errors } = await open(page, '', EVERYTHING);
-    await expectPlainMap(page);
-    await expect(page.locator('body')).toHaveAttribute('data-mode', 'story');
-    await expect(page.locator('#story')).toBeVisible();
-    release();
-    await allLoaded(page);
-    expect(errors).toEqual([]);
-  });
+  test(
+    'the bare address draws the map and opens the story before any data',
+    PHONE_TOO,
+    async ({ page }) => {
+      const { release, errors } = await open(page, '', EVERYTHING);
+      await expectPlainMap(page);
+      await expect(page.locator('body')).toHaveAttribute('data-mode', 'story');
+      await expect(page.locator('#story')).toBeVisible();
+      release();
+      await allLoaded(page);
+      expect(errors).toEqual([]);
+    },
+  );
 
   test('an overlay link draws a plain map, says it is loading, and colors in when its file lands', async ({
     page,
@@ -230,53 +237,58 @@ test.describe('the drawn map', { tag: REAL_MAP }, () => {
     expect(errors).toEqual([]);
   });
 
-  test("a search link keeps its word in the box, and finds it once search's files land", async ({
-    page,
-  }) => {
-    const { release, errors } = await open(
-      page,
-      `search=${encodeURIComponent(WORD)}`,
-      SEARCH_REQUIRED,
-    );
-    await expectPlainMap(page);
-    await expect(page.locator('.term-word')).toHaveText(WORD);
-    await expect(
-      page.locator('#search-hit-caption .load-notice[data-state="loading"]'),
-    ).toBeAttached();
-    // On a phone the panel opens closed, so the legend is the one place that says so.
-    await expect(page.locator(`${searchRow}[data-loading]`)).toBeVisible();
-    const before = await stillShot(page);
-    release();
-    await mapChangesFrom(page, before);
-    await expect(page.locator(searchRow)).toBeVisible();
-    await expect(page.locator(searchRow)).not.toHaveAttribute('data-loading');
-    await expect.poll(() => page.locator('.search-result').count()).toBeGreaterThan(0);
-    await allLoaded(page);
-    expect(param(page, 'search')).toBe(WORD);
-    expect(errors).toEqual([]);
-  });
+  test(
+    "a search link keeps its word in the box, and finds it once search's files land",
+    PHONE_TOO,
+    async ({ page }) => {
+      const { release, errors } = await open(
+        page,
+        `search=${encodeURIComponent(WORD)}`,
+        SEARCH_REQUIRED,
+      );
+      await expectPlainMap(page);
+      await expect(page.locator('.term-word')).toHaveText(WORD);
+      await expect(
+        page.locator('#search-hit-caption .load-notice[data-state="loading"]'),
+      ).toBeAttached();
+      // On a phone the panel opens closed, so the legend is the one place that says so.
+      await expect(page.locator(`${searchRow}[data-loading]`)).toBeVisible();
+      const before = await stillShot(page);
+      release();
+      await mapChangesFrom(page, before);
+      await expect(page.locator(searchRow)).toBeVisible();
+      await expect(page.locator(searchRow)).not.toHaveAttribute('data-loading');
+      await expect.poll(() => page.locator('.search-result').count()).toBeGreaterThan(0);
+      await allLoaded(page);
+      expect(param(page, 'search')).toBe(WORD);
+      expect(errors).toEqual([]);
+    },
+  );
 
-  test('a pinned verse is centered at once, and its popup fills in when the texts land', async ({
-    page,
-  }) => {
-    const link = 'verse=Genesis.12.1';
-    const { release, errors } = await open(page, link, [TEXTS_FILE]);
-    await expect(page.locator('#popup.visible .load-notice[data-state="loading"]')).toBeVisible();
-    await expect(page.locator('#popup .popup-word')).toHaveCount(0);
+  // A phone brings a verse into view higher up, clear of the popup.
+  test(
+    'a pinned verse is centered at once, and its popup fills in when the texts land',
+    PHONE_TOO,
+    async ({ page }) => {
+      const link = 'verse=Genesis.12.1';
+      const { release, errors } = await open(page, link, [TEXTS_FILE]);
+      await expect(page.locator('#popup.visible .load-notice[data-state="loading"]')).toBeVisible();
+      await expect(page.locator('#popup .popup-word')).toHaveCount(0);
 
-    // Centered where it is with every file in: the same plain map, the same pin.
-    const settled = await page.context().newPage();
-    await settled.goto(`/?${link}`);
-    await allLoaded(settled);
-    expect((await stillShot(page)).equals(await stillShot(settled))).toBe(true);
-    await settled.close();
+      // Centered where it is with every file in: the same plain map, the same pin.
+      const settled = await page.context().newPage();
+      await settled.goto(`/?${link}`);
+      await allLoaded(settled);
+      expect((await stillShot(page)).equals(await stillShot(settled))).toBe(true);
+      await settled.close();
 
-    release();
-    await allLoaded(page);
-    await expect(page.locator('#popup.visible .popup-word').first()).toBeVisible();
-    await expect(page.locator('#popup .load-notice')).toHaveCount(0);
-    expect(errors).toEqual([]);
-  });
+      release();
+      await allLoaded(page);
+      await expect(page.locator('#popup.visible .popup-word').first()).toBeVisible();
+      await expect(page.locator('#popup .load-notice')).toHaveCount(0);
+      expect(errors).toEqual([]);
+    },
+  );
 
   test('an overlay picked before its file lands colors in when it does', async ({ page }) => {
     const { release, errors } = await open(page, 'story=tour&stop=intro', [COMMENTARY]);
@@ -312,20 +324,23 @@ test.describe('the drawn map', { tag: REAL_MAP }, () => {
     expect(errors).toEqual([]);
   });
 
-  test('a story scrolled to a search before its files land shows the search when they do', async ({
-    page,
-  }) => {
-    const { release, errors } = await open(page, 'story=tour&stop=intro', SEARCH_REQUIRED);
-    await page.locator('.story-stop[data-stop-id="abraham_zoom"]').scrollIntoViewIfNeeded();
-    await expect.poll(() => param(page, 'stop')).toBe('abraham_zoom');
-    const before = await stillShot(page);
-    release();
-    await mapChangesFrom(page, before);
-    await expect(page.locator(searchRow)).toBeVisible();
-    await expect(page.locator(searchRow)).not.toHaveAttribute('data-loading');
-    await allLoaded(page);
-    expect(errors).toEqual([]);
-  });
+  // A phone eases to a new stop where a desktop cuts to it.
+  test(
+    'a story scrolled to a search before its files land shows the search when they do',
+    PHONE_TOO,
+    async ({ page }) => {
+      const { release, errors } = await open(page, 'story=tour&stop=intro', SEARCH_REQUIRED);
+      await page.locator('.story-stop[data-stop-id="abraham_zoom"]').scrollIntoViewIfNeeded();
+      await expect.poll(() => param(page, 'stop')).toBe('abraham_zoom');
+      const before = await stillShot(page);
+      release();
+      await mapChangesFrom(page, before);
+      await expect(page.locator(searchRow)).toBeVisible();
+      await expect(page.locator(searchRow)).not.toHaveAttribute('data-loading');
+      await allLoaded(page);
+      expect(errors).toEqual([]);
+    },
+  );
 
   test('an overlay and a search fill in each as its own files land', async ({ page }) => {
     const { release, errors } = await open(
