@@ -17,6 +17,7 @@ import {
   type ViewFields,
 } from './params.ts';
 
+/** A link with a square and no `x` and `y` centers the map on it; with both, the map opens there. */
 export interface UrlState extends ViewFields {
   overlayParams: OverlayParams;
   /** The search's own keys, when the link searches. */
@@ -130,12 +131,10 @@ export function writeLink(state: UrlState, keys: LinkKeys): string {
     if (value) params.set(key, value);
   }
 
-  // A square centers the map, so a link that names one carries no pan.
-  const view = state.square ? { ...state, x: undefined, y: undefined } : state;
-  writeKeys(params, view, TEXT_KEYS);
-  const square = view.square && SQUARE_ID.format(view.square);
+  writeKeys(params, state, TEXT_KEYS);
+  const square = state.square && SQUARE_ID.format(state.square);
   if (square) params.set(keys.square, square);
-  writeKeys(params, view, { zoom: zoomKey(keys.zoom), ...PAN_KEYS });
+  writeKeys(params, state, { zoom: zoomKey(keys.zoom), ...PAN_KEYS });
 
   // Overlay-specific parameters, written through unchanged. Overlays omit
   // their own defaults, so whatever arrives here belongs in the URL.

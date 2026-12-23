@@ -1,3 +1,4 @@
+import type { Camera } from '@torahmap/engine';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBar } from '../src/bar.ts';
 import { clockAt, seek } from '../src/clock.ts';
@@ -19,12 +20,14 @@ describe('the bar', () => {
   let container: HTMLElement;
   let on: Record<'toggle' | 'seek' | 'hold', ReturnType<typeof vi.fn<(at?: number) => void>>>;
   let bar: ReturnType<typeof createBar>;
+  let camera: Camera;
 
   beforeEach(() => {
     document.body.innerHTML = '';
     container = document.body.appendChild(document.createElement('div'));
     on = { toggle: vi.fn(), seek: vi.fn(), hold: vi.fn() };
-    bar = createBar(container, file, stopsOf(file), on);
+    camera = { x: 10, y: 20, zoom: 0.5 };
+    bar = createBar(container, file, stopsOf(file), on, () => camera);
     bar.show(clockAt(0));
   });
 
@@ -123,6 +126,15 @@ describe('the bar', () => {
       expect(url.searchParams.get('overlay')).toBe('liturgy');
       expect(link().textContent).toContain(verse.replace('.', ' ').replace('.', ':'));
     }
+  });
+
+  it('links to the map where this one stands when it is pressed', () => {
+    camera = { x: 300.5, y: -40, zoom: 0.2345 };
+    link().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    const { searchParams } = new URL(link().getAttribute('href')!, 'https://preview.example.dev/');
+    expect(['x', 'y', 'zoom'].map((key) => Number(searchParams.get(key)))).toEqual([
+      300.5, -40, 0.2345,
+    ]);
   });
 
   it('holds the service at the verse named, from the press and from the keyboard', () => {

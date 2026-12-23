@@ -1,5 +1,6 @@
 // The player's bar: ▶, the speed, the scrubber, and the caption over them.
 
+import type { Camera } from '@torahmap/engine';
 import { anchor, torahmapIcon } from '@torahmap/kit/text/links.ts';
 import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
 import { liturgyLink } from '@torahmap/overlay-catalog';
@@ -62,6 +63,7 @@ export function createBar(
   file: ServiceFile,
   stops: Stop[],
   on: { toggle(): void; seek(stop: number): void; hold(stop: number): void },
+  camera: () => Camera,
 ): { show(clock: Clock): void; readonly speed: number } {
   const last = stops.length - 1;
 
@@ -147,7 +149,16 @@ export function createBar(
   // At the press, since while playing the caption can change before the release; the click is for
   // the keyboard's Enter.
   for (const press of ['pointerdown', 'click']) {
-    verseLink.addEventListener(press, () => on.hold(captioned));
+    verseLink.addEventListener(press, () => {
+      aimLink();
+      on.hold(captioned);
+    });
+  }
+
+  /** Points the link at the verse named, on a map standing where this one stands. */
+  function aimLink(): void {
+    const [verse] = stops[captioned].place.verses;
+    verseLink.href = tanakhUrl(liturgyLink(verse, camera()), __LIVE__);
   }
 
   return {
@@ -169,7 +180,7 @@ export function createBar(
       const { place } = stops[reached];
       const names = namesOf(stops[reached]);
       [part, section, verseName].forEach((element, i) => (element.textContent = names[i]));
-      verseLink.href = tanakhUrl(liturgyLink(place.verses[0]), __LIVE__);
+      aimLink();
       words.replaceChildren(...wordBoxes(place));
     },
   };

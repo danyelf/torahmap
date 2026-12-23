@@ -65,9 +65,9 @@ const explore = (open: Panel | null): Frame => ({
 /**
  * Where leaving the story, or a link into the explore view, lands: the shown
  * tool's panel, which a phone keeps folded unless the map is blank, when None
- * offers somewhere to start.
+ * offers somewhere to start; `open` is null for the map alone.
  */
-export function landingFrame(phone: boolean, open: FrontTool, blank: boolean): Frame {
+export function landingFrame(phone: boolean, open: FrontTool | null, blank: boolean): Frame {
   return explore(phone && !blank ? null : open);
 }
 

@@ -14,6 +14,18 @@ The verse's name in the caption becomes a link. It opens the Tanakh map in a new
 pinned and the Liturgy overlay on, and the service pauses at that verse. That page has *View on
 Sefaria* in the popup and a search menu on each Hebrew word; Echoes is a change of overlay away.
 
+The Tanakh map opens where the siddur's map stands, at the same zoom, so that every square is in the
+same place on the screen and only what lies over the map changes: the player goes, and the popup and
+the legend come.
+
+![The siddur, and under it the map its link opens, on a desktop](2026-12-22-siddur-verse-links/in-place-desktop.png)
+
+![The same on an upright phone, side by side](2026-12-22-siddur-verse-links/in-place-phone-upright.png)
+
+![The same on a sideways phone](2026-12-22-siddur-verse-links/in-place-phone-sideways.png)
+
+The pictures below, from before this was built, show the map closer up with its panel open.
+
 ![The same page with Echoes on: I Chronicles 16:8 with its echoes, the Sefaria link, and the menu a click on a word opens](2026-12-22-siddur-verse-links/opened.png)
 
 ![The same on a phone](2026-12-22-siddur-verse-links/opened-phone.png)
@@ -59,7 +71,11 @@ Sefaria and word search, and says nothing about echoes:
 - **A press while playing.** The caption can change between press and release. Pausing at the press
   keeps the link on the verse that was pressed.
 - **A place of several verses** (46 of the 340) links to its first, the one the caption names.
-- **Zoom** is 3.5, as from the liturgy map.
+- **No panel.** The Overlay panel would cover the map's left 380px on a desktop, so the map opens
+  without it. The legend opens it.
+- **The verse can be hard to find.** At the siddur's opening zoom a verse is about 2px wide, so its
+  pinned square barely shows; and if the reader has dragged the siddur's map away from the verse,
+  the new map opens away from it too.
 - **Full screen on Android.** A new tab probably leaves full screen. Not checked on a phone.
 
 ## How it is built
@@ -68,8 +84,12 @@ Sefaria and word search, and says nothing about echoes:
   address with the caption. A new action, beside `toggle` and `seek`, holds the service at a stop.
   `main.ts` does this with the clock's `seek`, only while the clock is moving, so that a link pressed
   at rest never moves the camera.
-- `liturgyLink` in `@torahmap/overlay-catalog` writes the link for both maps, zoom included, and
-  `tanakhUrl` adds the live site's address.
+- `liturgyLink` in `@torahmap/overlay-catalog` writes the link for both maps, and `tanakhUrl` adds
+  the live site's address. The siddur passes its camera, read again at the press; the liturgy map
+  passes none and opens close up on the verse.
+- A link with a verse and a position opens the map at that position with no panel (`inPlace` in
+  `viewState.ts`). The map's own links to a pinned verse carry no position and center it, as before.
+- Links write the zoom to four decimals. At two, a whole map fitted at 0.1058 would open 4% larger.
 - `torahmapIcon`, beside `anchor`, makes the icon that leads both maps' links.
 - Space plays and pauses while the link has the focus, as it does after the link is pressed.
 
@@ -79,5 +99,7 @@ Sefaria and word search, and says nothing about echoes:
   hold the service at the verse named; Space plays while the link has the focus.
 - Browser: follow the link while playing, on a desktop and a phone, and see that verse pinned and the
   siddur paused on it. The link is at least 24px tall.
+- Browser: after a zoom and a drag, every book's name is within 1px of the same place on both pages.
 
-The counts come from `2026-12-22-siddur-verse-links/measure.ts`.
+The counts come from `2026-12-22-siddur-verse-links/measure.ts`, and the side-by-side
+pictures from `in-place.ts` beside it.

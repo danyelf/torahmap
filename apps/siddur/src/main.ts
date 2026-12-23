@@ -111,24 +111,30 @@ async function start(): Promise<void> {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const player = document.getElementById('player')!;
-  const bar = createBar(player, file, stops, {
-    toggle() {
-      if (clock.playing) return pausePlaying();
-      const from = clock.position;
-      clock = play(clock, last);
-      if (clock.position !== from) drawn = clock.position;
-      aim ??= camera;
-      requestFrame();
+  const bar = createBar(
+    player,
+    file,
+    stops,
+    {
+      toggle() {
+        if (clock.playing) return pausePlaying();
+        const from = clock.position;
+        clock = play(clock, last);
+        if (clock.position !== from) drawn = clock.position;
+        aim ??= camera;
+        requestFrame();
+      },
+      seek(stop) {
+        aim ??= camera;
+        headFor(stop);
+      },
+      // Leaves the aim alone, so that a map the reader has moved stays put.
+      hold(stop) {
+        if (isMoving(clock)) headFor(stop);
+      },
     },
-    seek(stop) {
-      aim ??= camera;
-      headFor(stop);
-    },
-    // Leaves the aim alone, so that a map the reader has moved stays put.
-    hold(stop) {
-      if (isMoving(clock)) headFor(stop);
-    },
-  });
+    () => camera,
+  );
 
   function headFor(stop: number): void {
     if (reducedMotion.matches) {

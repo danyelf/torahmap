@@ -90,6 +90,32 @@ test('the verse named opens on the Tanakh map, and the service waits there', asy
   expect(place.verses[0]).toBe(verse);
 });
 
+test('the Tanakh map opens where this one stood, with no panel', async ({ page }) => {
+  desktopAndPhoneOnly();
+  await openMap(page, `at=${stopAt('Psalms.40.12')}`, SIDDUR_PATH);
+  await page.locator('#zoom-in').click();
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width / 2, height / 2);
+  await page.mouse.down();
+  await page.mouse.move(width / 2 + 70, height / 2 + 30);
+  await page.mouse.up();
+  // The names stand by their books, so they show where each page has the map.
+  const names = async (on: Page) =>
+    (await shown(on, '#book-labels > *')).map(({ full }) => [full.x, full.y]);
+  const before = await names(page);
+  const [opened] = await Promise.all([
+    page.context().waitForEvent('page'),
+    page.locator('.caption-verse a').click(),
+  ]);
+  await opened.locator('#popup.visible').waitFor();
+  await expect(opened.locator('#panel')).toBeHidden();
+  const after = await names(opened);
+  expect(before).not.toEqual([]);
+  expect(after).toHaveLength(before.length);
+  const moved = after.map(([x, y], i) => Math.hypot(x - before[i][0], y - before[i][1]));
+  expect(Math.max(...moved)).toBeLessThan(1);
+});
+
 test('says so, and downloads nothing, in a browser without WebGL 2', async ({ page }) => {
   desktopAndPhoneOnly();
   const asked: string[] = [];
