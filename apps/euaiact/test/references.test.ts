@@ -72,6 +72,10 @@ describe('provisionReader', () => {
     expect(idsOf('rec. 1')).toEqual(['Recital.1']);
   });
 
+  it('reads no annex from a number too large to write in Roman numerals', () => {
+    expect(read('annex 999999999999999999')).toBeNull();
+  });
+
   it('reads an annex by Roman or Arabic number, and a section of one', () => {
     expect(read('Annex III')).toEqual({
       ref: 'Annex III',

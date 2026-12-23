@@ -30,6 +30,8 @@ const TALL_DAY: Known = {
 export const KNOWN: Record<string, Known> = {
   'talmud-rabbis-typing/phone/map-clear-of-panel': FULL_SHEET,
   'explore-search/phone/map-clear-of-panel': FULL_SHEET,
+  'explore-search-place/phone/map-clear-of-panel': FULL_SHEET,
+  'explore-search-place-and-hits/phone/map-clear-of-panel': FULL_SHEET,
   'explore-search-phrase/phone/map-clear-of-panel': FULL_SHEET,
   'explore-search-related/phone/map-clear-of-panel': FULL_SHEET,
   'explore-search-related-added/phone/map-clear-of-panel': FULL_SHEET,

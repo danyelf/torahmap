@@ -639,6 +639,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
             <button type="button" id="add-term">+ add a word</button>
             <button type="button" id="search-clear-all">Clear</button>
           </div>
+          <div id="search-places"></div>
           <div id="search-hit-caption"></div>
           <div id="search-results" class="results-list results-fill"></div>
         `;

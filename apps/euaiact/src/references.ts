@@ -19,9 +19,12 @@ const LAYERS: Named<Layer>[] = [
   { key: 'annex', names: ['Annex', 'Annexes', 'Anx'] },
 ];
 
+// `toRoman` takes time that grows with the number, and a link can ask for any.
+const ARABIC_NUMBER = /^\d{1,3}$/;
+
 /** An annex's number as its id writes it, from Arabic or Roman numerals; null for anything else. */
 function annexNumber(text: string): string | null {
-  const n = /^\d+$/.test(text) ? Number(text) : fromRoman(text);
+  const n = ARABIC_NUMBER.test(text) ? Number(text) : fromRoman(text);
   return n ? toRoman(n) : null;
 }
 

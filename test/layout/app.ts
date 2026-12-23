@@ -484,6 +484,34 @@ export const STATES: State[] = [
     shown: ['#search-input', '#search-clear-all'],
   },
   {
+    name: 'explore-search-place',
+    link: 'search=Exodus',
+    then: async (page) => {
+      await viaMenu(page, 'search');
+      await openFirstTerm(page);
+    },
+    shown: ['#search-input', '.search-place'],
+  },
+  {
+    // The word names two books and is in the text too.
+    name: 'explore-search-place-and-hits',
+    link: 'search=Samuel',
+    then: async (page) => {
+      await viaMenu(page, 'search');
+      await openFirstTerm(page);
+    },
+    shown: ['#search-input', '.search-place'],
+  },
+  {
+    name: 'explore-search-place-taken',
+    link: 'search=exodus 27',
+    then: async (page) => {
+      await viaMenu(page, 'search');
+      await page.locator('.search-place').click();
+    },
+    shown: ['.search-place', '#popup.visible'],
+  },
+  {
     // The second word is narrowed to one of its two meanings.
     name: 'explore-search-narrowed',
     link: `search=${encodeURIComponent('אברהם,אלהיך')}&m=${encodeURIComponent(',>LHJM/@heb')}`,

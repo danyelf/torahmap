@@ -16,7 +16,7 @@ const COMPLETIONS = 10;
 
 // Longer than any reference. Reading takes time that grows with the square of what is typed, so a
 // pasted page would hang the tab.
-const MOST_TYPED = 60;
+export const MOST_TYPED = 60;
 
 export function goToPanelHtml(examples: readonly string[]): string {
   return panelHtml(
