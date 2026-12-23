@@ -186,9 +186,12 @@ test.describe('on the real map', () => {
     /** Whether the map at `at` shows hop `k` where pointAlong puts it, a quarter, half and three
      * quarters of the way. */
     const shown = async (k: number, at: number) => {
-      await openMap(page, `at=${at}`, SIDDUR_PATH);
+      await page.locator('#player input').fill(String(at));
+      // The link follows only once the map has been drawn there.
+      await expect.poll(() => param(page, 'at'), PLAYING).toBe(String(at));
       return drawnAlong(page, smooth[k], [0.25, 0.5, 0.75]);
     };
+    await openMap(page, '', SIDDUR_PATH);
     // Once made, the hop is the newest line, drawn whole.
     for (const k of [withinVerse, long]) {
       expect(await shown(k, k + 1)).toEqual([true, true, true]);
