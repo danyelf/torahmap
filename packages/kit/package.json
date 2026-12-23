@@ -35,6 +35,7 @@
     "@torahmap/engine": "workspace:*",
     "@torahmap/hebrew": "workspace:*",
     "@torahmap/link": "workspace:*",
+    "@torahmap/site": "workspace:*",
     "@torahmap/stories": "workspace:*",
     "@torahmap/telemetry": "workspace:*",
     "@torahmap/utils": "workspace:*"

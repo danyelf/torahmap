@@ -1,6 +1,6 @@
 # Siddur: the verse in the caption links to the Tanakh map
 
-Status: proposed (#791). Approach A is recommended; Danyel has not chosen yet.
+Status: built as approach A, opening the Liturgy overlay (#791).
 
 ## The problem
 
@@ -11,11 +11,10 @@ the Tanakh map by hand.
 ## The change
 
 The verse's name in the caption becomes a link. It opens the Tanakh map in a new tab with that verse
-pinned and the Echoes overlay on, and the service pauses at that verse. The Tanakh map already has all
-three things asked for: *View on Sefaria* in the popup, the list of echoes, and a search menu on each
-Hebrew word.
+pinned and the Liturgy overlay on, and the service pauses at that verse. That page has *View on
+Sefaria* in the popup and a search menu on each Hebrew word; Echoes is a change of overlay away.
 
-![What the link opens: I Chronicles 16:8 with its echoes, the Sefaria link, and the menu a click on a word opens](2026-12-22-siddur-verse-links/opened.png)
+![The same page with Echoes on: I Chronicles 16:8 with its echoes, the Sefaria link, and the menu a click on a word opens](2026-12-22-siddur-verse-links/opened.png)
 
 ![The same on a phone](2026-12-22-siddur-verse-links/opened-phone.png)
 
@@ -23,7 +22,7 @@ Hebrew word.
 
 ![The three options on a phone, sideways and upright (mockups)](2026-12-22-siddur-verse-links/options.png)
 
-**A. The verse's name is the link (recommended).** One link, with the icon the liturgy map's verse
+**A. The verse's name is the link (chosen).** One link, with the icon the liturgy map's verse
 links have. It adds nothing to the page but the icon. Sefaria and word search are one click further
 on.
 
@@ -39,14 +38,18 @@ takes no clicks, and on a phone it covers much of the map. It can be added later
 
 ## What the link opens
 
-**With Echoes on (recommended).** At its usual setting, 5 words in a row, 54 of the 258 verses the
+**The Liturgy overlay (chosen)**, as the liturgy map's links open: how many times five days of services
+quote the verse. It counts the Koren prayer books, while this page's service is Sefaria's *Siddur
+Ashkenaz* with its own matches to verses. Of the 258 verses the links would name, 65 (25%) are in no
+Koren match, and for those the popup says "Not quoted in these services".
+
+**Echoes.** At its usual setting, 5 words in a row, 54 of the 258 verses the
 links would name have echoes (21%); at 4 words, 96. For the rest the popup still has the verse,
 Sefaria and word search, and says nothing about echoes:
 
 ![Psalms 104:31, which has no echoes](2026-12-22-siddur-verse-links/opened-no-echoes.png)
 
-The alternatives are no overlay, which leaves Echoes a click away for every verse, and References on
-Liturgy, which the liturgy map's links open.
+**No overlay**, which leaves everything a click away for every verse.
 
 ## Details
 
@@ -65,15 +68,15 @@ Liturgy, which the liturgy map's links open.
   address with the caption. A new action, beside `toggle` and `seek`, holds the service at a stop.
   `main.ts` does this with the clock's `seek`, only while the clock is moving, so that a link pressed
   at rest never moves the camera.
-- `echoesLink`, beside `referencesLink` in `@torahmap/overlay-catalog`, writes the link; the two share
-  one helper. `tanakhUrl` adds the live site's address, as for the liturgy.
-- The icon and the zoom are in `apps/liturgy/src/text.ts` now. Both maps need them, so they move to
-  one shared function.
+- `liturgyLink` in `@torahmap/overlay-catalog` writes the link for both maps, zoom included, and
+  `tanakhUrl` adds the live site's address.
+- `torahmapIcon`, beside `anchor`, makes the icon that leads both maps' links.
+- Space plays and pauses while the link has the focus, as it does after the link is pressed.
 
 ## Testing
 
-- Unit: each stop's link names its verse and turns Echoes on; pressing it mid-hop comes to rest on
-  the verse it named; pressing it at rest changes nothing.
+- Unit: each stop's link names its verse and turns the Liturgy overlay on; a press, or Enter, asks to
+  hold the service at the verse named; Space plays while the link has the focus.
 - Browser: follow the link while playing, on a desktop and a phone, and see that verse pinned and the
   siddur paused on it. The link is at least 24px tall.
 

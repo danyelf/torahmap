@@ -17,13 +17,13 @@ const LAST = 4;
 
 describe('the bar', () => {
   let container: HTMLElement;
-  let on: Record<'toggle' | 'seek', ReturnType<typeof vi.fn<(at?: number) => void>>>;
+  let on: Record<'toggle' | 'seek' | 'hold', ReturnType<typeof vi.fn<(at?: number) => void>>>;
   let bar: ReturnType<typeof createBar>;
 
   beforeEach(() => {
     document.body.innerHTML = '';
     container = document.body.appendChild(document.createElement('div'));
-    on = { toggle: vi.fn(), seek: vi.fn() };
+    on = { toggle: vi.fn(), seek: vi.fn(), hold: vi.fn() };
     bar = createBar(container, file, stopsOf(file), on);
     bar.show(clockAt(0));
   });
@@ -106,6 +106,39 @@ describe('the bar', () => {
     expect(slider().valueAsNumber).toBe(3);
     expect(there).toBeTruthy();
     expect(slider().getAttribute('aria-valuetext')).toBe(there);
+  });
+
+  const link = () => container.querySelector('a')!;
+
+  it('links the verse it names to that verse on the Tanakh map, with its Liturgy overlay', () => {
+    const { verses } = file.lines[0].places[0];
+    for (const [stop, verse] of [
+      [0, verses[0]],
+      [3, 'Psalms.1.4'],
+    ] as const) {
+      bar.show(clockAt(stop));
+      const url = new URL(link().getAttribute('href')!, 'https://preview.example.dev/siddur/');
+      expect(url.pathname).toBe('/');
+      expect(url.searchParams.get('verse')).toBe(verse);
+      expect(url.searchParams.get('overlay')).toBe('liturgy');
+      expect(link().textContent).toContain(verse.replace('.', ' ').replace('.', ':'));
+    }
+  });
+
+  it('holds the service at the verse named, from the press and from the keyboard', () => {
+    bar.show({ ...clockAt(2.7), playing: true, target: 2.7 });
+    link().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    expect(on.hold).toHaveBeenLastCalledWith(2);
+    bar.show(clockAt(3));
+    // Else the test's window follows the link.
+    container.addEventListener('click', (e) => e.preventDefault());
+    link().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(on.hold).toHaveBeenLastCalledWith(3);
+  });
+
+  it('plays on Space when the link has the focus', () => {
+    press(link(), ' ');
+    expect(on.toggle).toHaveBeenCalledOnce();
   });
 
   it('marks the words a place takes from its verses', () => {

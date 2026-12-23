@@ -71,6 +71,25 @@ test('plays, and stops where a drag of the map finds it', async ({ page }) => {
   expect(param(page, 'at')).toBe(await place());
 });
 
+test('the verse named opens on the Tanakh map, and the service waits there', async ({ page }) => {
+  desktopAndPhoneOnly();
+  const at = stopAt('Psalms.40.12');
+  await openMap(page, `at=${at}`, SIDDUR_PATH);
+  await page.locator('.player-play').click();
+  await expect.poll(() => page.locator('#player input').inputValue(), PLAYING).not.toBe(`${at}`);
+  const [opened] = await Promise.all([
+    page.context().waitForEvent('page'),
+    page.locator('.caption-verse a').click(),
+  ]);
+  await opened.locator('#popup.visible').waitFor();
+  const verse = param(opened, 'verse')!;
+  expect(param(opened, 'overlay')).toBe('liturgy');
+  await opened.close();
+  await expect.poll(() => param(page, 'at'), PLAYING).not.toBe(`${at}`);
+  const { place } = stopsOf(readService())[Number(param(page, 'at'))];
+  expect(place.verses[0]).toBe(verse);
+});
+
 test('says so, and downloads nothing, in a browser without WebGL 2', async ({ page }) => {
   desktopAndPhoneOnly();
   const asked: string[] = [];

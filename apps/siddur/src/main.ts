@@ -122,15 +122,23 @@ async function start(): Promise<void> {
     },
     seek(stop) {
       aim ??= camera;
-      if (reducedMotion.matches) {
-        clock = clockAt(stop);
-        drawn = stop;
-      } else {
-        clock = seek(clock, stop);
-      }
-      requestFrame();
+      headFor(stop);
+    },
+    // Leaves the aim alone, so that a map the reader has moved stays put.
+    hold(stop) {
+      if (isMoving(clock)) headFor(stop);
     },
   });
+
+  function headFor(stop: number): void {
+    if (reducedMotion.matches) {
+      clock = clockAt(stop);
+      drawn = stop;
+    } else {
+      clock = seek(clock, stop);
+    }
+    requestFrame();
+  }
 
   function pausePlaying(): void {
     if (!clock.playing) return;

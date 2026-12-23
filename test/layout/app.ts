@@ -34,7 +34,7 @@ export const CHROME: Chrome = {
     '#panel button:not(.place-list button), #panel select, #panel input, ' +
     '#panel a:not(.story-stop a):not(.credits-list a):not(.byline a), ' +
     '#menu-toggle, #menu button, #map-legend button, ' +
-    '#popup button, #popup a, #zoom-controls button, #player button, #player input, .landscape-hint button',
+    '#popup button, #popup a, #zoom-controls button, #player button, #player input, #player a, .landscape-hint button',
   text:
     '.map-legend-summary, .menu-title, .menu-item, .column-title, .panel-title, #panel label, ' +
     '.story-card-place, #popup .ref-text, .goto-ref, .goto-none, .goto-completion, .goto-example, ' +

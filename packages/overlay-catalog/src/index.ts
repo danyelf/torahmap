@@ -155,6 +155,6 @@ const tanakhLink = (view: UrlState) => `${TANAKH_PATH}${writeLink(view, LINK_KEY
 export const referencesLink = (verse: string, category: string): string =>
   tanakhLink({ square: verse, overlay: REFERENCES.id, overlayParams: { category } });
 
-/** The Tanakh's map on `verse`, at `zoom`, with the Liturgy overlay. */
-export const liturgyLink = (verse: string, zoom: number): string =>
-  tanakhLink({ square: verse, zoom, overlay: LITURGY_OVERLAY.id, overlayParams: {} });
+/** The Tanakh's map close up on `verse`, with the Liturgy overlay. */
+export const liturgyLink = (verse: string): string =>
+  tanakhLink({ square: verse, zoom: 3.5, overlay: LITURGY_OVERLAY.id, overlayParams: {} });

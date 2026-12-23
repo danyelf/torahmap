@@ -3,13 +3,12 @@
 import { cameraToFit } from '@torahmap/engine';
 import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
-import { TORAHMAP_ICON } from '@torahmap/kit/contracts/page.ts';
 import type { MapText } from '@torahmap/kit/contracts/text.ts';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
-import { anchor } from '@torahmap/kit/text/links.ts';
+import { anchor, torahmapIcon } from '@torahmap/kit/text/links.ts';
 import { verseIdOfRef } from '@torahmap/link/tanakh';
 import { liturgyLink } from '@torahmap/overlay-catalog';
-import { SITE_NAME, tanakhUrl } from '@torahmap/site';
+import { tanakhUrl } from '@torahmap/site';
 import type { Story } from '@torahmap/stories';
 import { sefariaUrl } from '@torahmap/utils';
 import { baseColor, isReading, READING_RING } from './baseColor.ts';
@@ -30,17 +29,10 @@ function pieceUrl(ref: string): string {
   return sefariaUrl(ref.slice(0, at), [ref.slice(at + 1)]);
 }
 
-/** How close the Tanakh's map opens on a quoted verse. */
-const VERSE_ZOOM = 3.5;
-
 /** A link to a verse on the Tanakh's map, led by that map's icon. */
 function verseLink(ref: string): HTMLAnchorElement {
-  const path = liturgyLink(verseIdOfRef(ref), VERSE_ZOOM);
-  const link = anchor(tanakhUrl(path, __LIVE__), ref);
-  const icon = document.createElement('img');
-  icon.src = TORAHMAP_ICON;
-  icon.alt = SITE_NAME;
-  link.prepend(icon);
+  const link = anchor(tanakhUrl(liturgyLink(verseIdOfRef(ref)), __LIVE__), ref);
+  link.prepend(torahmapIcon());
   return link;
 }
 

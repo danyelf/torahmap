@@ -1,6 +1,9 @@
 // The player's bar: ▶, the speed, the scrubber, and the caption over them.
 
+import { anchor, torahmapIcon } from '@torahmap/kit/text/links.ts';
 import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
+import { liturgyLink } from '@torahmap/overlay-catalog';
+import { tanakhUrl } from '@torahmap/site';
 import { colorToCss } from '@torahmap/utils';
 import { lineColor } from './colors.ts';
 import type { Clock } from './clock.ts';
@@ -11,9 +14,9 @@ const ICONS = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z' };
 /** What the speed button steps through, as a multiple of the normal pace. */
 const SPEEDS = [0.5, 1, 2, 4];
 const speedName = (speed: number) => `${speed === 0.5 ? '½' : speed}×`;
-// What Space already works, when it has the focus.
+// What Space already works, when it has the focus; not a link, so that Space plays on after one.
 const USES_SPACE =
-  'button, a, select, textarea, input:not([type="range"]), [contenteditable]:not([contenteditable="false"])';
+  'button, select, textarea, input:not([type="range"]), [contenteditable]:not([contenteditable="false"])';
 
 function make<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -58,7 +61,7 @@ export function createBar(
   container: HTMLElement,
   file: ServiceFile,
   stops: Stop[],
-  on: { toggle(): void; seek(stop: number): void },
+  on: { toggle(): void; seek(stop: number): void; hold(stop: number): void },
 ): { show(clock: Clock): void; readonly speed: number } {
   const last = stops.length - 1;
 
@@ -127,6 +130,10 @@ export function createBar(
   );
   const words = make('span', 'caption-words');
   words.lang = 'he';
+  const verseName = make('span', '');
+  const verseLink = anchor('', '');
+  verseLink.append(torahmapIcon(), verseName);
+  verse.append(verseLink);
   const caption = make('p', 'player-caption', make('span', 'caption-place', part, section, verse));
   caption.append(words);
   container.append(caption, button, speedButton, scrubber);
@@ -136,7 +143,12 @@ export function createBar(
     return [file.parts[said.part], said.section, verseRef(parseVerseId(place.verses[0])!)];
   };
 
-  let captioned: Stop | null = null;
+  let captioned = -1;
+  // At the press, since while playing the caption can change before the release; the click is for
+  // the keyboard's Enter.
+  for (const press of ['pointerdown', 'click']) {
+    verseLink.addEventListener(press, () => on.hold(captioned));
+  }
 
   return {
     get speed() {
@@ -151,12 +163,14 @@ export function createBar(
       slider.value = String(thumb);
       slider.setAttribute('aria-valuetext', namesOf(stops[thumb]).join(', '));
 
-      const reached = stops[Math.floor(clock.position)];
+      const reached = Math.floor(clock.position);
       if (reached === captioned) return;
       captioned = reached;
-      const names = namesOf(reached);
-      [part, section, verse].forEach((element, i) => (element.textContent = names[i]));
-      words.replaceChildren(...wordBoxes(reached.place));
+      const { place } = stops[reached];
+      const names = namesOf(stops[reached]);
+      [part, section, verseName].forEach((element, i) => (element.textContent = names[i]));
+      verseLink.href = tanakhUrl(liturgyLink(place.verses[0]), __LIVE__);
+      words.replaceChildren(...wordBoxes(place));
     },
   };
 }

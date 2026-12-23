@@ -1,5 +1,7 @@
-import { wrapRuns } from './runs.ts';
+import { SITE_NAME } from '@torahmap/site';
 import type { TextRange } from '@torahmap/utils';
+import { TORAHMAP_ICON } from '../contracts/page.ts';
+import { wrapRuns } from './runs.ts';
 
 /** A stretch of a text, as a link to `href`. */
 export interface TextLink extends TextRange {
@@ -28,6 +30,14 @@ export function anchor(href: string, text: string): HTMLAnchorElement {
   a.rel = 'noopener';
   a.textContent = text;
   return a;
+}
+
+/** The Torahmap's icon, which leads a link to it from another map. */
+export function torahmapIcon(): HTMLImageElement {
+  const icon = document.createElement('img');
+  icon.src = TORAHMAP_ICON;
+  icon.alt = SITE_NAME;
+  return icon;
 }
 
 /** `fragment` with each link's stretch of `text` wrapped in an anchor, over whatever marks it has. */

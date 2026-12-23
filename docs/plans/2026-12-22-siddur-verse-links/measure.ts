@@ -1,7 +1,7 @@
 // The numbers in ../2026-12-22-siddur-verse-links.md: npx tsx <this file>
 import { readFileSync } from 'node:fs';
 import { normalizeHebrewForSearch, splitIntoWords } from '@torahmap/hebrew';
-import { parseVerseId, verseId } from '@torahmap/link/tanakh';
+import { parseVerseId, verseId, verseRef } from '@torahmap/link/tanakh';
 import { stopsOf } from '@torahmap/siddur/hops.ts';
 import { echoesAt } from '@torahmap/tanakh/overlays/echoes/data.ts';
 
@@ -28,6 +28,9 @@ console.log('stops', stops.length, 'distinct first verses', firsts.length);
 console.log('first verses with echoes at 5 words', firsts.filter((id) => echoed(id)).length);
 console.log('at 4 words', firsts.filter((id) => echoed(id, 4)).length);
 console.log('stops with echoes at 5', stops.filter((s) => echoed(s.place.verses[0])).length);
+const { quoted } = read('liturgy/verses.json');
+const unquoted = firsts.filter((id) => !(verseRef(parseVerseId(id)!) in quoted));
+console.log('first verses not in the Liturgy overlay', unquoted.length);
 console.log('stops of several verses', stops.filter((s) => s.place.verses.length > 1).length);
 console.log('stops with no marked words', stops.filter((s) => !s.place.marked.length).length);
 let marked = 0;
