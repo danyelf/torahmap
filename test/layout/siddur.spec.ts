@@ -23,6 +23,9 @@ declare global {
   }
 }
 
+const UPRIGHT = { width: 390, height: 844 };
+const SIDEWAYS = { width: 844, height: 390 };
+
 testStates(SIDDUR_STATES, SIDDUR_PATH);
 
 test('opens on the whole map, from the window’s edge', async ({ page }) => {
@@ -70,8 +73,6 @@ test('says so, and downloads nothing, in a browser without WebGL 2', async ({ pa
 });
 
 test.describe('on a phone held sideways, under the browser’s bar', () => {
-  const SIDEWAYS = { width: 844, height: 390 };
-  const UPRIGHT = { width: 390, height: 844 };
   const HINT = '.browser-bar-hint';
 
   /** Opens the page with a pretended bar, since an emulated phone has none: the window says it is
@@ -216,8 +217,6 @@ test.describe('on the real map', () => {
   test.describe('turned from upright to sideways', () => {
     // Yehi Chevod, whose places run from Psalms up to Exodus: sideways, they no longer fit.
     const AT = stopAt('Psalms.104.31');
-    const UPRIGHT = { width: 390, height: 844 };
-    const SIDEWAYS = { width: 844, height: 390 };
 
     /** The camera once the map has been zoomed in and the scrubber moved one stop on. */
     async function following(page: Page) {

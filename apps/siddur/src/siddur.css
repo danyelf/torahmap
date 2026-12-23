@@ -281,8 +281,7 @@
 
 /* A phone held sideways. */
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  /* Taller than the window, so a swipe scrolls it and the browser hides its bar. All that shows is
-     fixed to the window. */
+  /* Room to scroll, for browserBar.ts. All that shows is fixed to the window. */
   body {
     overflow: visible;
     height: calc(100lvh + 200px);
