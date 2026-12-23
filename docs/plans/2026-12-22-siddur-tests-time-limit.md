@@ -49,7 +49,7 @@ gave the same answers at all four positions in every run.
 The one failure at 60 s was `after a drag` running out of a separate 5-second wait, with the
 machine's load average near 100. It did not recur in 24 more runs, so that wait stays.
 
-Not measured: either change on CI. The pull request's own runs will show it.
+On CI, the pull request's first run took 16.6 s for the hop test, with both changes in.
 
 ## Approaches
 
