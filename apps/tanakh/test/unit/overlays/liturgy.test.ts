@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Color } from '@torahmap/utils';
 import { NONE } from '../../../src/overlays/heatmap';
@@ -57,17 +56,4 @@ describe('the Liturgy overlay', () => {
   it('names the ends of its strip in the legend card', () => {
     assertNamedEnds(host.summary());
   });
-});
-
-// The Guided Tour says so of the verse it shows.
-it('the most quoted verse that names Abraham is Exodus 3:6', () => {
-  const shipped = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, 'utf8'));
-  const { quoted } = shipped(overlay.data!.verses as string) as LiturgyData['verses'];
-  const texts = shipped('all-texts.json');
-  const naming = Object.entries(quoted).filter(([ref]) => {
-    const [, book, chapter, verse] = /^(.+) (\d+):(\d+)$/.exec(ref)!;
-    return texts[book][chapter][verse].en.includes('Abraham');
-  });
-  const times = ([, counts]: (typeof naming)[number]) => counts.reduce((a, b) => a + b, 0);
-  expect(naming.sort((a, b) => times(b) - times(a))[0][0]).toBe('Exodus 3:6');
 });

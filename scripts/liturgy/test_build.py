@@ -207,6 +207,7 @@ def test_a_verse_split_between_squares_is_quoted_once():
 
     assert times(*halves) == 1
     assert times(*halves, *halves) == 2
+    assert times(halves[0], halves[0], halves[1], halves[1]) == 2
     assert times(whole, whole) == 2
     assert times(whole, halves[1]) == 2
     assert times(halves[0], '', halves[1]) == 2

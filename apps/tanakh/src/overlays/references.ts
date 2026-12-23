@@ -349,9 +349,7 @@ function referencesColorAt(
 ): Color | Color[] | null {
   const entry = entryAt(data, verse);
   if (isCommentator(category)) return commentatorColorAt(data, entry, category);
-  const count = countIn(entry, category);
-  if (count === 0) return NONE;
-  return scaleFor(data, category).colorOf(count);
+  return scaleFor(data, category).colorOf(countIn(entry, category));
 }
 
 export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, ReferencesData> = {

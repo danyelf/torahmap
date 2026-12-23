@@ -771,7 +771,8 @@ def day_data(slug, services, numbers, index):
 
 def quotings(structure, he):
     """How many times a day quotes each verse, by its ref. Squares in a row that quote different
-    words of a verse, such as its two halves, quote it once between them."""
+    words of a verse, such as its two halves, quote it once between them, also when each half is
+    said twice before the next."""
     times = Counter()
     for service in structure['services']:
         before = {}
@@ -785,12 +786,13 @@ def quotings(structure, he):
                     for start, end in zip(ends[::2], ends[1::2])
                     for w in normal(' '.join(text[start:end])).split()
                 }
-                so_far = before.get(ref)
-                if so_far is None or len(words & so_far) >= RUN:
+                sayings = here[ref] = before.get(ref, [])
+                unfinished = next((s for s in sayings if len(words & s) < RUN), None)
+                if unfinished is None:
                     times[ref] += 1
-                    here[ref] = words
+                    sayings.append(words)
                 else:
-                    here[ref] = words | so_far
+                    unfinished |= words
             before = here
     return times
 
