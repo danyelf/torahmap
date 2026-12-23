@@ -41,7 +41,7 @@ describe('the Liturgy overlay', () => {
 
   it('says how many times, and on which days', () => {
     const info = popupLine(often).textContent;
-    expect(info).toMatch(/16.*Weekday 3.*Yom Kippur 13/);
+    expect(info).toMatch(/16.*Weekday\s3.*Yom Kippur\s13/);
   });
 
   it('names only the days that quote the verse', () => {

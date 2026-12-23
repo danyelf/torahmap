@@ -56,7 +56,7 @@ export const liturgyOverlay: Overlay<TanakhIdentity, void, LiturgyData> = {
       const day = data.verses.days[number];
       if (i > 0) line.append(', ');
       line.append(anchor(quoteLink(day, id), dayName(day)));
-      if (quotes.length > 1) line.append(` ${times}`);
+      if (quotes.length > 1) line.append(`\u00a0${times}`);
     });
     return line;
   },
