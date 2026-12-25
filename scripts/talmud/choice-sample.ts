@@ -6,7 +6,7 @@
  * table: write it outside the repository.
  *
  * Usage:
- *   npx tsx scripts/talmud/choice-sample.ts <dump folder> <output.json> [count] [seed]
+ *   pnpm exec tsx scripts/talmud/choice-sample.ts <dump folder> <output.json> [count] [seed]
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';

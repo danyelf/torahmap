@@ -12,9 +12,9 @@
  * The model's answers are written by hand-run agents into the folder, one file per batch.
  *
  * Usage, in order:
- *   npx tsx scripts/talmud/model-pilot.ts prepare <folder>   segments and the first batches
- *   npx tsx scripts/talmud/model-pilot.ts lookup <folder>    the second batches, without the list
- *   npx tsx scripts/talmud/model-pilot.ts score <folder>
+ *   pnpm exec tsx scripts/talmud/model-pilot.ts prepare <folder>   segments and the first batches
+ *   pnpm exec tsx scripts/talmud/model-pilot.ts lookup <folder>    the second batches, without the list
+ *   pnpm exec tsx scripts/talmud/model-pilot.ts score <folder>
  *
  * `prepare-whole <folder> [phrase]` draws from every segment instead, for reading; `read` then lays out each
  * word's answers and a sheet of words drawn at random to judge by hand.

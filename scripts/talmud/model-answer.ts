@@ -6,7 +6,7 @@
  * answered already is skipped, so a stopped run picks up where it left off. The first failure
  * stops the run.
  *
- *   npx tsx scripts/talmud/model-answer.ts <folder> [--limit N] [--parallel N] [--model M]
+ *   pnpm exec tsx scripts/talmud/model-answer.ts <folder> [--limit N] [--parallel N] [--model M]
  *
  * The request carries a one-line system prompt and no tools, settings, MCP servers or session
  * file, so it is the batch and little else. It runs in an empty folder, away from any CLAUDE.md.

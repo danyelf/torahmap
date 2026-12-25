@@ -5,7 +5,7 @@
  * numbers and lists, and checks nothing.
  *
  * Usage:
- *   npx tsx scripts/talmud/word-forms-report.ts [folder holding the two files]
+ *   pnpm exec tsx scripts/talmud/word-forms-report.ts [folder holding the two files]
  */
 
 import { gzipSync } from 'node:zlib';
