@@ -512,9 +512,6 @@ importers:
       '@torahmap/link':
         specifier: workspace:*
         version: link:../link
-      '@torahmap/site':
-        specifier: workspace:*
-        version: link:../site
 
   packages/search:
     dependencies:

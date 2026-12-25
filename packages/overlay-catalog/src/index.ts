@@ -11,7 +11,6 @@ import {
   type UrlParamSpec,
   type OverlayParamSpecLookup,
 } from '@torahmap/link';
-import { TANAKH_PATH } from '@torahmap/site';
 
 export interface OverlayEntry<S extends readonly UrlParamSpec[] = readonly UrlParamSpec[]> {
   readonly id: string;
@@ -149,11 +148,12 @@ export const LINK_KEYS: LinkKeys = {
 /** An overlay's display name, by id; undefined for an unknown id. */
 export const overlayName = (id: string): string | undefined => BY_ID.get(id)?.name;
 
-const tanakhLink = (view: UrlState) => `${TANAKH_PATH}${writeLink(view, LINK_KEYS)}`;
+// Queries of links to the Tanakh's map; tanakhUrl in @torahmap/site gives the address.
+const tanakhQuery = (view: UrlState) => writeLink(view, LINK_KEYS);
 
 /** The Tanakh's map on `verse`, with the References overlay shaded by `category`. */
 export const referencesLink = (verse: string, category: string): string =>
-  tanakhLink({ square: verse, overlay: REFERENCES.id, overlayParams: { category } });
+  tanakhQuery({ square: verse, overlay: REFERENCES.id, overlayParams: { category } });
 
 /** The Tanakh's map with `verse` pinned and the Liturgy overlay on: seen by `camera`, or else close
  *  up on the verse. */
@@ -161,4 +161,4 @@ export const liturgyLink = (
   verse: string,
   camera: Pick<UrlState, 'x' | 'y' | 'zoom'> = { zoom: 3.5 },
 ): string =>
-  tanakhLink({ square: verse, ...camera, overlay: LITURGY_OVERLAY.id, overlayParams: {} });
+  tanakhQuery({ square: verse, ...camera, overlay: LITURGY_OVERLAY.id, overlayParams: {} });
