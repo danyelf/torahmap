@@ -7,6 +7,12 @@
   --link-hover: #b6d9fa;
 }
 
+.torahmap-icon {
+  height: 1.1em;
+  margin-inline-end: 0.3em;
+  vertical-align: -0.2em;
+}
+
 #canvas {
   position: fixed;
   top: 0;

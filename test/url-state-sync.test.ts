@@ -258,13 +258,8 @@ describe('URL State Sync Integration', () => {
       expect(parsed.square).toBe('Genesis.1.1');
       expect(parsed.zoom).toBe(2.5);
 
-      // x and y are omitted from the query when a verse is present (writeLink's behavior).
-      expect(query).not.toMatch(/[?&]x=/);
-      expect(query).not.toMatch(/[?&]y=/);
-
-      // Parsed state has no x/y since they weren't in the query.
-      expect(parsed.x).toBeUndefined();
-      expect(parsed.y).toBeUndefined();
+      expect(parsed.x).toBe(100);
+      expect(parsed.y).toBe(200);
     });
 
     it('handles overlay with invalid/unknown ID', () => {

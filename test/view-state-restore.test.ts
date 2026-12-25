@@ -105,6 +105,7 @@ describe('restoring a link as one complete view', () => {
         searchParams: {},
         square: null,
         camera: START_CAMERA,
+        inPlace: false,
       });
     });
 
@@ -307,7 +308,7 @@ describe('the order in which a view is restored', () => {
 
   it('folds the story before pinning the verse, moving the camera onto it and setting the tools', () => {
     expect(stepsFor('?verse=Genesis.1.1&zoom=8&overlay=trop')).toEqual([
-      ['foldStory', 'overlay', false],
+      ['foldStory', 'overlay', false, false],
       ['find', 'Genesis.1.1'],
       ['pin', 'Genesis.1.1'],
       ['moveCamera', 8, 'Genesis.1.1'],
@@ -315,17 +316,29 @@ describe('the order in which a view is restored', () => {
     ]);
   });
 
+  it('opens the map alone, and does not center the verse, for a link with a verse and a position', () => {
+    const steps = stepsFor('?verse=Genesis.1.1&zoom=8&x=1&y=2&overlay=trop');
+    expect(steps).toContainEqual(['foldStory', 'overlay', false, true]);
+    expect(steps).toContainEqual(['pin', 'Genesis.1.1']);
+    expect(steps).toContainEqual(['moveCamera', 8, null]);
+  });
+
   it('opens the search panel for a link with a search', () => {
-    expect(stepsFor('?search=light&verse=Genesis.1.1')[0]).toEqual(['foldStory', 'search', false]);
+    expect(stepsFor('?search=light&verse=Genesis.1.1')[0]).toEqual([
+      'foldStory',
+      'search',
+      false,
+      false,
+    ]);
   });
 
   it('opens an empty overlay panel for a link with neither a search nor an overlay', () => {
-    expect(stepsFor('?verse=Genesis.1.1')[0]).toEqual(['foldStory', 'overlay', true]);
+    expect(stepsFor('?verse=Genesis.1.1')[0]).toEqual(['foldStory', 'overlay', true, false]);
   });
 
   it('clears the pin for a link with no verse, and shows the empty popup after the tools are set', () => {
     expect(stepsFor('?overlay=trop&zoom=2')).toEqual([
-      ['foldStory', 'overlay', false],
+      ['foldStory', 'overlay', false, false],
       ['pin', null],
       ['moveCamera', 2, null],
       ['setTools'],

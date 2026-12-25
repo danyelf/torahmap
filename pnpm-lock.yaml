@@ -488,6 +488,9 @@ importers:
       '@torahmap/link':
         specifier: workspace:*
         version: link:../link
+      '@torahmap/site':
+        specifier: workspace:*
+        version: link:../site
       '@torahmap/stories':
         specifier: workspace:*
         version: link:../stories
