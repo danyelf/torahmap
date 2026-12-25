@@ -4,9 +4,11 @@ import { readFile } from 'fs/promises';
 import { resolve } from 'path';
 import { pathToFileURL } from 'url';
 import { storiesPlugin } from '@torahmap/stories/vite-plugin';
+import { docsPlugin } from '@torahmap/docs/vite-plugin';
 import { fillPage } from '@torahmap/kit/contracts/page.ts';
 import { PAGES_BESIDE_TANAKH, TANAKH_PATH, type TextPage } from '@torahmap/site';
 import { builtPages, isLiveBuild, ownBody, unpublished } from './build.ts';
+import { DOCS_VALUES } from './docsValues.ts';
 
 // Get the current git branch name
 function getGitBranch(): string {
@@ -104,6 +106,7 @@ export default defineConfig(({ command, mode }) => {
   const live = mode === 'production' && isLiveBuild(command, branch);
   return {
     plugins: [
+      docsPlugin(live, DOCS_VALUES),
       storiesPlugin(),
       pagePlugin(),
       ...PAGES_BESIDE_TANAKH.map(pageAddressPlugin),
