@@ -3,7 +3,7 @@
 import type { Camera } from '@torahmap/engine';
 import { anchor, torahmapIcon } from '@torahmap/kit/text/links.ts';
 import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
-import { liturgyLink } from '@torahmap/overlay-catalog';
+import { liturgyQuery } from '@torahmap/overlay-catalog';
 import { tanakhUrl } from '@torahmap/site';
 import { colorToCss } from '@torahmap/utils';
 import { lineColor } from './colors.ts';
@@ -158,7 +158,7 @@ export function createBar(
   /** Points the link at the verse named, on a map standing where this one stands. */
   function aimLink(): void {
     const [verse] = stops[captioned].place.verses;
-    verseLink.href = tanakhUrl(liturgyLink(verse, camera()), __LIVE__);
+    verseLink.href = tanakhUrl(liturgyQuery(verse, camera()), __LIVE__);
   }
 
   return {

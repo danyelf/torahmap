@@ -25,7 +25,7 @@ export const hostedUrl = (
   page: TextPage & { hosts: readonly [string, ...string[]] },
   query: string,
   live: boolean,
-): string => `${live ? `https://${page.hosts[0]}/` : page.path}?${query}`;
+): string => `${live ? `https://${page.hosts[0]}/` : page.path}${query}`;
 
 export const SEPARATOR = ' · ';
 
