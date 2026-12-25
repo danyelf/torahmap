@@ -24,6 +24,9 @@ export interface ViewState {
   searchParams: UrlParamValues;
   square: string | null;
   camera: Camera;
+  /** The link names a square and a position too, as one from another page showing this map does:
+   *  the map opens there with no panel beside it, so its squares land where that page had them. */
+  inPlace: boolean;
 }
 
 const namesAPlace = (url: UrlState) =>
@@ -49,6 +52,7 @@ export function resolveViewState(
   const overlay = url.overlay !== undefined && isOverlay(url.overlay) ? url.overlay : NO_OVERLAY;
 
   return {
+    inPlace: url.square !== undefined && url.x !== undefined && url.y !== undefined,
     mode: kind === 'view' ? 'explore' : 'story',
     story: url.story ?? null,
     stop: url.stop ?? null,
@@ -86,10 +90,12 @@ export function cameraForView(
 
 /** What restoring a view does to the page, supplied by the app that holds it. */
 export interface RestoreSteps<I> {
-  /** Fold the story and hand the map to the reader. `blank`: no overlay to show in its panel. */
-  foldStory(open: FrontTool, blank: boolean): void;
+  /** Fold the story and hand the map to the reader. `blank`: no overlay to show in its panel;
+   *  `mapOnly`: open no panel. */
+  foldStory(open: FrontTool, blank: boolean, mapOnly: boolean): void;
   find(id: string): I | null;
   pin(item: I | null): void;
+  /** To `camera`, with `item`, if any, centered. */
   moveCamera(camera: Camera, item: I | null): void;
   setTools(view: ViewState): void;
   /** Show the popup for nothing pinned. */
@@ -105,12 +111,12 @@ export interface RestoreSteps<I> {
 export function applyViewState<I>(next: ViewState, steps: RestoreSteps<I>): void {
   if (next.mode === 'explore') {
     const open = next.searchParams.search ? 'search' : 'overlay';
-    steps.foldStory(open, open === 'overlay' && next.overlay === NO_OVERLAY);
+    steps.foldStory(open, open === 'overlay' && next.overlay === NO_OVERLAY, next.inPlace);
   }
 
   const item = next.square ? steps.find(next.square) : null;
   steps.pin(item);
-  steps.moveCamera(next.camera, item);
+  steps.moveCamera(next.camera, next.inPlace ? null : item);
 
   steps.setTools(next);
   if (!item) steps.showPin();

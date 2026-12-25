@@ -239,12 +239,12 @@ describe('writeLink', () => {
     expect(writeLink(state, keys)).toBe('?zoom=2.5');
   });
 
-  it('rounds zoom to 2 decimal places and strips trailing zeros', () => {
+  it('rounds zoom to 4 decimal places and strips trailing zeros', () => {
     const state: UrlState = {
       zoom: 1.234567,
       overlayParams: {},
     };
-    expect(writeLink(state, keys)).toBe('?zoom=1.23');
+    expect(writeLink(state, keys)).toBe('?zoom=1.2346');
 
     state.zoom = 2.0;
     expect(writeLink(state, keys)).toBe('?zoom=2');
@@ -253,7 +253,7 @@ describe('writeLink', () => {
     expect(writeLink(state, keys)).toBe('?zoom=2.1');
   });
 
-  it('includes pan positions when no verse is specified', () => {
+  it('includes pan positions', () => {
     const state: UrlState = {
       x: 100.5,
       y: -50.25,
@@ -275,17 +275,9 @@ describe('writeLink', () => {
     expect(query).toContain('y=50.6');
   });
 
-  it('omits pan when verse is specified', () => {
-    const state: UrlState = {
-      square: 'Genesis.1.1',
-      x: 100,
-      y: 200,
-      overlayParams: {},
-    };
-    const query = writeLink(state, keys);
-    expect(query).not.toContain('x=');
-    expect(query).not.toContain('y=');
-    expect(query).toContain('verse=Genesis.1.1');
+  it('carries a pan beside a verse', () => {
+    const state: UrlState = { square: 'Genesis.1.1', x: 100, y: 200, overlayParams: {} };
+    expect(readLink(writeLink(state, keys), keys)).toEqual(state);
   });
 
   it('includes trop parameter', () => {

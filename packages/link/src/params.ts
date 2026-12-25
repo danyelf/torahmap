@@ -244,7 +244,8 @@ export const TEXT_KEYS: Readonly<Record<TextKey, ViewKey<string>>> = {
 export const SQUARE_ID: ViewKey<string> = name(100);
 
 export function zoomKey(zoom: ZoomRange): ViewKey<number> {
-  return number(2, (n) => n >= zoom.min && n <= zoom.max, zoom.start);
+  // At two decimals, a whole map fitted to a phone, at about 0.1, would open 4% larger or smaller.
+  return number(4, (n) => n >= zoom.min && n <= zoom.max, zoom.start);
 }
 
 export const PAN_KEYS: Readonly<Record<Exclude<NumberKey, 'zoom'>, ViewKey<number>>> = {

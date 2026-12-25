@@ -1144,7 +1144,7 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
 
     state.zoom = camera.zoom;
 
-    // Pan (only if no square - square auto-centers)
+    // Reopened, a link to a square centers it.
     if (!pinnedItem) {
       state.x = camera.x;
       state.y = camera.y;
@@ -1984,14 +1984,14 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
     );
     applyingExternalState(() =>
       applyViewState(next, {
-        foldStory(open, blank) {
+        foldStory(open, blank, mapOnly) {
           handOver(readerTakesOver(storyColumn.position()), 'fold');
           // Only for a story exit: a phone opens with no panel shown, so
           // applyFrame's own tracking of the open panel can't see it land here.
           // Any other link change (Back/Forward while already exploring) must
           // leave frontTool at whatever the reader last chose from the legend.
           if (frame.mode === 'story') frontTool = open;
-          closeStory(landingFrame(phone, open, blank));
+          closeStory(landingFrame(phone, mapOnly ? null : open, blank));
         },
         find: (id) => squares.find(id),
         pin: setPin,
