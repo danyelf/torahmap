@@ -306,6 +306,11 @@ export const tropOverlay: Overlay<TanakhIdentity, TropSettings, TropData> = {
     };
   },
 
+  linkPictures: () =>
+    SYSTEMS.flatMap((tab) =>
+      marksByGroup(tab).flatMap(({ marks }) => marks.map((mark) => ({ trop: slugOf(mark), tab }))),
+    ),
+
   settingsFromUrl(params: UrlParamValues<typeof TROP.urlParams>): TropSettings {
     return { tab: params.tab, mark: params.trop ?? null, preview: null };
   },

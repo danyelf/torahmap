@@ -330,6 +330,15 @@ export const haftarahOverlay: Overlay<TanakhIdentity, HaftarahSettings, Haftarah
     return relevantId(before, settings, data) !== relevantId(after, settings, data);
   },
 
+  linkPictures: (data) =>
+    HAFTARAH_CUSTOMS.flatMap((custom) => [
+      { custom },
+      ...[...deriveHaftarah(data, custom).itemByName.keys()].map((reading) => ({
+        custom,
+        reading,
+      })),
+    ]),
+
   pinChangesPicture(before, after, settings, data) {
     if (settings.preview !== null || litByName(data, settings.custom, settings.reading))
       return false;

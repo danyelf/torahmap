@@ -5,12 +5,15 @@
   "exports": {
     "./analytics.ts": "./src/analytics.ts",
     "./cannotDraw.ts": "./src/cannotDraw.ts",
+    "./constants.ts": "./src/constants.ts",
     "./frame.ts": "./src/frame.ts",
     "./itemColoring.ts": "./src/itemColoring.ts",
     "./main.ts": "./src/main.ts",
     "./mapGestures.ts": "./src/mapGestures.ts",
     "./overlays/settings.ts": "./src/overlays/settings.ts",
     "./sidebar.ts": "./src/sidebar.ts",
+    "./tools.ts": "./src/tools.ts",
+    "./viewState.ts": "./src/viewState.ts",
     "./styles/map.css": "./src/styles/map.css",
     "./styles/zoom-buttons.css": "./src/styles/zoom-buttons.css"
   },

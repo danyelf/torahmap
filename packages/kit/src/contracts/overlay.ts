@@ -146,6 +146,11 @@ interface OverlayMembers<T, S, D> {
   // whether the hovered or the pinned square wins.
   pictureFor(args: PictureArgs<T, S, D>): OverlayPicture;
 
+  // The link parameters of every picture the overlay shows with nothing hovered or pinned, for the
+  // pictures link previews show, made when the site is built. Without it, one for each value the
+  // overlay's urlParams allow.
+  linkPictures?(data: D): Record<string, string>[];
+
   // Short tapered lines from squares toward other squares, drawn over the map, and which of them
   // grow to halfway for the focus: pointersFor's list is the same for the same settings and data.
   pointersFor?(args: Omit<PictureArgs<T, S, D>, 'focus'>): Pointer[];

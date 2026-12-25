@@ -5,6 +5,7 @@
 
 import {
   TERM_SEARCH_PARAMS,
+  linkKind,
   writeLink,
   type LinkKeys,
   type UrlState,
@@ -147,6 +148,22 @@ export const LINK_KEYS: LinkKeys = {
 
 /** An overlay's display name, by id; undefined for an unknown id. */
 export const overlayName = (id: string): string | undefined => BY_ID.get(id)?.name;
+
+/**
+ * The file of the finished picture a link previews as, or null where the view has none: a story
+ * stop, a search, or no overlay. The Worker still has to find it, since a link can carry a setting
+ * the overlay does not have. A pinned verse, the zoom and the place are not in the picture.
+ */
+export function pictureFile(link: UrlState): string | null {
+  if (linkKind(link) !== 'view' || link.searchParams?.search || !link.overlay) return null;
+  if (!BY_ID.has(link.overlay)) return null;
+  const params = (overlayParamSpecs(link.overlay) ?? []).flatMap((spec) => {
+    const value = link.overlayParams[spec.key];
+    return value && value !== spec.default ? [spec.key, value] : [];
+  });
+  const name = [link.overlay, ...params].join(' ').toLowerCase();
+  return `/link-pictures/${name.replace(/[^a-z0-9]+/g, '-')}.png`;
+}
 
 /** The Tanakh's map on `verse`, with the References overlay shaded by `category`. */
 export const referencesQuery = (verse: string, category: string): string =>
