@@ -180,12 +180,6 @@
   text-decoration-style: solid;
 }
 
-.caption-verse img {
-  height: 1.1em;
-  margin-inline-end: 0.3em;
-  vertical-align: -0.2em;
-}
-
 .caption-place > * + *::before {
   content: '\00a0·\00a0';
   color: #aaa;

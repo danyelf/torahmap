@@ -35,6 +35,7 @@ export function anchor(href: string, text: string): HTMLAnchorElement {
 /** The Torahmap's icon, which leads a link to it from another map. */
 export function torahmapIcon(): HTMLImageElement {
   const icon = document.createElement('img');
+  icon.className = 'torahmap-icon';
   icon.src = TORAHMAP_ICON;
   icon.alt = SITE_NAME;
   return icon;

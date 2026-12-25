@@ -17,7 +17,6 @@ import {
   type ViewFields,
 } from './params.ts';
 
-/** A link with a square and no `x` and `y` centers the map on it; with both, the map opens there. */
 export interface UrlState extends ViewFields {
   overlayParams: OverlayParams;
   /** The search's own keys, when the link searches. */
