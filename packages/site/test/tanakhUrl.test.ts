@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { tanakhUrl } from '@torahmap/site';
 
-const from = (page: string, live: boolean) => new URL(tanakhUrl('/?verse=Genesis.1.1', live), page);
+const from = (page: string, live: boolean) => new URL(tanakhUrl('?verse=Genesis.1.1', live), page);
 
 describe('tanakhUrl', () => {
   it('names the Tanakh map’s origin in a live build', () => {
