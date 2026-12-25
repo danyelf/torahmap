@@ -1,4 +1,4 @@
-// The numbers in ../2026-12-22-siddur-verse-links.md: npx tsx <this file>
+// The numbers in ../2026-12-22-siddur-verse-links.md: pnpm exec tsx <this file>
 import { readFileSync } from 'node:fs';
 import { normalizeHebrewForSearch, splitIntoWords } from '@torahmap/hebrew';
 import { parseVerseId, verseId, verseRef } from '@torahmap/link/tanakh';

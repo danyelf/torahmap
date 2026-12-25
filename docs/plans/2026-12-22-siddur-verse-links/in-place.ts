@@ -1,5 +1,5 @@
 // Draws in-place-*.png: the siddur, and under it the Tanakh map its verse link opens.
-// On a Mac, with a dev server running: npx tsx <this file> <its address>
+// On a Mac, with a dev server running: pnpm exec tsx <this file> <its address>
 import { chromium, type Page } from '@playwright/test';
 
 const [address] = process.argv.slice(2);
