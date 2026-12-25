@@ -14,7 +14,7 @@ import { getDefaultColor } from '@torahmap/tanakh/baseColor.ts';
 import { initBookData, readingOrder } from '@torahmap/tanakh/books.ts';
 import { ECHOES_FILE, echoRun, echoesAt } from '@torahmap/tanakh/overlays/echoes/data.ts';
 import { DISTANCE_STEPS, distanceStep } from '@torahmap/tanakh/overlays/echoes/distance.ts';
-import { shardOf } from './draw.js';
+import { H, SCALE, shardOf, W } from './draw.js';
 
 const DATA = join(import.meta.dirname, '../../public/data');
 const OUT = join(import.meta.dirname, 'files');
@@ -27,7 +27,7 @@ initBookData(structure);
 const { places, positions } = readingOrder();
 const layout = computeLayout(structure);
 const bounds = getLayoutBounds(layout);
-const [W, H, MARGIN] = [1200, 630, 12];
+const MARGIN = 12 * SCALE;
 const zoom = Math.min((W - 2 * MARGIN) / bounds.width, (H - 2 * MARGIN) / bounds.height);
 const left = (W - bounds.width * zoom) / 2;
 const top = (H - bounds.height * zoom) / 2;

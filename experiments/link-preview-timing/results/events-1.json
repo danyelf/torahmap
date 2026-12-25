@@ -1,0 +1,532 @@
+[
+  {
+    "ask": "common",
+    "cpu": 12,
+    "wall": 280,
+    "outcome": "ok",
+    "n": 1,
+    "drawn": 0,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "common",
+    "cpu": 16,
+    "wall": 84,
+    "outcome": "ok",
+    "n": 5,
+    "drawn": 0,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbersCap",
+    "cpu": 7,
+    "wall": 129,
+    "outcome": "ok",
+    "n": 5,
+    "drawn": 1,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "isaiah&lines",
+    "cpu": 7,
+    "wall": 142,
+    "outcome": "ok",
+    "n": 3,
+    "drawn": 1,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbers&lines",
+    "cpu": 9,
+    "wall": 93,
+    "outcome": "ok",
+    "n": 1,
+    "drawn": 0,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbers",
+    "cpu": 10,
+    "wall": 151,
+    "outcome": "ok",
+    "n": 2,
+    "drawn": 1,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbersCap&lines",
+    "cpu": 7,
+    "wall": 129,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 0,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "ezekiel&lines",
+    "cpu": 10,
+    "wall": 142,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 1,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbersCap",
+    "cpu": 9,
+    "wall": 105,
+    "outcome": "ok",
+    "n": 3,
+    "drawn": 0,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbers&lines",
+    "cpu": 10,
+    "wall": 114,
+    "outcome": "ok",
+    "n": 5,
+    "drawn": 2,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "three&stop=fetch",
+    "cpu": 2,
+    "wall": 150,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 2,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "ezekiel",
+    "cpu": 14,
+    "wall": 154,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 3,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "isaiah",
+    "cpu": 4,
+    "wall": 157,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 4,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "isaiah",
+    "cpu": 8,
+    "wall": 137,
+    "outcome": "ok",
+    "n": 3,
+    "drawn": 2,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "three",
+    "cpu": 5,
+    "wall": 17,
+    "outcome": "ok",
+    "n": 3,
+    "drawn": 2,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "isaiah&lines",
+    "cpu": 6,
+    "wall": 131,
+    "outcome": "ok",
+    "n": 2,
+    "drawn": 1,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "common",
+    "cpu": 7,
+    "wall": 26,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 5,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "three&stop=fetch",
+    "cpu": 1,
+    "wall": 142,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 2,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "ezekiel",
+    "cpu": 19,
+    "wall": 126,
+    "outcome": "ok",
+    "n": 2,
+    "drawn": 0,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "three",
+    "cpu": 14,
+    "wall": 137,
+    "outcome": "ok",
+    "n": 1,
+    "drawn": 0,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "ezekiel&lines",
+    "cpu": 14,
+    "wall": 26,
+    "outcome": "ok",
+    "n": 2,
+    "drawn": 1,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbersCap&lines",
+    "cpu": 3,
+    "wall": 12,
+    "outcome": "ok",
+    "n": 8,
+    "drawn": 6,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbers",
+    "cpu": 3,
+    "wall": 15,
+    "outcome": "ok",
+    "n": 8,
+    "drawn": 7,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "threeSpelled",
+    "cpu": 12,
+    "wall": 336,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 2,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "threeSpelled",
+    "cpu": 7,
+    "wall": 335,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 3,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbers&lines",
+    "cpu": 8,
+    "wall": 17,
+    "outcome": "ok",
+    "n": 10,
+    "drawn": 8,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "isaiah",
+    "cpu": 3,
+    "wall": 25,
+    "outcome": "ok",
+    "n": 16,
+    "drawn": 9,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "common",
+    "cpu": 10,
+    "wall": 27,
+    "outcome": "ok",
+    "n": 10,
+    "drawn": 4,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbers",
+    "cpu": 8,
+    "wall": 17,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 3,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "three",
+    "cpu": 5,
+    "wall": 21,
+    "outcome": "ok",
+    "n": 12,
+    "drawn": 5,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbersCap",
+    "cpu": 8,
+    "wall": 20,
+    "outcome": "ok",
+    "n": 2,
+    "drawn": 1,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "three&stop=fetch",
+    "cpu": 1,
+    "wall": 13,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 3,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbersCap&lines",
+    "cpu": 2,
+    "wall": 21,
+    "outcome": "ok",
+    "n": 16,
+    "drawn": 10,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbers&lines",
+    "cpu": 6,
+    "wall": 16,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 3,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "isaiah&lines",
+    "cpu": 4,
+    "wall": 20,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 4,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "ezekiel&lines",
+    "cpu": 9,
+    "wall": 18,
+    "outcome": "ok",
+    "n": 4,
+    "drawn": 3,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbersCap&lines",
+    "cpu": 6,
+    "wall": 23,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 5,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbers",
+    "cpu": 5,
+    "wall": 14,
+    "outcome": "ok",
+    "n": 3,
+    "drawn": 2,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "three&stop=fetch",
+    "cpu": 1,
+    "wall": 45,
+    "outcome": "ok",
+    "n": 12,
+    "drawn": 7,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "ezekiel",
+    "cpu": 26,
+    "wall": 46,
+    "outcome": "ok",
+    "n": 12,
+    "drawn": 6,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "threeSpelled",
+    "cpu": 10,
+    "wall": 48,
+    "outcome": "ok",
+    "n": 3,
+    "drawn": 2,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "three",
+    "cpu": 4,
+    "wall": 47,
+    "outcome": "ok",
+    "n": 12,
+    "drawn": 7,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "threeSpelled",
+    "cpu": 11,
+    "wall": 58,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 4,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbers",
+    "cpu": 5,
+    "wall": 12,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 4,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "ezekiel&lines",
+    "cpu": 6,
+    "wall": 17,
+    "outcome": "ok",
+    "n": 6,
+    "drawn": 5,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbers&lines",
+    "cpu": 5,
+    "wall": 19,
+    "outcome": "ok",
+    "n": 7,
+    "drawn": 5,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbersCap&lines",
+    "cpu": 5,
+    "wall": 15,
+    "outcome": "ok",
+    "n": 9,
+    "drawn": 6,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbersCap",
+    "cpu": 12,
+    "wall": 23,
+    "outcome": "ok",
+    "n": 3,
+    "drawn": 2,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "three&stop=fetch",
+    "cpu": 2,
+    "wall": 21,
+    "outcome": "ok",
+    "n": 9,
+    "drawn": 6,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "numbers",
+    "cpu": 6,
+    "wall": 22,
+    "outcome": "ok",
+    "n": 9,
+    "drawn": 8,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "isaiah&lines",
+    "cpu": 3,
+    "wall": 19,
+    "outcome": "ok",
+    "n": 9,
+    "drawn": 7,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "threeSpelled",
+    "cpu": 10,
+    "wall": 42,
+    "outcome": "ok",
+    "n": 4,
+    "drawn": 3,
+    "practice": 0,
+    "round": 1
+  },
+  {
+    "ask": "threeSpelled",
+    "cpu": 6,
+    "wall": 45,
+    "outcome": "ok",
+    "n": 9,
+    "drawn": 6,
+    "practice": 0,
+    "round": 1
+  }
+]

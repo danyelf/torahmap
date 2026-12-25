@@ -1,8 +1,10 @@
 // Colors a prepared picture in and writes it as a PNG. Shared by the Worker and local.js.
 import { crc32, deflateSync } from 'node:zlib';
 
-export const W = 1200;
-export const H = 630;
+/** 1 for 1200x630; 0.5 for half that, with dots of 3 pixels in place of 5. Run prepare.ts after a change. */
+export const SCALE = 1;
+export const W = 1200 * SCALE;
+export const H = 630 * SCALE;
 const S = W + 1;
 const BG = 20;
 
@@ -49,6 +51,13 @@ export function paintSearch(px, pos, terms) {
     const y = pos[2 * v + 1];
     if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) continue;
     const at = y * S + 1 + x;
+    if (SCALE < 1) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const color = 120 + cols[(((dx + 1) * n) / 3) | 0];
+        for (let dy = -1; dy <= 1; dy++) px[at + dy * S + dx] = color;
+      }
+      continue;
+    }
     for (let dx = -2; dx <= 2; dx++) {
       const t = cols[(((dx + 2) * n) / 5) | 0];
       const tall = dx === -2 || dx === 2 ? 1 : 2;
