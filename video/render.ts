@@ -1,6 +1,6 @@
 // Renders a video script to MP4, one screenshot per frame on a fake clock.
 //
-//   npm run video -- video/scripts/sample.md [--out file.mp4]
+//   pnpm video video/scripts/sample.md [--out file.mp4]
 //     [--fps 10] [--scale 0.5] [--from 30] [--to 45]
 //
 // The times come from the file beside the script, sample.times.json. The last
@@ -56,7 +56,7 @@ const { values, positionals } = parseArgs({
   },
 });
 const scriptPath = positionals[0];
-if (!scriptPath) throw new Error('usage: npm run video -- <script.md> [options]');
+if (!scriptPath) throw new Error('usage: pnpm video <script.md> [options]');
 
 const script = parseScript(readFileSync(scriptPath, 'utf8'));
 const timeline = buildTimeline(

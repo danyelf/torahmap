@@ -1,4 +1,4 @@
-// Checked by `npm run typecheck`, never run: an overlay names its files exactly
+// Checked by `pnpm typecheck`, never run: an overlay names its files exactly
 // when it takes data.
 import { optional } from '../src/data/files.ts';
 import type { Overlay } from '../src/contracts/overlay.ts';

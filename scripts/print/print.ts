@@ -1,4 +1,4 @@
-// Writes the wall prints: npm run print [-- --marks] [-- --link <site link>]. Output goes to
+// Writes the wall prints: pnpm print [--marks] [--link <site link>]. Output goes to
 // scripts/print/out/, as SVG (for Figma), vector PDF, and 300 dpi PNG.
 
 import { execFileSync } from 'node:child_process';
@@ -85,7 +85,7 @@ const args = process.argv.slice(2);
 const marks = args.includes('--marks');
 const link = args.includes('--link') ? args[args.indexOf('--link') + 1] : undefined;
 if (args.includes('--link') && !link?.startsWith('http')) {
-  throw new Error('--link takes a site link: npm run print -- --link <site link>');
+  throw new Error('--link takes a site link: pnpm print --link <site link>');
 }
 mkdirSync(OUT, { recursive: true });
 const structure = loadStructure();

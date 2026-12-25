@@ -7,7 +7,7 @@ panel: closed
 <!-- Timed to Danyel's voiceover (third recording, first take), which is not
 in the repository. The pauses stretch "the forefathers … through Moses to …
 King David" so each name is said as it appears; the cut drops a sigh:
-  npm run mix -- video/out/reel.mp4 video/out/voice3.m4a --from 10.55 --to 67.3 --at 1.55
+  pnpm mix video/out/reel.mp4 video/out/voice3.m4a --from 10.55 --to 67.3 --at 1.55
     --pause 37.6:2.1 --pause 39:1.3 --cut 40.3-41.3 -->
 
 <!-- Opening: the map's own title card. -->

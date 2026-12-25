@@ -1,6 +1,7 @@
 node_modules
 dist
 coverage
+pnpm-lock.yaml
 
 # Generated or downloaded data. Large, and not ours to reformat.
 data/

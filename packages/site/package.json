@@ -7,8 +7,8 @@
     "./tanakh": "./src/tanakh.ts"
   },
   "dependencies": {
-    "@torahmap/link": "*",
-    "@torahmap/overlay-catalog": "*",
-    "@torahmap/stories": "*"
+    "@torahmap/link": "workspace:*",
+    "@torahmap/overlay-catalog": "workspace:*",
+    "@torahmap/stories": "workspace:*"
   }
 }

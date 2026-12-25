@@ -8,8 +8,8 @@
  *
  * Run it after regenerating the lexeme index, which is the thing it measures:
  *
- *     npx tsx scripts/search/click-resolution-report.ts
- *     npm run report:click-resolution
+ *     pnpm exec tsx scripts/search/click-resolution-report.ts
+ *     pnpm report:click-resolution
  *
  * It prints the split and, against the baseline recorded beside it, which way
  * each bucket moved. `--save` rewrites that baseline; do it when the move is

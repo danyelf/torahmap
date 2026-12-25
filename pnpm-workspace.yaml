@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+  - apps/*
+# esbuild's script only speeds up its start; the binary comes in a package of its own.
+allowBuilds:
+  esbuild: false

@@ -4,7 +4,7 @@
  * word, in another verse of the book the reference names: the candidates for a corrections entry
  * that names the verse meant.
  *
- * Usage: npx tsx scripts/talmud/reference-candidates.ts
+ * Usage: pnpm exec tsx scripts/talmud/reference-candidates.ts
  */
 
 import { readFileSync } from 'node:fs';

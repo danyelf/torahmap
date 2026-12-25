@@ -8,8 +8,8 @@
     "./english.ts": "./src/english.ts"
   },
   "dependencies": {
-    "@torahmap/kit": "*",
-    "@torahmap/link": "*",
-    "@torahmap/utils": "*"
+    "@torahmap/kit": "workspace:*",
+    "@torahmap/link": "workspace:*",
+    "@torahmap/utils": "workspace:*"
   }
 }

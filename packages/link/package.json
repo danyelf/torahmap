@@ -7,6 +7,6 @@
     "./tanakh": "./src/tanakh.ts"
   },
   "dependencies": {
-    "@torahmap/engine": "*"
+    "@torahmap/engine": "workspace:*"
   }
 }

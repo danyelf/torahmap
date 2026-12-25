@@ -2,7 +2,7 @@
  * Writes the Echoes overlay's file, the echoes between verses anywhere, from the bundled verse
  * texts and the search's parse of them.
  *
- * Run with: npx tsx scripts/overlays/echoes/generate.ts
+ * Run with: pnpm exec tsx scripts/overlays/echoes/generate.ts
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';

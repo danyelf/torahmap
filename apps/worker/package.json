@@ -6,10 +6,10 @@
     "./*": "./src/*"
   },
   "dependencies": {
-    "@torahmap/link": "*",
-    "@torahmap/overlay-catalog": "*",
-    "@torahmap/site": "*",
-    "@torahmap/telemetry": "*",
-    "@torahmap/utils": "*"
+    "@torahmap/link": "workspace:*",
+    "@torahmap/overlay-catalog": "workspace:*",
+    "@torahmap/site": "workspace:*",
+    "@torahmap/telemetry": "workspace:*",
+    "@torahmap/utils": "workspace:*"
   }
 }

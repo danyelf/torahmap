@@ -3,7 +3,7 @@
  * build) becomes public/data/ieeevis/p.bin, which is what the Worker's bucket holds. Neither file
  * is committed.
  *
- *     npx tsx scripts/ieeevis/pack-texts.ts
+ *     pnpm exec tsx scripts/ieeevis/pack-texts.ts
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';

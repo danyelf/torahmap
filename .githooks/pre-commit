@@ -30,27 +30,19 @@ fail() {
   exit 1
 }
 
-# Dependencies missing or out of date is the single most common cause of
-# confusing failures here: a fresh worktree has no node_modules, and the type
-# checker then reports "Cannot find type definition file for 'vite/client'",
-# which reads like a code error but is not. An existing worktree can also be
-# missing a workspace package a newer branch added under packages/, which
-# fails the same way with "Cannot find module '@torahmap/<name>'". Catch both
-# up front and say so plainly.
-missing_package=
-for manifest in packages/*/package.json; do
-  name=$(basename "$(dirname "$manifest")")
-  [ -e "node_modules/@torahmap/$name" ] || missing_package=1
-done
-if [ ! -d node_modules ] || [ ! -x node_modules/.bin/vitest ] ||
-  [ ! -x node_modules/.bin/prettier ] || [ -n "$missing_package" ]; then
-  fail "Dependencies are missing or out of date in this worktree, so the
-  formatter, tests and type checker cannot run. This is not a problem with
-  your code.
+# A worktree whose dependencies are missing or out of date fails the type checker
+# with errors that read like code errors but are not, so install first: with
+# nothing to do it takes under a second. --frozen-lockfile, as in CI, refuses a
+# package.json that pnpm-lock.yaml does not match.
+[ -f pnpm-lock.yaml ] || fail "This branch is from before the repo moved to pnpm. Rebase it on main."
+if ! install_log=$(pnpm install --frozen-lockfile 2>&1); then
+  printf '%s\n' "$install_log"
+  fail "Dependencies could not be installed; see above. This is not a problem with
+  your code. In $repo_root, run:
 
-      cd $repo_root && npm install
+      pnpm install
 
-  Then commit again."
+  If that changes pnpm-lock.yaml, commit it too."
 fi
 
 # Formatting runs first because it is by far the cheapest of the three and has
@@ -72,14 +64,14 @@ if [ -n "$staged" ]; then
     xargs -0 node_modules/.bin/prettier --check --ignore-unknown; then
     fail "Formatting. Fix the files listed above with:
 
-      npm run format
+      pnpm format
 
   Then stage them and commit again."
   fi
 fi
 
 # The typecheck and the tests are run as two separate steps rather than through
-# the composite `npm run test:ci`, deliberately. This hook's whole job is to
+# the composite `pnpm test:ci`, deliberately. This hook's whole job is to
 # tell whoever is committing what went wrong, and running the stages separately
 # is what lets it say which one failed; test:ci collapses both into a single
 # exit code. The two also announce themselves as they start, so a commit that
@@ -89,12 +81,12 @@ fi
 # defined in terms of the same `typecheck` and `test` scripts, so redefining
 # either one flows through to both.
 echo "pre-commit: typechecking..."
-if ! npm run --silent typecheck; then
+if ! pnpm --silent typecheck; then
   fail "Type errors. See the tsc output above."
 fi
 
 echo "pre-commit: running tests..."
-if ! npm run --silent test; then
+if ! pnpm --silent test; then
   fail "Tests failed. See the vitest output above."
 fi
 

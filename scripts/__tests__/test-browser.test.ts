@@ -49,7 +49,8 @@ describe('suitesFor', () => {
   it('runs both for the page, its server and dependencies, and what both suites read', () => {
     for (const path of [
       'vite.config.ts',
-      'package-lock.json',
+      'pnpm-lock.yaml',
+      'pnpm-workspace.yaml',
       'test/browser/page.ts',
       'public/data/talmud/structure.json',
       'packages/shell/src/analytics.ts',

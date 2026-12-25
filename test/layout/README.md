@@ -6,7 +6,7 @@ popup land. They do not test what the map draws, what search finds or how the st
 vitest suite covers those.
 
 ```bash
-npm run test:layout
+pnpm test:layout
 ```
 
 It is not part of the pre-commit hook. Run it before opening a pull request that changes
@@ -32,11 +32,11 @@ less height, so it runs only the states with little room to spare, marked `lapto
 The last rule matters because the others measure whatever their selectors find. If a redesign
 renames an element, they find nothing and have nothing to report; `shown` turns that into a failure.
 
-`npm run test:layout:shots` also draws the real map and, at the end, writes
+`pnpm test:layout:shots` also draws the real map and, at the end, writes
 `layout-report/index.html`: each state at its sizes, side by side,
 with failures marked in red. Look at it; the rules catch overlaps and clipping, not ugliness.
 It takes several minutes, so it is run by hand; a pull request shows only the states it touches,
-drawn by `npm run shots -- <state>...`.
+drawn by `pnpm shots <state>...`.
 
 ## Why it waits for the map to draw
 
@@ -59,13 +59,13 @@ drawing off to prove the real map's wait can't pass on a blank canvas.
 - `known.ts`: failures accepted for now. Each entry of `KNOWN` records why, and exactly what it
   measures, so a fix or a new failure in the same place still fails the run; `SMALL_CONTROLS`
   names the controls accepted under the touch minimum wherever they show. `known.test.ts` checks
-  that every entry names a real state, screen and rule. Both run with `npm test`, not in this suite.
+  that every entry names a real state, screen and rule. Both run with `pnpm test`, not in this suite.
 - `test/browser/screens.ts`: the four screen sizes, shared with the loading suite.
 - `contactSheet.ts`: the reporter that writes `layout-report/`.
 - `tanakh-analytics.spec.ts`: what the reader's actions record.
 - `tanakh.spec.ts`: the Tanakh's tests. One per state, plus checks that the rules can fail at all:
   a layout broken on purpose, and a map that drew nothing. Each other text's are in its own
-  `<text>.spec.ts`; `npm run test:browser` runs a text's tests by these names.
+  `<text>.spec.ts`; `pnpm test:browser` runs a text's tests by these names.
 
 ## When a run fails
 

@@ -3,7 +3,7 @@
  * Report how the shipped Talmud texts differ from a git revision: segments whose text changed,
  * and citations added, removed or moved.
  *
- * Usage: npx tsx scripts/talmud/diff-shipped.ts [rev]   # default HEAD
+ * Usage: pnpm exec tsx scripts/talmud/diff-shipped.ts [rev]   # default HEAD
  */
 
 import { execFileSync } from 'node:child_process';

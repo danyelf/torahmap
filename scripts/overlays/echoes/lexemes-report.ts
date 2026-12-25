@@ -3,7 +3,7 @@
  * how many of them only through a formula, and which books and chapters gain most. report.ts
  * prints the famous parallels.
  *
- * Run with: npx tsx scripts/overlays/echoes/lexemes-report.ts
+ * Run with: pnpm exec tsx scripts/overlays/echoes/lexemes-report.ts
  */
 
 import { gloss as glossOf, readBooks, readDictionary } from './generate.ts';

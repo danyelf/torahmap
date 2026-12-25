@@ -63,7 +63,7 @@ done
 curl -sL -o data/overlays/haftarah/hebcal/LICENSE \
   "https://raw.githubusercontent.com/hebcal/hebcal-leyning/$SHA/LICENSE"
 
-npx tsx scripts/overlays/haftarah/generate.ts
+pnpm exec tsx scripts/overlays/haftarah/generate.ts
 ```
 
 Then update the commit hash above, and run

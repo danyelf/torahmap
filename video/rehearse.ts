@@ -3,8 +3,8 @@
 // Without a script the page only captures: explore the app, and C turns each
 // view into a story.md stop or a script scene.
 //
-//   npm run rehearse   (opens /video/rehearse.html?script=sample)
-//   npm run capture    (opens /video/rehearse.html)
+//   pnpm rehearse   (opens /video/rehearse.html?script=sample)
+//   pnpm capture    (opens /video/rehearse.html)
 
 import { easingFunctions } from '@torahmap/engine';
 import { parseScript, type Scene } from './script.ts';

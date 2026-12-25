@@ -2,7 +2,7 @@
  * How many echo pairs the Tanakh holds for each length of run, what the file weighs, and which
  * famous parallels they find.
  *
- * Run with: npx tsx scripts/overlays/echoes/report.ts
+ * Run with: pnpm exec tsx scripts/overlays/echoes/report.ts
  */
 
 import { gzipSync } from 'node:zlib';

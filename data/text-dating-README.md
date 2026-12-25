@@ -42,7 +42,7 @@ Written by `scripts/generate-text-dating.ts`; its shape is `TextDatingFile` in
 ## Regenerating
 
 ```bash
-npm run generate:text-dating
+pnpm generate:text-dating
 ```
 
 See DATA_REGENERATION.md for when to record the date the article was read.

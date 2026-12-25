@@ -6,13 +6,13 @@
     "./*": "./src/*"
   },
   "dependencies": {
-    "@torahmap/engine": "*",
-    "@torahmap/kit": "*",
-    "@torahmap/link": "*",
-    "@torahmap/overlay-catalog": "*",
-    "@torahmap/shell": "*",
-    "@torahmap/site": "*",
-    "@torahmap/tanakh": "*",
-    "@torahmap/utils": "*"
+    "@torahmap/engine": "workspace:*",
+    "@torahmap/kit": "workspace:*",
+    "@torahmap/link": "workspace:*",
+    "@torahmap/overlay-catalog": "workspace:*",
+    "@torahmap/shell": "workspace:*",
+    "@torahmap/site": "workspace:*",
+    "@torahmap/tanakh": "workspace:*",
+    "@torahmap/utils": "workspace:*"
   }
 }

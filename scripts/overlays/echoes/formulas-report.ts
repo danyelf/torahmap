@@ -1,7 +1,7 @@
 /**
  * The runs that recur in many verses: how many there are, where, and what they say.
  *
- * Run with: npx tsx scripts/overlays/echoes/formulas-report.ts
+ * Run with: pnpm exec tsx scripts/overlays/echoes/formulas-report.ts
  */
 
 import { ECHOES } from '@torahmap/overlay-catalog';

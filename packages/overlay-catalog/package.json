@@ -6,7 +6,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@torahmap/link": "*",
-    "@torahmap/site": "*"
+    "@torahmap/link": "workspace:*",
+    "@torahmap/site": "workspace:*"
   }
 }

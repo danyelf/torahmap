@@ -6,8 +6,8 @@
  * divided as Davidson's is. The report says which tractates bundle.ts builds.
  *
  * Usage:
- *   npx tsx scripts/talmud/verify-coverage.ts            # honor cache
- *   npx tsx scripts/talmud/verify-coverage.ts --force    # re-download all
+ *   pnpm exec tsx scripts/talmud/verify-coverage.ts            # honor cache
+ *   pnpm exec tsx scripts/talmud/verify-coverage.ts --force    # re-download all
  */
 
 import { readFileSync } from 'node:fs';

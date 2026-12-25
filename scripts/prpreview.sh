@@ -40,8 +40,12 @@ else
   created=$worktree
 fi
 
-[ -d "$worktree/node_modules" ] || (cd "$worktree" && npm install)
+[ -f "$worktree/pnpm-lock.yaml" ] || {
+  echo "PR #$pr is from before the repo moved to pnpm. Rebase it on main." >&2
+  exit 1
+}
+[ -d "$worktree/node_modules" ] || (cd "$worktree" && pnpm install)
 
 echo "PR #$pr · $title"
 echo "branch $branch · $worktree"
-(cd "$worktree" && npx vite --open)
+(cd "$worktree" && pnpm exec vite --open)

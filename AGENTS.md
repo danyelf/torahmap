@@ -30,8 +30,8 @@ https://github.com/danyelf/torahmap/issues. Cloudflare deploys every push to mai
   the test's name, else file it as a `bug` with the error text and how often it failed. Link it from
   the PR and move on; a failure that matches an open issue needs no second run
   on main.
-- **UI changes are not done until Danyel has seen them.** Run `npm run test:browser`, then
-  `npm run shots -- <state>...`, embed the Markdown it prints in the PR, commit the share cards it
+- **UI changes are not done until Danyel has seen them.** Run `pnpm test:browser`, then
+  `pnpm shots <state>...`, embed the Markdown it prints in the PR, commit the share cards it
   redraws, and say what to look at on the preview link.
 - **Links need no backward compatibility.** Change the link format or the data files outright.
 
@@ -88,9 +88,9 @@ it belongs to, no circular dependencies.
 ## Commands
 
 ```bash
-npm run format          # Prettier owns formatting
-npm run test:browser    # before a PR: the browser tests this branch can break (-- --list, -- --all)
-npm run test:layout -- -g <name>   # while working: only the states you touched
+pnpm format               # Prettier owns formatting
+pnpm test:browser         # before a PR: the browser tests this branch can break (--list, --all)
+pnpm test:layout -g <name> # while working: only the states you touched
 ```
 
 `.githooks/pre-commit` checks formatting, types and tests before every commit.

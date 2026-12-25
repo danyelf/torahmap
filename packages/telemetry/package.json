@@ -6,6 +6,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@torahmap/link": "*"
+    "@torahmap/link": "workspace:*"
   }
 }
