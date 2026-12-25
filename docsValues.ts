@@ -1,7 +1,7 @@
 // The numbers the docs print with {{value <name>}}, read from the code that sets them.
 
 import { MAX_TERMS } from '@torahmap/search/terms.ts';
-import { MAX_PICKS } from '@torahmap/shell/overlays/picks.ts';
+import { MAX_PICKS } from '@torahmap/kit/picks/picks.ts';
 import { MAX_WORDS, MIN_WORDS } from '@torahmap/tanakh/overlays/echoes/data.ts';
 import { RARITY_THRESHOLDS } from '@torahmap/tanakh/overlays/trop/marks.ts';
 import { WRAP_THRESHOLD } from '@torahmap/tanakh/layout.ts';

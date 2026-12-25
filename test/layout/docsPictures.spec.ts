@@ -1,10 +1,11 @@
-// Draws the docs' example pictures (npm run docs:pictures), each from its share link. DOCS_PICTURES
+// Draws the docs' example pictures (pnpm docs:pictures), each from its share link. DOCS_PICTURES
 // is "all", or the ids to redraw, comma-separated.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { devices } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
 import { desktopOnly, openMap } from '../browser/page.ts';
+import { REAL_MAP } from '../browser/realMap.ts';
 import { DOCS_TEXTS, PICTURE_EXT } from '@torahmap/docs';
 import { picturesDir, readExamples } from '@torahmap/docs/vite-plugin';
 import { SCREENS } from '../browser/screens.ts';
@@ -19,9 +20,8 @@ const SIZES = {
 
 for (const text of DOCS_TEXTS) {
   for (const example of readExamples(text).filter((e) => wanted(e.id))) {
-    test.describe(`docs picture ${text.name}/${example.id}`, () => {
+    test.describe(`docs picture ${text.name}/${example.id}`, { tag: REAL_MAP }, () => {
       test.use({
-        realMap: true,
         ...SIZES[example.size],
         ...(example.clip ? { deviceScaleFactor: 2 } : {}),
       });
