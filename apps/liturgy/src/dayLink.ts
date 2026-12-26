@@ -40,5 +40,5 @@ export function quoteLink(day: DaySlug, id: string, live: boolean): string {
     overlay: SOURCES_OVERLAY_ID,
     zoom: QUOTE_ZOOM,
   });
-  return hostedUrl(LITURGY, `${params}`, live);
+  return hostedUrl(LITURGY, `?${params}`, live);
 }
