@@ -22,7 +22,7 @@ import {
   type Place,
   type ServiceFile,
   type ServiceLine,
-} from '@torahmap/siddur/service.ts';
+} from '@torahmap/liturgy/animated/service.ts';
 import { STRUCTURE_FILE, TEXTS_FILE, getVerseText } from '@torahmap/tanakh/verseTexts.ts';
 import { checkLines, readSections } from './sections.ts';
 import { quoteIn, saidOrder, wordsOf } from './words.ts';

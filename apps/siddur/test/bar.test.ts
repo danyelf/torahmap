@@ -2,7 +2,7 @@ import type { Camera } from '@torahmap/engine';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBar } from '../src/bar.ts';
 import { clockAt, seek } from '../src/clock.ts';
-import { stopsOf } from '../src/hops.ts';
+import { stopsOf } from '@torahmap/liturgy/animated/service.ts';
 import { serviceOf } from './helpers/serviceFixture.ts';
 
 const file = serviceOf(['Psalms.1.1', 'Psalms.1.2', 'Psalms.1.3'], ['Psalms.1.4', 'Psalms.1.5']);
@@ -146,6 +146,30 @@ describe('the bar', () => {
     container.addEventListener('click', (e) => e.preventDefault());
     link().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     expect(on.hold).toHaveBeenLastCalledWith(3);
+  });
+
+  describe('the link to the liturgy map', () => {
+    const sentence = () => container.querySelectorAll<HTMLAnchorElement>('a')[1];
+    const find = (verse: string) => (verse === 'Psalms.1.1' ? null : `/liturgy/?at=${verse}`);
+
+    it('stands only by a verse that has a sentence there, once they are known', () => {
+      bar.show(clockAt(1));
+      expect(sentence().hidden).toBe(true);
+      bar.linkSentences(find);
+      expect(sentence().hidden).toBe(false);
+      expect(sentence().getAttribute('href')).toBe('/liturgy/?at=Psalms.1.2');
+      bar.show(clockAt(0));
+      expect(sentence().hidden).toBe(true);
+      bar.show(clockAt(3));
+      expect(sentence().getAttribute('href')).toBe('/liturgy/?at=Psalms.1.4');
+    });
+
+    it('holds the service at the verse named', () => {
+      bar.linkSentences(find);
+      bar.show({ ...clockAt(2.7), playing: true, target: 2.7 });
+      sentence().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      expect(on.hold).toHaveBeenLastCalledWith(2);
+    });
   });
 
   it('plays on Space when the link has the focus', () => {

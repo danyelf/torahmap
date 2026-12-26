@@ -8,7 +8,8 @@
 // supports, and the written form itself.
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { openWordMenu, closeWordMenu, type WordMenuOptions } from '../../src/search/wordMenu';
+import { closePopover } from '../../src/popover.ts';
+import { openWordMenu, type WordMenuOptions } from '../../src/search/wordMenu';
 import type { Meaning } from '../../src/search/dictionary.ts';
 import { MAX_TERMS } from '@torahmap/search';
 
@@ -58,14 +59,12 @@ function open(overrides: Partial<WordMenuOptions> = {}): void {
   });
 }
 
-const choices = (): HTMLElement[] => [
-  ...document.querySelectorAll<HTMLElement>('.word-menu-choice'),
-];
+const choices = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('.popover-choice')];
 const menuText = (): string => document.querySelector('.word-menu')!.textContent ?? '';
 
 beforeEach(() => {
   document.body.innerHTML = '';
-  closeWordMenu();
+  closePopover();
 });
 
 describe('what the panel is', () => {
@@ -241,7 +240,7 @@ describe('dismissing', () => {
     const onChoose = vi.fn();
     open({ onChoose });
 
-    closeWordMenu();
+    closePopover();
 
     expect(document.querySelector('.word-menu')).toBeNull();
     expect(onChoose).not.toHaveBeenCalled();
@@ -275,7 +274,7 @@ describe('dismissing', () => {
     open({ onClose });
 
     window.dispatchEvent(new Event('resize'));
-    closeWordMenu();
+    closePopover();
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -366,6 +365,24 @@ describe('the panel from the keyboard', () => {
     window.removeEventListener('keydown', heard);
     expect(heard).not.toHaveBeenCalled();
     expect(document.querySelector('.word-menu')).not.toBeNull();
+  });
+
+  it('moves between the choices on ↓ and ↑, which the map does not hear', () => {
+    const word = anchor();
+    word.tabIndex = 0;
+    word.focus();
+    open({ anchor: word, meanings: [leaf, ascend] });
+    const heard = vi.fn();
+    window.addEventListener('keydown', heard);
+    const press = (key: string) =>
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    press('ArrowDown');
+    expect(document.activeElement).toBe(choices()[1]);
+    press('ArrowUp');
+    press('ArrowUp');
+    expect(document.activeElement).toBe(choices()[0]);
+    window.removeEventListener('keydown', heard);
+    expect(heard).not.toHaveBeenCalled();
   });
 
   it('leaves focus alone when opened by a click elsewhere', () => {

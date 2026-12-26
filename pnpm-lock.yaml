@@ -362,6 +362,9 @@ importers:
       '@torahmap/link':
         specifier: workspace:*
         version: link:../../packages/link
+      '@torahmap/liturgy':
+        specifier: workspace:*
+        version: link:../liturgy
       '@torahmap/overlay-catalog':
         specifier: workspace:*
         version: link:../../packages/overlay-catalog

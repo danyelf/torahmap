@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readLink, writeLink } from '../src/link.ts';
+import { readLink, writeLink } from '../src/animated/link.ts';
 
 describe('the siddur’s link', () => {
   it('names a service and a place in it', () => {

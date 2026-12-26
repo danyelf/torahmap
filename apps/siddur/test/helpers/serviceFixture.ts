@@ -1,4 +1,4 @@
-import type { Place, ServiceFile } from '../../src/service.ts';
+import type { Place, ServiceFile } from '@torahmap/liturgy/animated/service.ts';
 
 export const place = (verse: string): Place => ({
   verses: [verse],

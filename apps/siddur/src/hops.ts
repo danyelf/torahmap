@@ -2,7 +2,7 @@
 
 import type { Pointer } from '@torahmap/engine';
 import type { Color } from '@torahmap/utils';
-import type { Place, ServiceFile } from './service.ts';
+import type { Stop } from '@torahmap/liturgy/animated/service.ts';
 
 /** How long a hop takes at 1×: one shorter than `below`, in map units, takes `ms`. */
 export const HOP_STEPS = [
@@ -20,16 +20,6 @@ export const stepOf = (hop: Ends) => {
   const length = hopLength(hop);
   return HOP_STEPS.find(({ below }) => length < below)!;
 };
-
-/** A place of the service with the line it is said in. */
-export interface Stop {
-  line: number;
-  place: Place;
-}
-
-/** Every place of the service, in order. */
-export const stopsOf = (file: ServiceFile): Stop[] =>
-  file.lines.flatMap((line, i) => line.places.map((place) => ({ line: i, place })));
 
 /**
  * One pointer per hop, none shown at rest: hop `k` goes from stop `k` to stop `k + 1`, in the color

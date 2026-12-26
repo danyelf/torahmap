@@ -13,6 +13,12 @@
   vertical-align: -0.2em;
 }
 
+/* Beside a link to the siddur's pages (apps/liturgy/src/icons.ts). */
+.siddur-icon {
+  flex: none;
+  vertical-align: -4px;
+}
+
 #canvas {
   position: fixed;
   top: 0;
