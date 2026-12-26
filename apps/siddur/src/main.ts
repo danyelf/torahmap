@@ -22,6 +22,12 @@ import {
 import { loadFiles } from '@torahmap/kit/data/files.ts';
 import { reportError } from '@torahmap/kit/data/report.ts';
 import { sectionLabelReach } from '@torahmap/kit/labels/mapLabels.ts';
+import { ANIMATIONS } from '@torahmap/liturgy/animated/animations.ts';
+import { readLink, writeLink } from '@torahmap/liturgy/animated/link.ts';
+import { firstSentences } from '@torahmap/liturgy/animated/sentences.ts';
+import { SERVICE_FILE, stopsOf, type ServiceFile } from '@torahmap/liturgy/animated/service.ts';
+import { structureFile, structureFrom } from '@torahmap/liturgy/data.ts';
+import { quoteLink } from '@torahmap/liturgy/dayLink.ts';
 import { LINK_KEYS } from '@torahmap/overlay-catalog';
 import { reportUncaughtErrors } from '@torahmap/shell/analytics.ts';
 import { showCannotDraw } from '@torahmap/shell/cannotDraw.ts';
@@ -34,12 +40,10 @@ import { showBrowserBarHint } from './browserBar.ts';
 import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
 import { drawingOf } from './drawing.ts';
 import { approach, cameraFor, placesAhead } from './follow.ts';
-import { stepOf, stopsOf } from './hops.ts';
+import { stepOf } from './hops.ts';
 import { showLandscapeHint } from './landscape.ts';
-import { readLink, writeLink } from './link.ts';
 import { smoothPace } from './pace.ts';
 import { fadeAt } from './picture.ts';
-import { SERVICE_FILE, type ServiceFile } from './service.ts';
 import { smoothHops } from './spline.ts';
 import { trailAt } from './trail.ts';
 import '@torahmap/shell/styles/zoom-buttons.css';
@@ -291,6 +295,16 @@ async function start(): Promise<void> {
 
   draw();
   document.documentElement.dataset.loaded = '';
+
+  // After the first draw, which does not wait for the liturgy map's file.
+  const { day, services } = ANIMATIONS.find(({ slug }) => slug === service)!;
+  const liturgy = await loadFiles([structureFile(day)]);
+  if (!liturgy.has(structureFile(day))) return;
+  const sentences = firstSentences(structureFrom(liturgy, day), services);
+  bar.linkSentences((verse) => {
+    const sentence = sentences.get(verse);
+    return sentence === undefined ? null : quoteLink(day, sentence, __LIVE__);
+  });
 }
 
 reportUncaughtErrors();

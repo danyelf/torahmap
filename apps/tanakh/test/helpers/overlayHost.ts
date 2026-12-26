@@ -131,6 +131,7 @@ export function hostOverlay<S, D>(
         overlay.renderSidebarInfo?.(verse, isPinned, settings, held, {
           fitTo,
           change: host.change,
+          hold: () => () => {},
         }) ?? null
       );
     },

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Color } from '@torahmap/utils';
 import type { TanakhLayout } from '@torahmap/tanakh/types.ts';
-import { stopsOf } from '../src/hops.ts';
+import { stopsOf } from '@torahmap/liturgy/animated/service.ts';
 import { fadeAt, pictureAt, statesAt, verseColors } from '../src/picture.ts';
-import type { ServiceFile } from '../src/service.ts';
+import type { ServiceFile } from '@torahmap/liturgy/animated/service.ts';
 import { place, serviceOf } from './helpers/serviceFixture.ts';
 
 const statesIn = (file: ServiceFile, stop: number) =>

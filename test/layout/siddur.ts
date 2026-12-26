@@ -1,8 +1,7 @@
 // The siddur's service, as the layout tests find their places in it.
 
-import { stopsOf } from '@torahmap/siddur/hops.ts';
-import { readLink } from '@torahmap/siddur/link.ts';
-import { SERVICE_FILE, type ServiceFile } from '@torahmap/siddur/service.ts';
+import { readLink } from '@torahmap/liturgy/animated/link.ts';
+import { SERVICE_FILE, stopsOf, type ServiceFile } from '@torahmap/liturgy/animated/service.ts';
 import { readData } from './lines.ts';
 
 /** The service a link with none named plays. */

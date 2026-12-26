@@ -2,14 +2,14 @@
 
 import type { Camera } from '@torahmap/engine';
 import { anchor, torahmapIcon } from '@torahmap/kit/text/links.ts';
+import type { Place, ServiceFile, Stop } from '@torahmap/liturgy/animated/service.ts';
+import { siddurIcon } from '@torahmap/liturgy/icons.ts';
 import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
 import { liturgyQuery } from '@torahmap/overlay-catalog';
 import { tanakhUrl } from '@torahmap/site';
 import { colorToCss } from '@torahmap/utils';
 import { lineColor } from './colors.ts';
 import type { Clock } from './clock.ts';
-import type { Stop } from './hops.ts';
-import type { Place, ServiceFile } from './service.ts';
 
 const ICONS = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z' };
 /** What the speed button steps through, as a multiple of the normal pace. */
@@ -64,7 +64,12 @@ export function createBar(
   stops: Stop[],
   on: { toggle(): void; seek(stop: number): void; hold(stop: number): void },
   camera: () => Camera,
-): { show(clock: Clock): void; readonly speed: number } {
+): {
+  show(clock: Clock): void;
+  /** Links each verse named to where `sentenceUrl` finds it on the liturgy map, if anywhere. */
+  linkSentences(sentenceUrl: (verse: string) => string | null): void;
+  readonly speed: number;
+} {
   const last = stops.length - 1;
 
   const button = make('button', 'player-play');
@@ -135,7 +140,12 @@ export function createBar(
   const verseName = make('span', '');
   const verseLink = anchor('', '');
   verseLink.append(torahmapIcon(), verseName);
-  verse.append(verseLink);
+  const sentenceLink = anchor('', '');
+  sentenceLink.className = 'caption-siddur';
+  sentenceLink.title = 'Siddur';
+  sentenceLink.append(siddurIcon(false));
+  sentenceLink.hidden = true;
+  verse.append(verseLink, sentenceLink);
   const caption = make('p', 'player-caption', make('span', 'caption-place', part, section, verse));
   caption.append(words);
   container.append(caption, button, speedButton, scrubber);
@@ -148,22 +158,33 @@ export function createBar(
   let captioned = -1;
   // At the press, since while playing the caption can change before the release; the click is for
   // the keyboard's Enter.
-  for (const press of ['pointerdown', 'click']) {
-    verseLink.addEventListener(press, () => {
-      aimLink();
-      on.hold(captioned);
-    });
+  for (const link of [verseLink, sentenceLink]) {
+    for (const press of ['pointerdown', 'click']) {
+      link.addEventListener(press, () => {
+        aimLinks();
+        on.hold(captioned);
+      });
+    }
   }
 
-  /** Points the link at the verse named, on a map standing where this one stands. */
-  function aimLink(): void {
+  let sentenceUrl: (verse: string) => string | null = () => null;
+
+  /** Points the links at the verse named, on a Tanakh map standing where this one stands. */
+  function aimLinks(): void {
     const [verse] = stops[captioned].place.verses;
     verseLink.href = tanakhUrl(liturgyQuery(verse, camera()), __LIVE__);
+    const sentence = sentenceUrl(verse);
+    sentenceLink.hidden = sentence === null;
+    if (sentence !== null) sentenceLink.href = sentence;
   }
 
   return {
     get speed() {
       return speed;
+    },
+    linkSentences(find) {
+      sentenceUrl = find;
+      if (captioned >= 0) aimLinks();
     },
     show(clock) {
       icon.setAttribute('d', clock.playing ? ICONS.pause : ICONS.play);
@@ -180,7 +201,7 @@ export function createBar(
       const { place } = stops[reached];
       const names = namesOf(stops[reached]);
       [part, section, verseName].forEach((element, i) => (element.textContent = names[i]));
-      aimLink();
+      aimLinks();
       words.replaceChildren(...wordBoxes(place));
     },
   };
