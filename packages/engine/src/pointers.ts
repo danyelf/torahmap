@@ -139,7 +139,7 @@ export interface SetPointer {
 
 // Half widths in CSS pixels: a pointer where it leaves its square, at rest and grown, and the
 // hairline a grown one narrows to, never to nothing.
-const HALF_WIDTH = 0.9;
+export const POINTER_HALF_WIDTH = 0.9;
 const HALF_WIDTH_GROWN = 1.4;
 const HALF_WIDTH_HAIRLINE = 0.3;
 // An arrowhead's length and half width, in CSS pixels.
@@ -645,7 +645,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       gl.uniform1f(uniforms.restOpacity, 1 + (dimTo - 1) * dimmed);
       gl.uniform4f(
         uniforms.widths,
-        HALF_WIDTH * dpr,
+        POINTER_HALF_WIDTH * dpr,
         HALF_WIDTH_GROWN * dpr,
         HALF_WIDTH_HAIRLINE * dpr,
         FLARE_MAX * dpr,

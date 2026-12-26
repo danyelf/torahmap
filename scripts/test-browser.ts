@@ -64,6 +64,8 @@ const RULES: [RegExp, Suite[]][] = [
   [/^(vite\.config\.ts|pages\.ts|build\.ts|pnpm-(lock|workspace)\.yaml)$/, BOTH],
   // The VIS layout tests pack their stand-in text with it.
   [/^scripts\/ieeevis\/pack\.ts$/, LAYOUT],
+  // A layout test compares its pictures with the map.
+  [/^scripts\/link-pictures\//, LAYOUT],
   // Unit tests' helpers, the Worker, tooling and configuration.
   [/(^|\/)test\//, NEITHER],
   [/^apps\/worker\//, NEITHER],

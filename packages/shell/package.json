@@ -11,6 +11,7 @@
     "./mapGestures.ts": "./src/mapGestures.ts",
     "./overlays/settings.ts": "./src/overlays/settings.ts",
     "./sidebar.ts": "./src/sidebar.ts",
+    "./tools.ts": "./src/tools.ts",
     "./styles/map.css": "./src/styles/map.css",
     "./styles/zoom-buttons.css": "./src/styles/zoom-buttons.css"
   },

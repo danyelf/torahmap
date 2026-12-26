@@ -103,7 +103,8 @@ function main(states: string[]): void {
     throw new Error(`No test drew ${missing.map((f) => basename(f)).join(', ')}.`);
 
   const cards = changedFiles().filter(
-    (p) => /^public\/[^/]*og-image\.jpg$/.test(p) && existsSync(p),
+    (p) =>
+      /^(public\/[^/]*og-image\.jpg|scripts\/link-pictures\/labels\.png)$/.test(p) && existsSync(p),
   );
   console.log(publish([...shots, ...cards], `Screenshots: ${[...states, ...cards].join(', ')}`));
   if (cards.length)

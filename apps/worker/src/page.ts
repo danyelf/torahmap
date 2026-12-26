@@ -7,6 +7,8 @@ export interface PageTags {
   title: string;
   description: string;
   url: string;
+  /** The picture's address and what it shows, when it is not the page's own. */
+  image?: { url: string; alt: string };
 }
 
 // A function replacer, not a template string: a link's title can carry a
@@ -27,5 +29,9 @@ export function rewritePage(html: string, tags: PageTags): string {
   page = replaceMetaContent(page, 'property', 'og:title', tags.title);
   page = replaceMetaContent(page, 'property', 'og:description', tags.description);
   page = replaceMetaContent(page, 'property', 'og:url', tags.url);
+  if (tags.image) {
+    page = replaceMetaContent(page, 'property', 'og:image', tags.image.url);
+    page = replaceMetaContent(page, 'property', 'og:image:alt', tags.image.alt);
+  }
   return page;
 }
