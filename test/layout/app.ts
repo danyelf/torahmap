@@ -964,12 +964,16 @@ export const TALMUD_STATES: State[] = [
 // Hodu, the longest line, at its fifth place.
 const HODU = `at=${stopAt('Psalms.40.12')}`;
 
+/** The link to the liturgy map comes after the map is drawn, with a file of its own. */
+const siddurLink = (page: Page) => page.locator('.caption-siddur').waitFor();
+
 /** The siddur's page, at /siddur/ (siddur.spec.ts). */
 export const SIDDUR_STATES: State[] = [
   { name: 'siddur', link: '', shown: ['#zoom-controls', '#player'] },
   {
     name: 'siddur-hodu',
     link: HODU,
+    then: siddurLink,
     shown: ['.caption-verse', '.caption-siddur', '.caption-words b:first-of-type'],
   },
   {
@@ -977,6 +981,7 @@ export const SIDDUR_STATES: State[] = [
     link: HODU,
     async then(page) {
       await page.setViewportSize({ width: 844, height: 390 });
+      await siddurLink(page);
     },
     shown: [
       '#zoom-controls',
@@ -990,6 +995,7 @@ export const SIDDUR_STATES: State[] = [
     link: HODU,
     async then(page) {
       await page.setViewportSize({ width: 390, height: 844 });
+      await siddurLink(page);
     },
     shown: [
       '.landscape-hint button',
@@ -1105,6 +1111,7 @@ export const LITURGY_STATES: State[] = [
   {
     name: 'liturgy-animated',
     link: 'day=shabbat&overlay=sources&at=shacharit.536&zoom=2.5',
+    then: (page) => page.locator('#popup .overlay-info a').waitFor(),
     shown: ['#popup.visible', '#popup .overlay-info a'],
   },
   {
