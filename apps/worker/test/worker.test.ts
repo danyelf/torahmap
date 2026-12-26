@@ -236,6 +236,20 @@ describe('the page at /', () => {
     });
   });
 
+  it('still names the link when looking for its picture fails', async () => {
+    const e = envWithIndex();
+    const site = e.ASSETS.fetch;
+    e.ASSETS.fetch = vi.fn(async (request: Request) => {
+      if (new URL(request.url).pathname !== '/') throw new Error('no files');
+      return site(request);
+    });
+    const response = await worker.fetch(
+      page('https://torahmap.org/?overlay=text-dating', slack),
+      e,
+    );
+    expect(await response.text()).toContain('content="https://torahmap.org/?overlay=text-dating"');
+  });
+
   it('points og:url at the link as the app reads it', async () => {
     const response = await worker.fetch(
       page('https://torahmap.org/?verse=Genesis.12.1&fbclid=abc&utm_source=x', slack),

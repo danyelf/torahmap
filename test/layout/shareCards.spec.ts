@@ -12,8 +12,8 @@ import {
 import { SIDDUR_PATH } from '@torahmap/siddur/page.ts';
 import { cameraLink, drawCard, readJson, wholeTanakh } from './card.ts';
 import { stopAt } from './siddur.ts';
-import { CARD, cardCamera, MARGIN } from '../../scripts/link-pictures/camera.ts';
-import { LABELS_FILE } from '../../scripts/link-pictures/labels.ts';
+import { cardCamera, LABELS_FILE, MARGIN } from '../../scripts/link-pictures/camera.ts';
+import { CARD } from '@torahmap/kit/contracts/page.ts';
 
 const JPEG = { type: 'jpeg', quality: 85 } as const;
 

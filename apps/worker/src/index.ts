@@ -99,8 +99,12 @@ async function pictureOf(link: UrlState, url: URL, env: Env): Promise<PageTags['
   const file = pictureFile(link);
   if (!file) return undefined;
   const image = new URL(file, url.origin);
-  const found = await env.ASSETS.fetch(new Request(image, { method: 'HEAD' }));
-  if (!found.ok) return undefined;
+  const found = await env.ASSETS.fetch(new Request(image, { method: 'HEAD' })).catch((error) => {
+    // The page still names the link.
+    console.error('pictureOf:', error);
+    return null;
+  });
+  if (!found?.ok) return undefined;
   return { url: image.href, alt: `The ${overlayName(link.overlay!)} overlay on the whole Tanakh` };
 }
 

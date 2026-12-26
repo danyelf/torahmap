@@ -26,6 +26,9 @@ export interface PageCopy {
   textSource: string;
 }
 
+/** The size of a link preview's picture, in pixels. */
+export const CARD = { width: 1200, height: 630 };
+
 // The markup of the app's panels, between its marks.
 const APP = /^ *<!-- app -->\n([\s\S]*?)^ *<!-- \/app -->\n/m;
 
@@ -37,8 +40,8 @@ export function fillPage(html: string, copy: PageCopy, entry: string, body?: str
   const preview = copy.image
     ? [
         `<meta property="og:image" content="${escapeHtml(copy.image.url)}" />`,
-        '<meta property="og:image:width" content="1200" />',
-        '<meta property="og:image:height" content="630" />',
+        `<meta property="og:image:width" content="${CARD.width}" />`,
+        `<meta property="og:image:height" content="${CARD.height}" />`,
         `<meta property="og:image:alt" content="${escapeHtml(copy.image.alt)}" />`,
         '<meta name="twitter:card" content="summary_large_image" />',
       ]

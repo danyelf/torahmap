@@ -8,6 +8,7 @@ import {
   ITEM_OFFSETS,
   MAP_BACKGROUND,
   MULTICOLOR_GROWTH,
+  NOISE,
   RINGS,
   SHAPE_FLAGS,
   SQUARE_GAP,
@@ -105,7 +106,7 @@ export function rasterize(
       }
       let halo = 0;
       if (glow === 0 && flags & SHAPE_FLAGS.HALO) {
-        halo = (STANDOUT_HALO.PX * (standoutSide / STANDOUT_MIN_PX)) / Math.max(side, 1);
+        halo = (STANDOUT_HALO.PX * dpr) / Math.max(side, 1);
       }
       const most = Math.max(fillCount, ringCount);
       const bandReach = most > 1 ? (most - 1) * 0.5 * BAND_OFFSET : 0;
@@ -178,8 +179,12 @@ export function rasterize(
             color = unpack(fill[0]);
           } else {
             const noise =
-              (hash(Math.floor(u * 12) + seedX * 0.01, Math.floor(v * 12) + seedY * 0.01) - 0.5) *
-              0.1;
+              (hash(
+                Math.floor(u * NOISE.CELLS) + seedX * 0.01,
+                Math.floor(v * NOISE.CELLS) + seedY * 0.01,
+              ) -
+                0.5) *
+              NOISE.SPREAD;
             color = [color[0] + noise, color[1] + noise, color[2] + noise];
             if (glow) {
               const d = Math.hypot(u - 0.5, v - 0.5) * 2;

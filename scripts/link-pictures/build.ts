@@ -2,7 +2,7 @@
 // built site; the last step of `pnpm build`. Given a folder and a name, draws the pictures whose
 // name has that in it, into that folder:
 //
-//   pnpm exec tsx --import ./scripts/print/no-css.ts scripts/link-pictures/build.ts out trop
+//   pnpm link-pictures out trop
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

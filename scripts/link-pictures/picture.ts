@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
 import { buildItemGeometry } from '@torahmap/engine';
-import type { UrlParamSpec, UrlState } from '@torahmap/link';
+import type { UrlState } from '@torahmap/link';
+import { CARD } from '@torahmap/kit/contracts/page.ts';
 import { dataFor, requiredFiles, type Loaded } from '@torahmap/kit/data/files.ts';
 import { fillDefaultColors, toolsPicture } from '@torahmap/shell/itemColoring.ts';
 import { emptyTools, fromLink, shownTools } from '@torahmap/shell/tools.ts';
@@ -13,8 +14,7 @@ import { getAllOverlays, registerAllOverlays } from '@torahmap/tanakh/overlays/i
 import type { TanakhOverlay } from '@torahmap/tanakh/overlays/tanakhTypes.ts';
 import { searchTool } from '@torahmap/tanakh/search/index.ts';
 import { STRUCTURE_FILE } from '@torahmap/tanakh/verseTexts.ts';
-import { CARD, wholeMap } from './camera.ts';
-import { LABELS_FILE } from './labels.ts';
+import { LABELS_FILE, wholeMap } from './camera.ts';
 import { downsample, rasterize, rasterizeStubs, type Raster } from './raster.ts';
 
 const DATA = join(import.meta.dirname, '../../public/data');
@@ -37,18 +37,10 @@ const tools = {
   overlay: (id: string) => getAllOverlays().find((overlay) => overlay.id === id),
 };
 
-/** Each way of giving every parameter one of its allowed values. */
-const combinations = (specs: readonly UrlParamSpec[]): Record<string, string>[] =>
-  specs.reduce<Record<string, string>[]>(
-    (sofar, { key, allowed }) =>
-      sofar.flatMap((params) => (allowed ?? []).map((value) => ({ ...params, [key]: value }))),
-    [{}],
-  );
-
 /** The parameters of every picture an overlay shows with nothing pinned. */
 function linkParamsOf(overlay: TanakhOverlay): Record<string, string>[] {
   const data = dataFor(overlay, load(requiredFiles(overlay)));
-  return overlay.linkPictures?.(data) ?? combinations(overlay.urlParams ?? []);
+  return overlay.linkPictures?.(data) ?? [{}];
 }
 
 /** Every link that has a finished picture: an overlay, at one of its settings. */

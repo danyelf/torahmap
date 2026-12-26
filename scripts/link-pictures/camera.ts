@@ -1,8 +1,15 @@
-// The camera of a preview card: a box of the map, centered across it.
+// What the painter and the browser's screenshots of preview cards share.
 
+import { join } from 'node:path';
 import type { Bounds, CameraPosition } from '@torahmap/engine';
+import { CARD } from '@torahmap/kit/contracts/page.ts';
 
-export const CARD = { width: 1200, height: 630 };
+/**
+ * The map's names and title as the page shows them on a card, on a clear ground: the painter has
+ * no fonts. test/layout/shareCards.spec.ts draws the file on `pnpm shots`.
+ */
+export const LABELS_FILE = join(import.meta.dirname, 'labels.png');
+
 /** Screen pixels left clear around the map. */
 export const MARGIN = 48;
 

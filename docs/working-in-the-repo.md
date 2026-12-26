@@ -53,10 +53,8 @@ the pictures to `refs/shots/<branch>` (main does not track them), prints the Mar
 them, and redraws the share cards in `public/`.
 
 A link to one of the Tanakh's overlays previews as that overlay on the whole map, at its settings.
-`pnpm build` draws these pictures into `dist/link-pictures/`, through the map's own code up to the
-colors and then with a painter of its own (`scripts/link-pictures/raster.ts`), since a build has no
-graphics card; `test/layout/tanakh-linkPictures.spec.ts` compares it with the map. The names and the
-title on them are `scripts/link-pictures/labels.png`, which `pnpm shots` redraws.
+`pnpm build` draws these pictures into `dist/link-pictures/`; the names and the title on them are
+`scripts/link-pictures/labels.png`, which `pnpm shots` redraws.
 
 Cloudflare builds every pull request and gives it a public `workers.dev` link. The link arrives as
 a comment from `cloudflare-workers-and-pages` (`gh pr view <n> --json comments`), which is also

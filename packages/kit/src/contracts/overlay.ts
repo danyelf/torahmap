@@ -147,8 +147,7 @@ interface OverlayMembers<T, S, D> {
   pictureFor(args: PictureArgs<T, S, D>): OverlayPicture;
 
   // The link parameters of every picture the overlay shows with nothing hovered or pinned, for the
-  // pictures link previews show, made when the site is built. Without it, one for each value the
-  // overlay's urlParams allow.
+  // pictures link previews show, made when the site is built. Without it, one, at its defaults.
   linkPictures?(data: D): Record<string, string>[];
 
   // Short tapered lines from squares toward other squares, drawn over the map, and which of them
