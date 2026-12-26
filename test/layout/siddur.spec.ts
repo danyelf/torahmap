@@ -79,7 +79,7 @@ test('the verse named opens on the Tanakh map, and the service waits there', asy
   await expect.poll(() => page.locator('#player input').inputValue(), PLAYING).not.toBe(`${at}`);
   const [opened] = await Promise.all([
     page.context().waitForEvent('page'),
-    page.locator('.caption-verse a').click(),
+    page.locator('.caption-verse .text-link').click(),
   ]);
   await opened.locator('#popup.visible').waitFor();
   const verse = param(opened, 'verse')!;
@@ -105,7 +105,7 @@ test('the Tanakh map opens where this one stood, with no panel', async ({ page }
   const before = await names(page);
   const [opened] = await Promise.all([
     page.context().waitForEvent('page'),
-    page.locator('.caption-verse a').click(),
+    page.locator('.caption-verse .text-link').click(),
   ]);
   await opened.locator('#popup.visible').waitFor();
   await expect(opened.locator('#panel')).toBeHidden();
