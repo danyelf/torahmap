@@ -1,8 +1,14 @@
 import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
+import { anchor } from '@torahmap/kit/text/links.ts';
+import { verseIdOfRef } from '@torahmap/link/tanakh';
 import { colorMark } from '@torahmap/search';
+import { animationLinks } from '../animated/animationLinks.ts';
+import { animationFiles, animationsShown, type AnimationFiles } from '../animated/animations.ts';
 import type { SourcePart } from '../data.ts';
 import { SOURCES_OVERLAY_ID } from '../dayLink.ts';
+import type { DaySlug } from '../days.ts';
+import { siddurIcon } from '../icons.ts';
 import type { SentenceItem } from '../layout.ts';
 import { swatches, swatchOverlay } from './swatchOverlay.ts';
 
@@ -12,7 +18,7 @@ const SWATCHES = swatches(
   ['Torah', 'Prophets', 'Psalms', 'Other Writings'],
 );
 
-const overlay: Overlay<SentenceItem> = swatchOverlay(
+const colors = swatchOverlay<AnimationFiles>(
   {
     id: SOURCES_OVERLAY_ID,
     name: 'Sources',
@@ -25,8 +31,24 @@ const overlay: Overlay<SentenceItem> = swatchOverlay(
   },
 );
 
-export const sourcesOverlay: typeof overlay = {
-  ...overlay,
+/** The overlay on `day`'s map, linking a sentence to the day's animations. */
+export const sourcesOverlay = (day: DaySlug): Overlay<SentenceItem, unknown, AnimationFiles> => ({
+  ...colors,
+  data: animationFiles(animationsShown(__LIVE__).filter((animation) => animation.day === day)),
+
+  renderSidebarInfo({ square, service }, _isPinned, _settings, data) {
+    const verses = (square.sources ?? []).map(({ ref }) => verseIdOfRef(ref));
+    const links = animationLinks(day, verses, data, __LIVE__, service.slug);
+    if (links.length === 0) return null;
+    const box = document.createElement('div');
+    for (const { name, href } of links) {
+      const line = document.createElement('div');
+      line.append(siddurIcon(true), ' ', anchor(href, name));
+      box.append(line);
+    }
+    return box;
+  },
+
   // The words that quote each verse, marked as search marks a term, in the color of the verse's part.
   highlightItemText(item, text, language) {
     const fragment = document.createDocumentFragment();
@@ -51,4 +73,4 @@ export const sourcesOverlay: typeof overlay = {
     fragment.append(text.slice(at));
     return fragment;
   },
-};
+});

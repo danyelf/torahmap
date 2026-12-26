@@ -13,7 +13,7 @@ import {
   type WorldBox,
   type ZoomRange,
 } from '@torahmap/engine';
-import type { Stop } from './hops.ts';
+import type { Stop } from '@torahmap/liturgy/animated/service.ts';
 import { LEAST_BOW } from './spline.ts';
 
 const APPROACH_MS = 200;

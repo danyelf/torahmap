@@ -1213,6 +1213,7 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
           change: (update) => {
             if (on.overlay) changeSettings(on.overlay.tool, update);
           },
+          hold: popupHold.hold,
         },
       },
     );

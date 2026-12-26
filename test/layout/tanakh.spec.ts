@@ -349,7 +349,7 @@ test("Tab in a popup word's menu closes it, back to the word", async ({ page }) 
   await expect(async () => {
     if (await page.locator('.word-menu').count()) await page.keyboard.press('Escape');
     await page.keyboard.press('Enter');
-    await expect(page.locator('.word-menu-choice').first()).toBeFocused({ timeout: 500 });
+    await expect(page.locator('.popover-choice').first()).toBeFocused({ timeout: 500 });
   }).toPass();
   await page.keyboard.press('Tab');
   await expect(page.locator('.word-menu')).toHaveCount(0);
@@ -425,9 +425,9 @@ test("a word searched from a hovered verse's popup leaves the popup up", async (
   const word = page.locator('#popup .popup-word', { hasText: 'בגד' });
   await expect(async () => {
     await word.click();
-    await expect(page.locator('.word-menu-choice').first()).toBeVisible({ timeout: 500 });
+    await expect(page.locator('.popover-choice').first()).toBeVisible({ timeout: 500 });
   }).toPass();
-  await page.locator('.word-menu-choice').first().click();
+  await page.locator('.popover-choice').first().click();
   await expect.poll(() => new URL(page.url()).searchParams.get('search')).not.toBeNull();
   await expect(page.locator('#popup')).toHaveClass(/\bvisible\b/);
 });

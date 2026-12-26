@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { normalizeHebrewForSearch, splitIntoWords } from '@torahmap/hebrew';
 import { parseVerseId, verseId, verseRef } from '@torahmap/link/tanakh';
-import { stopsOf } from '@torahmap/siddur/hops.ts';
+import { stopsOf } from '@torahmap/liturgy/animated/service.ts';
 import { echoesAt } from '@torahmap/tanakh/overlays/echoes/data.ts';
 
 const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, 'utf8'));

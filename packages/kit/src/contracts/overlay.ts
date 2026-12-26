@@ -57,6 +57,8 @@ export type FitTo = (ids: readonly string[]) => void;
 export interface PopupActions<S> {
   fitTo: FitTo;
   change(update: SettingsUpdate<S>): void;
+  /** Keeps a file landing from redrawing the popup under a menu; the function returned lets go. */
+  hold(): () => void;
 }
 
 // Generic over T, a text's own fields on a square; over the settings type S,

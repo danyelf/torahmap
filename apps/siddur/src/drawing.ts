@@ -8,11 +8,11 @@ import {
   type Picture,
   type Pointer,
 } from '@torahmap/engine';
+import type { ServiceFile, Stop } from '@torahmap/liturgy/animated/service.ts';
 import type { tanakhMap } from '@torahmap/tanakh/map.ts';
 import { lineColor } from './colors.ts';
-import { hopPointers, type Stop } from './hops.ts';
+import { hopPointers } from './hops.ts';
 import { pictureAt, statesAt, verseColors } from './picture.ts';
-import type { ServiceFile } from './service.ts';
 
 /** How far a verse not heard yet is from the background to the Tanakh map's gray. */
 const UNHEARD = 0.45;

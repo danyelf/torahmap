@@ -1,5 +1,5 @@
-// A service's file: its lines that quote the Tanakh, in the order said. Free of the page, so the
-// script that writes the file can use it too.
+// An animated service's file: its lines that quote the Tanakh, in the order said. Free of the page,
+// so the script that writes the file can use it too.
 
 /** Under public/data/. */
 export const SERVICE_FILE = (service: string) => `siddur/${service}.json`;
@@ -28,3 +28,13 @@ export interface ServiceFile {
   parts: string[];
   lines: ServiceLine[];
 }
+
+/** A place of the service with the line it is said in. */
+export interface Stop {
+  line: number;
+  place: Place;
+}
+
+/** Every place of the service, in order; a link names one by its number here. */
+export const stopsOf = (file: ServiceFile): Stop[] =>
+  file.lines.flatMap((line, i) => line.places.map((place) => ({ line: i, place })));

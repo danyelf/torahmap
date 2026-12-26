@@ -3,6 +3,12 @@
 import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { anchor } from '@torahmap/kit/text/links.ts';
 import { verseRef } from '@torahmap/link/tanakh';
+import { animationLinks } from '@torahmap/liturgy/animated/animationLinks.ts';
+import {
+  animationFiles,
+  animationsShown,
+  type AnimationFiles,
+} from '@torahmap/liturgy/animated/animations.ts';
 import { VERSES_FILE, type QuotedVerses } from '@torahmap/liturgy/data.ts';
 import { dayName } from '@torahmap/liturgy/days.ts';
 import { quoteLink } from '@torahmap/liturgy/dayLink.ts';
@@ -10,9 +16,10 @@ import { liturgySite } from '@torahmap/liturgy/site.ts';
 import { LITURGY_OVERLAY } from '@torahmap/overlay-catalog';
 import { memoByValue } from '@torahmap/utils';
 import type { TanakhIdentity } from '../types.ts';
+import { dayMenu } from './dayMenu.ts';
 import { heatmapLegend, heatmapStrip, heatmapTo } from './heatmap.ts';
 
-export interface LiturgyData {
+export interface LiturgyData extends AnimationFiles {
   verses: QuotedVerses;
 }
 
@@ -30,7 +37,7 @@ const quotesOf = ({ verses }: LiturgyData, verse: TanakhIdentity): Quotes =>
 export const liturgyOverlay: Overlay<TanakhIdentity, void, LiturgyData> = {
   ...LITURGY_OVERLAY,
   credits: liturgySite.credits,
-  data: { verses: VERSES_FILE },
+  data: { verses: VERSES_FILE, ...animationFiles(animationsShown(__LIVE__)) },
 
   pictureFor({ items, data }) {
     const { colorOf } = heatmapFor(data.verses);
@@ -43,7 +50,7 @@ export const liturgyOverlay: Overlay<TanakhIdentity, void, LiturgyData> = {
 
   summary: (_settings, data) => ({ strip: heatmapStrip(heatmapFor(data.verses)) }),
 
-  renderSidebarInfo(verse, _isPinned, _settings, data) {
+  renderSidebarInfo(verse, _isPinned, _settings, data, actions) {
     const quotes = quotesOf(data, verse);
     const line = document.createElement('div');
     if (quotes.length === 0) {
@@ -55,7 +62,13 @@ export const liturgyOverlay: Overlay<TanakhIdentity, void, LiturgyData> = {
     quotes.forEach(([number, times, id], i) => {
       const day = data.verses.days[number];
       if (i > 0) line.append(', ');
-      line.append(anchor(quoteLink(day, id, __LIVE__), dayName(day)));
+      const map = quoteLink(day, id, __LIVE__);
+      const animations = animationLinks(day, [verse.id], data, __LIVE__);
+      line.append(
+        animations.length > 0 && actions
+          ? dayMenu(dayName(day), map, animations, actions.hold)
+          : anchor(map, dayName(day)),
+      );
       if (quotes.length > 1) line.append(`\u00a0${times}`);
     });
     return line;

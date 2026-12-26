@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Color } from '@torahmap/utils';
 import { NONE } from '../../../src/overlays/heatmap';
 import { liturgyOverlay as overlay, type LiturgyData } from '../../../src/overlays/liturgy';
+import { closePopover } from '../../../src/popover';
 import { createVerse } from '../../helpers/fixtures';
 import { assertNamedEnds, assertValidColor } from '../../helpers/assertions';
 import { hostOverlay } from '../../helpers/overlayHost';
@@ -81,5 +82,103 @@ describe('the Liturgy overlay', () => {
 
   it('names the ends of its strip in the legend card', () => {
     assertNamedEnds(host.summary());
+  });
+});
+
+describe('a day with an animated service', () => {
+  const place = (verse: string) => ({
+    verses: [verse],
+    words: [],
+    marked: [],
+    cutBefore: false,
+    cutAfter: false,
+  });
+  const animated: LiturgyData = {
+    verses: {
+      days: ['weekday', 'shabbat'],
+      quoted: {
+        'Exodus 3:6': [
+          [0, 1, 'shacharit.7'],
+          [1, 2, 'friday-night.2'],
+        ],
+        'I Samuel 2:1': [[1, 1, 'minha.1']],
+      },
+    },
+    'shabbat-morning': {
+      parts: ['Part'],
+      lines: [{ part: 0, section: '', places: [place('Psalms.1.1'), place('Exodus.3.6')] }],
+    },
+  };
+  const release = vi.fn();
+  const hold = vi.fn(() => release);
+
+  /** The links of `verse`'s popup line, on the page. */
+  function links(verse: typeof often, from = animated): HTMLAnchorElement[] {
+    const actions = { fitTo: vi.fn(), change: vi.fn(), hold };
+    const line = overlay.renderSidebarInfo!(verse, true, undefined, from, actions)!;
+    document.body.replaceChildren(line);
+    return [...line.querySelectorAll('a')];
+  }
+  const choices = () =>
+    [...document.querySelectorAll<HTMLAnchorElement>('.popover a')].map(
+      (a) => new URL(a.getAttribute('href')!, 'https://example.org'),
+    );
+  const click = (link: HTMLElement, init: MouseEventInit = {}) => {
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+    link.dispatchEvent(event);
+    return event;
+  };
+
+  afterEach(() => {
+    closePopover();
+    vi.clearAllMocks();
+  });
+
+  it('opens a menu of the liturgy map and the animation, each at the verse', () => {
+    const [, shabbat] = links(often);
+    expect(click(shabbat).defaultPrevented).toBe(true);
+    const [map, animation] = choices();
+    expect(map.pathname).toBe('/liturgy/');
+    expect(map.searchParams.get('at')).toBe('friday-night.2');
+    expect(animation.pathname).toBe('/siddur/');
+    expect(animation.searchParams.get('at')).toBe('1');
+  });
+
+  it('holds the popup while the menu is open', () => {
+    const [, shabbat] = links(often);
+    click(shabbat);
+    expect(hold).toHaveBeenCalledOnce();
+    expect(release).not.toHaveBeenCalled();
+    closePopover();
+    expect(release).toHaveBeenCalledOnce();
+  });
+
+  it('closes the menu once a page is chosen', () => {
+    click(links(often)[1]);
+    const choice = document.querySelector<HTMLElement>('.popover a')!;
+    // Else the test's window follows the link.
+    choice.addEventListener('click', (e) => e.preventDefault());
+    click(choice);
+    expect(document.querySelector('.popover')).toBeNull();
+  });
+
+  it('leaves a click for a new tab to the browser', () => {
+    const [, shabbat] = links(often);
+    shabbat.parentElement!.addEventListener('click', (e) => {
+      expect(e.defaultPrevented).toBe(false);
+      e.preventDefault();
+    });
+    click(shabbat, { metaKey: true });
+    expect(document.querySelector('.popover')).toBeNull();
+    expect.assertions(2);
+  });
+
+  it('is a plain link where there is no choice', () => {
+    const { 'shabbat-morning': _, ...withoutFile } = animated;
+    const plain = [links(often)[0], links(seldom)[0], links(often, withoutFile)[1]];
+    for (const link of plain) {
+      expect(link.hasAttribute('aria-haspopup')).toBe(false);
+      expect(link.getAttribute('href')).toContain('/liturgy/');
+    }
   });
 });

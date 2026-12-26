@@ -1,6 +1,6 @@
 # Choosing between the liturgy map and the animated siddur
 
-Status: proposed (#818). Settled: a day's link in the verse's popup opens a menu of the two; the two pages
+Status: built (#818). A day's link in the verse's popup opens a menu of the two; the two pages
 also link to each other; the siddur opens paused; the icons are a samech, and a samech with a play mark.
 
 ## The problem
@@ -21,6 +21,8 @@ A click on a day opens a menu: **Siddur** is the liturgy map at the verse, as th
   liturgy map's Shabbat and the animation have.
 - **More animations are more rows.** The liturgy map has one page for a day, and an animation plays one
   service of it, so a day with two animations has three rows, each animation with its service's name.
+- **The animation's caption names the first verse of a stop**, so for 326 of the 485 verses it names an
+  earlier verse of the same passage: Psalms 92:2 opens at the stop for 92:1-16.
 - **90 of the animation's 575 verses get no link to it**, since the popup does not list Shabbat for them:
   the two pages use different prayer books. 12 are quoted on other days only, and 78 on none.
 
@@ -36,13 +38,13 @@ There is one place to go from each, so these are plain links.
   sentences there that quote the Tanakh, 605 quote a verse the animation stops at; the others have no link.
 - **On the animation**, the samech after the verse opens the liturgy map at the first Shabbat morning
   sentence that quotes it. An icon alone, since the caption is one line on a phone. 479 of the 575
-  verses have one.
+  verses have one. The caption names the first verse of each stop, so it shows at 239 of the 340 stops.
 
 ## How it is built
 
 - The menu a click on a Hebrew word opens (`wordMenu.ts`) already places itself, closes on Escape or a
-  click elsewhere, and works from the keyboard. That part moves to a module of its own, and both menus
-  use it.
+  click elsewhere, and works from the keyboard. That part is a module of its own
+  (`popover.ts`), which both menus use, and ↓ and ↑ move between the choices of either.
 - A link to the animation is `/siddur/?at=<stop>`, which opens paused today, at the first stop that holds
   the verse. 115 verses have more than one stop.
 - One list of the animated services: each one's name, its day, and the services of that day it covers.

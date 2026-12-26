@@ -464,6 +464,12 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    name: 'explore-liturgy-menu',
+    link: 'overlay=liturgy&verse=Psalms.92.2&zoom=2.5',
+    then: (page) => page.locator('#popup .overlay-info a[aria-haspopup]').click(),
+    shown: ['#popup', '.popover', '.popover-choice:last-child'],
+  },
+  {
     name: 'explore-sefaria-liturgy',
     link: 'overlay=references&category=Liturgy',
     then: (page) => viaMenu(page, 'overlay'),
@@ -635,7 +641,7 @@ export const STATES: State[] = [
       await expect(async () => {
         // A press outside the menu closes it; the click opens it again.
         await word.click();
-        await expect(page.locator('.word-menu-choice').nth(1)).toBeVisible({ timeout: 500 });
+        await expect(page.locator('.popover-choice').nth(1)).toBeVisible({ timeout: 500 });
       }).toPass();
     },
     shown: ['.word-menu'],
@@ -653,7 +659,7 @@ export const STATES: State[] = [
         // Escape closes a menu opened before the word was known, and Enter opens it again.
         if (await page.locator('.word-menu').count()) await page.keyboard.press('Escape');
         await page.keyboard.press('Enter');
-        await expect(page.locator('.word-menu-choice').nth(1)).toBeVisible({ timeout: 500 });
+        await expect(page.locator('.popover-choice').nth(1)).toBeVisible({ timeout: 500 });
       }).toPass();
     },
     shown: ['.word-menu', '#popup'],
@@ -961,14 +967,23 @@ const HODU = `at=${stopAt('Psalms.40.12')}`;
 /** The siddur's page, at /siddur/ (siddur.spec.ts). */
 export const SIDDUR_STATES: State[] = [
   { name: 'siddur', link: '', shown: ['#zoom-controls', '#player'] },
-  { name: 'siddur-hodu', link: HODU, shown: ['.caption-verse', '.caption-words b:first-of-type'] },
+  {
+    name: 'siddur-hodu',
+    link: HODU,
+    shown: ['.caption-verse', '.caption-siddur', '.caption-words b:first-of-type'],
+  },
   {
     name: 'siddur-phone-landscape',
     link: HODU,
     async then(page) {
       await page.setViewportSize({ width: 844, height: 390 });
     },
-    shown: ['#zoom-controls', '.caption-verse', '.caption-words b:first-of-type'],
+    shown: [
+      '#zoom-controls',
+      '.caption-verse',
+      '.caption-siddur',
+      '.caption-words b:first-of-type',
+    ],
   },
   {
     name: 'siddur-phone-upright',
@@ -976,7 +991,12 @@ export const SIDDUR_STATES: State[] = [
     async then(page) {
       await page.setViewportSize({ width: 390, height: 844 });
     },
-    shown: ['.landscape-hint button', '.caption-verse', '.caption-words b:first-of-type'],
+    shown: [
+      '.landscape-hint button',
+      '.caption-verse',
+      '.caption-siddur',
+      '.caption-words b:first-of-type',
+    ],
   },
 ];
 
@@ -1081,6 +1101,11 @@ export const LITURGY_STATES: State[] = [
     link: 'day=weekday&overlay=sources',
     returning: true,
     shown: ['#map-legend'],
+  },
+  {
+    name: 'liturgy-animated',
+    link: 'day=shabbat&overlay=sources&at=shacharit.536&zoom=2.5',
+    shown: ['#popup.visible', '#popup .overlay-info a'],
   },
   {
     name: 'liturgy-days',
