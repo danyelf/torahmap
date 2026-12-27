@@ -144,6 +144,11 @@ describe('a day with an animated service', () => {
     expect(animation.searchParams.get('at')).toBe('1');
   });
 
+  it('tags the day, and no other', () => {
+    const tagged = links(often).map((link) => link.querySelector('.siddur-icon') !== null);
+    expect(tagged).toEqual([false, true]);
+  });
+
   it('holds the popup while the menu is open', () => {
     const [, shabbat] = links(often);
     click(shabbat);

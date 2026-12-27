@@ -5,6 +5,7 @@ import { anchor } from '@torahmap/kit/text/links.ts';
 import type { NamedLink } from '@torahmap/liturgy/animated/animationLinks.ts';
 import { LITURGY_MAP_NAME, siddurIcon } from '@torahmap/liturgy/icons.ts';
 import { closePopover, openPopover, POPOVER_CHOICE } from '../popover.ts';
+import './dayMenu.css';
 
 function choice({ name, href }: NamedLink, animated: boolean): HTMLAnchorElement {
   const link = anchor(href, name);
@@ -23,7 +24,9 @@ export function dayMenu(
 ): HTMLAnchorElement {
   // Still a link to the map, for a click that asks for a new tab or window itself.
   const link = anchor(map, `${day}\u00a0▾`);
-  link.setAttribute('aria-label', day);
+  link.append(siddurIcon(true));
+  link.className = 'day-menu';
+  link.setAttribute('aria-label', `${day}, animated`);
   link.setAttribute('aria-haspopup', 'dialog');
   link.addEventListener('click', (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;

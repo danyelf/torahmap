@@ -16,8 +16,8 @@ more may follow (#793), so the choice has to hold for several.
 A click on a day opens a menu: **Siddur** is the liturgy map at the verse, as the link does today, and
 **Animated Torahmap** is the animation, paused at the verse. Each opens in a new tab.
 
-- **Only a day with an animation has a menu**, marked ▾. The others open the liturgy map directly, as
-  now: a menu of one is a wasted click. Today that means Shabbat, on the 485 verses that both the
+- **Only a day with an animation has a menu**, marked ▾ and tagged with the animation's icon. The
+  others open the liturgy map directly, as now: a menu of one is a wasted click. Today that means Shabbat, on the 485 verses that both the
   liturgy map's Shabbat and the animation have.
 - **More animations are more rows.** The liturgy map has one page for a day, and an animation plays one
   service of it, so a day with two animations has three rows, each animation with its service's name.
