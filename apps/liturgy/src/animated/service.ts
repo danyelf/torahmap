@@ -1,8 +1,10 @@
 // An animated service's file: its lines that quote the Tanakh, in the order said. Free of the page,
 // so the script that writes the file can use it too.
 
+import { SIDDUR } from '@torahmap/site';
+
 /** Under public/data/. */
-export const SERVICE_FILE = (service: string) => `siddur/${service}.json`;
+export const SERVICE_FILE = (service: string) => `${SIDDUR.dataDir}/${service}.json`;
 
 export interface Place {
   /** A run of consecutive verses of one chapter, in order; hops start and end at the first. */

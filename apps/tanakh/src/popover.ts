@@ -82,6 +82,7 @@ export function openPopover(menu: HTMLElement, options: PopoverOptions): void {
     // The map's ← / → would put another verse under the menu.
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       if (inMenu) event.stopPropagation();
+      else closePopover();
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

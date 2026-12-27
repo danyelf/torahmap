@@ -3,7 +3,7 @@
 
 import { anchor } from '@torahmap/kit/text/links.ts';
 import type { NamedLink } from '@torahmap/liturgy/animated/animationLinks.ts';
-import { siddurIcon } from '@torahmap/liturgy/icons.ts';
+import { LITURGY_MAP_NAME, siddurIcon } from '@torahmap/liturgy/icons.ts';
 import { closePopover, openPopover, POPOVER_CHOICE } from '../popover.ts';
 
 function choice({ name, href }: NamedLink, animated: boolean): HTMLAnchorElement {
@@ -14,12 +14,12 @@ function choice({ name, href }: NamedLink, animated: boolean): HTMLAnchorElement
   return link;
 }
 
-/** `hold` keeps the popup from being redrawn while the menu is open; it returns the release. */
+/** `holdPopup` keeps the popup from being redrawn while the menu is open; it returns the release. */
 export function dayMenu(
   day: string,
   map: string,
   animations: readonly NamedLink[],
-  hold: () => () => void,
+  holdPopup: () => () => void,
 ): HTMLAnchorElement {
   // Still a link to the map, for a click that asks for a new tab or window itself.
   const link = anchor(map, `${day}\u00a0▾`);
@@ -33,10 +33,10 @@ export function dayMenu(
     const menu = document.createElement('div');
     menu.setAttribute('aria-label', day);
     menu.append(
-      choice({ name: 'Siddur', href: map }, false),
+      choice({ name: LITURGY_MAP_NAME, href: map }, false),
       ...animations.map((animation) => choice(animation, true)),
     );
-    openPopover(menu, { anchor: link, onClose: hold() });
+    openPopover(menu, { anchor: link, onClose: holdPopup() });
   });
   return link;
 }

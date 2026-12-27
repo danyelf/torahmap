@@ -367,6 +367,18 @@ describe('the panel from the keyboard', () => {
     expect(document.querySelector('.word-menu')).not.toBeNull();
   });
 
+  it('closes on the ← or → that takes the map to another verse', () => {
+    const heard = vi.fn();
+    window.addEventListener('keydown', heard);
+    for (const key of ['ArrowLeft', 'ArrowRight']) {
+      open();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      expect(document.querySelector('.word-menu')).toBeNull();
+    }
+    window.removeEventListener('keydown', heard);
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
+
   it('moves between the choices on ↓ and ↑, which the map does not hear', () => {
     const word = anchor();
     word.tabIndex = 0;

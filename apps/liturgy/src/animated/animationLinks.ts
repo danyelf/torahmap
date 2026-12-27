@@ -32,7 +32,7 @@ export function animationLinks(
   live: boolean,
   service?: string,
 ): NamedLink[] {
-  const ofDay = animationsShown(live).filter((animation) => animation.day === day);
+  const ofDay = animationsShown(live, day);
   return ofDay.flatMap(({ slug, name, services }) => {
     const file = files[slug];
     if (!file || (service && !services.some((played) => played === service))) return [];

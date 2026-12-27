@@ -1,5 +1,8 @@
 // The icons that lead links to the liturgy map and to the animated services.
 
+/** What a link beside the samech calls the liturgy map. */
+export const LITURGY_MAP_NAME = 'Siddur';
+
 const PLAY =
   '<circle cx="23" cy="23" r="8" fill="#1c1c1e" /><path d="M19.5 17.5v11l9-5.5z" fill="#ffd166" />';
 

@@ -3,7 +3,7 @@
 import type { Camera } from '@torahmap/engine';
 import { anchor, torahmapIcon } from '@torahmap/kit/text/links.ts';
 import type { Place, ServiceFile, Stop } from '@torahmap/liturgy/animated/service.ts';
-import { siddurIcon } from '@torahmap/liturgy/icons.ts';
+import { LITURGY_MAP_NAME, siddurIcon } from '@torahmap/liturgy/icons.ts';
 import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
 import { liturgyQuery } from '@torahmap/overlay-catalog';
 import { tanakhUrl } from '@torahmap/site';
@@ -142,7 +142,7 @@ export function createBar(
   verseLink.append(torahmapIcon(), verseName);
   const sentenceLink = anchor('', '');
   sentenceLink.className = 'caption-siddur';
-  sentenceLink.title = 'Siddur';
+  sentenceLink.title = LITURGY_MAP_NAME;
   sentenceLink.append(siddurIcon(false));
   sentenceLink.hidden = true;
   verse.append(verseLink, sentenceLink);

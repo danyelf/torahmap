@@ -22,9 +22,9 @@ export type AnimationSlug = Animation['slug'];
 /** Each animation's file, by its slug. */
 export type AnimationFiles = { [slug in AnimationSlug]?: ServiceFile | null };
 
-/** The animations a page can link to: none where the site does not have theirs. */
-export const animationsShown = (live: boolean): readonly Animation[] =>
-  live && !SIDDUR.live ? [] : ANIMATIONS;
+/** The animations a page can link to, `day`'s alone when given: none where the site lacks theirs. */
+export const animationsShown = (live: boolean, day?: DaySlug): readonly Animation[] =>
+  live && !SIDDUR.live ? [] : ANIMATIONS.filter((animation) => !day || animation.day === day);
 
 /** The files of `animations`, for an overlay that links to them once they are in. */
 export const animationFiles = (

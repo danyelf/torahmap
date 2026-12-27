@@ -114,7 +114,7 @@ describe('a day with an animated service', () => {
 
   /** The links of `verse`'s popup line, on the page. */
   function links(verse: typeof often, from = animated): HTMLAnchorElement[] {
-    const actions = { fitTo: vi.fn(), change: vi.fn(), hold };
+    const actions = { fitTo: vi.fn(), change: vi.fn(), holdPopup: hold };
     const line = overlay.renderSidebarInfo!(verse, true, undefined, from, actions)!;
     document.body.replaceChildren(line);
     return [...line.querySelectorAll('a')];

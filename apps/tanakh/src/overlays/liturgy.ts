@@ -66,7 +66,7 @@ export const liturgyOverlay: Overlay<TanakhIdentity, void, LiturgyData> = {
       const animations = animationLinks(day, [verse.id], data, __LIVE__);
       line.append(
         animations.length > 0 && actions
-          ? dayMenu(dayName(day), map, animations, actions.hold)
+          ? dayMenu(dayName(day), map, animations, actions.holdPopup)
           : anchor(map, dayName(day)),
       );
       if (quotes.length > 1) line.append(`\u00a0${times}`);

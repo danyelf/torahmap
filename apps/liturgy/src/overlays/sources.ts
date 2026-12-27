@@ -34,7 +34,7 @@ const colors = swatchOverlay<AnimationFiles>(
 /** The overlay on `day`'s map, linking a sentence to the day's animations. */
 export const sourcesOverlay = (day: DaySlug): Overlay<SentenceItem, unknown, AnimationFiles> => ({
   ...colors,
-  data: animationFiles(animationsShown(__LIVE__).filter((animation) => animation.day === day)),
+  data: animationFiles(animationsShown(__LIVE__, day)),
 
   renderSidebarInfo({ square, service }, _isPinned, _settings, data) {
     const verses = (square.sources ?? []).map(({ ref }) => verseIdOfRef(ref));
