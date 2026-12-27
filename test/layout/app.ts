@@ -986,7 +986,7 @@ export const SIDDUR_STATES: State[] = [
     name: 'siddur-hodu',
     link: HODU,
     then: siddurLink,
-    shown: ['.caption-verse', '.caption-siddur', '.caption-words b:first-of-type'],
+    shown: ['.caption-verse', '.caption-siddur'],
   },
   {
     name: 'siddur-phone-landscape',

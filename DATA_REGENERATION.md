@@ -340,8 +340,9 @@ does not know or one left open. Hadran lines get none.
 
 ## Siddur
 
-The siddur's page plays one file, `public/data/siddur/shabbat-morning.json`: each line of the
-Shabbat morning service that quotes the Tanakh, with the places it quotes in the order said.
+The siddur's page plays one file, `public/data/siddur/shabbat-morning.json`: the words of the
+Shabbat morning service, and each line of it that quotes the Tanakh, with the places it quotes in
+the order said.
 
 ```bash
 bash scripts/siddur/download.sh        # the siddur's Hebrew, to data/siddur/siddur-daat.json

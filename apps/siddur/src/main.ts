@@ -1,6 +1,7 @@
 // The siddur's page: the Tanakh's map, drawn straight on the engine.
 import {
   FIT_MARGIN,
+  boxAround,
   cameraToFit,
   clampZoom,
   createPointerRenderer,
@@ -12,6 +13,7 @@ import {
   mapPoint,
   rebuildGeometry,
   render,
+  worldToScreen,
   zoomAtPoint,
   type Camera,
   type ItemColor,
@@ -38,12 +40,15 @@ import { tanakhMap } from '@torahmap/tanakh/map.ts';
 import { createBar } from './bar.ts';
 import { showBrowserBarHint } from './browserBar.ts';
 import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
+import { createColumn } from './column.ts';
 import { drawingOf } from './drawing.ts';
 import { approach, cameraFor, placesAhead } from './follow.ts';
 import { stepOf } from './hops.ts';
 import { showLandscapeHint } from './landscape.ts';
 import { smoothPace } from './pace.ts';
+import { passageOf, skippedBefore } from './passage.ts';
 import { fadeAt } from './picture.ts';
+import { SKIP_PACE, rollAt, skipMs, type SkipPace } from './roll.ts';
 import { smoothHops } from './spline.ts';
 import { trailAt } from './trail.ts';
 import '@torahmap/shell/styles/zoom-buttons.css';
@@ -52,6 +57,13 @@ import './siddur.css';
 
 /** The most one frame moves the clock: a page back from a hidden tab carries on from where it was. */
 const MAX_FRAME_MS = 100;
+
+/** `?skip=15,100,5`: 15 ms for each skipped word up to 100, then 5. For trying speeds on a preview. */
+function readSkipPace(search: string): SkipPace {
+  const [ms, upTo, msPast] = (new URLSearchParams(search).get('skip') ?? '').split(',').map(Number);
+  const given = [ms, upTo, msPast].every((n) => n >= 0 && n <= 1000);
+  return given ? { ms, upTo, msPast } : SKIP_PACE;
+}
 
 async function start(): Promise<void> {
   const canvas = document.getElementById('canvas') as HTMLCanvasElement;
@@ -86,7 +98,11 @@ async function start(): Promise<void> {
   const stops = stopsOf(file);
   const last = stops.length - 1;
   const { hops, pictureOf } = drawingOf(file, stops, map);
-  const hopMs = hops.map((hop) => stepOf(hop).ms);
+  const ownMs: number[] = hops.map((hop) => stepOf(hop).ms);
+  const passage = passageOf(file);
+  const skipped = skippedBefore(passage);
+  const skipPace = readSkipPace(window.location.search);
+  const slowedMs = ownMs.map((ms, k) => ms + skipMs(skipped[k + 1], skipPace));
   const itemOf = new Map(map.items.map((item) => [item.id, item]));
 
   const labelLayer = document.createElement('div');
@@ -102,10 +118,10 @@ async function start(): Promise<void> {
   const pointers = createPointerRenderer(context.gl);
   const smooth = smoothHops(hops);
   pointers.setPointers(smooth);
-  const pace = smoothPace(
-    smooth.map((hop) => cubicsLength(hop)),
-    hopMs,
-  );
+  const lengths = smooth.map((hop) => cubicsLength(hop));
+  // Where the column shows, the hops wait for the words they skip.
+  let hopMs = ownMs;
+  let pace = smoothPace(lengths, hopMs);
 
   let clock = clockAt(Math.min(at, last));
   // The position the map was last drawn at, which the trail reaches back to; a jump moves it along.
@@ -140,6 +156,8 @@ async function start(): Promise<void> {
     () => camera,
   );
 
+  const column = createColumn(document.body, file, stops, passage);
+
   function headFor(stop: number): void {
     if (reducedMotion.matches) {
       clock = clockAt(stop);
@@ -168,6 +186,32 @@ async function start(): Promise<void> {
   // glide makes a new camera.
   let fitted = fitWhole();
   let camera = fitted;
+
+  /** Stands the column under Samuel, over Song of Songs, where the whole map is empty, and there it
+   *  stays while the reader moves the map. */
+  function placeColumn(): void {
+    const wanted = column.shown ? slowedMs : ownMs;
+    if (wanted !== hopMs) {
+      hopMs = wanted;
+      pace = smoothPace(lengths, hopMs);
+    }
+    if (!column.shown) return;
+    const whole = fitWhole();
+    const book = (name: string) =>
+      boxAround(map.items.filter(({ id }) => id.startsWith(`${name}.`)));
+    const [samuel, song] = [book('II.Samuel'), book('Song.of.Songs')];
+    const onScreen = (x: number, y: number) => worldToScreen({ x, y }, whole, viewport());
+    const above = onScreen((samuel.minX + samuel.maxX) / 2, samuel.maxY);
+    // The height of a book's name over its squares.
+    const name = 20;
+    column.place({
+      middle: above.x,
+      top: above.y + 6,
+      bottom: onScreen(song.minX, song.minY).y - name,
+    });
+  }
+  placeColumn();
+
   // Where the camera is heading while it follows the service; null while the reader has the map.
   let aim: Camera | null = null;
 
@@ -216,6 +260,12 @@ async function start(): Promise<void> {
     );
     moveLabels(offset, camera.zoom);
     bar.show(clock);
+    if (column.shown) {
+      const { at, lit } = rollAt(clock.position, ownMs, hopMs);
+      const stop = Math.floor(clock.position);
+      if (reducedMotion.matches) column.show(stop, stop);
+      else column.show(at, lit);
+    }
     drawn = position;
   }
 
@@ -255,6 +305,7 @@ async function start(): Promise<void> {
       camera = fitted = fitWhole();
       if (aim !== null) aim = camera;
     }
+    placeColumn();
     follow(0);
     // At once, since sizing the canvas blanks it.
     draw();

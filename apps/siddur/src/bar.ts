@@ -39,16 +39,29 @@ function trackColors(file: ServiceFile, stops: Stop[]): string {
   return `linear-gradient(to right, ${bands.join(', ')})`;
 }
 
+// How many of its line's words the caption has for a place, and how many of them come before its
+// quote.
+const EXCERPT_WORDS = 20;
+const LEAD_IN = 3;
+
 /**
- * A place's words in two boxes, so that a narrow screen cuts what comes before the marked words
- * first and the end of the line next (siddur.css).
+ * A place's words in its line, in two boxes, so that a narrow screen cuts what comes before the
+ * marked words first and the end of the line next (siddur.css).
  */
-function wordBoxes({ words, marked, cutBefore, cutAfter }: Place): HTMLElement[] {
-  const nodes = words.map((word, i) => (marked.includes(i) ? make('b', '', word) : word));
+function wordBoxes(line: string[], { at, marked }: Place): HTMLElement[] {
+  const from = Math.max(0, at - LEAD_IN);
+  const shown = line.slice(from, from + EXCERPT_WORDS);
+  const nodes = shown.map((word, i) => (marked.includes(from + i) ? make('b', '', word) : word));
   const spaced = (some: (Node | string)[]) => some.flatMap((node) => [node, ' ']);
-  const start = marked[0] ?? 0;
-  const before = [...(cutBefore ? ['… '] : []), ...spaced(nodes.slice(0, start)).slice(0, -1)];
-  const rest = [...spaced(nodes.slice(start)), ...(cutAfter ? ['…'] : [])];
+  const start = Math.max(
+    0,
+    nodes.findIndex((node) => typeof node !== 'string'),
+  );
+  const before = [...(from > 0 ? ['… '] : []), ...spaced(nodes.slice(0, start)).slice(0, -1)];
+  const rest = [
+    ...spaced(nodes.slice(start)),
+    ...(from + EXCERPT_WORDS < line.length ? ['…'] : []),
+  ];
   const boxes = [make('span', 'words-rest', ...rest)];
   // Cut to nothing, a box still keeps the character next to the marked words: a space, not a letter.
   const edge = '\u00a0';
@@ -150,10 +163,12 @@ export function createBar(
   caption.append(words);
   container.append(caption, button, speedButton, scrubber);
 
-  const namesOf = ({ line, place }: Stop): string[] => {
-    const said = file.lines[line];
-    return [file.parts[said.part], said.section, verseRef(parseVerseId(place.verses[0])!)];
-  };
+  const textOf = ({ line }: Stop) => file.text[file.lines[line].text];
+  const namesOf = (stop: Stop): string[] => [
+    file.parts[file.lines[stop.line].part],
+    textOf(stop).section,
+    verseRef(parseVerseId(stop.place.verses[0])!),
+  ];
 
   let captioned = -1;
   // At the press, since while playing the caption can change before the release; the click is for
@@ -198,11 +213,10 @@ export function createBar(
       const reached = Math.floor(clock.position);
       if (reached === captioned) return;
       captioned = reached;
-      const { place } = stops[reached];
       const names = namesOf(stops[reached]);
       [part, section, verseName].forEach((element, i) => (element.textContent = names[i]));
       aimLinks();
-      words.replaceChildren(...wordBoxes(place));
+      words.replaceChildren(...wordBoxes(textOf(stops[reached]).words, stops[reached].place));
     },
   };
 }

@@ -22,8 +22,8 @@ describe('statesAt', () => {
 
   it('makes only the first verse of a place the head', () => {
     const run = { ...place('A'), verses: ['A', 'B', 'C'] };
-    const [line] = serviceOf(['A']).lines;
-    const oneRun = { parts: ['Part'], lines: [{ ...line, places: [run] }] };
+    const service = serviceOf(['A']);
+    const oneRun = { ...service, lines: [{ ...service.lines[0], places: [run] }] };
     expect(statesIn(oneRun, 0)).toEqual({ A: 'head', B: 'line', C: 'line' });
   });
 

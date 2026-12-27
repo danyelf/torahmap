@@ -51,6 +51,30 @@ test('the map’s title drops the Tanakh map’s tagline and keeps its names', a
   for (const name of await names.all()) await expect(name).toBeVisible();
 });
 
+test('on a desktop, the words of the place it is at stand lit in the space under Samuel', async ({
+  page,
+}) => {
+  onlyOn(['desktop', 'laptop'], 'the column shows on a desktop alone');
+  const at = stopAt('Psalms.40.12');
+  await openMap(page, `at=${at}`, SIDDUR_PATH);
+  await expect(page.locator('.caption-words')).toBeHidden();
+  const lit = page.locator('.column-row.lit .column-quote');
+  // Once it stands still, in the space between Samuel's row of books and the row below.
+  const stands = async () => {
+    const [words] = await boxes(page, '.column-row.lit .column-quote');
+    const names = await boxes(page, '#book-labels > *');
+    const below = Math.min(...names.map(({ y }) => y).filter((y) => y > words.y));
+    expect(words.y + words.height).toBeLessThan(below);
+    return words.y;
+  };
+  const first = await lit.textContent();
+  const y = await stands();
+  await page.locator('#player input').fill(String(at + 1));
+  await expect.poll(() => param(page, 'at')).toBe(String(at + 1));
+  expect(await lit.textContent()).not.toBe(first);
+  expect(await stands()).toBeCloseTo(y, 0);
+});
+
 // On the real map, drawn in software, a hop takes several seconds.
 const PLAYING = { timeout: 20_000 };
 

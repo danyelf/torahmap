@@ -1,11 +1,40 @@
 # Siddur: the words of the service, scrolling
 
-**Status: being explored, fourth round (issue #862). It would also settle #790.**
+**Status: built for desktops as a preview, to tune its speed (issue #862). It also settles #790.**
 
 ## The problem
 
 The siddur's line hops across the map as the service plays, but the words being said are one small
 line in the bar at the bottom. It is hard to see where in the service we are.
+
+## The preview
+
+Danyel chose H, the first words of every 25 skipped. On time, his note was that past some point it
+does not matter whether 100 words or 200 were skipped: 15 ms a word up to 100, then less. "Less" is
+5 ms here:
+
+| Each skipped word adds | The service at 1× | The longest hop, past 305 words |
+|---|---|---|
+| nothing | 6:25 | 1.4 seconds |
+| 15 ms up to 100, then nothing | 8:18 | 2.9 seconds |
+| **15 ms up to 100, then 5 ms** | 8:25 | 3.9 seconds |
+| 15 ms, however many | 8:39 | 6.0 seconds |
+
+26 of the 339 hops skip more than 100 words. On the preview, `?skip=15,100,5` in the link sets the
+three numbers; it goes once they are settled.
+
+- **Where it shows:** windows at least 1000 × 600 pixels. Smaller ones, phones among them, keep the
+  bar's line of Hebrew and today's speed.
+- **It stays put on the screen** when the reader zooms or pans, where the whole map leaves its empty
+  space. Moving with the map would take the words off the screen.
+- **A row too long for the column is set smaller:** 22 of the 336 rows, by 15% at most.
+- **The bar** drops its line of Hebrew where the column shows.
+- **Reduced motion:** the words go straight from quote to quote.
+
+How it is built, in `apps/siddur/src`: `passage.ts` splits the service's words into rows and what is
+skipped between them, `roll.ts` says where the column stands at each moment, and `column.ts` is the
+page's part of it. The service's file now holds all its words once, where each quote had its own copy
+of up to 20; it goes from 23 to 54 KB compressed.
 
 ## Fourth round: how much was skipped
 
@@ -46,8 +75,8 @@ G at today's speed, to compare:
 
 ![G at today's speed](2026-12-27-siddur-scroll/skip-dots-same-time-playing.gif)
 
-These are drawn by `gap-sketch.ts`; the third round's version of it is in commit 3eeec284. The
-longest rows are still cut at the ends.
+The scripts that drew every round's sketches are in commit 6f8a1bf3; the third round's
+`gap-sketch.ts` is in 3eeec284.
 
 ## Third round: more of the siddur around each quote
 
@@ -204,7 +233,7 @@ Hodu, the densest line, with 19 quotes running on as one passage:
 
 ![Hodu](2026-12-27-siddur-scroll/hodu.png)
 
-## How it is built
+## How it would be built (first round)
 
 - **Approach:** ordinary page text in a box beside the canvas, moved with a CSS transform on each
   frame the page already draws. Drawing the letters in WebGL would let lines pass over the text, but
@@ -227,5 +256,3 @@ Hodu, the densest line, with 19 quotes running on as one passage:
 
 How smooth it is on a real phone: the sketches are recorded frame by frame. The preview link will
 show that, and is where widths, text size and fades get tuned.
-
-The sketches are drawn by `text.ts` and `sketch.ts` in `2026-12-27-siddur-scroll/`.

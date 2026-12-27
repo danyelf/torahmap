@@ -346,3 +346,97 @@
     touch-action: pan-y;
   }
 }
+
+.column {
+  display: none;
+}
+
+/* A desktop. The empty space is too small to read in on less. */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .column {
+    --tall: calc(var(--bottom) - var(--top));
+    display: block;
+    position: fixed;
+    top: 0;
+    bottom: var(--player-height);
+    width: calc(4 * var(--tall));
+    transform: translateX(-50%);
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* The column has them. */
+  .caption-words {
+    display: none;
+  }
+}
+
+/* Bright in the empty space, faint over the books above and below it. */
+.column-pane {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 0.28) calc(var(--top) - 60px),
+    #000 calc(var(--top) + 20px),
+    #000 calc(var(--bottom) - 20px),
+    rgb(0 0 0 / 0.28) calc(var(--bottom) + 60px),
+    transparent
+  );
+}
+
+.column-roll {
+  position: absolute;
+  inset: 0 0 auto;
+  direction: rtl;
+  text-align: center;
+  white-space: nowrap;
+  font:
+    calc(0.17 * var(--tall)) / 1.4 'SBL Hebrew',
+    'Ezra SIL',
+    'Times New Roman',
+    serif;
+  color: #9a9a9a;
+  will-change: transform;
+}
+
+.column-roll span {
+  color: var(--quoted, inherit);
+}
+
+.column-around {
+  opacity: 0.62;
+}
+
+.column-gap {
+  height: 1em;
+}
+
+.column-skipped {
+  font-size: 0.7em;
+  opacity: 0.6;
+}
+
+.column-row.lit .column-around {
+  opacity: 0.85;
+}
+
+.column-row.lit .column-quote span {
+  color: #fff;
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
+}
+
+/* On its side at the column's left, reading upward. */
+.column-part {
+  position: absolute;
+  top: calc((var(--top) + var(--bottom)) / 2);
+  left: 0;
+  max-height: calc(1.2 * var(--tall));
+  writing-mode: vertical-rl;
+  transform: translateY(-50%) rotate(180deg);
+  text-align: center;
+  font-size: min(14px, calc(var(--tall) / 11));
+  font-weight: 600;
+  line-height: 1.2;
+}

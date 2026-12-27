@@ -1,7 +1,7 @@
 /**
- * Writes a service for the siddur's page: the lines of the Shabbat morning service that quote the
- * Tanakh, in order, each with its part of the service, its section and the places it quotes, in the
- * order said.
+ * Writes a service for the siddur's page: the words of the Shabbat morning service, and its lines
+ * that quote the Tanakh, in order, each with its part of the service and the places it quotes, in
+ * the order said.
  *
  * Reads the links export References downloads (scripts/overlays/commentary/refresh.sh);
  * sections.txt beside this file, which orders the sections, sorts them into the six parts of the
@@ -22,6 +22,7 @@ import {
   type Place,
   type ServiceFile,
   type ServiceLine,
+  type TextLine,
 } from '@torahmap/liturgy/animated/service.ts';
 import { STRUCTURE_FILE, TEXTS_FILE, getVerseText } from '@torahmap/tanakh/verseTexts.ts';
 import { checkLines, readSections } from './sections.ts';
@@ -34,9 +35,6 @@ const PUBLIC = new URL('public/data/', ROOT);
 const SECTIONS = new URL('sections.txt', import.meta.url);
 const SIDDUR_TEXT = new URL('data/siddur/siddur-daat.json', ROOT);
 const OUT = new URL(SERVICE_FILE('shabbat-morning'), PUBLIC);
-// How many words of a line a place keeps, and how many of them come before its verses' own.
-const EXCERPT_WORDS = 20;
-const LEAD_IN = 3;
 
 /** The fields of one line of the export; no field in it spans lines. */
 function csvFields(line: string): string[] {
@@ -113,7 +111,7 @@ function runsOf(verses: string[]): string[][] {
   return runs;
 }
 
-/** A place with the stretch of its line from just before its verses' words, or the line's start. */
+/** A place with where its line quotes it. */
 function placeIn(
   words: string[],
   verses: string[],
@@ -121,24 +119,18 @@ function placeIn(
   named?: string,
 ): Place {
   const { marked, at } = quoteIn(words, verses.map(hebrewOf), named);
-  const start = Math.max(0, at - LEAD_IN);
-  const end = start + EXCERPT_WORDS;
-  return {
-    verses,
-    words: words.slice(start, end),
-    marked: marked.slice(start, end).flatMap((mark, i) => (mark ? [i] : [])),
-    cutBefore: start > 0,
-    cutAfter: end < words.length,
-  };
+  return { verses, at, marked: marked.flatMap((mark, i) => (mark ? [i] : [])) };
 }
 
 async function main(): Promise<void> {
   const { parts, sections, leftOut, named } = readSections(await readFile(SECTIONS, 'utf-8'));
   const sectionAt = new Map(sections.map((s, i) => [s.name, i]));
   const siddur = JSON.parse(await readFile(SIDDUR_TEXT, 'utf-8')).text.Shabbat;
-  const sectionText = (section: string): unknown[] =>
-    section.split(', ').reduce((node, key) => node?.[key], siddur) ?? [];
-  const lineText = (section: string, line: number): unknown => sectionText(section)[line - 1];
+  // None for a section the edition names and leaves empty, as it does Musaf's Mourner's Kaddish.
+  const sectionText = (section: string): unknown[] => {
+    const node: unknown = section.split(', ').reduce((node, key) => node?.[key], siddur);
+    return Array.isArray(node) ? node : [];
+  };
   const tanakh = JSON.parse(await readFile(new URL(TEXTS_FILE, PUBLIC), 'utf-8'));
   const hebrewOf = (id: string): string => {
     const { book, chapter, verse } = parseVerseId(id)!;
@@ -226,6 +218,25 @@ async function main(): Promise<void> {
     ),
   );
 
+  const text: TextLine[] = [];
+  // The place in `text` of each line said, by section and line number; a block's is its section's.
+  const textAt = new Map<string, number>();
+  for (const { name, kept, block } of sections) {
+    if (!kept) continue;
+    const said = sectionText(name).map((line, i) => ({
+      key: `${name} ${i + 1}`,
+      words: leftOut.has(`${name} ${i + 1}`) ? [] : wordsOf(line),
+    }));
+    const section = name.split(', ').at(-1)!;
+    for (const { key, words } of block
+      ? [{ key: name, words: said.flatMap(({ words }) => words) }]
+      : said) {
+      if (words.length === 0) continue;
+      textAt.set(key, text.length);
+      text.push({ section, words });
+    }
+  }
+
   const lines: ServiceLine[] = [...quoted.keys()]
     .sort((a, b) => a - b)
     .flatMap((at) => {
@@ -233,12 +244,14 @@ async function main(): Promise<void> {
       return [...quoted.get(at)!.entries()]
         .sort(([a], [b]) => a - b)
         .map(([line, linked]) => {
-          const words = block ? sectionText(name).flatMap(wordsOf) : wordsOf(lineText(name, line));
+          const at = textAt.get(block ? name : `${name} ${line}`);
+          if (at === undefined) throw new Error(`No words are said in ${name}, line ${line}`);
+          const { words } = text[at];
           const verses = [...linked].sort((a, b) => order.get(a)! - order.get(b)!);
           const namedHere = named.get(`${name} ${line}`);
           return {
             part,
-            section: name.split(', ').at(-1)!,
+            text: at,
             places: saidOrder(words, runsOf(verses), hebrewOf, namedHere).map((run) =>
               placeIn(words, run, hebrewOf, namedHere?.get(run[0])),
             ),
@@ -246,7 +259,7 @@ async function main(): Promise<void> {
         });
     });
 
-  const service: ServiceFile = { parts, lines };
+  const service: ServiceFile = { parts, text, lines };
   await mkdir(new URL('.', OUT), { recursive: true });
   await writeFile(OUT, JSON.stringify(service) + '\n');
   const places = lines.flatMap((line) => line.places);
