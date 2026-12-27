@@ -184,8 +184,8 @@ languages to show and whether this is a return visit. The dev server sends nothi
 `scripts/telemetry/report.sh` prints every saved query, `report-html.sh` beside it writes the same
 to `telemetry-report/report.html`, and `usage.sh` writes a chart of page views per day to
 `telemetry-report/usage.html`; all three need a Cloudflare account id and an API token.
-Cloudflare Access keeps chat apps' fetchers off PR preview links, so a preview is checked on
-torahmap.org after merge.
+A link's preview tags are in its page's source, on a PR preview too. Cloudflare Access keeps chat
+apps' fetchers off PR previews, so how an app shows one is checked on torahmap.org after merge.
 
 ## Data
 
