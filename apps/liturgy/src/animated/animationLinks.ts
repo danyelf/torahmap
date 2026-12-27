@@ -3,7 +3,7 @@
 import { hostedUrl, SIDDUR } from '@torahmap/site';
 import { memoByValue } from '@torahmap/utils';
 import type { DaySlug } from '../days.ts';
-import { animationsShown, type AnimationFiles } from './animations.ts';
+import { animationsOf, type AnimationFiles } from './animations.ts';
 import { writeLink } from './link.ts';
 import { stopsOf, type ServiceFile } from './service.ts';
 
@@ -32,7 +32,7 @@ export function animationLinks(
   live: boolean,
   service?: string,
 ): NamedLink[] {
-  const ofDay = animationsShown(live, day);
+  const ofDay = animationsOf(day);
   return ofDay.flatMap(({ slug, name, services }) => {
     const file = files[slug];
     if (!file || (service && !services.some((played) => played === service))) return [];

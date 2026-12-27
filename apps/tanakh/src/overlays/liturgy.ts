@@ -6,7 +6,7 @@ import { verseRef } from '@torahmap/link/tanakh';
 import { animationLinks } from '@torahmap/liturgy/animated/animationLinks.ts';
 import {
   animationFiles,
-  animationsShown,
+  ANIMATIONS,
   type AnimationFiles,
 } from '@torahmap/liturgy/animated/animations.ts';
 import { VERSES_FILE, type QuotedVerses } from '@torahmap/liturgy/data.ts';
@@ -37,7 +37,7 @@ const quotesOf = ({ verses }: LiturgyData, verse: TanakhIdentity): Quotes =>
 export const liturgyOverlay: Overlay<TanakhIdentity, void, LiturgyData> = {
   ...LITURGY_OVERLAY,
   credits: liturgySite.credits,
-  data: { verses: VERSES_FILE, ...animationFiles(animationsShown(__LIVE__)) },
+  data: { verses: VERSES_FILE, ...animationFiles(ANIMATIONS) },
 
   pictureFor({ items, data }) {
     const { colorOf } = heatmapFor(data.verses);

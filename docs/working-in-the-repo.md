@@ -204,7 +204,7 @@ rest with `jq -S 'del(.field)'`. The lexeme index takes under a minute; its setu
 
 The VIS map, at https://ieeevis.torahmap.org (its page is `/ieeevis/` in the build; the Worker
 serves it at that host's root, and at the root of its first host, https://ieeevis.danyelfisher.info,
-and sends the Talmud's and AI Act's pages to torahmap.org), reads
+and sends the other texts' pages to torahmap.org), reads
 three files in `public/data/ieeevis/`, all from the
 [ieeevis-scrape](https://github.com/danyelf/ieeevis-scrape) project's `scripts/build.py`:
 

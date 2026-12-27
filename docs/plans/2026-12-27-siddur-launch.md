@@ -4,13 +4,13 @@
 
 ## The problem
 
-The animated siddur is only in previews. The links to it from the Tanakh and liturgy maps (#818) stay
-hidden on the live site until its page is there.
+The animated siddur is only in previews. The Tanakh and liturgy maps hide their links to it
+(#818) on the live site.
 
 ## What changes
 
-- `packages/site/src/pages.ts`: `SIDDUR` is `live`, with the host `siddur.torahmap.org`. That also turns
-  on the links.
+- `packages/site/src/pages.ts`: `SIDDUR` is `live`, with the host `siddur.torahmap.org`.
+- `apps/liturgy/src/animated/animations.ts`: the links show everywhere, with no check for the live site.
 - `wrangler.jsonc`: the route. The deploy makes the subdomain's DNS record; an existing one makes it fail.
 - `public/.well-known/security.txt`: a `Canonical` line for the new host.
 
