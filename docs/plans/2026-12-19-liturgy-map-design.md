@@ -31,9 +31,10 @@ and they hold here:
   left of a column starts the next, and one longer than a column is shared out evenly over as few
   columns as hold it (Danyel's choice, for the Leader's Repetition); a column runs past 48 rows only
   for a paragraph that is longer.
-- **Leaving out.** The daily psalm is Monday's only. The Torah reading and haftarah are a small
-  solid placeholder block (two rows at Shacharit, one at Minha), not their text, on the days whose
-  services read the Torah. The weekday leaves its reading out, as Danyel chose.
+- **Leaving out.** A day shows one daily psalm: Monday's on the weekday and Yom Kippur, Thursday's on
+  Rosh Hashanah, Shabbat's on Shabbat; Yom Tov, a weekday, shows none. Psalm 104, said on Rosh
+  Hodesh, is left out. The Torah reading and haftarah are a small solid placeholder block (two rows
+  at Shacharit, one at Minha), not their text, on the days whose services read the Torah. The weekday leaves its reading out, as Danyel chose.
 - **Names are Hebrew and English**, set above what they name, as a siddur prints them (Danyel's
   choice after seeing English names beside the columns).
 - **Sources.** A sentence quotes a verse when it shares a run of four words with it, after spelling

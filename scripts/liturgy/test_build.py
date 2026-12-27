@@ -115,6 +115,29 @@ def test_a_part_of_a_section_can_have_its_own_name():
     ]
 
 
+def test_a_left_out_piece_is_gone_and_the_rest_keep_their_refs():
+    text = {'Morning': ['אא בב.', 'גג דד.', 'הה וו.', 'זז חח.', 'טט יי.']}
+    english = {'Morning': [''] * 5}
+
+    def kept(*fields, **named):
+        return [ref for _, _, ref in build.pairs(text, english, 'Book', build.Section('Morning', *fields, **named))]
+
+    assert kept(out=[(1, 1), (3, 4)]) == ['Book, Morning 2', 'Book, Morning 5']
+    assert kept(1, 4, out=[(3, 3)]) == ['Book, Morning 2', 'Book, Morning 4']
+
+
+def test_an_instruction_followed_by_text_pairs_with_text():
+    tuesday = '<i class="instruction">Tuesday:</i> Today is the third day of the week'
+    kaddish = '<i class="instruction">Mourner’s Kaddish (page 1)</i>'
+    # The English has an instruction the Hebrew lacks.
+    english = [kaddish, tuesday, 'A psalm', kaddish]
+    assert build.aligned(['היום יום שלישי.', 'מזמור.', ''], english) == [
+        ('היום יום שלישי.', tuesday),
+        ('מזמור.', 'A psalm'),
+        ('', kaddish),
+    ]
+
+
 def test_a_refrain_ends_its_row():
     refrain = 'חָטָֽאנוּ צוּרֵֽנוּ, סְלַח לָֽנוּ יוֹצְרֵֽנוּ.'
     said = [s for _, ss in build.prayers(pieces('אא בב גג.', 'דד הה וו.', refrain, 'זז חח טט.'), []) for s in ss]

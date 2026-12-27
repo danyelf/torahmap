@@ -1,50 +1,46 @@
 # The liturgy map's daily psalm
 
-Status: proposed (issue #808). Shares its mechanism with #811.
+Status: built (issue #808). #811 is to use the same mechanism.
 
 ## Problem
 
 Each day of the week has its own psalm, and Koren prints them all. A day on the map should show one.
 
-| Day           | Shows now                                | Should show        | Squares     |
-| ------------- | ---------------------------------------- | ------------------ | ----------- |
-| Weekday       | Monday, Tuesday, Wednesday, Thursday     | Monday             | 1732 → 1662 |
-| Rosh Hashanah | Sunday, which its first day never is     | Monday             | 3055 → 3068 |
-| Yom Kippur    | Monday, Wednesday, Thursday              | Monday             | 6217 → 6164 |
-| Yom Tov       | Shabbat, though the map's is a weekday   | none (see below)   | 2165 → 2147 |
-| Shabbat       | Shabbat                                  | the same           | 2226        |
+| Day           | Showed before                          | Shows    | Squares     |
+| ------------- | -------------------------------------- | -------- | ----------- |
+| Weekday       | Monday, Tuesday, Wednesday, Thursday   | Monday   | 1732 → 1619 |
+| Rosh Hashanah | Sunday, which its first day never is   | Thursday | 3055 → 3070 |
+| Yom Kippur    | Monday, Wednesday, Thursday            | Monday   | 6217 → 6164 |
+| Yom Tov       | Shabbat, though the map's is a weekday | none     | 2165 → 2147 |
+| Shabbat       | Shabbat                                | the same | 2226        |
 
-Monday is a day both Rosh Hashanah and Yom Kippur can fall on.
+Rosh Hashanah's first day can fall on a Thursday, and Yom Kippur on a Monday.
 
-**Cause.** `scripts/liturgy/build.py` skips a psalm when the English rubric beside it names another
-day, but the English is paired with the wrong Hebrew. The pairing matches pieces by shape, and
-`shape()` takes "_Monday:_ Today is the second day…" for a bare instruction, when its Hebrew is text.
+**Cause.** `scripts/liturgy/build.py` skipped a psalm when the English rubric beside it names another
+day, but the English was paired with the wrong Hebrew. The pairing matches pieces by shape, and
+`shape()` took "_Monday:_ Today is the second day…" for a bare instruction, when its Hebrew is text.
 
 ## Design
 
-![The weekday's and Rosh Hashanah's daily psalm, now and as proposed](images/2026-12-27-liturgy-daily-psalm/before-after.png)
-
-The pictures and counts are from a throwaway version of this design.
+![The daily psalm on the four days that change, before and after](images/2026-12-27-liturgy-daily-psalm/before-after.png)
 
 1. **A section in `DAYS` can list the pieces it leaves out**, numbered from 1 as in Sefaria's refs.
-   `pairs()` drops them. `OTHER_DAYS` and the skipping in `prayers()` go.
+   `pairs()` drops them. It replaces the skipping by rubric.
 
-   | Day           | Section                   | Left out  |
-   | ------------- | ------------------------- | --------- |
-   | Weekday       | Weekdays/The Daily Psalm  | 2–5, 9–20 |
-   | Rosh Hashanah | Shaharit/Daily Psalm      | 2–4, 8–22 |
-   | Yom Kippur    | Shaharit/Daily Psalm      | 5–13      |
-   | Yom Tov       | Shabbat/Musaf for Shabbat | 139–141   |
+   | Day           | Section                   | Left out    |
+   | ------------- | ------------------------- | ----------- |
+   | Weekday       | Weekdays/The Daily Psalm  | 2–5, 9–23   |
+   | Rosh Hashanah | Shaharit/Daily Psalm      | 2–13, 17–22 |
+   | Yom Kippur    | Shaharit/Daily Psalm      | 5–13        |
+   | Yom Tov       | Shabbat/Musaf for Shabbat | 139–141     |
 
    The two machzorim share `MACHZOR_MORNING`, which has to take the psalm's entry from each.
 
 2. **`shape()` calls a piece an instruction only when nothing follows the instruction.** Rosh
    Hashanah then gets the Mourner's Kaddish after its psalm, and Psalm 27 its name. It also corrects
-   names elsewhere: Shabbat's Amida has "Patriarchs" over Divine Might, and Yom Tov's Amida has no
+   names elsewhere: Shabbat's Amida had "Patriarchs" over Divine Might, and Yom Tov's Amida had no
    English name.
-3. **Psalm 104 (ברכי נפשי), said on Rosh Ḥodesh, stays and gets its name**, by a line in `UNHEADED`.
-   The map keeps other prayers said only on occasion, such as Psalm 27. Now it has no name and runs
-   on from Thursday's psalm.
+3. **Psalm 104 (ברכי נפשי), said on Rosh Ḥodesh, is left out** with its Kaddish, as Danyel chose.
 
 Later squares in these services are renumbered, so links to them change. The Tanakh map's Liturgy
 overlay changes too, since its counts are made from the same data.
@@ -63,6 +59,6 @@ their refs; an instruction followed by text pairs with Hebrew text.
 
 ## Left out
 
-- **Yom Tov's own psalm.** Koren sends a weekday Yom Tov to the weekday's psalms, so Monday's could be
-  added to its Musaf.
+- **Yom Tov's own psalm.** Koren sends a weekday Yom Tov to the weekday's psalms. Danyel chose to
+  show none.
 - **The Mourner's Kaddish after Rosh Hashanah's Psalm 27.** Sefaria's Hebrew ends before it.
