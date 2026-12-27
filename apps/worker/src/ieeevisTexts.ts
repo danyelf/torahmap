@@ -1,6 +1,7 @@
 // The IEEE VIS papers' text, which stays out of git, served from an R2 bucket at one path.
 
 import { IEEEVIS } from '@torahmap/site';
+import { hasCopy } from './etag.ts';
 
 /** The part of an R2 object the Worker sends on. */
 interface StoredText {
@@ -27,7 +28,7 @@ export async function ieeevisTexts(request: Request, bucket: TextsBucket): Promi
     ETag: stored.httpEtag,
     'Cache-Control': 'public, max-age=0, must-revalidate',
   });
-  if (request.headers.get('If-None-Match') === stored.httpEtag) {
+  if (hasCopy(request, stored.httpEtag)) {
     await stored.body.cancel();
     return new Response(null, { status: 304, headers });
   }

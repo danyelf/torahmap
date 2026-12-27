@@ -19,6 +19,7 @@ import { folderOf, ORIGIN, PAGES_BESIDE_TANAKH } from '@torahmap/site';
 import { describeLink } from '@torahmap/site/tanakh';
 import { rewritePage, type PageTags } from './page.ts';
 import { previewFetcher } from './fetchers.ts';
+import { etagOf, hasCopy } from './etag.ts';
 import { browserName } from './browser.ts';
 import { IEEEVIS_TEXTS_PATH, ieeevisTexts, type TextsBucket } from './ieeevisTexts.ts';
 
@@ -105,13 +106,6 @@ async function pictureOf(link: UrlState, url: URL, env: Env): Promise<PageTags['
   return { url: image.href, alt: `The ${overlayName(link.overlay!)} overlay on the whole Tanakh` };
 }
 
-/** A fingerprint of a page. Weak, since Cloudflare compresses the page on its way out. */
-async function etagOf(body: string): Promise<string> {
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
-  const hex = [...new Uint8Array(hash, 0, 16)].map((byte) => byte.toString(16).padStart(2, '0'));
-  return `W/"${hex.join('')}"`;
-}
-
 /**
  * The page at /, naming the view its link does. Everyone gets the same page for a link: fetchers
  * cannot all be known by name, and one that varied by reader would mislead caches.
@@ -120,7 +114,8 @@ async function linkPage(request: Request, url: URL, env: Env): Promise<Response>
   const link = readLink(url.search, LINK_KEYS);
   const what = linkKind(link);
   const fetcher = previewFetcher(request.headers.get('User-Agent') ?? '');
-  if (fetcher) writeWorkerEvent('link_preview', { fetcher, what }, request, url, env);
+  if (fetcher && request.method === 'GET')
+    writeWorkerEvent('link_preview', { fetcher, what }, request, url, env);
   if (what === 'nothing') return env.ASSETS.fetch(request);
 
   // Asked for without the reader's If-None-Match, which is about the page as rewritten.
@@ -141,9 +136,7 @@ async function linkPage(request: Request, url: URL, env: Env): Promise<Response>
     headers.delete('Content-Length');
     const etag = await etagOf(body);
     headers.set('ETag', etag);
-    // Cloudflare may have made it strong or weak, and a reader may send several.
-    if (request.headers.get('If-None-Match')?.includes(etag.slice(2)))
-      return new Response(null, { status: 304, headers });
+    if (hasCopy(request, etag)) return new Response(null, { status: 304, headers });
     return new Response(body, { status: response.status, headers });
   } catch (error) {
     console.error('linkPage: falling back to the page as fetched', error);
@@ -210,7 +203,9 @@ export default {
     if (moved) return Response.redirect(moved, 302);
     const page = url.pathname === '/' ? rootPage(url) : null;
     if (page) return env.ASSETS.fetch(new Request(new URL(page, url), request));
-    if (url.pathname === '/' && request.method === 'GET') return linkPage(request, url, env);
+    // A HEAD too, whose headers a cache may check its copy against.
+    if (url.pathname === '/' && ['GET', 'HEAD'].includes(request.method))
+      return linkPage(request, url, env);
     return env.ASSETS.fetch(request);
   },
 };

@@ -210,12 +210,14 @@ describe('the page at /', () => {
   });
 
   it('cannot be broken out of by what a link says', async () => {
-    const search = encodeURIComponent('"><script>alert(1)</script>');
+    const search = encodeURIComponent('"><script x=');
     const response = await worker.fetch(
       page(`https://torahmap.org/?search=${search}`),
       envWithIndex(),
     );
-    expect(await response.text()).not.toContain('<script>');
+    const html = await response.text();
+    expect(html).toContain('&lt;script x=');
+    expect(html).not.toContain('<script');
   });
 
   describe('in a cache', () => {
@@ -241,6 +243,14 @@ describe('the page at /', () => {
         expect(response.headers.get('ETag')).toBe(etag);
         expect(await response.text()).toBe('');
       }
+    });
+
+    it('has the same fingerprint when only its headers are asked for, which is no preview', async () => {
+      const e = envWithIndex();
+      const head = new Request(GENESIS, { method: 'HEAD', headers: slack });
+      const response = await worker.fetch(head, e);
+      expect(response.headers.get('ETag')).toBe(await etagFor(GENESIS));
+      expect(e.TORAHMAP_EVENTS.writeDataPoint).not.toHaveBeenCalled();
     });
 
     it('is sent whole to a reader whose copy is the page as built', async () => {
