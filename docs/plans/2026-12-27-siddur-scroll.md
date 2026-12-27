@@ -1,11 +1,45 @@
 # Siddur: the words of the service, scrolling
 
-**Status: being explored, second round (issue #862). It would also settle #790.**
+**Status: being explored, third round (issue #862). It would also settle #790.**
 
 ## The problem
 
 The siddur's line hops across the map as the service plays, but the words being said are one small
 line in the bar at the bottom. It is hard to see where in the service we are.
+
+## Third round: more of the siddur around each quote
+
+Danyel chose B (the rest of the column faint above and below) and stopping at each quote, and asked
+for a little more text before and after the quote.
+
+| | Shows | Words a second at 1× |
+|---|---|---|
+| E, left | 3 words before and 3 after, in the quote's own line | 7.7 |
+| **F, right, my pick** | Up to 6 words before and 6 after, smaller, in lines above and below the quote | 10.3 |
+
+![The Shema: E and F](2026-12-27-siddur-scroll/context-shema.png)
+![Kadosh, kadosh, kadosh](2026-12-27-siddur-scroll/context-kedusha.png)
+![Hodu](2026-12-27-siddur-scroll/context-hodu.png)
+
+E, playing:
+
+![E playing](2026-12-27-siddur-scroll/context-line-playing.gif)
+
+F, playing:
+
+![F playing](2026-12-27-siddur-scroll/context-lines-playing.gif)
+
+Only the quote turns white. Around it, the siddur's own words are gray, and words from the Tanakh
+keep their color. Text never repeats: where quotes come close together, they share the words between
+them. The words around a quote stay within its prayer.
+
+F gives twice the context and keeps the quote large. E needs smaller text to fit beside Isaiah, and
+its longest rows are still cut at the ends.
+
+**Speed is unchanged:** the quotes alone still pass at 3.9 words a second. The words around them are
+there to recognize the place, not to be read in full.
+
+These are drawn by `gap-sketch.ts`; the second round's version of it is in commit 9863edc2.
 
 ## Second round: brightest under Samuel (desktop)
 
@@ -61,8 +95,6 @@ D, stopping at each quote:
 - When the reader zooms or pans, the sketch's text moves with the space. It could stay put on the
   screen instead.
 - The part's name stands at the left, as tall as the space.
-
-These are drawn by `gap-sketch.ts`.
 
 ## First round
 

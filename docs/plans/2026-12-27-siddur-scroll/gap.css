@@ -1,4 +1,4 @@
-/* The second round's column. Throwaway. */
+/* The later rounds' column. Throwaway. */
 .gap {
   position: fixed;
   top: 0;
@@ -45,7 +45,22 @@
 .gap-row {
   white-space: nowrap;
 }
-.gap-row.now .quoted {
+.gap-row {
+  position: relative;
+}
+.gap-row.line > div {
+  display: inline;
+}
+.gap-row .around {
+  opacity: 0.62;
+}
+.gap-row.lines .around {
+  font-size: 0.74em;
+}
+.gap-row.now .around {
+  opacity: 0.85;
+}
+.gap-row.now .quoted span {
   color: #fff !important;
   text-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
 }

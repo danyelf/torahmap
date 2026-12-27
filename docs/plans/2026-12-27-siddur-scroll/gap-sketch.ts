@@ -1,4 +1,4 @@
-// Draws the second round of sketches: gap.js's column over the siddur's page. Throwaway.
+// Draws the third round of sketches: gap.js's column over the siddur's page. Throwaway.
 // Needs ffmpeg, a dev server, and text.ts's text.json.
 // Run with: node <this file> <siddur page's address> <folder of text.json> <folder for the pictures> [name]...
 
@@ -24,8 +24,11 @@ const shema = atVerse('Deuteronomy.6.4', kedusha);
 const hodu = atVerse('I.Chronicles.16.8') + 6;
 
 interface Choice {
-  /** Words before a quote, and the most of the quote. */
-  lead: number;
+  /** Words of the siddur before and after a quote, in its line or in lines of their own. */
+  before: number;
+  after: number;
+  around: 'line' | 'lines';
+  /** The most words of the quote. */
   most: number;
   /** The text's size, as a share of the empty space's height. */
   size: number;
@@ -35,20 +38,21 @@ interface Choice {
   /** Ems of space where the siddur runs on, where it skips within a prayer, and at a new prayer. */
   spaces: [number, number, number];
 }
-const FEW: Choice = {
-  lead: 0,
+const BARE: Choice = {
+  before: 0,
+  after: 0,
+  around: 'line',
   most: 6,
   size: 0.21,
   width: 440,
-  tails: 'none',
-  motion: 'glide',
+  tails: 'faint',
+  motion: 'rest',
   spaces: [0, 1, 2.6],
 };
 const CHOICES: Record<string, Choice> = {
-  few: FEW,
-  faint: { ...FEW, tails: 'faint' },
-  lead: { ...FEW, lead: 2, size: 0.18, width: 480 },
-  single: { ...FEW, size: 0.29, width: 560, spaces: [1.6, 1.6, 3.2] },
+  bare: BARE,
+  line: { ...BARE, before: 3, after: 3, size: 0.17, width: 580 },
+  lines: { ...BARE, before: 6, after: 6, around: 'lines', width: 500 },
 };
 
 const SCREEN = { width: 1440, height: 900 };
@@ -130,12 +134,10 @@ async function film(name: string, choice: Choice, at: number) {
 }
 
 for (const [name, choice] of Object.entries(CHOICES)) {
-  await still(`gap-${name}`, choice, shema);
-  await still(`gap-${name}-hodu`, choice, hodu);
+  await still(`context-${name}-shema`, choice, shema);
+  await still(`context-${name}-hodu`, choice, hodu);
+  await still(`context-${name}-kedusha`, choice, kedusha);
+  await still(`context-${name}-1280`, choice, shema, { width: 1280, height: 720 });
+  await film(`context-${name}-playing`, choice, shema - 5);
 }
-await still('gap-few-1920', FEW, shema, { width: 1920, height: 1080 });
-await still('gap-few-1280', FEW, shema, { width: 1280, height: 720 });
-await film('gap-glide-playing', CHOICES.faint, shema - 5);
-await film('gap-rest-playing', { ...CHOICES.faint, motion: 'rest' }, shema - 5);
-await film('gap-single-playing', { ...CHOICES.single, motion: 'rest' }, shema - 5);
 await browser.close();
