@@ -1,6 +1,6 @@
 # Data files that don't load: did the reader leave, or did the connection fail?
 
-**Status: design, waiting for approval (issue #828).**
+**Status: approved 2026-12-27; the query is built, not yet run on the real data (issue #828).**
 
 ## The problem
 
@@ -51,22 +51,23 @@ It also gives the number of all visits in the same period, for the percentage. I
 `403` errors, which #803 found are probably a bot.
 
 Limits: a reader who leaves within a second of a real failure counts as `leaving`. One who gives up
-after two seconds counts as `stayed`, which is right.
+after two seconds counts as `stayed`, which is right. A page that fails while hidden and is closed
+later also counts as `stayed`, since its last `visit_end` is the closing one.
 
 ## Deciding on the retry
 
-Set the rule before seeing the numbers: **if `stayed` is at least 1% of visits, add one retry;
-otherwise close the issue without one.** The retry would be its own small change.
+Danyel decides once the numbers are in; no threshold is set beforehand. A retry would be its own
+small change.
 
 ## Testing
 
 `test/telemetryReport.test.ts` already covers every saved query's place in the report. The grouping
-itself can only be checked by running it on the real data.
+was checked in DuckDB on made-up visits, one or more for each group.
 
 ## Not checked
 
 - **The real data.** I have no key for the telemetry, so the query has not been run, and the five
-  weeks are inferred from the commit date. Danyel, or a session with the key, has to run it.
+  weeks are inferred from the commit date. Danyel is giving sessions a read-only key.
 - **Safari itself, and phones.** WebKit from Playwright is Safari's engine, not Safari.
 - **Rows that arrive late.** Times are when the Worker received the event, so a slow connection could
   put a leaving reader's two events more than a second apart.
