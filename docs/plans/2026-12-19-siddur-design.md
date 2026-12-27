@@ -1,7 +1,7 @@
 # Siddur: a service played on the Tanakh map
 
-Status: built, in PR #777 (issue #762). It replaces the story that #771 built; #771 is closed
-unmerged and kept as a reference.
+Status: built, in PR #777 (issue #762). Live at siddur.torahmap.org and torahmap.org/siddur/, both
+public. It replaces the story that #771 built; #771 is closed unmerged and kept as a reference.
 
 ## Why
 

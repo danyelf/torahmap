@@ -1,6 +1,6 @@
 # The liturgy map
 
-**Status:** Built. Live at liturgy.torahmap.org and torahmap.org/liturgy/, both private behind Cloudflare Access, as the Talmud is.
+**Status:** Built. Live at liturgy.torahmap.org and torahmap.org/liturgy/, both public.
 
 A map of the prayer service, one map per kind of day: a weekday, Shabbat, a festival day, the first
 day of Rosh Hashanah, and Yom Kippur. The reader picks a day and explores that day alone. Each

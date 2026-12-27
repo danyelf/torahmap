@@ -53,7 +53,6 @@ There is one place to go from each, so these are plain links.
   write a small file from verse to stop instead.
 - The animation finds its sentence in the liturgy map's Shabbat file (212 KB), since `verses.json` names
   only the day's first, which is often on Friday night.
-- The siddur is not on the live site, so until it launches (#832) the menu and the links to it show only on
-  previews; on the live site Shabbat opens the liturgy map directly.
+- The menu and the links show on the live site only while the siddur's page is there (`live` in `pages.ts`).
 
 The numbers are from `measure.ts` and the pictures from `mockups.ts`, both beside the pictures.
