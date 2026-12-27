@@ -19,7 +19,6 @@ import { folderOf, ORIGIN, PAGES_BESIDE_TANAKH } from '@torahmap/site';
 import { describeLink } from '@torahmap/site/tanakh';
 import { rewritePage, type PageTags } from './page.ts';
 import { previewFetcher } from './fetchers.ts';
-import { etagOf, hasCopy } from './etag.ts';
 import { browserName } from './browser.ts';
 import { IEEEVIS_TEXTS_PATH, ieeevisTexts, type TextsBucket } from './ieeevisTexts.ts';
 
@@ -114,11 +113,10 @@ async function linkPage(request: Request, url: URL, env: Env): Promise<Response>
   const link = readLink(url.search, LINK_KEYS);
   const what = linkKind(link);
   const fetcher = previewFetcher(request.headers.get('User-Agent') ?? '');
-  if (fetcher && request.method === 'GET')
-    writeWorkerEvent('link_preview', { fetcher, what }, request, url, env);
+  if (fetcher) writeWorkerEvent('link_preview', { fetcher, what }, request, url, env);
   if (what === 'nothing') return env.ASSETS.fetch(request);
 
-  // Asked for without the reader's If-None-Match, which is about the page as rewritten.
+  // Without the reader's If-None-Match: a 304 would leave it the built page, naming no view.
   const response = await env.ASSETS.fetch(new Request(url));
   const contentType = response.headers.get('Content-Type') ?? '';
   if (response.status !== 200 || !contentType.startsWith('text/html')) return response;
@@ -134,9 +132,8 @@ async function linkPage(request: Request, url: URL, env: Env): Promise<Response>
 
     const headers = new Headers(response.headers);
     headers.delete('Content-Length');
-    const etag = await etagOf(body);
-    headers.set('ETag', etag);
-    if (hasCopy(request, etag)) return new Response(null, { status: 304, headers });
+    // It is the built page's; this one is too small to need its own.
+    headers.delete('ETag');
     return new Response(body, { status: response.status, headers });
   } catch (error) {
     console.error('linkPage: falling back to the page as fetched', error);
@@ -203,9 +200,7 @@ export default {
     if (moved) return Response.redirect(moved, 302);
     const page = url.pathname === '/' ? rootPage(url) : null;
     if (page) return env.ASSETS.fetch(new Request(new URL(page, url), request));
-    // A HEAD too, whose headers a cache may check its copy against.
-    if (url.pathname === '/' && ['GET', 'HEAD'].includes(request.method))
-      return linkPage(request, url, env);
+    if (url.pathname === '/' && request.method === 'GET') return linkPage(request, url, env);
     return env.ASSETS.fetch(request);
   },
 };

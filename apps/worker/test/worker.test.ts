@@ -220,45 +220,11 @@ describe('the page at /', () => {
     expect(html).not.toContain('<script');
   });
 
-  describe('in a cache', () => {
-    const etagFor = async (url: string, html?: string) =>
-      (await worker.fetch(page(url), envWithIndex(html))).headers.get('ETag')!;
-
-    it('has a fingerprint that changes with the link and with the build, and only then', async () => {
-      const etag = await etagFor(GENESIS);
-      expect(etag).toMatch(/^W\/"\w+"$/);
-      expect(await etagFor(GENESIS)).toBe(etag);
-      expect(await etagFor('https://torahmap.org/?verse=Genesis.12.2')).not.toBe(etag);
-      expect(await etagFor(GENESIS, '<title>Torahmap</title><p>new</p>')).not.toBe(etag);
-    });
-
-    it('is not sent again to a reader whose copy is good', async () => {
-      const etag = await etagFor(GENESIS);
-      for (const sent of [etag, etag.slice(2), `"old", ${etag}`]) {
-        const response = await worker.fetch(
-          page(GENESIS, { 'If-None-Match': sent }),
-          envWithIndex(),
-        );
-        expect(response.status).toBe(304);
-        expect(response.headers.get('ETag')).toBe(etag);
-        expect(await response.text()).toBe('');
-      }
-    });
-
-    it('has the same fingerprint when only its headers are asked for, which is no preview', async () => {
-      const e = envWithIndex();
-      const head = new Request(GENESIS, { method: 'HEAD', headers: slack });
-      const response = await worker.fetch(head, e);
-      expect(response.headers.get('ETag')).toBe(await etagFor(GENESIS));
-      expect(e.TORAHMAP_EVENTS.writeDataPoint).not.toHaveBeenCalled();
-    });
-
-    it('is sent whole to a reader whose copy is the page as built', async () => {
-      const e = envWithIndex();
-      const response = await worker.fetch(page(GENESIS, { 'If-None-Match': '"static"' }), e);
-      expect(response.status).toBe(200);
-      expect(e.ASSETS.fetch.mock.calls[0][0].headers.get('If-None-Match')).toBeNull();
-    });
+  it('is sent whole to a reader whose copy is the page as built', async () => {
+    const e = envWithIndex();
+    const response = await worker.fetch(page(GENESIS, { 'If-None-Match': '"static"' }), e);
+    expect(e.ASSETS.fetch.mock.calls[0][0].headers.get('If-None-Match')).toBeNull();
+    expect(response.headers.get('ETag')).toBeNull();
   });
 
   describe('its picture', () => {
