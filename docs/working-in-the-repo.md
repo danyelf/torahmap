@@ -52,6 +52,10 @@ It runs on four workers, and is not part of the pre-commit hook.
 the pictures to `refs/shots/<branch>` (main does not track them), prints the Markdown that embeds
 them, and redraws the share cards in `public/`.
 
+A link to one of the Tanakh's overlays previews as that overlay on the whole map, at its settings.
+`pnpm build` draws these pictures into `dist/link-pictures/`; the names and the title on them are
+`build/link-pictures/labels.png`, which `pnpm shots` redraws.
+
 Cloudflare builds every pull request and gives it a public `workers.dev` link. The link arrives as
 a comment from `cloudflare-workers-and-pages` (`gh pr view <n> --json comments`), which is also
 where a failed build shows up.
@@ -151,7 +155,9 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   app reads: `overlays/commentary`, `overlays/haftarah`, `search/` for the lexeme index,
   `talmud/` for Talmud text, `siddur/` for the services the siddur's page plays.
 - `data/` — see DATA_REGENERATION.md.
-- `scripts/` — besides the data tooling, `demo/`, `talmud/` and the `telemetry/` queries.
+- `build/` — code that runs while the site is built, by `pnpm build`.
+- `scripts/` — what a person runs, never the build or the site: besides the data tooling, `demo/`,
+  `talmud/` and the `telemetry/` queries.
 - `experiments/` — prototypes that never shipped.
 - `video/` — scripted video of the map: `pnpm rehearse` to time a script against your
   narration, `pnpm video <script.md>` to render it to MP4, `pnpm mix` to lay a recorded

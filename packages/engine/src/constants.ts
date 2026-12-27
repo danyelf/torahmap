@@ -61,6 +61,9 @@ export const BARS = {
   FULL_PX: 1.5,
 } as const;
 
+/** The noise that breaks up moiré: how many cells cross a square, and how far one strays in brightness. */
+export const NOISE = { CELLS: 12, SPREAD: 0.1 } as const;
+
 /** A square that stands out is never drawn smaller than this a side, in CSS pixels. */
 export const STANDOUT_MIN_PX = 4;
 

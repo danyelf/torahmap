@@ -215,6 +215,8 @@ export const echoesOverlay: Overlay<TanakhIdentity, EchoesSettings, EchoesData> 
     return { words: Number(params.words) };
   },
 
+  linkPictures: () => ECHO_WORDS.map((words) => ({ words })),
+
   settingsToUrl(settings: EchoesSettings): Record<string, string> {
     return { words: String(settings.words) };
   },

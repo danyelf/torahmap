@@ -391,6 +391,9 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     return farStubs(items, data, settings.category, focus);
   },
 
+  linkPictures: () =>
+    ['total', ...Object.keys(WHERE), ...COMMENTATORS].map((category) => ({ category })),
+
   pointersFor({ items, settings, data }) {
     if (!isCommentator(settings.category)) return [];
     return citationPointers(items)(data, settings.category).pointers;

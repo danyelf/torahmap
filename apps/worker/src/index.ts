@@ -16,11 +16,11 @@ import {
   type RequestContext,
   type WorkerEvent,
 } from '@torahmap/telemetry';
-import { readLink, writeLink, linkKind } from '@torahmap/link';
-import { LINK_KEYS } from '@torahmap/overlay-catalog';
+import { readLink, writeLink, linkKind, type UrlState } from '@torahmap/link';
+import { LINK_KEYS, overlayName, pictureFile } from '@torahmap/overlay-catalog';
 import { folderOf, ORIGIN, PAGES_BESIDE_TANAKH } from '@torahmap/site';
 import { describeLink } from '@torahmap/site/tanakh';
-import { rewritePage } from './page.ts';
+import { rewritePage, type PageTags } from './page.ts';
 import { previewFetcher } from './fetchers.ts';
 import { browserName } from './browser.ts';
 import { IEEEVIS_TEXTS_PATH, ieeevisTexts, type TextsBucket } from './ieeevisTexts.ts';
@@ -94,6 +94,20 @@ function writeWorkerEvent<E extends WorkerEvent>(
   }
 }
 
+/** The finished picture of a link's view, or undefined for a view the build made none of. */
+async function pictureOf(link: UrlState, url: URL, env: Env): Promise<PageTags['image']> {
+  const file = pictureFile(link);
+  if (!file) return undefined;
+  const image = new URL(file, url.origin);
+  const found = await env.ASSETS.fetch(new Request(image, { method: 'HEAD' })).catch((error) => {
+    // The page still names the link.
+    console.error('pictureOf:', error);
+    return null;
+  });
+  if (!found?.ok) return undefined;
+  return { url: image.href, alt: `The ${overlayName(link.overlay!)} overlay on the whole Tanakh` };
+}
+
 async function linkPage(request: Request, url: URL, env: Env): Promise<Response> {
   const fetcher = previewFetcher(request.headers.get('User-Agent') ?? '');
   if (!fetcher) return env.ASSETS.fetch(request);
@@ -113,7 +127,8 @@ async function linkPage(request: Request, url: URL, env: Env): Promise<Response>
     const { title, description } = describeLink(link);
     // The link as the app reads it, so tracking keys such as fbclid are dropped.
     const canonical = new URL(writeLink(link, LINK_KEYS), url.origin).href;
-    const body = rewritePage(html, { title, description, url: canonical });
+    const image = await pictureOf(link, url, env);
+    const body = rewritePage(html, { title, description, url: canonical, image });
 
     const headers = new Headers(response.headers);
     headers.delete('Content-Length');

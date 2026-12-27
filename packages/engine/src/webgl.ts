@@ -11,6 +11,7 @@ import {
 import {
   BARS,
   HIGHLIGHT_CONSTANTS,
+  NOISE,
   STANDOUT_GLOW,
   STANDOUT_HALO,
   STANDOUT_LARGE,
@@ -302,8 +303,8 @@ const FRAGMENT_SHADER = `#version 300 es
     vec3 color = a.a == 0.0 ? b.rgb : b.a == 0.0 ? a.rgb : mix(a.rgb, b.rgb, u_fade);
 
     // Add subtle dithering noise to break up moiré patterns (UV-based for zoom stability)
-    vec2 noiseCoord = floor(v_uv * 12.0);
-    float noise = (hash(noiseCoord + v_seed * 0.01) - 0.5) * 0.1;
+    vec2 noiseCoord = floor(v_uv * ${NOISE.CELLS.toFixed(1)});
+    float noise = (hash(noiseCoord + v_seed * 0.01) - 0.5) * ${NOISE.SPREAD.toFixed(4)};
     color = color + noise;
 
     float d = length(v_uv - 0.5) * 2.0;

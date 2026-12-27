@@ -210,6 +210,46 @@ describe('the page at /', () => {
     expect(e.TORAHMAP_EVENTS.writeDataPoint).not.toHaveBeenCalled();
   });
 
+  describe('its picture', () => {
+    const CARD = '<meta property="og:image" content="card.jpg" />';
+    /** The page's picture for a link, on a site with these pictures. */
+    async function pictureFor(query: string, built: string[]): Promise<string | undefined> {
+      const e = env();
+      e.ASSETS.fetch = vi.fn(async (request: Request) => {
+        const { pathname } = new URL(request.url);
+        if (pathname === '/')
+          return new Response(CARD, { headers: { 'Content-Type': 'text/html' } });
+        return new Response(null, { status: built.includes(pathname) ? 200 : 404 });
+      });
+      const response = await worker.fetch(page(`https://torahmap.org/${query}`, slack), e);
+      return (await response.text()).match(/content="([^"]*)"/)?.[1];
+    }
+
+    it('is the overlay’s, where the build made one', async () => {
+      const file = '/link-pictures/text-dating.png';
+      expect(await pictureFor('?overlay=text-dating', [file])).toBe(`https://torahmap.org${file}`);
+    });
+
+    it('stays the site’s card for a setting with no picture, and for a verse', async () => {
+      expect(await pictureFor('?overlay=trop&trop=nonsense', [])).toBe('card.jpg');
+      expect(await pictureFor('?verse=Genesis.1.1', [])).toBe('card.jpg');
+    });
+  });
+
+  it('still names the link when looking for its picture fails', async () => {
+    const e = envWithIndex();
+    const site = e.ASSETS.fetch;
+    e.ASSETS.fetch = vi.fn(async (request: Request) => {
+      if (new URL(request.url).pathname !== '/') throw new Error('no files');
+      return site(request);
+    });
+    const response = await worker.fetch(
+      page('https://torahmap.org/?overlay=text-dating', slack),
+      e,
+    );
+    expect(await response.text()).toContain('content="https://torahmap.org/?overlay=text-dating"');
+  });
+
   it('points og:url at the link as the app reads it', async () => {
     const response = await worker.fetch(
       page('https://torahmap.org/?verse=Genesis.12.1&fbclid=abc&utm_source=x', slack),
