@@ -1,6 +1,7 @@
 # The liturgy map names the verse each sentence quotes, not another with the same words
 
-Status: designed, not built (#833).
+Status: parked until #799 settles how quotations are found; not built (#833). Danyel has agreed the
+rules below.
 
 ## The problem
 
@@ -58,7 +59,7 @@ one verse's:
 
 The last two are new. Sefaria links Psalms 121:4 to the same prayer (Nishmat). It has no link for the
 other: Numbers 9:23 is the verse usually cited for the words said as the Torah is raised, from my
-own knowledge.
+own knowledge, and Danyel confirmed it.
 
 ## What it does to the data
 
@@ -88,11 +89,11 @@ own knowledge.
 - **C. Need five words instead of four.** Leaves Ezra 3:2, which shares five, and drops about 60
   verses that are really quoted, such as "וזה זכרי לדר דר" (Exodus 3:15).
 
-**Waiting for #799**, which may replace the matching with one dataset shared with the siddur: not
-recommended. This is a small change to one script, and #799 has not been designed. Its choice between
-matching and Sefaria's links will be better made with the matching at its best.
+**When to build it:** after #799, which may replace the matching with one dataset shared with the
+siddur. If the matching stays, build this as written. If it goes, the two rules, the list of phrases
+and the corrected verses are what the shared dataset has to get right.
 
-## How it is built
+## How it would be built
 
 - `quoted()` also takes the neighboring quotations, and says which of its matches were tied.
   `day_data()` goes over a service twice: once to find the certain ones, once to settle the ties.
