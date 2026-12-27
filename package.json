@@ -9,7 +9,7 @@
     "dev": "vite",
     "harness": "vite --open /test-harness/",
     "build": "node packages/stories/generate.mjs && tsc --project tsconfig.build.json && vite build && pnpm link-pictures",
-    "link-pictures": "tsx --import ./build/no-css.ts build/link-pictures/build.ts",
+    "link-pictures": "tsx --import ./build/no-page.ts build/link-pictures/build.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -31,7 +31,7 @@
     "generate:text-dating": "tsx scripts/generate-text-dating.ts",
     "report:click-resolution": "tsx scripts/search/click-resolution-report.ts",
     "report:english-letters": "tsx scripts/search/english-letters-report.ts",
-    "print": "node --import ./build/no-css.ts scripts/print/print.ts",
+    "print": "node --import ./build/no-page.ts scripts/print/print.ts",
     "generate:echoes": "tsx scripts/overlays/echoes/generate.ts",
     "report:echoes": "tsx scripts/overlays/echoes/report.ts"
   },

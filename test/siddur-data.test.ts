@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { indexItems } from '@torahmap/engine';
-import { SERVICE_FILE, type ServiceFile } from '@torahmap/siddur/service.ts';
+import { SERVICE_FILE, type ServiceFile } from '@torahmap/liturgy/animated/service.ts';
 import { computeLayout } from '@torahmap/tanakh/layout.ts';
 import { STRUCTURE_FILE } from '@torahmap/tanakh/verseTexts.ts';
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { hopPointers, stepOf, stopsOf } from '../src/hops.ts';
+import { stopsOf } from '@torahmap/liturgy/animated/service.ts';
+import { hopPointers, stepOf } from '../src/hops.ts';
 import { lineColor } from '../src/colors.ts';
 import { serviceOf } from './helpers/serviceFixture.ts';
 

@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 import { MAP_BACKGROUND } from '@torahmap/engine';
 import { drawingOf } from '@torahmap/siddur/drawing.ts';
 import { placesAhead } from '@torahmap/siddur/follow.ts';
-import { stopsOf } from '@torahmap/siddur/hops.ts';
+import { stopsOf } from '@torahmap/liturgy/animated/service.ts';
 import { LEAST_BOW, smoothHops } from '@torahmap/siddur/spline.ts';
 import { test } from '../browser/fakeMap.ts';
 import { REAL_MAP } from '../browser/realMap.ts';
@@ -79,7 +79,7 @@ test('the verse named opens on the Tanakh map, and the service waits there', asy
   await expect.poll(() => page.locator('#player input').inputValue(), PLAYING).not.toBe(`${at}`);
   const [opened] = await Promise.all([
     page.context().waitForEvent('page'),
-    page.locator('.caption-verse a').click(),
+    page.locator('.caption-verse .text-link').click(),
   ]);
   await opened.locator('#popup.visible').waitFor();
   const verse = param(opened, 'verse')!;
@@ -105,7 +105,7 @@ test('the Tanakh map opens where this one stood, with no panel', async ({ page }
   const before = await names(page);
   const [opened] = await Promise.all([
     page.context().waitForEvent('page'),
-    page.locator('.caption-verse a').click(),
+    page.locator('.caption-verse .text-link').click(),
   ]);
   await opened.locator('#popup.visible').waitFor();
   await expect(opened.locator('#panel')).toBeHidden();
@@ -114,6 +114,30 @@ test('the Tanakh map opens where this one stood, with no panel', async ({ page }
   expect(after).toHaveLength(before.length);
   const moved = after.map(([x, y], i) => Math.hypot(x - before[i][0], y - before[i][1]));
   expect(Math.max(...moved)).toBeLessThan(1);
+});
+
+test('a verse goes from the Tanakh map to the animation, to the liturgy map and back', async ({
+  page,
+}) => {
+  desktopAndPhoneOnly();
+  await openMap(page, 'overlay=liturgy&verse=Psalms.84.5&zoom=2.5');
+  const follow = async (from: Page, link: string) => {
+    const [opened] = await Promise.all([
+      from.context().waitForEvent('page'),
+      from.locator(link).click(),
+    ]);
+    return opened;
+  };
+  await page.locator('#popup .overlay-info a[aria-haspopup]').click();
+  const siddur = await follow(page, '.popover-choice[href*="/siddur/"]');
+  await expect(page.locator('.popover')).toHaveCount(0);
+  await expect(siddur.locator('.caption-verse')).toContainText('Psalms 84:5');
+  await expect(siddur.locator('.player-play')).toHaveAttribute('aria-label', 'Play');
+
+  const liturgy = await follow(siddur, '.caption-siddur');
+  await expect(liturgy.locator('#popup.pinned .ref-detail')).toContainText('Psalms 84:5');
+  const back = await follow(liturgy, '#popup .overlay-info a');
+  await expect(back.locator('.caption-verse')).toContainText('Psalms 84:5');
 });
 
 test('says so, and downloads nothing, in a browser without WebGL 2', async ({ page }) => {

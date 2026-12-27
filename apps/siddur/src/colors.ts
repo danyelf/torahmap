@@ -3,7 +3,7 @@
 
 import { lerpColor } from '@torahmap/engine';
 import { type Color, maxChroma, memoByValue, oklchToRgb } from '@torahmap/utils';
-import type { ServiceFile } from './service.ts';
+import type { ServiceFile } from '@torahmap/liturgy/animated/service.ts';
 
 // OKLCH hues of the six parts, once round the wheel in the order of the service: gold, green, cyan,
 // blue, magenta, coral.

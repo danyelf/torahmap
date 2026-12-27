@@ -2,8 +2,8 @@
 
 import { readFileSync } from 'node:fs';
 import { MAP_BACKGROUND, squareCenter } from '@torahmap/engine';
-import { hopPointers, stopsOf } from '@torahmap/siddur/hops.ts';
-import { SERVICE_FILE, type ServiceFile } from '@torahmap/siddur/service.ts';
+import { hopPointers } from '@torahmap/siddur/hops.ts';
+import { SERVICE_FILE, stopsOf, type ServiceFile } from '@torahmap/liturgy/animated/service.ts';
 import { initBookData } from '@torahmap/tanakh/books.ts';
 import { computeLayout } from '@torahmap/tanakh/layout.ts';
 import { STRUCTURE_FILE, structureFrom } from '@torahmap/tanakh/verseTexts.ts';

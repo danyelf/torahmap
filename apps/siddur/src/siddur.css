@@ -167,6 +167,17 @@
   flex-shrink: 0;
 }
 
+/* As the maps' links are; at least 24px each way, to tap. */
+.caption-verse .caption-siddur {
+  margin-left: 3px;
+  padding: 3px;
+  text-decoration: none;
+}
+
+.caption-verse .caption-siddur[hidden] {
+  display: none;
+}
+
 /* Tall enough to tap. */
 .caption-verse a {
   display: inline-block;
