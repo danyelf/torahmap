@@ -190,24 +190,65 @@ function envWithIndex(
 }
 
 describe('the page at /', () => {
-  it('names the link a chat app asked for', async () => {
-    const response = await worker.fetch(
-      page('https://torahmap.org/?verse=Genesis.12.1', slack),
-      envWithIndex(),
-    );
+  const GENESIS = 'https://torahmap.org/?verse=Genesis.12.1';
+
+  it.each([
+    ['a chat app', slack],
+    ['a browser', {}],
+    ['a fetcher nobody has heard of', { 'User-Agent': 'node' }],
+  ])('names the link for %s', async (_, headers) => {
+    const response = await worker.fetch(page(GENESIS, headers), envWithIndex());
     const html = await response.text();
     expect(html).toContain('<title>Genesis 12:1 · Torahmap</title>');
     expect(html).toContain('content="Genesis 12:1 · Torahmap"');
-    expect(response.headers.get('ETag')).toBeNull();
   });
 
-  it('hands a browser the static page untouched', async () => {
+  it('is the page as built for a link that names nothing', async () => {
     const e = envWithIndex();
-    const response = await worker.fetch(page('https://torahmap.org/?verse=Genesis.12.1'), e);
+    const response = await worker.fetch(page('https://torahmap.org/?utm_source=x'), e);
     expect(response).toBe(await e.ASSETS.fetch.mock.results[0].value);
-    expect(response.headers.get('ETag')).toBe('"static"');
-    expect(await response.text()).toContain('<title>Torahmap</title>');
-    expect(e.TORAHMAP_EVENTS.writeDataPoint).not.toHaveBeenCalled();
+  });
+
+  it('cannot be broken out of by what a link says', async () => {
+    const search = encodeURIComponent('"><script>alert(1)</script>');
+    const response = await worker.fetch(
+      page(`https://torahmap.org/?search=${search}`),
+      envWithIndex(),
+    );
+    expect(await response.text()).not.toContain('<script>');
+  });
+
+  describe('in a cache', () => {
+    const etagFor = async (url: string, html?: string) =>
+      (await worker.fetch(page(url), envWithIndex(html))).headers.get('ETag')!;
+
+    it('has a fingerprint that changes with the link and with the build, and only then', async () => {
+      const etag = await etagFor(GENESIS);
+      expect(etag).toMatch(/^W\/"\w+"$/);
+      expect(await etagFor(GENESIS)).toBe(etag);
+      expect(await etagFor('https://torahmap.org/?verse=Genesis.12.2')).not.toBe(etag);
+      expect(await etagFor(GENESIS, '<title>Torahmap</title><p>new</p>')).not.toBe(etag);
+    });
+
+    it('is not sent again to a reader whose copy is good', async () => {
+      const etag = await etagFor(GENESIS);
+      for (const sent of [etag, etag.slice(2), `"old", ${etag}`]) {
+        const response = await worker.fetch(
+          page(GENESIS, { 'If-None-Match': sent }),
+          envWithIndex(),
+        );
+        expect(response.status).toBe(304);
+        expect(response.headers.get('ETag')).toBe(etag);
+        expect(await response.text()).toBe('');
+      }
+    });
+
+    it('is sent whole to a reader whose copy is the page as built', async () => {
+      const e = envWithIndex();
+      const response = await worker.fetch(page(GENESIS, { 'If-None-Match': '"static"' }), e);
+      expect(response.status).toBe(200);
+      expect(e.ASSETS.fetch.mock.calls[0][0].headers.get('If-None-Match')).toBeNull();
+    });
   });
 
   describe('its picture', () => {
@@ -272,9 +313,9 @@ describe('the page at /', () => {
 
   it('passes through anything but a 200 HTML page', async () => {
     const e = env();
-    e.ASSETS.fetch = vi.fn(async () => new Response(null, { status: 304 }));
+    e.ASSETS.fetch = vi.fn(async () => new Response(null, { status: 503 }));
     const response = await worker.fetch(page('https://torahmap.org/?verse=Genesis.12.1', slack), e);
-    expect(response.status).toBe(304);
+    expect(response.status).toBe(503);
   });
 
   it("serves a text's page at the root of its own subdomain", async () => {

@@ -84,10 +84,10 @@ Only these four. Splitting the rest of the codebase is not part of this.
 
 - Runs first for `/` alone (`assets.run_worker_first`); every other path is
   served as a static file, as now.
-- Writes a preview only for a known chat app's fetcher
-  (`src/worker/fetchers.ts`); anyone else gets the static page untouched. A
-  browser sets its own title from the link, and the untouched page keeps its
-  ETag, so browsers can cache it.
+- Gives everyone the same page for a link. The rewritten page has an ETag of its
+  own, so caches keep it as they do any other; a link that names nothing gets
+  the page as built. `apps/worker/src/fetchers.ts` only names the chat apps the
+  telemetry counts.
 - Reads the link with `@torahmap/link`, describes it with `@torahmap/site`,
   and rewrites `<title>`, the
   description, `og:title`, `og:description` and `og:url` in the page's text.

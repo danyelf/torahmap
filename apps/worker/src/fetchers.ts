@@ -1,4 +1,4 @@
-// The chat apps whose link previews are worth counting, and the User-Agent
+// The chat apps the telemetry counts link previews from, and the User-Agent
 // substring that names each one. Order matters: iMessage's fetcher carries
 // both Facebook's and Twitter's tokens, so its entry has to come first;
 // Telegram's User-Agent string contains "TwitterBot", so its entry has to

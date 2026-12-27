@@ -1,10 +1,7 @@
-// The site's Worker. It owns /api/event, which writes one Analytics Engine
-// data point, and the page at /. A known chat app's preview fetcher gets that
-// page with its tags naming the link asked for; anyone else gets the static
-// page untouched, since a browser sets its own title and this keeps the page
-// cacheable. Each text's page is served at the root of its hosts, and a page asked for on the
-// wrong host redirects to its own. The IEEE VIS papers' text comes from a bucket (ieeevisTexts.ts).
-// Every other path is served as a static file.
+// The site's Worker. It owns /api/event, which writes one Analytics Engine data point, and the page
+// at /, whose tags name the link asked for. Each text's page is served at the root of its hosts, and
+// a page asked for on the wrong host redirects to its own. The IEEE VIS papers' text comes from a
+// bucket (ieeevisTexts.ts). Every other path is served as a static file.
 
 import {
   errorMessage,
@@ -108,16 +105,26 @@ async function pictureOf(link: UrlState, url: URL, env: Env): Promise<PageTags['
   return { url: image.href, alt: `The ${overlayName(link.overlay!)} overlay on the whole Tanakh` };
 }
 
+/** A fingerprint of a page. Weak, since Cloudflare compresses the page on its way out. */
+async function etagOf(body: string): Promise<string> {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
+  const hex = [...new Uint8Array(hash, 0, 16)].map((byte) => byte.toString(16).padStart(2, '0'));
+  return `W/"${hex.join('')}"`;
+}
+
+/**
+ * The page at /, naming the view its link does. Everyone gets the same page for a link: fetchers
+ * cannot all be known by name, and one that varied by reader would mislead caches.
+ */
 async function linkPage(request: Request, url: URL, env: Env): Promise<Response> {
-  const fetcher = previewFetcher(request.headers.get('User-Agent') ?? '');
-  if (!fetcher) return env.ASSETS.fetch(request);
-
-  const response = await env.ASSETS.fetch(request);
   const link = readLink(url.search, LINK_KEYS);
+  const what = linkKind(link);
+  const fetcher = previewFetcher(request.headers.get('User-Agent') ?? '');
+  if (fetcher) writeWorkerEvent('link_preview', { fetcher, what }, request, url, env);
+  if (what === 'nothing') return env.ASSETS.fetch(request);
 
-  // Recorded even when the static files return an error.
-  writeWorkerEvent('link_preview', { fetcher, what: linkKind(link) }, request, url, env);
-
+  // Asked for without the reader's If-None-Match, which is about the page as rewritten.
+  const response = await env.ASSETS.fetch(new Request(url));
   const contentType = response.headers.get('Content-Type') ?? '';
   if (response.status !== 200 || !contentType.startsWith('text/html')) return response;
 
@@ -132,7 +139,11 @@ async function linkPage(request: Request, url: URL, env: Env): Promise<Response>
 
     const headers = new Headers(response.headers);
     headers.delete('Content-Length');
-    headers.delete('ETag');
+    const etag = await etagOf(body);
+    headers.set('ETag', etag);
+    // Cloudflare may have made it strong or weak, and a reader may send several.
+    if (request.headers.get('If-None-Match')?.includes(etag.slice(2)))
+      return new Response(null, { status: 304, headers });
     return new Response(body, { status: response.status, headers });
   } catch (error) {
     console.error('linkPage: falling back to the page as fetched', error);
