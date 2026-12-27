@@ -12,3 +12,4 @@ export * from './textRange.ts';
 export * from './words.ts';
 export * from './roman.ts';
 export * from './packed.ts';
+export * from './frontmatter.ts';

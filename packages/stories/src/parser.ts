@@ -1,5 +1,6 @@
 import { EASINGS, type EasingName, type CameraPosition } from '@torahmap/engine';
 import { type StoryData, type StoryStop, type CameraRef } from './types.ts';
+import { parseFrontmatter, stripFrontmatter } from '@torahmap/utils';
 
 /** The frontmatter keys a story may set. */
 export const STORY_HEADER_KEYS = ['title', 'description', 'order', 'draft', 'easing'] as const;
@@ -19,7 +20,7 @@ function isStopKey(key: string): key is StopKey {
 // and a `# Title` heading. `searchKeys` go to the search, and settings other
 // than STOP_KEYS to the overlay. See markdown/ for examples.
 export function parseStoryMarkdown(markdown: string, searchKeys: ReadonlySet<string>): StoryData {
-  const front = parseFrontmatter(markdown);
+  const front: Partial<Record<HeaderKey, string>> = parseFrontmatter(markdown);
   const stops = parseStops(stripFrontmatter(markdown), searchKeys);
   const order = Number(front.order);
   return {
@@ -39,24 +40,6 @@ function easingNamed(name: string | undefined): EasingName | undefined {
     throw new Error(`[story] no easing named "${name}"; use one of ${EASINGS.join(', ')}`);
   }
   return name as EasingName;
-}
-
-// --- Frontmatter ---
-
-function parseFrontmatter(md: string): Partial<Record<HeaderKey, string>> {
-  const match = md.match(/^---\s*\n([\s\S]*?)\n---/);
-  const fields: Record<string, string> = {};
-  if (!match) return fields;
-  for (const line of match[1].split('\n')) {
-    const [key, ...rest] = line.split(':');
-    const value = rest.join(':').trim();
-    if (key.trim() && value) fields[key.trim()] = value;
-  }
-  return fields;
-}
-
-function stripFrontmatter(md: string): string {
-  return md.replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, '');
 }
 
 // --- Stop parsing ---

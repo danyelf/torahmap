@@ -27,8 +27,8 @@ describe('wrangler.jsonc', () => {
     );
   });
 
-  it('sends the root, the papers’ text and every other page’s paths to the Worker first', () => {
-    const folders = PAGES_BESIDE_TANAKH.map(folderOf);
+  it('sends the root, the papers’ text, the docs and every other page’s paths to the Worker first', () => {
+    const folders = [...PAGES_BESIDE_TANAKH.map(folderOf), '/docs'];
     expect(sorted(config.assets.run_worker_first)).toEqual(
       sorted([TANAKH_PATH, IEEEVIS_TEXTS_PATH, ...folders.flatMap((f) => [f, `${f}/*`])]),
     );

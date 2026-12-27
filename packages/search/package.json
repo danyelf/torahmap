@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./textIndex.ts": "./src/textIndex.ts",
+    "./terms.ts": "./src/terms.ts",
     "./english.ts": "./src/english.ts"
   },
   "dependencies": {
