@@ -1,6 +1,6 @@
 # Data files that don't load: did the reader leave, or did the connection fail?
 
-**Status: approved 2026-12-27; the query is built, not yet run on the real data (issue #828).**
+**Status: approved 2026-12-27; the query is built and has been run; the retry is Danyel's to decide (issue #828).**
 
 ## The problem
 
@@ -23,7 +23,7 @@ WebKit 27.2, three times each ([leaving.ts](2026-12-27-files-that-dont-load/leav
 - **A flag set when the page closes would be wrong.** Firefox and WebKit report the failure before
   `pagehide`. `beforeunload` comes earlier, but WebKit skipped it on links to another site.
 
-`visit_end` has been recorded since about 2026-11-20, so there should be about five weeks of data.
+The first `visit_end` recorded is from 2026-11-25, so there are 32 days of data.
 
 ## Approaches
 
@@ -46,6 +46,7 @@ visit that had a failure in one group, comparing its first failure with its last
 | `stayed` | `visit_end` more than 1 second later | a real failure; a retry might help |
 | `hidden` | `visit_end` more than 1 second earlier | failed in the background, such as on a locked phone |
 | `no_end` | no `visit_end` | can't tell |
+| `no_map` | the first file failed, so the page never began sending `visit_end` | can't tell; the reader saw no map |
 
 It also gives the number of all visits in the same period, for the percentage. It leaves out the
 `403` errors, which #803 found are probably a bot.
@@ -53,6 +54,27 @@ It also gives the number of all visits in the same period, for the percentage. I
 Limits: a reader who leaves within a second of a real failure counts as `leaving`. One who gives up
 after two seconds counts as `stayed`, which is right. A page that fails while hidden and is closed
 later also counts as `stayed`, since its last `visit_end` is the closing one.
+
+## The numbers
+
+torahmap.org, the 32 days to 2026-12-27. Cloudflare keeps only a sample of the rows and gives each a
+weight; "recorded" is the visits in the sample, "estimated" is what the query prints.
+
+| | Recorded | Estimated |
+|---|---|---|
+| all visits | 422 | 504 |
+| `leaving` | 4 | 9 |
+| `stayed` | 4 | 5 |
+| `hidden` | 0 | 0 |
+| `no_end` | 9 | 18 |
+| `no_map` | 6 | 6 |
+
+- **`stayed` is about 1% of visits, and may be no readers at all.** Three of the four are Chrome 143
+  on Linux, all on 2026-12-23. All four recorded visits from that browser had a failure, so it is
+  probably automated. The fourth is an iPhone that left after two seconds.
+- **`no_end` is partly the sampling.** Seven of its nine visits have rows missing, and `visit_end` may
+  be among them.
+- **`no_map` is the worst failure**, and the data can't say whether those readers were leaving.
 
 ## Deciding on the retry
 
@@ -66,8 +88,6 @@ was checked in DuckDB on made-up visits, one or more for each group.
 
 ## Not checked
 
-- **The real data.** I have no key for the telemetry, so the query has not been run, and the five
-  weeks are inferred from the commit date. Danyel is giving sessions a read-only key.
 - **Safari itself, and phones.** WebKit from Playwright is Safari's engine, not Safari.
 - **Rows that arrive late.** Times are when the Worker received the event, so a slow connection could
   put a leaving reader's two events more than a second apart.
