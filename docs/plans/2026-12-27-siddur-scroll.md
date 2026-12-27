@@ -1,0 +1,100 @@
+# Siddur: the words of the service, scrolling
+
+**Status: proposed (issue #862). It would also settle #790.**
+
+## The problem
+
+The siddur's line hops across the map as the service plays, but the words being said are one small
+line in the bar at the bottom. It is hard to see where in the service we are.
+
+## The proposal
+
+A tall column of the siddur's Hebrew scrolls up as the service plays. Words reach the middle of the
+screen just as the line lands on the verse they come from, and turn bright white there. Quoted words
+have the color their verses have on the map; the siddur's own words are gray. The text fades out
+toward the top and bottom. The part of the service stands at the column's left, turned on its side,
+and stays put until the part ends.
+
+![The column beside the map, playing](2026-12-27-siddur-scroll/beside-playing.gif)
+![The same on a phone held sideways](2026-12-27-siddur-scroll/beside-phone-playing.gif)
+
+All pictures here are sketches: a column laid over the real page, with the real text and timing.
+
+## Two choices
+
+### 1. How much of the text
+
+The service has 12,080 words, and 340 quotes that the line visits in 6:25. All of the text would
+pass at 31 words a second, with jumps of up to 1,800 pixels a second. The quotes alone set the pace,
+so the column shows excerpts.
+
+![A to D, left to right](2026-12-27-siddur-scroll/amounts.png)
+
+| | Shows | Words a second at 1× |
+|---|---|---|
+| A | The whole text | 31 |
+| B | Up to 12 words of each quote, 3 before it and 2 after | 8 |
+| **C, my pick** | Up to 6 words of each quote and 2 before it; quotes close together run on as one passage | 5 |
+| D | One row for each quote, cut at the column's edge | about as B, but the row often cuts the quote off |
+
+C is still faster than reading aloud. It is enough to recognize a prayer, and ½× halves it.
+This is the whole text (A) at 1×, for comparison:
+
+![The whole text, playing](2026-12-27-siddur-scroll/all-playing.gif)
+
+### 2. Where the column stands
+
+![In the middle, over the map's left edge, and beside the map](2026-12-27-siddur-scroll/places-desktop.png)
+![The same on a phone](2026-12-27-siddur-scroll/places-phone.png)
+
+| | Quotes whose verse is behind the column, desktop | Phone sideways | The map |
+|---|---|---|---|
+| In the middle, as the issue pictures it | 21% | 41% | full size |
+| Over the map's left edge | 6% | 5% | full size, its title covered |
+| **Beside the map, my pick** | none | none | about a quarter smaller on a desktop; the same size on a phone |
+
+In the middle, the column often hides the hop it is explaining, and the map's squares show through
+the letters. On a phone held sideways the map leaves empty space at both sides, so standing beside
+it costs nothing. The middle keeps text and map in one glance, which beside does not:
+
+![In the middle, playing](2026-12-27-siddur-scroll/middle-playing.gif)
+
+## The rest of the design (my calls)
+
+- **Where it shows:** on any screen wider than it is tall. Upright screens keep today's caption.
+- **The bar:** where the column shows, the caption drops the Hebrew and the part's name, which the
+  column has. It keeps the prayer's name and the verse's link.
+- **Going back, scrubbing and speed** need nothing of their own: the column's place is worked out
+  from the same position as the lines and colors.
+- **Reduced motion:** the text goes straight from quote to quote.
+- **Not in the first version:** clicking a word, English, and prayers that quote nothing.
+
+Hodu, the densest line, with 19 quotes running on as one passage:
+
+![Hodu](2026-12-27-siddur-scroll/hodu.png)
+
+## How it is built
+
+- **Approach:** ordinary page text in a box beside the canvas, moved with a CSS transform on each
+  frame the page already draws. Drawing the letters in WebGL would let lines pass over the text, but
+  needs a Hebrew text renderer. A natively scrolling box would fight the player over who sets its
+  place.
+- **`column.ts`** in `apps/siddur/src`: builds the text, measures where each quote stands, and shows
+  a position. It measures again when the window changes size or the fonts load.
+- **Its speed** is smoothed by `smoothPace`, as the line's is, given the pixels between quotes in
+  place of the hops' lengths. So each quote still arrives on time.
+- **The map's place:** `--map-left` in `siddur.css` becomes the column's width; the camera already
+  fits the canvas it is given.
+- **The data:** each line of `shabbat-morning.json` holds its passage once, with the places where
+  words are skipped, and each quote says which of those words are its own. Today each quote has its
+  own copy of up to 20 words, which overlap. The upright caption reads the same passage.
+- **Tests:** each quote is at the middle when its hop lands, at every speed and going back; a
+  passage keeps the siddur's order and marks every skip; layout states for the column on a desktop
+  and a phone sideways.
+
+## Not checked
+
+How smooth it is on a real phone: the sketches are recorded frame by frame. The preview link will
+show that, and is where widths, text size and fades get tuned.
+
+The sketches are drawn by `text.ts` and `sketch.ts` in `2026-12-27-siddur-scroll/`.
