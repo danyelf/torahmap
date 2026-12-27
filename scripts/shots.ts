@@ -104,7 +104,7 @@ function main(states: string[]): void {
 
   const cards = changedFiles().filter(
     (p) =>
-      /^(public\/[^/]*og-image\.jpg|scripts\/link-pictures\/labels\.png)$/.test(p) && existsSync(p),
+      /^(public\/[^/]*og-image\.jpg|build\/link-pictures\/labels\.png)$/.test(p) && existsSync(p),
   );
   console.log(publish([...shots, ...cards], `Screenshots: ${[...states, ...cards].join(', ')}`));
   if (cards.length)

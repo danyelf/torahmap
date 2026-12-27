@@ -65,7 +65,7 @@ const RULES: [RegExp, Suite[]][] = [
   // The VIS layout tests pack their stand-in text with it.
   [/^scripts\/ieeevis\/pack\.ts$/, LAYOUT],
   // A layout test compares its pictures with the map.
-  [/^scripts\/link-pictures\//, LAYOUT],
+  [/^build\//, LAYOUT],
   // Unit tests' helpers, the Worker, tooling and configuration.
   [/(^|\/)test\//, NEITHER],
   [/^apps\/worker\//, NEITHER],

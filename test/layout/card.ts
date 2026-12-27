@@ -4,7 +4,7 @@ import type { Page, PageScreenshotOptions } from '@playwright/test';
 import type { CameraPosition } from '@torahmap/engine';
 import { computeLayout, getLayoutBounds } from '@torahmap/tanakh/layout.ts';
 import { STRUCTURE_FILE } from '@torahmap/tanakh/verseTexts.ts';
-import { wholeMap } from '../../scripts/link-pictures/camera.ts';
+import { wholeMap } from '../../build/link-pictures/camera.ts';
 import { desktopOnly, openMap } from '../browser/page.ts';
 
 // The canvas leaves room for the panel and measures itself once at startup,

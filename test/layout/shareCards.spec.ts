@@ -12,7 +12,7 @@ import {
 import { SIDDUR_PATH } from '@torahmap/siddur/page.ts';
 import { cameraLink, drawCard, readJson, wholeTanakh } from './card.ts';
 import { stopAt } from './siddur.ts';
-import { cardCamera, LABELS_FILE, MARGIN } from '../../scripts/link-pictures/camera.ts';
+import { cardCamera, LABELS_FILE, MARGIN } from '../../build/link-pictures/camera.ts';
 import { CARD } from '@torahmap/kit/contracts/page.ts';
 
 const JPEG = { type: 'jpeg', quality: 85 } as const;
@@ -21,7 +21,7 @@ test.describe('share cards', () => {
   test.skip(!process.env.SCREENSHOTS, 'the cards are redrawn only by the screenshot run');
   test.use({ viewport: CARD, deviceScaleFactor: 2 });
 
-  // scripts/link-pictures/ paints the squares itself, and lays these over them.
+  // build/link-pictures/ paints the squares itself, and lays these over them.
   test('the names and title of the Tanakh’s link pictures', async ({ page }) => {
     await drawCard(
       page,
