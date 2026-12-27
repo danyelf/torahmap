@@ -205,7 +205,9 @@ describe('the page at /', () => {
 
   it('is the page as built for a link that names nothing', async () => {
     const e = envWithIndex();
-    const response = await worker.fetch(page('https://torahmap.org/?utm_source=x'), e);
+    const request = page('https://torahmap.org/?utm_source=x');
+    const response = await worker.fetch(request, e);
+    expect(e.ASSETS.fetch.mock.calls[0][0]).toBe(request);
     expect(response).toBe(await e.ASSETS.fetch.mock.results[0].value);
   });
 
@@ -216,7 +218,7 @@ describe('the page at /', () => {
       envWithIndex(),
     );
     const html = await response.text();
-    expect(html).toContain('&lt;script x=');
+    expect(html).toContain('&quot;&gt;&lt;script x=');
     expect(html).not.toContain('<script');
   });
 
@@ -289,9 +291,14 @@ describe('the page at /', () => {
 
   it('passes through anything but a 200 HTML page', async () => {
     const e = env();
-    e.ASSETS.fetch = vi.fn(async () => new Response(null, { status: 503 }));
-    const response = await worker.fetch(page('https://torahmap.org/?verse=Genesis.12.1', slack), e);
-    expect(response.status).toBe(503);
+    const html = { 'Content-Type': 'text/html' };
+    for (const answer of [
+      new Response('<title>Down</title>', { status: 503, headers: html }),
+      new Response('text', { headers: { 'Content-Type': 'text/plain' } }),
+    ]) {
+      e.ASSETS.fetch = vi.fn(async () => answer);
+      expect(await worker.fetch(page(GENESIS, slack), e)).toBe(answer);
+    }
   });
 
   it("serves a text's page at the root of its own subdomain", async () => {
