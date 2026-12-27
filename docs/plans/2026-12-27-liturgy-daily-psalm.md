@@ -1,64 +1,86 @@
-# The liturgy map's daily psalm
+# Text a liturgy map's day says only sometimes
 
-Status: built (issue #808). #811 is to use the same mechanism.
+Status: proposed (issue #808), after Danyel found the first version haphazard. What is built on this
+branch, one psalm a day picked by hand, changes under either option.
 
 ## Problem
 
-Each day of the week has its own psalm, and Koren prints them all. A day on the map should show one.
+Koren prints one text for many dates, with instructions saying when each part is said. The map has
+no one rule for those parts:
 
-| Day           | Showed before                          | Shows    | Squares     |
-| ------------- | -------------------------------------- | -------- | ----------- |
-| Weekday       | Monday, Tuesday, Wednesday, Thursday   | Monday   | 1732 → 1619 |
-| Rosh Hashanah | Sunday, which its first day never is   | Thursday | 3055 → 3070 |
-| Yom Kippur    | Monday, Wednesday, Thursday            | Monday   | 6217 → 6164 |
-| Yom Tov       | Shabbat, though the map's is a weekday | none     | 2165 → 2147 |
-| Shabbat       | Shabbat                                | the same | 2226        |
+| Text                                                    | What the map does with it             |
+| ------------------------------------------------------- | ------------------------------------- |
+| Tefillin, on Shabbat                                    | Left out: never said                  |
+| The Torah reading, different each week                  | A solid block in its place            |
+| Mi Sheberachs, prayers for the state                    | All kept, run together under one name |
+| Hanukkah, Purim, Rosh Hodesh, fast days, the Ten Days   | All kept, unmarked                    |
+| Shabbat's and a weekday's text on the two High Holidays | Both kept, unmarked                   |
+| The daily psalm, on this branch                         | One a day, or none, picked by hand    |
+| Yom Tov on Shabbat, as #811 proposes                    | Both kept, Shabbat's marked           |
 
-Rosh Hashanah's first day can fall on a Thursday, and Yom Kippur on a Monday.
+So this branch drops Tuesday's psalm from the weekday because the map is a Monday, but keeps
+Hanukkah. It drops Rosh Hodesh's psalm, but keeps Rosh Hodesh's paragraph in each Amida. Rosh
+Hashanah is a Thursday for its psalm, and both a weekday and Shabbat for everything else.
 
-**Cause.** `scripts/liturgy/build.py` skipped a psalm when the English rubric beside it names another
-day, but the English was paired with the wrong Hebrew. The pairing matches pieces by shape, and
-`shape()` took "_Monday:_ Today is the second day…" for a bare instruction, when its Hebrew is text.
+#811 starts from the other end: Yom Tov is a kind of day, which may fall on Shabbat, and the map
+shows and marks what is said only then.
 
-## Design
+## Options
 
-![The daily psalm on the four days that change, before and after](images/2026-12-27-liturgy-daily-psalm/before-after.png)
+![The weekday's Shacharit on this branch, as one date, and as a kind of day](images/2026-12-27-liturgy-daily-psalm/options.png)
 
-1. **A section in `DAYS` can list the pieces it leaves out**, numbered from 1 as in Sefaria's refs.
-   `pairs()` drops them. It replaces the skipping by rubric.
+### Option 1: a map is one date
 
-   | Day           | Section                   | Left out    |
-   | ------------- | ------------------------- | ----------- |
-   | Weekday       | Weekdays/The Daily Psalm  | 2–5, 9–23   |
-   | Rosh Hashanah | Shaharit/Daily Psalm      | 2–13, 17–22 |
-   | Yom Kippur    | Shaharit/Daily Psalm      | 5–13        |
-   | Yom Tov       | Shabbat/Musaf for Shabbat | 139–141     |
+An ordinary Monday, an ordinary Shabbat, a first day of Sukkot on a Thursday. Whatever that date does
+not say goes, and nothing needs a mark.
 
-   The two machzorim share `MACHZOR_MORNING`, which has to take the psalm's entry from each.
+- Each map is exactly one day's prayers, and Repeats is right.
+- The weekday loses 197 more squares than on this branch, such as Hanukkah, Purim, Avinu Malkenu and
+  Psalm 27. The weekday's map and search would not have them.
+- It goes against #811, where Danyel wants Shabbat's text shown on Yom Tov.
 
-2. **`shape()` calls a piece an instruction only when nothing follows the instruction.** Rosh
-   Hashanah then gets the Mourner's Kaddish after its psalm, and Psalm 27 its name. It also corrects
-   names elsewhere: Shabbat's Amida had "Patriarchs" over Divine Might, and Yom Tov's Amida had no
-   English name.
-3. **Psalm 104 (ברכי נפשי), said on Rosh Ḥodesh, is left out** with its Kaddish, as Danyel chose.
+### Option 2: a map is a kind of day (recommended)
 
-Later squares in these services are renumbered, so links to them change. The Tanakh map's Liturgy
-overlay changes too, since its counts are made from the same data.
+One rule, which #811's proposal already follows for Shabbat:
 
-Tests, on hand-made pieces: a left-out piece is not in the section, and the pieces around it keep
-their refs; an instruction followed by text pairs with Hebrew text.
+1. **Never said on this kind of day: left out.** Shabbat's offering on a weekday; Pesach's on Sukkot.
+2. **Said on some of these days: kept and marked,** and the popup says when: "on Tuesday", "on
+   Hanukkah", "on Shabbat".
+3. **Different each week: a block.** The Torah reading, as now.
 
-## Approaches
+The daily psalm then needs no picking. Each day has the psalms of the weekdays it can fall on:
 
-- **List what is left out** (recommended). Exact, visible in `DAYS`, and #811 needs it anyway. The
-  numbers would need checking if Sefaria renumbers its pieces.
-- **Skip by the Hebrew line** that opens each psalm (היום יום שלישי בשבת). Gives the same squares and
-  survives renumbering, but is a second mechanism, for these psalms only.
-- **Only fix `shape()`.** Not enough: the rubrics are then paired with text, where the skipping does
-  not look, and every day's psalm shows.
+| Day                     | Psalms                                             |
+| ----------------------- | -------------------------------------------------- |
+| Weekday                 | Sunday to Friday, and Psalm 104 for Rosh Hodesh    |
+| Shabbat                 | Shabbat                                            |
+| Rosh Hashanah, day 1    | Monday, Tuesday, Thursday, Shabbat                 |
+| Yom Kippur              | Monday, Wednesday, Thursday, Shabbat               |
+| Yom Tov, day 1 of Sukkot | Monday, Tuesday, Thursday, Shabbat                |
 
-## Left out
+Koren's Yom Kippur mahzor prints exactly those four. For a weekday Yom Tov, Koren sends the reader to
+the weekday's psalms, so the build would have to bring them in.
 
-- **Yom Tov's own psalm.** Koren sends a weekday Yom Tov to the weekday's psalms. Danyel chose to
-  show none.
-- **The Mourner's Kaddish after Rosh Hashanah's Psalm 27.** Sefaria's Hebrew ends before it.
+What it costs:
+
+- 465 of the weekday's 1,770 squares are marked, and no one day says them all.
+- Repeats counts them together. Each psalm brings its Mourner's Kaddish, so the Kaddish looks said
+  more often than it is.
+- The weekday, Shabbat and the High Holidays need lists of their own. Words inside a sentence stay
+  unmarked, as do pieces that mix the two.
+
+### Not proposed: a block for the daily psalm, like the Torah reading
+
+It avoids the choice, but takes the psalm out of the search and the quotes, and Hanukkah's and
+Shabbat's text would still need a rule.
+
+## Building option 2
+
+- A section keeps its `out` list for rule 1, and gains one `when` list, giving each condition its
+  pieces. #811 plans two lists, `shabbat` and `weekday`; `when` would cover both.
+- A square carries its condition, for the popup and the mark.
+- The mark is being designed on #811, where Danyel suggested circles or tilted squares for Shabbat.
+- This branch's fix to `shape()` stays under either option: it puts names over the right prayers.
+
+The counts come from a trial build of the weekday, with lists made by hand from Koren's instructions.
+They need a second reading before they are built.
