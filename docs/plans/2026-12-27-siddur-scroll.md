@@ -1,13 +1,72 @@
 # Siddur: the words of the service, scrolling
 
-**Status: proposed (issue #862). It would also settle #790.**
+**Status: being explored, second round (issue #862). It would also settle #790.**
 
 ## The problem
 
 The siddur's line hops across the map as the service plays, but the words being said are one small
 line in the bar at the bottom. It is hard to see where in the service we are.
 
-## The proposal
+## Second round: brightest under Samuel (desktop)
+
+Danyel's note on the first round: the text should be most visible between Samuel and Song of
+Songs, with less text at a time and more space between prayers that do not follow on. Phones wait.
+
+The map is empty there: Samuel is short, and Song of Songs starts the row below. On a 1440×900
+screen the space is about 145 pixels tall. The words reach its middle, and turn white, as the line
+lands on their verse. The map keeps its full size, and nothing dark lies behind the text.
+
+Every version here shows only the quote, up to 6 words, ending early where the siddur pauses: 3.9
+words a second, against 5 in the first round. The space between two quotes says how they follow:
+
+| In the siddur | Space between |
+|---|---|
+| The next quote runs straight on | none |
+| Something is skipped within the prayer | about one line |
+| A new prayer | about two lines, so the old one is leaving as the new one arrives |
+
+### 1. What shows above and below the space
+
+![Top: A, B. Bottom: C, D](2026-12-27-siddur-scroll/gap-shema.png)
+![The same at Hodu](2026-12-27-siddur-scroll/gap-hodu.png)
+
+| | Shows |
+|---|---|
+| A, top left | Nothing outside the space: two or three quotes at a time |
+| **B, top right, my pick** | The same, with the rest of the column faint above and below, over the books |
+| C, bottom left | As A, with the 2 words before each quote in gray: 5 words a second |
+| D, bottom right | One large quote at a time |
+
+B is closest to the note, and shows what is coming. Its faint words are hard to read where they
+cross the books. A is the calmest map.
+
+### 2. How it moves
+
+Gliding, always moving:
+
+![B gliding](2026-12-27-siddur-scroll/gap-glide-playing.gif)
+
+**Stopping at each quote, my pick:** still for the first half of each hop, then on to the next, so
+there is a moment to read it:
+
+![B stopping at each quote](2026-12-27-siddur-scroll/gap-rest-playing.gif)
+
+D, stopping at each quote:
+
+![D stopping at each quote](2026-12-27-siddur-scroll/gap-single-playing.gif)
+
+### Still open
+
+- The text's size follows the height of the space. At 1280×720 it still fits, at about 20 pixels.
+- When the reader zooms or pans, the sketch's text moves with the space. It could stay put on the
+  screen instead.
+- The part's name stands at the left, as tall as the space.
+
+These are drawn by `gap-sketch.ts`.
+
+## First round
+
+The picks here are the first round's; the second round replaces them on a desktop.
 
 A tall column of the siddur's Hebrew scrolls up as the service plays. Words reach the middle of the
 screen just as the line lands on the verse they come from, and turn bright white there. Quoted words
@@ -20,9 +79,7 @@ and stays put until the part ends.
 
 All pictures here are sketches: a column laid over the real page, with the real text and timing.
 
-## Two choices
-
-### 1. How much of the text
+### How much of the text
 
 The service has 12,080 words, and 340 quotes that the line visits in 6:25. All of the text would
 pass at 31 words a second, with jumps of up to 1,800 pixels a second. The quotes alone set the pace,
@@ -42,7 +99,7 @@ This is the whole text (A) at 1×, for comparison:
 
 ![The whole text, playing](2026-12-27-siddur-scroll/all-playing.gif)
 
-### 2. Where the column stands
+### Where the column stands
 
 ![In the middle, over the map's left edge, and beside the map](2026-12-27-siddur-scroll/places-desktop.png)
 ![The same on a phone](2026-12-27-siddur-scroll/places-phone.png)
@@ -59,7 +116,7 @@ it costs nothing. The middle keeps text and map in one glance, which beside does
 
 ![In the middle, playing](2026-12-27-siddur-scroll/middle-playing.gif)
 
-## The rest of the design (my calls)
+## The rest of the design (first round; my calls)
 
 - **Where it shows:** on any screen wider than it is tall. Upright screens keep today's caption.
 - **The bar:** where the column shows, the caption drops the Hebrew and the part's name, which the

@@ -1,0 +1,66 @@
+/* The second round's column. Throwaway. */
+.gap {
+  position: fixed;
+  top: 0;
+  bottom: var(--player-height);
+  width: var(--wide);
+  z-index: 5;
+  pointer-events: none;
+}
+.gap-pane {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.gap.none .gap-pane {
+  mask-image: linear-gradient(
+    transparent calc(var(--top) - 22px),
+    #000 calc(var(--top) + 26px),
+    #000 calc(var(--bottom) - 26px),
+    transparent calc(var(--bottom) + 22px)
+  );
+}
+.gap.faint .gap-pane {
+  mask-image: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 0.28) calc(var(--top) - 60px),
+    #000 calc(var(--top) + 20px),
+    #000 calc(var(--bottom) - 20px),
+    rgb(0 0 0 / 0.28) calc(var(--bottom) + 60px),
+    transparent
+  );
+}
+.gap-roll {
+  position: absolute;
+  inset: 0 0 auto;
+  direction: rtl;
+  text-align: center;
+  font:
+    var(--size) / 1.4 'SBL Hebrew',
+    'Ezra SIL',
+    'Times New Roman',
+    serif;
+  color: #9a9a9a;
+}
+.gap-row {
+  white-space: nowrap;
+}
+.gap-row.now .quoted {
+  color: #fff !important;
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
+}
+.gap-label {
+  position: absolute;
+  left: -6px;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%) rotate(180deg);
+  max-height: 170px;
+  text-align: center;
+  font:
+    600 13px/1.2 system-ui,
+    sans-serif;
+}
+/* The bar's own copy of the words. */
+.sketched .caption-words {
+  display: none;
+}
