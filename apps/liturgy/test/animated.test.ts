@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SIDDUR } from '@torahmap/site';
 import { animationLinks } from '../src/animated/animationLinks.ts';
-import { ANIMATIONS, animationsShown } from '../src/animated/animations.ts';
+import { ANIMATIONS } from '../src/animated/animations.ts';
 import { firstSentences } from '../src/animated/sentences.ts';
 import type { ServiceFile } from '../src/animated/service.ts';
 import type { Square, Structure } from '../src/data.ts';
@@ -52,11 +51,6 @@ describe('the links to a day’s animations', () => {
 
   it('are none until the file is in', () => {
     expect(animationLinks('shabbat', ['Psalms.1.3'], {}, false)).toEqual([]);
-  });
-
-  it('are on the live site only once the siddur’s page is', () => {
-    expect(animationsShown(true).length > 0).toBe(SIDDUR.live);
-    expect(animationsShown(false)).toEqual(ANIMATIONS);
   });
 });
 

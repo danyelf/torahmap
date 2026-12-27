@@ -63,8 +63,8 @@ export const SIDDUR = {
   name: 'siddur',
   path: '/siddur/',
   dataDir: 'siddur',
-  live: false,
-  hosts: [],
+  live: true,
+  hosts: ['siddur.torahmap.org'],
 } as const satisfies TextPage;
 
 export const TEXT_PAGES = [TANAKH, TALMUD, EUAIACT, IEEEVIS, LITURGY, SIDDUR] as const;

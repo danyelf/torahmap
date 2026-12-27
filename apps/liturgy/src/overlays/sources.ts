@@ -4,7 +4,7 @@ import { anchor } from '@torahmap/kit/text/links.ts';
 import { verseIdOfRef } from '@torahmap/link/tanakh';
 import { colorMark } from '@torahmap/search';
 import { animationLinks } from '../animated/animationLinks.ts';
-import { animationFiles, animationsShown, type AnimationFiles } from '../animated/animations.ts';
+import { animationFiles, animationsOf, type AnimationFiles } from '../animated/animations.ts';
 import type { SourcePart } from '../data.ts';
 import { SOURCES_OVERLAY_ID } from '../dayLink.ts';
 import type { DaySlug } from '../days.ts';
@@ -34,7 +34,7 @@ const colors = swatchOverlay<AnimationFiles>(
 /** The overlay on `day`'s map, linking a sentence to the day's animations. */
 export const sourcesOverlay = (day: DaySlug): Overlay<SentenceItem, unknown, AnimationFiles> => ({
   ...colors,
-  data: animationFiles(animationsShown(__LIVE__, day)),
+  data: animationFiles(animationsOf(day)),
 
   renderSidebarInfo({ square, service }, _isPinned, _settings, data) {
     const verses = (square.sources ?? []).map(({ ref }) => verseIdOfRef(ref));

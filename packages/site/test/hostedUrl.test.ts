@@ -9,7 +9,9 @@ describe('hostedUrl', () => {
   });
 
   it('names the site’s address for a text without a host of its own', () => {
-    expect(hostedUrl(SIDDUR, '?at=5', true)).toBe('https://torahmap.org/siddur/?at=5');
+    expect(hostedUrl({ ...SIDDUR, hosts: [] }, '?at=5', true)).toBe(
+      'https://torahmap.org/siddur/?at=5',
+    );
   });
 
   it('stays on the page’s own host otherwise', () => {

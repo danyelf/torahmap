@@ -1,6 +1,5 @@
 // The animated services, which the siddur's page plays, and what each covers of the liturgy map.
 
-import { SIDDUR } from '@torahmap/site';
 import { optional } from '@torahmap/kit/data/files.ts';
 import type { OptionalFile } from '@torahmap/kit/contracts/overlay.ts';
 import type { DaySlug } from '../days.ts';
@@ -22,9 +21,8 @@ export type AnimationSlug = Animation['slug'];
 /** Each animation's file, by its slug. */
 export type AnimationFiles = { [slug in AnimationSlug]?: ServiceFile | null };
 
-/** The animations a page can link to, `day`'s alone when given: none where the site lacks theirs. */
-export const animationsShown = (live: boolean, day?: DaySlug): readonly Animation[] =>
-  live && !SIDDUR.live ? [] : ANIMATIONS.filter((animation) => !day || animation.day === day);
+export const animationsOf = (day: DaySlug): readonly Animation[] =>
+  ANIMATIONS.filter((animation) => animation.day === day);
 
 /** The files of `animations`, for an overlay that links to them once they are in. */
 export const animationFiles = (

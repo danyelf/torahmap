@@ -45,7 +45,7 @@ There is one place to go from each, so these are plain links.
 - The menu a click on a Hebrew word opens (`wordMenu.ts`) already places itself, closes on Escape or a
   click elsewhere, and works from the keyboard. That part is a module of its own
   (`popover.ts`), which both menus use, and ↓ and ↑ move between the choices of either.
-- A link to the animation is `/siddur/?at=<stop>`, which opens paused today, at the first stop that holds
+- A link to the animation is the siddur's page at `?at=<stop>`, which opens paused today, at the first stop that holds
   the verse. 115 verses have more than one stop.
 - One list of the animated services: each one's name, its day, and the services of that day it covers.
   The siddur's page and both popups read it.
@@ -53,7 +53,5 @@ There is one place to go from each, so these are plain links.
   write a small file from verse to stop instead.
 - The animation finds its sentence in the liturgy map's Shabbat file (212 KB), since `verses.json` names
   only the day's first, which is often on Friday night.
-- The siddur is not on the live site, so until it launches (#832) the menu and the links to it show only on
-  previews; on the live site Shabbat opens the liturgy map directly.
 
 The numbers are from `measure.ts` and the pictures from `mockups.ts`, both beside the pictures.
