@@ -42,7 +42,8 @@
     serif;
   color: #9a9a9a;
 }
-.gap-row {
+.gap-row,
+.gap-skipped {
   white-space: nowrap;
 }
 .gap-row {
@@ -54,8 +55,16 @@
 .gap-row .around {
   opacity: 0.62;
 }
-.gap-row.lines .around {
-  font-size: 0.74em;
+.gap-prayer {
+  height: 1em;
+}
+.gap-skipped {
+  font-size: 0.7em;
+  opacity: 0.6;
+}
+.gap-dot {
+  font-size: 1.3em;
+  line-height: 0.4;
 }
 .gap-row.now .around {
   opacity: 0.85;

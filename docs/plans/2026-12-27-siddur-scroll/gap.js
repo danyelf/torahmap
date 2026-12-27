@@ -3,7 +3,11 @@
 // `window.sketch` holds { text, colors, parts, choice }.
 
 const { text, colors, parts, choice } = window.sketch;
-const { before, after, around, most, size, tails, motion, spaces, width } = choice;
+const { before, after, most, size, tails, width, skips, msPerWord } = choice;
+/** Words of a skipped line that show, and the skipped words each dot or each line stands for. */
+const OPENING = 4;
+const DOT_EVERY = 10;
+const LINE_EVERY = 25;
 
 const css = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`;
 const el = (className, words = '') => {
@@ -29,7 +33,36 @@ for (const line of text) {
   }
 }
 
-window.sketchReady = ({ smoothPace, hopMs }) => {
+/** The words each row shows: `end` is where the row before it stopped. */
+const spans = [];
+{
+  let end = 0;
+  quotes.forEach(({ stop, part, at, to }, q) => {
+    const same = (w) => words[w]?.section === words[at].section;
+    const start = Math.max(end, at);
+    let from = start;
+    while (from > Math.max(end, at - before) && same(from - 1)) from--;
+    const next = quotes[q + 1]?.at ?? words.length;
+    const last = Math.max(start, to);
+    let until = last;
+    while (until < Math.min(to + after, next) && same(until)) until++;
+    spans.push({ stop, part, end, from, start, to: last, until });
+    end = until;
+  });
+}
+
+/** Lengthens each hop by the words of the siddur it skips. */
+let hopRest;
+window.sketchTime = (hopMs) => {
+  hopRest = hopMs.map((ms) => ms / 2);
+  const sum = () => hopMs.reduce((a, b) => a + b) / 1000;
+  const was = sum();
+  for (const { stop, end, from } of spans)
+    if (stop > 0) hopMs[stop - 1] += (from - end) * msPerWord;
+  window.sketchTimes = { was, now: sum(), longest: Math.max(...hopMs) / 1000 };
+};
+
+window.sketchReady = ({ hopMs }) => {
   const root = el(`gap ${tails}`);
   const roll = el('gap-roll');
   const pane = el('gap-pane');
@@ -43,7 +76,7 @@ window.sketchReady = ({ smoothPace, hopMs }) => {
   const rows = [];
   const partOf = [];
   let shown = 0;
-  /** Words `from` to `to`, `quoted` where they are the quote and not the words around it. */
+  /** Words `from` to `to`. */
   const run = (className, from, to) => {
     const e = el(className);
     for (const { word, color } of words.slice(from, to)) {
@@ -55,46 +88,63 @@ window.sketchReady = ({ smoothPace, hopMs }) => {
     }
     return e;
   };
-  let end = 0;
-  quotes.forEach(({ stop, part, at, to }, q) => {
-    const { section } = words[at];
-    const same = (w) => words[w]?.section === section;
-    const start = Math.max(end, at);
-    let from = start;
-    while (from > Math.max(end, at - before) && same(from - 1)) from--;
-    const next = quotes[q + 1]?.at ?? words.length;
-    let until = Math.max(start, to);
-    while (until < Math.min(to + after, next) && same(until)) until++;
-    const [near, skipped, prayer] = spaces;
-    const row = el(`gap-row ${around}`);
-    if (q > 0) {
-      const space = !same(quotes[q - 1].at) ? prayer : from > end ? skipped : near;
-      row.style.marginTop = `${space}em`;
+  const plain = (className, words) => {
+    const e = el(className, words);
+    roll.append(e);
+    return e;
+  };
+  /** What the siddur says between two quotes, from word `from` to word `to`. */
+  const skip = (from, to) => {
+    for (let at = from; at < to;) {
+      const { section } = words[at];
+      let stop = at + 1;
+      while (stop < to && words[stop].section === section) stop++;
+      const opens = words[at - 1]?.section !== section;
+      if (opens) roll.append(el('gap-prayer'));
+      if (skips === 'lines') {
+        for (let w = at; w < stop; w += LINE_EVERY) line(w, stop);
+      } else {
+        if (opens) line(at, stop);
+        const left = stop - at - (opens ? OPENING : 0);
+        for (let w = 0; w < left; w += DOT_EVERY) plain('gap-dot', '·');
+      }
+      at = stop;
     }
-    const quote = run('quoted', start, Math.max(start, to));
-    row.append(run('around', from, start), quote, run('around', Math.max(start, to), until));
+  };
+  /** The first words from `at` on, trailing off. */
+  const line = (at, stop) => {
+    const e = run('gap-skipped', at, Math.min(stop, at + OPENING));
+    if (stop > at + OPENING) e.append('…');
+    roll.append(e);
+  };
+  spans.forEach(({ stop, part, end, from, start, to, until }) => {
+    skip(end, from);
+    if (from === end && words[from - 1]?.section !== words[from]?.section)
+      roll.append(el('gap-prayer'));
+    const row = el('gap-row line');
+    const quote = run('quoted', start, to);
+    row.append(run('around', from, start), quote, run('around', to, until));
     roll.append(row);
     rows[stop] = quote;
     partOf[stop] = part;
-    end = until;
   });
 
-  let ys, gaps, pace;
+  let ys, gaps;
   /** Sizes the text to the empty space, `size` being its share of the height, and measures it. */
   const measure = (tall) => {
     root.style.setProperty('--size', `${size * tall}px`);
     ys = rows.map((row) => row.parentElement.offsetTop + row.offsetTop + row.offsetHeight / 2);
     for (let k = 1; k < ys.length; k++) ys[k] = Math.max(ys[k], ys[k - 1]);
     gaps = ys.slice(1).map((y, k) => y - ys[k]);
-    pace = smoothPace(gaps, hopMs);
   };
   const seconds = hopMs.reduce((a, b) => a + b) / 1000;
   window.sketchSpeed = Math.round((10 * shown) / seconds) / 10;
 
-  /** Still for most of the hop, then on to the next row by the time the line lands. */
+  /** Still for half the hop's own time, then on to the next row by the time the line lands. */
   const rest = (position) => {
     const k = Math.min(gaps.length - 1, Math.floor(position));
-    const u = Math.max(0, (position - k - 0.5) / 0.5);
+    const still = hopRest[k] / hopMs[k];
+    const u = Math.max(0, (position - k - still) / (1 - still));
     return k + u * u * (3 - 2 * u);
   };
 
@@ -103,18 +153,23 @@ window.sketchReady = ({ smoothPace, hopMs }) => {
     const song = where('Song.of.Songs');
     const top = samuel.bottom + 6;
     const bottom = song.top - 20;
-    if (!pace) measure(bottom - top);
+    if (!gaps) measure(bottom - top);
     const middle = (top + bottom) / 2;
     root.style.left = `${(samuel.left + samuel.right) / 2 - width / 2}px`;
     root.style.setProperty('--top', `${top}px`);
     root.style.setProperty('--bottom', `${bottom}px`);
     label.style.fontSize = `${Math.min(14, (bottom - top) / 11)}px`;
     label.style.top = `${middle}px`;
-    const at = motion === 'rest' ? rest(clock) : pace(clock);
+    const at = rest(clock);
     const k = Math.min(gaps.length - 1, Math.floor(at));
     roll.style.transform = `translateY(${middle - ys[k] - (at - k) * gaps[k]}px)`;
-    const now = Math.floor(clock + 0.3);
-    rows.forEach((row, i) => row.parentElement.classList.toggle('now', i === now));
+    // White while it stands still, and from a moment before it arrives.
+    const hop = Math.min(hopMs.length - 1, Math.floor(clock));
+    const gone = (clock - hop) * hopMs[hop];
+    const arriving = hopMs[hop] - gone < 250;
+    const now = arriving ? hop + 1 : hop;
+    const white = arriving || gone < hopRest[hop] + 250;
+    rows.forEach((row, i) => row.parentElement.classList.toggle('now', white && i === now));
     label.textContent = parts[partOf[now]];
     label.style.color = css(colors[now]);
   };

@@ -1,4 +1,4 @@
-// Draws the third round of sketches: gap.js's column over the siddur's page. Throwaway.
+// Draws the fourth round of sketches: gap.js's column over the siddur's page. Throwaway.
 // Needs ffmpeg, a dev server, and text.ts's text.json.
 // Run with: node <this file> <siddur page's address> <folder of text.json> <folder for the pictures> [name]...
 
@@ -21,43 +21,41 @@ const atVerse = (verse: string, after = 0) =>
   stops.findIndex(({ place }, i) => i >= after && place.verses[0] === verse);
 const kedusha = atVerse('Isaiah.6.3');
 const shema = atVerse('Deuteronomy.6.4', kedusha);
-const hodu = atVerse('I.Chronicles.16.8') + 6;
 
 interface Choice {
-  /** Words of the siddur before and after a quote, in its line or in lines of their own. */
+  /** Words of the siddur before and after a quote, in its line. */
   before: number;
   after: number;
-  around: 'line' | 'lines';
   /** The most words of the quote. */
   most: number;
   /** The text's size, as a share of the empty space's height. */
   size: number;
   width: number;
   tails: 'none' | 'faint';
-  motion: 'glide' | 'rest';
-  /** Ems of space where the siddur runs on, where it skips within a prayer, and at a new prayer. */
-  spaces: [number, number, number];
+  /** What stands for the words between two quotes: a dot for every few, or a line. */
+  skips: 'dots' | 'lines';
+  /** Time each skipped word adds to its hop. */
+  msPerWord: number;
 }
-const BARE: Choice = {
-  before: 0,
-  after: 0,
-  around: 'line',
+const DOTS: Choice = {
+  before: 3,
+  after: 3,
   most: 6,
-  size: 0.21,
-  width: 440,
+  size: 0.17,
+  width: 580,
   tails: 'faint',
-  motion: 'rest',
-  spaces: [0, 1, 2.6],
+  skips: 'dots',
+  msPerWord: 15,
 };
 const CHOICES: Record<string, Choice> = {
-  bare: BARE,
-  line: { ...BARE, before: 3, after: 3, size: 0.17, width: 580 },
-  lines: { ...BARE, before: 6, after: 6, around: 'lines', width: 500 },
+  dots: DOTS,
+  lines: { ...DOTS, skips: 'lines' },
+  'dots-same-time': { ...DOTS, msPerWord: 0 },
 };
 
 const SCREEN = { width: 1440, height: 900 };
 const FRAME_MS = 80;
-const SECONDS = 10;
+const SECONDS = 14;
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] });
 
 async function open(choice: Choice, at: number, screen = SCREEN) {
@@ -70,8 +68,10 @@ async function open(choice: Choice, at: number, screen = SCREEN) {
       if (!body.includes(from)) throw new Error(`The page's code has no "${from}"`);
       body = body.replace(from, to);
     };
+    const times = 'const pace = smoothPace(';
+    swap(times, `window.sketchTime(hopMs);\n${times}`);
     const ready = 'const reducedMotion =';
-    swap(ready, `window.sketchReady({ smoothPace, hopMs });\n${ready}`);
+    swap(ready, `window.sketchReady({ hopMs });\n${ready}`);
     const drawn = 'moveLabels(offset, camera.zoom);';
     swap(
       drawn,
@@ -109,7 +109,10 @@ async function open(choice: Choice, at: number, screen = SCREEN) {
 async function still(name: string, choice: Choice, at: number, screen = SCREEN) {
   if (only.length > 0 && !only.includes(name)) return;
   const page = await open(choice, at, screen);
-  console.log(`${name}: ${await page.evaluate('window.sketchSpeed')} words a second at 1×`);
+  console.log(
+    `${name}: ${await page.evaluate('window.sketchSpeed')} words a second at 1×`,
+    await page.evaluate('window.sketchTimes'),
+  );
   await page.screenshot({ path: join(out, `${name}.png`) });
   await page.close();
 }
@@ -133,11 +136,12 @@ async function film(name: string, choice: Choice, at: number) {
   await page.close();
 }
 
+/** Reached after 154 words of the blessing are skipped. */
+const long = 167;
 for (const [name, choice] of Object.entries(CHOICES)) {
-  await still(`context-${name}-shema`, choice, shema);
-  await still(`context-${name}-hodu`, choice, hodu);
-  await still(`context-${name}-kedusha`, choice, kedusha);
-  await still(`context-${name}-1280`, choice, shema, { width: 1280, height: 720 });
-  await film(`context-${name}-playing`, choice, shema - 5);
+  await still(`skip-${name}-shema`, choice, shema);
+  await still(`skip-${name}-long`, choice, long);
+  await still(`skip-${name}-kedusha`, choice, kedusha);
+  await film(`skip-${name}-playing`, choice, long - 1);
 }
 await browser.close();

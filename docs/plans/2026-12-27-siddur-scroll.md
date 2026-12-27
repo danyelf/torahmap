@@ -1,11 +1,53 @@
 # Siddur: the words of the service, scrolling
 
-**Status: being explored, third round (issue #862). It would also settle #790.**
+**Status: being explored, fourth round (issue #862). It would also settle #790.**
 
 ## The problem
 
 The siddur's line hops across the map as the service plays, but the words being said are one small
 line in the bar at the bottom. It is hard to see where in the service we are.
+
+## Fourth round: how much was skipped
+
+Danyel chose E, the words around a quote in its own line, and asked for enough context to know the
+place: none before a quote that opens its prayer, more for one in the middle, something that shows
+how far the siddur has moved, and more time where a lot is skipped.
+
+Of the 340 quotes, 44 open their prayer and start their row. The rest have up to 3 words before
+them. Between two rows, the skipped text now takes up room, and time:
+
+| | Between two quotes | Words a second at 1× |
+|---|---|---|
+| G, left | A dot for every 10 words skipped, and the first words of each prayer that is entered or passed | 6.1 |
+| **H, right, my pick** | The first 4 words of every 25 skipped, small, trailing off in "…" | 9.5 |
+
+After 154 skipped words:
+
+![After a long skip: G and H](2026-12-27-siddur-scroll/skip-long.png)
+![The Shema](2026-12-27-siddur-scroll/skip-shema.png)
+![Kadosh, kadosh, kadosh](2026-12-27-siddur-scroll/skip-kedusha.png)
+
+H is the line before the quote and the ellipses in one, and a long skip reads as a long passage. G
+is calmer, but its dots say only how far.
+
+**Time.** Each skipped word adds 15 ms to its hop. Hops that skip nothing are as they were. The
+longest skip, 305 words, takes 6 seconds, and the service goes from 6:25 to 8:39. The line on the
+map slows with the text, so both still arrive together.
+
+G, slowed by the text skipped:
+
+![G playing](2026-12-27-siddur-scroll/skip-dots-playing.gif)
+
+H, slowed the same way:
+
+![H playing](2026-12-27-siddur-scroll/skip-lines-playing.gif)
+
+G at today's speed, to compare:
+
+![G at today's speed](2026-12-27-siddur-scroll/skip-dots-same-time-playing.gif)
+
+These are drawn by `gap-sketch.ts`; the third round's version of it is in commit 3eeec284. The
+longest rows are still cut at the ends.
 
 ## Third round: more of the siddur around each quote
 
@@ -39,7 +81,7 @@ its longest rows are still cut at the ends.
 **Speed is unchanged:** the quotes alone still pass at 3.9 words a second. The words around them are
 there to recognize the place, not to be read in full.
 
-These are drawn by `gap-sketch.ts`; the second round's version of it is in commit 9863edc2.
+The second round's `gap-sketch.ts` is in commit 9863edc2.
 
 ## Second round: brightest under Samuel (desktop)
 
