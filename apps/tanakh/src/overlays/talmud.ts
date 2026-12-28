@@ -46,7 +46,13 @@ const tractateRows = ({ tractates }: CitedVerses, passages: Passages): CitationR
 
 export const talmudOverlay: Overlay<TanakhIdentity, void, TalmudData> = {
   ...TALMUD_OVERLAY,
-  credits: [WIKISOURCE, DAVIDSON_ENGLISH],
+  credits: [
+    WIKISOURCE,
+    {
+      ...DAVIDSON_ENGLISH,
+      note: 'The verses named in the English of the Koren Noé edition, downloaded via Sefaria.',
+    },
+  ],
   data: { verses: VERSES_FILE },
 
   pictureFor({ items, data }) {
