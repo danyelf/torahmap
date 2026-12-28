@@ -6,6 +6,11 @@ export function make<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag);
   element.className = className;
-  element.append(...children);
+  // As nodes: something on an iPhone wraps `append`, and throws at a string.
+  element.append(
+    ...children.map((child) =>
+      typeof child === 'string' ? document.createTextNode(child) : child,
+    ),
+  );
   return element;
 }

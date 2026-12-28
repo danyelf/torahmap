@@ -31,7 +31,7 @@ export function createColumn(
   /** The words on the page, by their number: a skipped line shows only its first few. */
   const shownWords = new Map<number, HTMLElement>();
   const run = (className: string, from: number, end: number) => {
-    const element = make('span', className);
+    const spans: (Node | string)[] = [];
     for (let w = from; w < end; w++) {
       const { word, quotes } = words[w];
       const span = make('span', '', word);
@@ -41,9 +41,9 @@ export function createColumn(
         span.style.setProperty('--said', colorToCss(headColor(color)));
       }
       shownWords.set(w, span);
-      element.append(span, ' ');
+      spans.push(span, ' ');
     }
-    return element;
+    return make('span', className, ...spans);
   };
 
   const roll = make('div', 'column-roll');
