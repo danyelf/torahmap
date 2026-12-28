@@ -100,7 +100,7 @@ export interface TermSearchSpec<D, X> {
    * Whether going from `before` to `after` can change only what result rows quote and what is
    * under the count, so while they find the same items both are drawn again in place.
    */
-  onlyQuotesChange?(before: D, after: D): boolean;
+  redrawsInPlace?(before: D, after: D): boolean;
   /** What to show under the count of the items found, if anything. */
   underCount?(data: D, settings: TermSettings): Node | null;
   /** What records the search, built from what it counts. */
@@ -439,8 +439,8 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   }
 
   function updateUnderCount(settings: TermSettings, data: D | null): void {
-    const shown = data && spec.underCount?.(data, settings);
-    searchUnderCount?.replaceChildren(...(shown ? [shown] : []));
+    const content = data && spec.underCount?.(data, settings);
+    searchUnderCount?.replaceChildren(...(content ? [content] : []));
   }
 
   const rtl = (term: SearchTerm) => languageOf(languages, term).rtl;
@@ -707,7 +707,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
         settings === previous &&
         data &&
         previousData &&
-        spec.onlyQuotesChange?.(previousData, data) &&
+        spec.redrawsInPlace?.(previousData, data) &&
         sameFinds(searchFor(previousData, settings), searchFor(data, settings))
       ) {
         updateUnderCount(settings, data);

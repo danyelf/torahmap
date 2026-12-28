@@ -5,9 +5,9 @@
 <raw-dir> (default ~/data/torahmap/liturgy/raw, filled by download.sh) holds Sefaria's merged
 Koren siddur and its Rosh HaShana and Yom Kippur machzorim, Hebrew and English, as BOOKS names
 them. Writes public/data/liturgy/<day>/structure.json and texts.json, and said.json, verses.json and
-sentences.json for the five days together, and prints each day's squares, words and how much of it quotes the Tanakh. The
-English edition is read alongside the Hebrew, piece for piece: it names each prayer and carries the
-rubrics.
+sentences.json for the five days together, and prints each day's squares, words and how much of it
+quotes the Tanakh. The English edition is read alongside the Hebrew, piece for piece: it names each
+prayer and carries the rubrics.
 """
 
 import json

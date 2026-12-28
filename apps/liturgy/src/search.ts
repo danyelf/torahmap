@@ -103,7 +103,7 @@ export const liturgySearch = (day: DaySlug) =>
     placeholder: 'Search the services…',
     description: 'Finds a word or phrase in the Hebrew of any sentence.',
     urlParams: TERM_SEARCH_PARAMS,
-    onlyQuotesChange: (before, after) =>
+    redrawsInPlace: (before, after) =>
       before.structure === after.structure && before.texts === after.texts,
     underCount: ({ sentences }, settings) => sentences && otherDays(day, sentences, settings),
   });
