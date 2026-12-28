@@ -1,6 +1,7 @@
 /* The siddur's page has no panel: its map starts at the window's edge. */
 :root {
   --map-left: 0px;
+  --hebrew-font: 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
   --player-height: calc(86px + env(safe-area-inset-bottom));
 }
 
@@ -30,6 +31,26 @@
 #zoom-controls {
   bottom: calc(var(--player-height) + 10px);
   right: max(16px, env(safe-area-inset-right));
+}
+
+#zoom-controls #zoom-reset {
+  margin-bottom: 8px;
+  border-radius: 4px;
+}
+
+#zoom-controls #zoom-reset[hidden] {
+  display: none;
+}
+
+#zoom-controls #zoom-reset + button {
+  border-radius: 4px 4px 0 0;
+}
+
+#zoom-reset svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 
 .player-play {
@@ -202,11 +223,7 @@
   min-width: 0;
   display: flex;
   direction: rtl;
-  font:
-    18px/1.6 'SBL Hebrew',
-    'Ezra SIL',
-    'Times New Roman',
-    serif;
+  font: 18px/1.6 var(--hebrew-font);
   color: #808080;
 }
 
@@ -345,4 +362,90 @@
     font-size: 16px;
     touch-action: pan-y;
   }
+}
+
+.column {
+  display: none;
+}
+
+/* A desktop. The empty space is too small to read in on less. */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .column {
+    --tall: calc(var(--bottom) - var(--top));
+    display: block;
+    position: fixed;
+    inset: 0 0 var(--player-height);
+    transform-origin: 0 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .column-space {
+    position: absolute;
+    inset-block: 0;
+    width: calc(4 * var(--tall));
+    transform: translateX(-50%);
+  }
+
+  /* The column has them. */
+  .caption-words {
+    display: none;
+  }
+}
+
+/* Bright in the empty space, faint over the books above and below it. */
+.column-pane {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 0.28) calc(var(--top) - 60px),
+    #000 calc(var(--top) + 20px),
+    #000 calc(var(--bottom) - 20px),
+    rgb(0 0 0 / 0.28) calc(var(--bottom) + 60px),
+    transparent
+  );
+}
+
+.column-roll {
+  position: absolute;
+  inset: 0 0 auto;
+  direction: rtl;
+  text-align: center;
+  white-space: nowrap;
+  font: calc(0.17 * var(--tall)) / 1.4 var(--hebrew-font);
+  /* The siddur's own words; the Tanakh's have their line's color. */
+  color: #8a8a8a;
+}
+
+.column-roll span {
+  color: var(--quoted, inherit);
+}
+
+/* The quote being said, bright as its verse is on the map. */
+.column-roll .said {
+  color: var(--said);
+}
+
+.column-gap {
+  height: 1em;
+}
+
+.column-skipped {
+  font-size: 0.7em;
+}
+
+/* On its side at the column's left, reading upward. */
+.column-part {
+  position: absolute;
+  top: calc((var(--top) + var(--bottom)) / 2);
+  left: 0;
+  max-height: calc(1.2 * var(--tall));
+  writing-mode: vertical-rl;
+  transform: translateY(-50%) rotate(180deg);
+  text-align: center;
+  font-size: min(14px, calc(var(--tall) / 11));
+  font-weight: 600;
+  line-height: 1.2;
 }

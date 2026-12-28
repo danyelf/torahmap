@@ -88,10 +88,8 @@ describe('the Liturgy overlay', () => {
 describe('a day with an animated service', () => {
   const place = (verse: string) => ({
     verses: [verse],
-    words: [],
+    at: 0,
     marked: [],
-    cutBefore: false,
-    cutAfter: false,
   });
   const animated: LiturgyData = {
     verses: {
@@ -106,7 +104,8 @@ describe('a day with an animated service', () => {
     },
     'shabbat-morning': {
       parts: ['Part'],
-      lines: [{ part: 0, section: '', places: [place('Psalms.1.1'), place('Exodus.3.6')] }],
+      text: [{ section: '', words: [] }],
+      lines: [{ part: 0, text: 0, places: [place('Psalms.1.1'), place('Exodus.3.6')] }],
     },
   };
   const release = vi.fn();

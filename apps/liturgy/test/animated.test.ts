@@ -10,16 +10,15 @@ import { sourcesOverlay } from '../src/overlays/sources.ts';
 
 const place = (...verses: string[]) => ({
   verses,
-  words: [],
+  at: 0,
   marked: [],
-  cutBefore: false,
-  cutAfter: false,
 });
 const file: ServiceFile = {
   parts: ['Part'],
+  text: [{ section: '', words: [] }],
   lines: [
-    { part: 0, section: '', places: [place('Psalms.1.1'), place('Psalms.1.2', 'Psalms.1.3')] },
-    { part: 0, section: '', places: [place('Psalms.1.3'), place('Exodus.3.6')] },
+    { part: 0, text: 0, places: [place('Psalms.1.1'), place('Psalms.1.2', 'Psalms.1.3')] },
+    { part: 0, text: 0, places: [place('Psalms.1.3'), place('Exodus.3.6')] },
   ],
 };
 const files = { 'shabbat-morning': file };

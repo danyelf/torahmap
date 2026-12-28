@@ -986,7 +986,16 @@ export const SIDDUR_STATES: State[] = [
     name: 'siddur-hodu',
     link: HODU,
     then: siddurLink,
-    shown: ['.caption-verse', '.caption-siddur', '.caption-words b:first-of-type'],
+    shown: ['.caption-verse', '.caption-siddur'],
+  },
+  {
+    name: 'siddur-zoomed',
+    link: HODU,
+    async then(page) {
+      for (let i = 0; i < 3; i++) await page.locator('#zoom-in').click();
+      await siddurLink(page);
+    },
+    shown: ['#zoom-reset', '.caption-verse'],
   },
   {
     name: 'siddur-phone-landscape',

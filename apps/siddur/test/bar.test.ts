@@ -6,14 +6,9 @@ import { stopsOf } from '@torahmap/liturgy/animated/service.ts';
 import { serviceOf } from './helpers/serviceFixture.ts';
 
 const file = serviceOf(['Psalms.1.1', 'Psalms.1.2', 'Psalms.1.3'], ['Psalms.1.4', 'Psalms.1.5']);
-file.lines[0].places[0] = {
-  verses: ['Psalms.1.1'],
-  words: ['a', 'b', 'c', 'd'],
-  marked: [1, 3],
-  cutBefore: true,
-  cutAfter: true,
-};
-file.lines[0].places[1] = { ...file.lines[0].places[1], words: ['e', 'f'] };
+file.text[0].words = Array.from({ length: 40 }, (_, i) => `w${i}`);
+file.lines[0].places[0] = { verses: ['Psalms.1.1'], at: 10, marked: [10, 12, 39] };
+file.text[1].words = ['e', 'f'];
 const LAST = 4;
 
 describe('the bar', () => {
@@ -179,8 +174,8 @@ describe('the bar', () => {
 
   it('marks the words a place takes from its verses', () => {
     const marked = [...container.querySelectorAll('b')].map((word) => word.textContent);
-    expect(marked).toEqual(['b', 'd']);
-    bar.show(clockAt(1));
+    expect(marked).toEqual(['w10', 'w12']);
+    bar.show(clockAt(3));
     expect(container.querySelector('b')).toBeNull();
     const words = container.querySelector('[lang=he]')!.textContent;
     expect(words.trim().split(/\s+/)).toEqual(['e', 'f']);

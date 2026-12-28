@@ -1,6 +1,7 @@
 // The siddur's page: the Tanakh's map, drawn straight on the engine.
 import {
   FIT_MARGIN,
+  boxAround,
   cameraToFit,
   clampZoom,
   createPointerRenderer,
@@ -12,6 +13,7 @@ import {
   mapPoint,
   rebuildGeometry,
   render,
+  worldToScreen,
   zoomAtPoint,
   type Camera,
   type ItemColor,
@@ -38,12 +40,16 @@ import { tanakhMap } from '@torahmap/tanakh/map.ts';
 import { createBar } from './bar.ts';
 import { showBrowserBarHint } from './browserBar.ts';
 import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
+import { createColumn } from './column.ts';
 import { drawingOf } from './drawing.ts';
 import { approach, cameraFor, placesAhead } from './follow.ts';
 import { stepOf } from './hops.ts';
 import { showLandscapeHint } from './landscape.ts';
 import { smoothPace } from './pace.ts';
+import { passageOf, skippedBefore } from './passage.ts';
 import { fadeAt } from './picture.ts';
+import { createResetZoom } from './resetZoom.ts';
+import { alongLegs, hopTimes, legsOf, lineAt, rollAt, type Leg } from './roll.ts';
 import { smoothHops } from './spline.ts';
 import { trailAt } from './trail.ts';
 import '@torahmap/shell/styles/zoom-buttons.css';
@@ -86,7 +92,8 @@ async function start(): Promise<void> {
   const stops = stopsOf(file);
   const last = stops.length - 1;
   const { hops, pictureOf } = drawingOf(file, stops, map);
-  const hopMs = hops.map((hop) => stepOf(hop).ms);
+  const ownMs: number[] = hops.map((hop) => stepOf(hop).ms);
+  const passage = passageOf(file);
   const itemOf = new Map(map.items.map((item) => [item.id, item]));
 
   const labelLayer = document.createElement('div');
@@ -102,10 +109,25 @@ async function start(): Promise<void> {
   const pointers = createPointerRenderer(context.gl);
   const smooth = smoothHops(hops);
   pointers.setPointers(smooth);
-  const pace = smoothPace(
-    smooth.map((hop) => cubicsLength(hop)),
-    hopMs,
+  const lengths = smooth.map((hop) => cubicsLength(hop));
+  const timingOf = (legs: Leg[]) => ({
+    legs,
+    hopMs: hopTimes(legs, hops.length),
+    pace: smoothPace(
+      legs.map(({ stop, hops }) => (hops ? lengths[stop] : 0)),
+      legs.map(({ ms }) => ms),
+    ),
+  });
+  const plain = timingOf(
+    legsOf(
+      stops.map((_, stop) => ({ stop, row: stop })),
+      stops.map(() => 0),
+      ownMs,
+    ),
   );
+  // Where the column shows, the line waits for its words.
+  const withWords = timingOf(legsOf(passage.halts, skippedBefore(passage), ownMs));
+  let timing = plain;
 
   let clock = clockAt(Math.min(at, last));
   // The position the map was last drawn at, which the trail reaches back to; a jump moves it along.
@@ -140,6 +162,8 @@ async function start(): Promise<void> {
     () => camera,
   );
 
+  const column = createColumn(document.body, file, stops, passage);
+
   function headFor(stop: number): void {
     if (reducedMotion.matches) {
       clock = clockAt(stop);
@@ -164,17 +188,42 @@ async function start(): Promise<void> {
     const bottom = player.offsetHeight + FIT_MARGIN;
     return cameraToFit(wholeMap, width, height, zoomRange, { bottom });
   };
-  // The opening fit, while the reader and the following have left it as it is: each pan, zoom and
-  // glide makes a new camera.
-  let fitted = fitWhole();
-  let camera = fitted;
+  // The camera is this very one while the reader and the following have left it as it is: each pan,
+  // zoom and glide makes a new one.
+  let whole = fitWhole();
+  let camera = whole;
+
+  /** Stands the column under Samuel, over Song of Songs, where the map is empty. */
+  function placeColumn(): void {
+    timing = column.shown ? withWords : plain;
+    if (!column.shown) return;
+    const book = (name: string) =>
+      boxAround(map.items.filter(({ id }) => id.startsWith(`${name}.`)));
+    const [samuel, song] = [book('II.Samuel'), book('Song.of.Songs')];
+    const onScreen = (x: number, y: number) => worldToScreen({ x, y }, whole, viewport());
+    const above = onScreen((samuel.minX + samuel.maxX) / 2, samuel.maxY);
+    // Clear of the name over Song of Songs.
+    const name = 20;
+    column.place(
+      {
+        middle: above.x,
+        top: above.y + 6,
+        bottom: onScreen(song.minX, song.minY).y - name,
+      },
+      whole,
+    );
+  }
+  placeColumn();
+
   // Where the camera is heading while it follows the service; null while the reader has the map.
   let aim: Camera | null = null;
 
   /** The position the map shows, the lines and the colors alike: under reduced motion, stop by
    *  stop. */
   const shownPosition = () =>
-    reducedMotion.matches ? Math.floor(clock.position) : pace(clock.position);
+    reducedMotion.matches
+      ? Math.floor(clock.position)
+      : lineAt(timing.legs, timing.pace(alongLegs(timing.legs, clock.position)));
 
   /** Turns the aim out to the places ahead, and moves the camera `ms` toward it. */
   function follow(ms: number): void {
@@ -183,6 +232,12 @@ async function start(): Promise<void> {
     aim = cameraFor(aim, viewport(), player.offsetHeight, places, zoomRange) ?? aim;
     camera = reducedMotion.matches ? aim : approach(camera, aim, viewport(), ms);
   }
+
+  const resetZoom = createResetZoom(() => {
+    aim = whole;
+    requestFrame();
+  });
+  document.getElementById('zoom-controls')!.prepend(resetZoom);
 
   function letGo(): void {
     aim = null;
@@ -216,6 +271,13 @@ async function start(): Promise<void> {
     );
     moveLabels(offset, camera.zoom);
     bar.show(clock);
+    // Not `column.shown`: a window just grown may draw before the column is placed.
+    if (timing === withWords) {
+      const along = alongLegs(timing.legs, clock.position);
+      const at = reducedMotion.matches ? Math.floor(along) : rollAt(timing.legs, along);
+      column.show(at, camera, viewport());
+    }
+    resetZoom.hidden = camera.zoom <= whole.zoom;
     drawn = position;
   }
 
@@ -232,7 +294,7 @@ async function start(): Promise<void> {
     const ms = frameAt === null ? 0 : Math.min(now - frameAt, MAX_FRAME_MS);
     // The speed is the bar's, not the clock's, so the clocks clockAt, seek and pause make need not
     // carry it.
-    clock = tick(clock, ms, hopMs, bar.speed);
+    clock = tick(clock, ms, timing.hopMs, bar.speed);
     follow(ms);
     const before = drawn;
     draw();
@@ -251,10 +313,13 @@ async function start(): Promise<void> {
 
   new ResizeObserver(() => {
     origin = fitCanvas(canvas, dpr);
-    if (camera === fitted) {
-      camera = fitted = fitWhole();
+    const untouched = camera === whole;
+    whole = fitWhole();
+    if (untouched) {
+      camera = whole;
       if (aim !== null) aim = camera;
     }
+    placeColumn();
     follow(0);
     // At once, since sizing the canvas blanks it.
     draw();

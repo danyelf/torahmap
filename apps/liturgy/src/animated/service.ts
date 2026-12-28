@@ -1,4 +1,4 @@
-// An animated service's file: its lines that quote the Tanakh, in the order said. Free of the page,
+// An animated service's file: all that is said, and which of its lines quote the Tanakh. Free of the page,
 // so the script that writes the file can use it too.
 
 import { SIDDUR } from '@torahmap/site';
@@ -9,18 +9,23 @@ export const SERVICE_FILE = (service: string) => `${SIDDUR.dataDir}/${service}.j
 export interface Place {
   /** A run of consecutive verses of one chapter, in order; hops start and end at the first. */
   verses: string[];
-  /** The line's Hebrew around this place's words, those from its verses marked. */
-  words: string[];
-  /** Indexes into `words`; none where the line's words are not the verse's own. */
+  /** Where its quote starts, in the words of its line. */
+  at: number;
+  /** The words of its line that are from its verses; none where they are not the verses' own. */
   marked: number[];
-  cutBefore: boolean;
-  cutAfter: boolean;
+}
+
+/** A line of the service, whether or not it quotes anything. */
+export interface TextLine {
+  section: string;
+  words: string[];
 }
 
 export interface ServiceLine {
   /** Its place in `parts`. */
   part: number;
-  section: string;
+  /** Its place in `text`. */
+  text: number;
   /** In the order said. */
   places: Place[];
 }
@@ -28,6 +33,9 @@ export interface ServiceLine {
 export interface ServiceFile {
   /** The parts of the service, in order. */
   parts: string[];
+  /** All that is said, in order. */
+  text: TextLine[];
+  /** The lines that quote the Tanakh. */
   lines: ServiceLine[];
 }
 
