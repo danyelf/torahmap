@@ -48,6 +48,13 @@ export const LITURGY_OVERLAY = {
     'weekday, Shabbat, Yom Tov, Rosh Hashanah and Yom Kippur, from the Koren prayer books.',
 } as const satisfies OverlayEntry;
 
+export const TALMUD_OVERLAY = {
+  id: 'talmud',
+  name: 'Babylonian Talmud',
+  description:
+    'How many passages of the Babylonian Talmud cite each verse, with links to them on the Talmud map.',
+} as const satisfies OverlayEntry;
+
 /** The two chant systems the trop overlay has a tab for, the first shown by default. */
 export const TROP_TABS = ['prose', 'poetic'] as const;
 
@@ -113,6 +120,7 @@ export const TEXT_DATING = {
 export const OVERLAYS = [
   REFERENCES,
   LITURGY_OVERLAY,
+  TALMUD_OVERLAY,
   TROP,
   HAFTARAH,
   VERSE_LENGTH,
@@ -165,9 +173,9 @@ export function pictureFile(link: UrlState): string | null {
   return `/link-pictures/${name.replace(/[^a-z0-9]+/g, '-')}.png`;
 }
 
-/** The Tanakh's map on `verse`, with the References overlay shaded by `category`. */
-export const referencesQuery = (verse: string, category: string): string =>
-  writeLink({ square: verse, overlay: REFERENCES.id, overlayParams: { category } }, LINK_KEYS);
+/** The Tanakh's map with `verse` pinned and the Babylonian Talmud overlay on. */
+export const talmudQuery = (verse: string): string =>
+  writeLink({ square: verse, overlay: TALMUD_OVERLAY.id, overlayParams: {} }, LINK_KEYS);
 
 /** The Tanakh's map with `verse` pinned and the Liturgy overlay on: seen by `camera`, or else close
  *  up on the verse. */

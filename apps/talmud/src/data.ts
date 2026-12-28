@@ -22,6 +22,9 @@ export const SEARCH_FILE = `${TALMUD_DATA_DIR}/search.json`;
 /** What English search reads, laid out as `SEARCH_FILE`. */
 export const SEARCH_ENGLISH_FILE = `${TALMUD_DATA_DIR}/search-english.json`;
 
+/** Every citation of the Tanakh, by verse. */
+export const VERSES_FILE = `${TALMUD_DATA_DIR}/verses.json`;
+
 export interface TalmudAmud {
   daf: number;
   amud: 'a' | 'b';
@@ -75,6 +78,12 @@ export interface Citation extends TextRange {
   verse: string;
   /** Where no words of the segment quote the verse: the reference, shown at `start`, and `end` is `start`. */
   reference?: string;
+}
+
+export interface CitedVerses {
+  tractates: string[];
+  /** By the verse's id, then the tractate's number: each citing segment, as "2a.1", in order. */
+  cited: Record<string, Record<number, string[]>>;
 }
 
 export function structureFrom(loaded: Loaded): TalmudStructure {

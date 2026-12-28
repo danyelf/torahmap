@@ -328,6 +328,9 @@ quote it, or else shows Wikisource's reference there, small (`quoteFinder`,
 `scripts/talmud/citations.ts`, says how). The bundle prints how many were placed
 each way.
 
+The bundle also writes `verses.json`: for each verse of the Tanakh, the segments whose Hebrew or
+English cites it, which the Tanakh map's Babylonian Talmud overlay reads.
+
 The popup's English is the William Davidson English (`english.json`), segment
 for segment with the Hebrew; the bundle fails if its shape differs. It ships
 apart from the Hebrew, in `english/`, one file per tractate, which only a reader

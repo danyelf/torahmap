@@ -7,7 +7,7 @@ import { EXAMPLES, segmentReader } from './references.ts';
 import type { Story } from '@torahmap/stories';
 import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
-import { referencesQuery } from '@torahmap/overlay-catalog';
+import { talmudQuery } from '@torahmap/overlay-catalog';
 import { tanakhUrl } from '@torahmap/site';
 import './talmud.css';
 import {
@@ -18,6 +18,7 @@ import {
   type TalmudLayoutItem,
 } from './layout.ts';
 import { talmudSite } from './site.ts';
+import { SQUARE_KEY } from './verses.ts';
 import { talmudFiles } from './files.ts';
 import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
 import { createTalmudLabels } from './talmudLabels.ts';
@@ -68,17 +69,14 @@ const WHOLE_MAP: Story = {
 };
 
 const TALMUD_LINK_KEYS: LinkKeys = {
-  square: 'at',
+  square: SQUARE_KEY,
   search: TERM_SEARCH_PARAMS,
   overlayParams: (id) => (id === RABBIS_ID ? RABBIS_URL_PARAMS : undefined),
   // Low enough for the whole Talmud to fit across a phone.
   zoom: { min: 0.05, max: 10, start: 1 },
 };
 
-// The References overlay's category for the Talmud, as public/data/overlays/commentary/ names it.
-export const TALMUD_CATEGORY = 'Talmud';
-
-const verseLink = (verse: string) => tanakhUrl(referencesQuery(verse, TALMUD_CATEGORY), __LIVE__);
+const verseLink = (verse: string) => tanakhUrl(talmudQuery(verse), __LIVE__);
 
 const linkTo = ({ start, end, verse }: Citation) => ({
   start,
