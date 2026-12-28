@@ -1,4 +1,4 @@
-/* Visits, and those where a data file failed to load, by when the first failure came against the last visit_end: within a second (the reader was leaving), earlier (the reader stayed), later (the page was already hidden), or no visit_end to compare. no_map is a visit whose first file failed: the page starts sending visit_end only after that file. A visit whose only failures are 403s, probably a bot's, is counted in visits alone. */
+/* Visits, and those where a data file failed to load, by when it first failed against the last visit_end: leaving, within a second; stayed, before it; hidden, after it; no_end, none to compare. no_map: the first file failed, and without it the page sends no visit_end. A 403, probably a bot's, is not counted as a failure. */
 SELECT SUM(w) AS visits,
   sumIf(w, failures > 0 AND last_end >= first_failure - 1 AND last_end <= first_failure + 1) AS leaving,
   sumIf(w, failures > 0 AND last_end > first_failure + 1) AS stayed,

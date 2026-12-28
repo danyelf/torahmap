@@ -9,7 +9,7 @@ const queries = readdirSync(dir).filter((f) => f.endsWith('.sql'));
 
 // An alias that reads one column across events, naming the field it holds for each; undefined
 // where an event has no such column.
-const ALIASES: Record<string, Partial<Record<EventName, string | undefined>>> = {
+const ALIASES: Record<string, Partial<Record<EventName, string>>> = {
   error_source: { error: 'source', page_view: 'story_stop', visit_end: undefined },
   error_message: { error: 'message', page_view: 'referrer', visit_end: undefined },
   choice_or_id: { word_menu_open: 'id', word_search: 'choice' },

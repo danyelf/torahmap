@@ -1,6 +1,6 @@
 # Data files that don't load: did the reader leave, or did the connection fail?
 
-**Status: approved 2026-12-27; the query is built and has been run; the retry is Danyel's to decide (issue #828).**
+**Status: approved 2026-12-27; the query is built and has been run; Danyel decided against a retry (issue #828).**
 
 ## The problem
 
@@ -48,10 +48,11 @@ visit that had a failure in one group, comparing its first failure with its last
 | `no_end` | no `visit_end` | can't tell |
 | `no_map` | the first file failed, so the page never began sending `visit_end` | can't tell; the reader saw no map |
 
-It also gives the number of all visits in the same period, for the percentage. It leaves out the
-`403` errors, which #803 found are probably a bot.
+It also gives the number of all visits in the same period, for the percentage. It leaves out
+`403` errors: #803 found those on `tanakh-structure.json` are probably a bot's.
 
-Limits: a reader who leaves within a second of a real failure counts as `leaving`. One who gives up
+Limits: a reader who leaves, switches tabs or locks the phone within a second of a real failure
+counts as `leaving`. One who gives up
 after two seconds counts as `stayed`, which is right. A page that fails while hidden and is closed
 later also counts as `stayed`, since its last `visit_end` is the closing one.
 
@@ -78,8 +79,7 @@ weight; "recorded" is the visits in the sample, "estimated" is what the query pr
 
 ## Deciding on the retry
 
-Danyel decides once the numbers are in; no threshold is set beforehand. A retry would be its own
-small change.
+Danyel saw the numbers and decided against a retry.
 
 ## Testing
 
