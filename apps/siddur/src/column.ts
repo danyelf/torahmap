@@ -3,7 +3,7 @@
 import { screenToWorld, worldToScreen, type Camera, type Viewport } from '@torahmap/engine';
 import type { ServiceFile, Stop } from '@torahmap/liturgy/animated/service.ts';
 import { colorToCss } from '@torahmap/utils';
-import { lineColor } from './colors.ts';
+import { headColor, lineColor } from './colors.ts';
 import { opensSection, skippedLines, type Passage } from './passage.ts';
 
 /** The empty space on the map that the column is brightest in, in CSS pixels of the window while
@@ -25,7 +25,7 @@ export function createColumn(
   container: HTMLElement,
   file: ServiceFile,
   stops: Stop[],
-  { words, rows, halts }: Passage,
+  { words, quoted, rows, halts }: Passage,
 ): {
   /** Whether this screen shows it. */
   readonly shown: boolean;
@@ -34,13 +34,21 @@ export function createColumn(
   /** Rolls it to `at`, a halt or between two, and moves it with the map to `camera`. */
   show(at: number, camera: Camera, view: Viewport): void;
 } {
+  /** The words on the page, by their number: a skipped line shows only its first few. */
+  const shownWords = new Map<number, HTMLElement>();
   const run = (className: string, from: number, end: number) => {
     const element = document.createElement('span');
     element.className = className;
-    for (const { word, quotes } of words.slice(from, end)) {
+    for (let w = from; w < end; w++) {
+      const { word, quotes } = words[w];
       const span = document.createElement('span');
       span.textContent = word;
-      if (quotes !== null) span.style.setProperty('--quoted', colorToCss(lineColor(file, quotes)));
+      if (quotes !== null) {
+        const color = lineColor(file, quotes);
+        span.style.setProperty('--quoted', colorToCss(color));
+        span.style.setProperty('--said', colorToCss(headColor(color)));
+      }
+      shownWords.set(w, span);
       element.append(span, ' ');
     }
     return element;
@@ -75,6 +83,18 @@ export function createColumn(
   let middle = 0;
   let placedBy: Camera;
   let drawnScale = 1;
+  let current: number | null = null;
+
+  /** Marks the words that `stop` quotes as the ones being said. */
+  function say(stop: number): void {
+    if (stop === current) return;
+    const mark = (of: number, on: boolean) => {
+      for (const w of quoted[of]) shownWords.get(w)?.classList.toggle('said', on);
+    };
+    if (current !== null) mark(current, false);
+    mark(stop, true);
+    current = stop;
+  }
 
   return {
     get shown() {
@@ -110,7 +130,9 @@ export function createColumn(
       const depth = depths[halt] + (at - halt) * (next - depths[halt]);
       roll.style.transform = `translateY(${middle - depth}px)`;
 
-      const { line } = stops[halts[Math.round(at)].stop];
+      const { stop } = halts[Math.round(at)];
+      say(stop);
+      const { line } = stops[stop];
       part.textContent = file.parts[file.lines[line].part];
       part.style.color = colorToCss(lineColor(file, line));
     },

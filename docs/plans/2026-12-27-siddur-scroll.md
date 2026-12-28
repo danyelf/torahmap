@@ -1,6 +1,6 @@
 # Siddur: the words of the service, scrolling
 
-**Status: built for desktops as a preview, to tune its speed (issue #862). It also settles #790.**
+**Status: approved, and built for desktops (issue #862). It also settles #790.**
 
 ## The problem
 
@@ -10,8 +10,8 @@ line in the bar at the bottom. It is hard to see where in the service we are.
 ## The preview
 
 Danyel chose H, the first words of every 25 skipped. After watching the first preview he settled the
-speed and what a zoom does, and asked for two colors, for psalms to show their end, and for a button
-that resets the zoom.
+speed and what a zoom does, and asked for gray around the quotes, for the quote being said to be the
+brightest, for psalms to show their end, and for a button that resets the zoom.
 
 - **Speed:** a skipped word adds 15 ms, up to 100 words. A longer skip takes no longer.
 - **A long passage has two rows**, its first words and its last, and the column rests at both. In
@@ -22,11 +22,12 @@ that resets the zoom.
 
 ![Psalm 30, playing](2026-12-27-siddur-scroll/psalm-playing.gif)
 
-- **Two colors:** the Tanakh's words have their line's color, the siddur's own are gray. The quote
-  being said no longer turns white; it is the one in the middle. In Hodu, where nearly every word is
-  from the Tanakh, that leaves one color. The other reading colors only the quote being said:
+- **Three levels of brightness:** the quote being said is bright, in the tint its verse has on the
+  map. Other words from the Tanakh have their line's color, and the siddur's own are gray. A psalm is
+  bright from its first words to its last. The alternative keeps the line's color for the quote being
+  said and dims the others, but then they are darker than the gray:
 
-![Every word from the Tanakh in color, left; only the quote being said, right](2026-12-27-siddur-scroll/colors.png)
+![The quote being said brighter, left, as built; the other quotes dimmed, right. Psalm 30, Hodu, the Shema](2026-12-27-siddur-scroll/said.png)
 
 - **The words move and grow with the map** when the reader pans or zooms.
 - **Reset zoom:** a button over + and −, there only while the map is closer in than the whole. It

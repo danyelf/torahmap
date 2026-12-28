@@ -32,6 +32,8 @@ export interface Row {
 
 export interface Passage {
   words: Word[];
+  /** The words each stop quotes, all of them. Two stops may share some. */
+  quoted: number[][];
   rows: Row[];
   /** Where the column stands, in order: at each stop's row, and then at the row its passage ends
    *  in, if that has its own. Two stops that quote the same words share a row. */
@@ -62,6 +64,7 @@ export function passageOf(file: ServiceFile): Passage {
       return {
         at: start + at,
         to: start + last + 1,
+        words: marked.map((m) => start + m),
         whole: start + (marked.at(-1) ?? last) + 1,
         verses: verses.length,
       };
@@ -95,7 +98,7 @@ export function passageOf(file: ServiceFile): Passage {
     const long = verses > 1 && whole - to > LINE_EVERY && whole <= next && stop < quotes.length - 1;
     return long ? [start, { stop, row: addRow(lastWords(whole), whole, next) }] : [start];
   });
-  return { words, rows, halts };
+  return { words, quoted: quotes.map((quote) => quote.words), rows, halts };
 }
 
 /** How many words are skipped on the way to each halt. */

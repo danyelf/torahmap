@@ -95,6 +95,47 @@ test('on a desktop, the words of the place it is at stand in the space under Sam
   expect(second.text).not.toBe(first.text);
 });
 
+test('on a desktop, the quote being said is brighter than the other quotes, and the rest is gray', async ({
+  page,
+}) => {
+  onlyOn(COLUMN_SCREENS, 'the column shows on a desktop alone');
+  const at = stopAt('Deuteronomy.6.4');
+  await openMap(page, `at=${at}`, SIDDUR_PATH);
+  /** The words being said, and the colors of three kinds of word. */
+  const look = () =>
+    page.evaluate(() => {
+      const words = [...document.querySelectorAll<HTMLElement>('.column-roll span:not(:has(*))')];
+      const colors = (kind: (word: HTMLElement) => boolean) => [
+        ...new Set(words.filter(kind).map((word) => getComputedStyle(word).color)),
+      ];
+      const said = (word: HTMLElement) => word.classList.contains('said');
+      const quoted = (word: HTMLElement) => word.style.length > 0;
+      return {
+        text: words
+          .filter(said)
+          .map((word) => word.textContent)
+          .join(' '),
+        said: colors(said),
+        others: colors((word) => quoted(word) && !said(word)),
+        rest: colors((word) => !quoted(word)),
+      };
+    });
+  const luminance = (color: string) => {
+    const [r, g, b] = color.match(/[\d.]+/g)!.map(Number);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const first = await look();
+  expect(first.text).toBe((await middleQuote(page)).text!.trim());
+  expect(first.said).toHaveLength(1);
+  const brightest = Math.max(...first.others.map(luminance));
+  expect(luminance(first.said[0])).toBeGreaterThan(brightest);
+  expect(first.rest).toHaveLength(1);
+  expect(first.others).not.toContain(first.rest[0]);
+
+  await page.locator('#player input').fill(String(at + 1));
+  await expect.poll(async () => (await look()).text).not.toBe(first.text);
+});
+
 test('on a desktop, the words move with the map, and a button puts both back', async ({ page }) => {
   onlyOn(COLUMN_SCREENS, 'the column shows on a desktop alone');
   await openMap(page, `at=${stopAt('Psalms.40.12')}`, SIDDUR_PATH);

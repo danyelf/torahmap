@@ -106,7 +106,17 @@ describe('the passage', () => {
       }),
     );
     expect(passage.halts.map(({ row }) => row)).toEqual([0, 0, 1]);
+    expect(passage.quoted).toEqual([range(10, 4), range(10, 4), range(20, 2)]);
     expect(skippedBefore(passage)[1]).toBe(0);
+  });
+});
+
+describe('the words a stop quotes', () => {
+  it('are all of them, past what its row shows, numbered through the service', () => {
+    const passage = passageOf(
+      serviceWith({ words: said('a', 5) }, { words: said('b', 30), quotes: [[2, 20]] }),
+    );
+    expect(passage.quoted).toEqual([range(7, 20)]);
   });
 });
 

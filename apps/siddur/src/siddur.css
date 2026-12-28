@@ -430,6 +430,11 @@
   color: var(--quoted, inherit);
 }
 
+/* The quote being said, bright as its verse is on the map. */
+.column-roll .said {
+  color: var(--said);
+}
+
 .column-gap {
   height: 1em;
 }
