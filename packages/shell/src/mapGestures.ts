@@ -268,8 +268,8 @@ export function createMapGestures<I extends MapItem>(options: {
       }
       if (taken) return e.preventDefault();
     }
-    // A field's arrow keys are its own.
-    if (inField) return;
+    // A field's arrow keys are its own, and one with a modifier is the browser's, such as Back.
+    if (inField || e.altKey || e.ctrlKey || e.metaKey) return;
     const by = arrowStep(e.key, direction);
     if (by) intents.step(by);
   });

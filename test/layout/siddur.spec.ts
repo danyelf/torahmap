@@ -215,6 +215,20 @@ test('an arrow key moves one stop, with the scrubber in focus and without', asyn
   await expect.poll(() => param(page, 'at')).toBe('11');
 });
 
+test('an arrow key goes nowhere past the ends of the service', async ({ page }) => {
+  desktopOnly('the keys are the same on every screen');
+  const last = stopsOf(readService()).length - 1;
+  for (const [end, past, back, beside] of [
+    [0, 'ArrowLeft', 'ArrowRight', 1],
+    [last, 'ArrowRight', 'ArrowLeft', last - 1],
+  ] as const) {
+    await openMap(page, `at=${end}`, SIDDUR_PATH);
+    await page.keyboard.press(past);
+    await page.keyboard.press(back);
+    await expect.poll(() => param(page, 'at')).toBe(String(beside));
+  }
+});
+
 test('the verse named opens on the Tanakh map, and the service waits there', async ({ page }) => {
   desktopAndPhoneOnly();
   const at = stopAt('Psalms.40.12');
