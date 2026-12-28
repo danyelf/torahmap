@@ -32,7 +32,10 @@ export function squareLink(search: string, day: DaySlug, squareKey: string, id: 
   return `${LITURGY_PATH}?${params}`;
 }
 
-/** A link named `name` to `href()`, read again as the reader reaches for it: the page's address, which it may be built from, changes as they zoom and search. */
+/**
+ * A link named `name` to `href()`, asked again as the reader reaches for it, since the page's
+ * address changes as they zoom and search.
+ */
 export function linkOnReach(name: string, href: () => string): HTMLAnchorElement {
   const link = document.createElement('a');
   link.textContent = name;
