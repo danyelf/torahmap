@@ -18,6 +18,7 @@ import {
   type TalmudLayoutItem,
 } from './layout.ts';
 import { talmudSite } from './site.ts';
+import { SQUARE_KEY } from './verses.ts';
 import { talmudFiles } from './files.ts';
 import { ENGLISH, HEBREW } from '@torahmap/kit/controls/language.ts';
 import { createTalmudLabels } from './talmudLabels.ts';
@@ -68,7 +69,7 @@ const WHOLE_MAP: Story = {
 };
 
 const TALMUD_LINK_KEYS: LinkKeys = {
-  square: 'at',
+  square: SQUARE_KEY,
   search: TERM_SEARCH_PARAMS,
   overlayParams: (id) => (id === RABBIS_ID ? RABBIS_URL_PARAMS : undefined),
   // Low enough for the whole Talmud to fit across a phone.

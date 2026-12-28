@@ -16,6 +16,7 @@ import {
   SEARCH_FILE,
   SEARCH_ENGLISH_FILE,
   STRUCTURE_FILE as TALMUD_STRUCTURE_FILE,
+  VERSES_FILE,
   type TalmudSearchText,
 } from '@torahmap/talmud/data.ts';
 import { decomposePresentationForms, stripNikkud } from '@torahmap/hebrew';
@@ -49,7 +50,6 @@ import {
 import { englishMarkers } from './english.ts';
 import { englishCitationFinder, englishCitationsByPlace } from './englishCitations.ts';
 import { englishSearchText } from '@torahmap/talmud/english.ts';
-import { VERSES_FILE } from '@torahmap/talmud/verses.ts';
 import { citedVerses } from './verses.ts';
 
 /**

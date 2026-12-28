@@ -116,8 +116,8 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   replaces the part between the `app` marks. The dev server and every branch's preview
   have every page.
 - `test/` — that each package and app keeps to its imports and each page runs only its own text's
-  code and what links it to another's map, the saved telemetry queries, the shell's tests that need a text's data, and the browser
-  suites.
+  code and what links it to another's map, the saved telemetry queries, the shell's tests that need
+  a text's data, and the browser suites.
 - `packages/`, as pnpm workspace packages:
   - `link` — reading and writing links, under each text's keys.
   - `utils` — small helpers that depend on nothing else here.

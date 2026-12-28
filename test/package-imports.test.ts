@@ -240,7 +240,7 @@ describe('the code each page runs', () => {
   it('for the Tanakh, is none of the Talmud’s but what links to its segments and credits them', () => {
     const files = reached('apps/tanakh/src/main.ts').filter(TALMUD_CODE);
     expect(files.sort()).toEqual(
-      ['credits', 'page', 'verses'].map((name) => `apps/talmud/src/${name}.ts`),
+      ['credits', 'data', 'page', 'verses'].map((name) => `apps/talmud/src/${name}.ts`),
     );
   });
 

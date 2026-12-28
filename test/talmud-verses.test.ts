@@ -6,11 +6,13 @@ import { expect, it } from 'vitest';
 import {
   STRUCTURE_FILE,
   textsFile,
+  VERSES_FILE,
+  type CitedVerses,
   type TalmudStructure,
   type TalmudTractateText,
 } from '@torahmap/talmud/data.ts';
 import { talmudId } from '@torahmap/talmud/layout.ts';
-import { segmentLink, VERSES_FILE, type CitedVerses } from '@torahmap/talmud/verses.ts';
+import { segmentLink } from '@torahmap/talmud/verses.ts';
 
 const DATA = resolve(__dirname, '../public/data');
 const read = (path: string) => JSON.parse(readFileSync(join(DATA, path), 'utf8'));
