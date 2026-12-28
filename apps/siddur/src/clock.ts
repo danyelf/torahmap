@@ -4,9 +4,9 @@ const SEEK_MS = 1000;
 const SETTLE_MS = 80;
 /** The slowest a seek goes, in stops per ms. */
 const LEAST_SEEK_RATE = 1 / 800;
-/** The share of a hop from which a pause goes back: a reader who pauses mostly means what was just
- *  said. */
-const BACK_FOR = 0.8;
+/** A pause this near the next stop, as a share of the hop, goes on to it: a reader who pauses mostly
+ *  means what was just said. */
+const NEARLY = 0.2;
 
 export interface Clock {
   readonly position: number;
@@ -62,10 +62,8 @@ export function play(clock: Clock, last: number): Clock {
   return { ...(clock.target >= last ? clockAt(0) : clock), playing: true };
 }
 
-/** Back to the stop it left, or on to the next if nearly there; not in the hop's own time, which can
- *  be many seconds. */
-export const pause = (clock: Clock): Clock =>
-  seek(clock, Math.floor(clock.position + 1 - BACK_FOR));
+/** Back to the stop it left, or on to the next if nearly there. */
+export const pause = (clock: Clock): Clock => seek(clock, Math.floor(clock.position + NEARLY));
 
 /** Heads for the whole stop nearest `target`; the caller keeps it within the service. A seek already
  *  underway never slows, so a drag that calls this every frame keeps its speed. */

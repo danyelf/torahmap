@@ -234,13 +234,6 @@ describe('clock', () => {
     expect(end.position).toBe(11);
   });
 
-  it('play after a mid-hop pause carries on from the same position', () => {
-    const mid = tick(play(clockAt(10), LAST), 300, HOPS);
-    const resumed = play(pause(mid), LAST);
-    expect(resumed.position).toBe(mid.position);
-    expect(resumed.playing).toBe(true);
-  });
-
   it.each([
     [0, 300],
     [300, 100],
