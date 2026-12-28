@@ -43,7 +43,7 @@ const LEAD =
   'A concordance lists every place a word appears.<br>This shows you all of them at once.';
 const brand = `<div class="brand"><span>מפת התנ״ך</span><h1>Torahmap</h1></div>`;
 const find = `<div class="find"><span>Look up a word or a verse you know</span><b>Find</b></div>`;
-const foot = `<footer>How this works &nbsp;·&nbsp; About &nbsp;·&nbsp; By Danyel Fisher</footer>`;
+const foot = `<footer>By Danyel Fisher</footer>`;
 const css = `*{box-sizing:border-box;margin:0}body{background:#131313;color:#ddd;font:17px/1.5 system-ui}
 main{max-width:1180px;margin:auto;padding:44px 32px 28px}.brand{font-family:Georgia,serif}.brand span{color:#999;font-size:20px}
 h1{font-size:60px;line-height:1;color:#f2f2f2}.lead{font-size:23px;line-height:1.4;margin:18px 0 30px;color:#eee}
@@ -91,7 +91,6 @@ const B2 = [
       'Is he Jacob, or Israel?',
       'Which verses run longest?',
       'Which phrases come back?',
-      'How old is each passage?',
     ],
   },
   {
@@ -109,13 +108,11 @@ const B2 = [
     is: 'A square is a sentence, a block is a prayer. Shabbat morning also plays across the map of the Tanakh.',
     qs: [
       'Where does Shabbat morning take its words from?',
-      'Where is Kaddish said on Shabbat?',
       'Where does Yom Kippur say Avinu Malkeinu?',
-      'Where do the prayers name Abraham?',
     ],
   },
 ];
-const b2 = `<div class="open"><div>${brand}<p class="lead">A map of the Tanakh, the Talmud and the prayers. Every verse has a place of its own, and it never moves.</p><p>Ask a question, and the verses that answer it light up, across the whole text at once.</p></div>
+const b2 = `<div class="open"><div>${brand}<p class="lead">A map of the Tanakh, the Talmud and the prayers. Every verse has a place of its own, and it never moves.</p><p>Ask a question, and the verses that answer it light up, across the whole text at once. Tap a square to read it.</p></div>
 <figure class="key"><div class="rows">${rows}</div><figcaption><span><b style="background:#ffd34d"></b>one square, one verse</span><span><b class="ring"></b>one row, one chapter</span><span><b class="block"></b>the whole block, one book</span></figcaption></figure></div>
 <h2 class="same">The same verses, asked different questions</h2><div class="layers">${LAYERS.map(([k, t]) => `<figure><img src="genesis-${k}.jpg"><figcaption>${t}</figcaption></figure>`).join('')}</div>
 <p class="pick">What are you curious about?</p>
