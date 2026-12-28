@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { ServiceFile } from '@torahmap/liturgy/animated/service.ts';
 import { passageOf, skippedBefore, skippedLines, type Passage } from '../src/passage.ts';
-import { place } from './helpers/serviceFixture.ts';
 
 const said = (name: string, count: number) => Array.from({ length: count }, (_, i) => name + i);
 const range = (from: number, count: number) => Array.from({ length: count }, (_, i) => from + i);
 
+type Quote = [at: number, count: number, verses?: number];
+
 /** One part, whose lines hold these words and the quotes that start `at` and run for `count`. */
 const serviceWith = (
-  ...lines: { section?: string; words: string[]; quotes?: [at: number, count: number][] }[]
+  ...lines: { section?: string; words: string[]; quotes?: Quote[] }[]
 ): ServiceFile => ({
   parts: ['Part'],
   text: lines.map(({ section = 'one', words }) => ({ section, words })),
@@ -19,7 +20,11 @@ const serviceWith = (
           {
             part: 0,
             text,
-            places: quotes.map(([at, count]) => ({ ...place('A'), at, marked: range(at, count) })),
+            places: quotes.map(([at, count, verses = 1]) => ({
+              verses: said('A', verses),
+              at,
+              marked: range(at, count),
+            })),
           },
         ],
   ),
@@ -100,8 +105,39 @@ describe('the passage', () => {
         ],
       }),
     );
-    expect(passage.rowOf).toEqual([0, 0, 1]);
+    expect(passage.halts.map(({ row }) => row)).toEqual([0, 0, 1]);
     expect(skippedBefore(passage)[1]).toBe(0);
+  });
+});
+
+describe('a long quote of several verses', () => {
+  const NEXT = { section: 'two', words: said('b', 9), quotes: [[0, 3]] satisfies Quote[] };
+  const halts = (passage: Passage) =>
+    passage.halts.map(({ stop, row }) => [stop, show(passage)[row][1]]);
+
+  it('has a row for its end too, from its last pause', () => {
+    const words = said('a', 60).map((word, i) => (i === 55 ? `${word}.` : word));
+    const passage = passageOf(serviceWith({ words, quotes: [[0, 60, 5]] }, NEXT));
+    expect(halts(passage)).toEqual([
+      [0, 'a0 a1 a2 a3 a4 a5'],
+      [0, 'a56 a57 a58 a59'],
+      [1, 'b0 b1 b2'],
+    ]);
+  });
+
+  it.each<[string, Quote[]]>([
+    ['is a single verse', [[0, 60]]],
+    ['is short', [[0, 20, 2]]],
+    [
+      'has the next quote inside it',
+      [
+        [0, 60, 5],
+        [30, 4],
+      ],
+    ],
+  ])('has none where it %s', (_, quotes) => {
+    const { halts } = passageOf(serviceWith({ words: said('a', 60), quotes }, NEXT));
+    expect(halts.map(({ stop }) => stop)).toEqual([...quotes, 0].map((_, stop) => stop));
   });
 });
 

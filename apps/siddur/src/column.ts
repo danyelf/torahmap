@@ -1,11 +1,13 @@
 // The words of the service, rolling past in a column over the map. siddur.css says on which screens.
 
+import { screenToWorld, worldToScreen, type Camera, type Viewport } from '@torahmap/engine';
 import type { ServiceFile, Stop } from '@torahmap/liturgy/animated/service.ts';
 import { colorToCss } from '@torahmap/utils';
 import { lineColor } from './colors.ts';
 import { opensSection, skippedLines, type Passage } from './passage.ts';
 
-/** The empty space on the map that the column is brightest in, in CSS pixels of the window. */
+/** The empty space on the map that the column is brightest in, in CSS pixels of the window while
+ *  the whole map is fitted to it. */
 export interface Space {
   middle: number;
   top: number;
@@ -23,14 +25,14 @@ export function createColumn(
   container: HTMLElement,
   file: ServiceFile,
   stops: Stop[],
-  { words, rows, rowOf }: Passage,
+  { words, rows, halts }: Passage,
 ): {
   /** Whether this screen shows it. */
   readonly shown: boolean;
-  /** Sizes it to `space`. */
-  place(space: Space): void;
-  /** Rolls it to `at`, a stop or between two, with the words of the stop `lit` lit. */
-  show(at: number, lit: number | null): void;
+  /** Sizes it to `space`, where `whole` shows the whole map. */
+  place(space: Space, whole: Camera): void;
+  /** Rolls it to `at`, a halt or between two, and moves it with the map to `camera`. */
+  show(at: number, camera: Camera, view: Viewport): void;
 } {
   const run = (className: string, from: number, end: number) => {
     const element = document.createElement('span');
@@ -64,23 +66,26 @@ export function createColumn(
     return line;
   });
   const part = make('column-part');
-  const column = make('column', make('column-pane', roll), part);
+  const inSpace = make('column-space', make('column-pane', roll), part);
+  const column = make('column', inSpace);
   container.append(column);
 
-  /** How far down the roll the middle of each stop's row is. */
+  /** How far down the roll the middle of each halt's row is. */
   let depths: number[] = [];
   let middle = 0;
-  let litRow: HTMLElement | null = null;
+  let placedBy: Camera;
+  let drawnScale = 1;
 
   return {
     get shown() {
       return getComputedStyle(column).display !== 'none';
     },
-    place(space) {
+    place(space, whole) {
+      placedBy = whole;
       middle = (space.top + space.bottom) / 2;
       column.style.setProperty('--top', `${space.top}px`);
       column.style.setProperty('--bottom', `${space.bottom}px`);
-      column.style.left = `${space.middle}px`;
+      inSpace.style.left = `${space.middle}px`;
       for (const line of lines) line.style.fontSize = '';
       // A row too long for the column is set smaller.
       const room = roll.clientWidth;
@@ -89,21 +94,23 @@ export function createColumn(
         if (widths[i] > room) line.style.fontSize = `${room / widths[i]}em`;
       });
       const centers = lines.map((line) => line.offsetTop + line.offsetHeight / 2);
-      depths = rowOf.map((row) => centers[row]);
+      depths = halts.map(({ row }) => centers[row]);
     },
-    show(at, lit) {
-      const stop = Math.min(stops.length - 1, Math.floor(at));
-      const next = depths[Math.min(stops.length - 1, stop + 1)];
-      const depth = depths[stop] + (at - stop) * (next - depths[stop]);
+    show(at, camera, view) {
+      const corner = worldToScreen(screenToWorld({ x: 0, y: 0 }, placedBy, view), camera, view);
+      const scale = camera.zoom / placedBy.zoom;
+      column.style.transform = `translate(${corner.x}px, ${corner.y}px) scale(${scale})`;
+      // A layer of its own is cheap to move, but keeps its letters as they were drawn, blurred at
+      // another scale.
+      roll.style.willChange = scale === drawnScale ? 'transform' : 'auto';
+      drawnScale = scale;
+
+      const halt = Math.min(halts.length - 1, Math.floor(at));
+      const next = depths[Math.min(halts.length - 1, halt + 1)];
+      const depth = depths[halt] + (at - halt) * (next - depths[halt]);
       roll.style.transform = `translateY(${middle - depth}px)`;
 
-      const row = lit === null ? null : lines[rowOf[lit]];
-      if (row !== litRow) {
-        litRow?.classList.remove('lit');
-        row?.classList.add('lit');
-        litRow = row;
-      }
-      const { line } = stops[lit ?? stop];
+      const { line } = stops[halts[Math.round(at)].stop];
       part.textContent = file.parts[file.lines[line].part];
       part.style.color = colorToCss(lineColor(file, line));
     },

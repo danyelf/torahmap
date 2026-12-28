@@ -32,6 +32,26 @@
   right: max(16px, env(safe-area-inset-right));
 }
 
+#zoom-controls #zoom-reset {
+  margin-bottom: 8px;
+  border-radius: 4px;
+}
+
+#zoom-controls #zoom-reset[hidden] {
+  display: none;
+}
+
+#zoom-controls #zoom-reset + button {
+  border-radius: 4px 4px 0 0;
+}
+
+#zoom-reset svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
 .player-play {
   width: 36px;
   height: 36px;
@@ -357,12 +377,17 @@
     --tall: calc(var(--bottom) - var(--top));
     display: block;
     position: fixed;
-    top: 0;
-    bottom: var(--player-height);
-    width: calc(4 * var(--tall));
-    transform: translateX(-50%);
+    inset: 0 0 var(--player-height);
+    transform-origin: 0 0;
     z-index: 5;
     pointer-events: none;
+  }
+
+  .column-space {
+    position: absolute;
+    inset-block: 0;
+    width: calc(4 * var(--tall));
+    transform: translateX(-50%);
   }
 
   /* The column has them. */
@@ -397,16 +422,12 @@
     'Ezra SIL',
     'Times New Roman',
     serif;
-  color: #9a9a9a;
-  will-change: transform;
+  /* The siddur's own words; the Tanakh's have their line's color. */
+  color: #8a8a8a;
 }
 
 .column-roll span {
   color: var(--quoted, inherit);
-}
-
-.column-around {
-  opacity: 0.62;
 }
 
 .column-gap {
@@ -415,16 +436,6 @@
 
 .column-skipped {
   font-size: 0.7em;
-  opacity: 0.6;
-}
-
-.column-row.lit .column-around {
-  opacity: 0.85;
-}
-
-.column-row.lit .column-quote span {
-  color: #fff;
-  text-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
 }
 
 /* On its side at the column's left, reading upward. */

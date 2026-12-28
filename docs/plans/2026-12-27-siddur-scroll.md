@@ -9,30 +9,36 @@ line in the bar at the bottom. It is hard to see where in the service we are.
 
 ## The preview
 
-Danyel chose H, the first words of every 25 skipped. On time, his note was that past some point it
-does not matter whether 100 words or 200 were skipped: 15 ms a word up to 100, then less. "Less" is
-5 ms here:
+Danyel chose H, the first words of every 25 skipped. After watching the first preview he settled the
+speed and what a zoom does, and asked for two colors, for psalms to show their end, and for a button
+that resets the zoom.
 
-| Each skipped word adds | The service at 1× | The longest hop, past 305 words |
-|---|---|---|
-| nothing | 6:25 | 1.4 seconds |
-| 15 ms up to 100, then nothing | 8:18 | 2.9 seconds |
-| **15 ms up to 100, then 5 ms** | 8:25 | 3.9 seconds |
-| 15 ms, however many | 8:39 | 6.0 seconds |
+- **Speed:** a skipped word adds 15 ms, up to 100 words. A longer skip takes no longer.
+- **A long passage has two rows**, its first words and its last, and the column rests at both. In
+  between, its words go by in color. The line waits at its first verse until the column reaches the
+  end. This is for quotes of more than one verse with over 25 words left after the first row, unless
+  the next quote starts inside them: 29 of the 340, 19 of them psalms. It takes the service at 1×
+  from 8:18 to 8:45.
 
-26 of the 339 hops skip more than 100 words. On the preview, `?skip=15,100,5` in the link sets the
-three numbers; it goes once they are settled.
+![Psalm 30, playing](2026-12-27-siddur-scroll/psalm-playing.gif)
 
+- **Two colors:** the Tanakh's words have their line's color, the siddur's own are gray. The quote
+  being said no longer turns white; it is the one in the middle. In Hodu, where nearly every word is
+  from the Tanakh, that leaves one color. The other reading colors only the quote being said:
+
+![Every word from the Tanakh in color, left; only the quote being said, right](2026-12-27-siddur-scroll/colors.png)
+
+- **The words move and grow with the map** when the reader pans or zooms.
+- **Reset zoom:** a button over + and −, there only while the map is closer in than the whole. It
+  puts the whole map back.
 - **Where it shows:** windows at least 1000 × 600 pixels. Smaller ones, phones among them, keep the
-  bar's line of Hebrew and today's speed.
-- **It stays put on the screen** when the reader zooms or pans, where the whole map leaves its empty
-  space. Moving with the map would take the words off the screen.
-- **A row too long for the column is set smaller:** 22 of the 336 rows, by 15% at most.
+  bar's line of Hebrew and the speed without the skips.
+- **A row too long for the column is set smaller.**
 - **The bar** drops its line of Hebrew where the column shows.
 - **Reduced motion:** the words go straight from quote to quote.
 
 How it is built, in `apps/siddur/src`: `passage.ts` splits the service's words into rows and what is
-skipped between them, `roll.ts` says where the column stands at each moment, and `column.ts` is the
+skipped between them, `roll.ts` says where the column and the line stand at each moment, and `column.ts` is the
 page's part of it. The service's file now holds all its words once, where each quote had its own copy
 of up to 20; it goes from 23 to 54 KB compressed.
 

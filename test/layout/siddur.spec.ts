@@ -51,28 +51,79 @@ test('the map’s title drops the Tanakh map’s tagline and keeps its names', a
   for (const name of await names.all()) await expect(name).toBeVisible();
 });
 
-test('on a desktop, the words of the place it is at stand lit in the space under Samuel', async ({
+/** The quotes the column shows within its space, top to bottom: their text and where they are. */
+const quotesInSpace = (page: Page) =>
+  page.evaluate(() => {
+    const pane = document.querySelector('.column-space')!;
+    const style = getComputedStyle(document.querySelector('.column')!);
+    const { top, height } = pane.getBoundingClientRect();
+    const scale = height / (pane as HTMLElement).offsetHeight;
+    const [from, to] = ['--top', '--bottom'].map(
+      (name) => top + parseFloat(style.getPropertyValue(name)) * scale,
+    );
+    return [...document.querySelectorAll('.column-quote')]
+      .map((quote) => ({ text: quote.textContent, box: quote.getBoundingClientRect() }))
+      .map(({ text, box }) => ({ text, x: box.x, y: box.y + box.height / 2, height: box.height }))
+      .filter(({ y }) => y > from && y < to)
+      .map((quote) => ({ ...quote, off: quote.y - (from + to) / 2 }));
+  });
+
+/** The quote in the middle of the column's space. */
+async function middleQuote(page: Page) {
+  const quotes = await quotesInSpace(page);
+  return quotes.sort((a, b) => Math.abs(a.off) - Math.abs(b.off))[0];
+}
+
+// A quote's letters do not stand quite in the middle of their line.
+const NEAR_PX = 3;
+
+const COLUMN_SCREENS = ['desktop', 'laptop'];
+
+test('on a desktop, the words of the place it is at stand in the space under Samuel', async ({
   page,
 }) => {
-  onlyOn(['desktop', 'laptop'], 'the column shows on a desktop alone');
+  onlyOn(COLUMN_SCREENS, 'the column shows on a desktop alone');
   const at = stopAt('Psalms.40.12');
   await openMap(page, `at=${at}`, SIDDUR_PATH);
   await expect(page.locator('.caption-words')).toBeHidden();
-  const lit = page.locator('.column-row.lit .column-quote');
-  // Once it stands still, in the space between Samuel's row of books and the row below.
-  const stands = async () => {
-    const [words] = await boxes(page, '.column-row.lit .column-quote');
-    const names = await boxes(page, '#book-labels > *');
-    const below = Math.min(...names.map(({ y }) => y).filter((y) => y > words.y));
-    expect(words.y + words.height).toBeLessThan(below);
-    return words.y;
-  };
-  const first = await lit.textContent();
-  const y = await stands();
+  const first = await middleQuote(page);
+  expect(Math.abs(first.off)).toBeLessThan(NEAR_PX);
   await page.locator('#player input').fill(String(at + 1));
   await expect.poll(() => param(page, 'at')).toBe(String(at + 1));
-  expect(await lit.textContent()).not.toBe(first);
-  expect(await stands()).toBeCloseTo(y, 0);
+  const second = await middleQuote(page);
+  expect(Math.abs(second.off)).toBeLessThan(NEAR_PX);
+  expect(second.text).not.toBe(first.text);
+});
+
+test('on a desktop, the words move with the map, and a button puts both back', async ({ page }) => {
+  onlyOn(COLUMN_SCREENS, 'the column shows on a desktop alone');
+  await openMap(page, `at=${stopAt('Psalms.40.12')}`, SIDDUR_PATH);
+  const reset = page.locator('#zoom-reset');
+  await expect(reset).toBeHidden();
+  // A book's name keeps its size, so where it stands shows how the map has moved.
+  const standing = async () => {
+    const names = await boxes(page, '#book-labels > *');
+    return { name: names[0], words: await middleQuote(page) };
+  };
+  const before = await standing();
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width / 2, height / 2);
+  await page.mouse.down();
+  await page.mouse.move(width / 2 + 60, height / 2 + 30);
+  await page.mouse.up();
+  await expect.poll(async () => (await middleQuote(page)).x - before.words.x).toBeCloseTo(60, 0);
+  expect((await middleQuote(page)).y - before.words.y).toBeCloseTo(30, 0);
+  await expect(reset).toBeHidden();
+
+  await page.locator('#zoom-in').click();
+  await expect(reset).toBeVisible();
+  expect((await middleQuote(page)).height).toBeGreaterThan(before.words.height * 1.05);
+  await reset.click();
+  await expect(reset).toBeHidden();
+  const after = await standing();
+  expect(after.words.x).toBeCloseTo(before.words.x, 0);
+  expect(after.words.y).toBeCloseTo(before.words.y, 0);
+  expect(after.name.x).toBeCloseTo(before.name.x, 0);
 });
 
 // On the real map, drawn in software, a hop takes several seconds.
@@ -133,11 +184,14 @@ test('the Tanakh map opens where this one stood, with no panel', async ({ page }
   ]);
   await opened.locator('#popup.visible').waitFor();
   await expect(opened.locator('#panel')).toBeHidden();
-  const after = await names(opened);
   expect(before).not.toEqual([]);
-  expect(after).toHaveLength(before.length);
-  const moved = after.map(([x, y], i) => Math.hypot(x - before[i][0], y - before[i][1]));
-  expect(Math.max(...moved)).toBeLessThan(1);
+  // Its map may still be making way for the panel, which this link closes.
+  await expect(async () => {
+    const after = await names(opened);
+    expect(after).toHaveLength(before.length);
+    const moved = after.map(([x, y], i) => Math.hypot(x - before[i][0], y - before[i][1]));
+    expect(Math.max(...moved)).toBeLessThan(1);
+  }).toPass({ timeout: 5000 });
 });
 
 test('a verse goes from the Tanakh map to the animation, to the liturgy map and back', async ({
