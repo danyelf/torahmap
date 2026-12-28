@@ -162,19 +162,20 @@ describe('clock', () => {
 
   it.each([
     [0.2, 10],
-    [0.8, 11],
+    [0.7, 10],
+    [0.9, 11],
   ])(
-    'pause %d of the way through a hop settles on the nearer stop, however long the hop',
+    'pause %d of the way through a hop goes back, unless nearly there, however long the hop',
     (share, stop) => {
       const slow = HOPS.map(() => 10_000);
       const playing = tick(play(clockAt(10), LAST), share * 10_000, slow);
       const { clock: end, elapsed } = run(pause(playing), 5000, slow);
       expect(end).toEqual(clockAt(stop));
-      expect(elapsed).toBeLessThanOrEqual(500);
+      expect(elapsed).toBeLessThanOrEqual(700);
     },
   );
 
-  it('pause during a seek settles on the stop nearest where it is', () => {
+  it('pause during a seek settles on a stop beside where it is', () => {
     for (const [from, to] of [
       [0, 300],
       [300, 0],
@@ -182,7 +183,8 @@ describe('clock', () => {
       const mid = tick(play(tick(seek(clockAt(from), to), 203, HOPS), LAST), FRAME, HOPS);
       expect(mid.position % 1).not.toBe(0);
       const { clock: end } = run(pause(mid), 2000);
-      expect(end).toMatchObject({ position: Math.round(mid.position), playing: false });
+      expect(Math.abs(end.position - mid.position)).toBeLessThan(1);
+      expect(end).toMatchObject({ position: Math.round(end.position), playing: false });
     }
   });
 
