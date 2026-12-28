@@ -1,5 +1,6 @@
 // Which of the five days say each sentence, and links to where they say it.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { memoByValue } from '@torahmap/utils';
 import { SAID_FILE, type Said } from '../data.ts';
@@ -125,7 +126,8 @@ export function daysOverlay(
         name.textContent = dayName(slug);
         const links = document.createElement('span');
         linksOf(places.filter((place) => place.day === slug)).forEach((link, i) => {
-          links.append(
+          append(
+            links,
             ...(i ? [' · '] : []),
             linkOnReach(link.name, () => squareLink(location.search, slug, squareKey, link.id)),
           );

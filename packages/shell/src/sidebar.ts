@@ -1,6 +1,7 @@
 // The popup for a square: what the text says of it, marked by the overlay and
 // the search, with its words clickable for the search.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import type { MapItem, ScreenPoint, Viewport } from '@torahmap/engine';
 import { ENGLISH, HEBREW, type TextLanguage } from '@torahmap/kit/controls/language.ts';
 import type { PopupActions, ToolOnMap } from '@torahmap/kit/contracts/overlay.ts';
@@ -201,10 +202,10 @@ function comparedBlock<I extends MapItem>(
 ): HTMLElement[] {
   const heading = document.createElement('div');
   heading.className = 'compared-ref';
-  heading.append(text.ref);
+  append(heading, text.ref);
   const words = document.createElement('div');
   words.className = 'compared-hebrew';
-  words.append(hebrew ?? text.hebrew);
+  append(words, hebrew ?? text.hebrew);
   if (!comparison.held) return [heading, words];
   const actions = document.createElement('div');
   actions.className = 'compared-actions';

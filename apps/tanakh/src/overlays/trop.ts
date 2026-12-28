@@ -3,6 +3,7 @@
 // The presentation half of the trop feature. What the marks are and which
 // verses carry them is in trop/marks.ts.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import {
   type Color,
   lingeringHover,
@@ -254,7 +255,7 @@ function renderTropChart(
         const blurb = document.createElement('span');
         blurb.className = 'trop-group-blurb';
         blurb.textContent = group.blurb;
-        heading.append(`${group.title} `, hebrewSpan(group.hebrew, 'trop-group-he'), ' ', blurb);
+        append(heading, `${group.title} `, hebrewSpan(group.hebrew, 'trop-group-he'), ' ', blurb);
         const grid = document.createElement('div');
         grid.className = 'trop-grid';
         for (const mark of marks) {

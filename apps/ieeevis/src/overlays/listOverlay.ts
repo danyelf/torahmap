@@ -1,6 +1,7 @@
 // An overlay that lights the papers listed under the authors, keywords, cited people or cited works a reader picks,
 // each pick in a color of its own.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import { apart } from '@torahmap/kit/contracts/overlay.ts';
 import type { FileNames, Overlay, SettingsUpdate } from '@torahmap/kit/contracts/overlay.ts';
 import {
@@ -138,10 +139,10 @@ export function listOverlay<D extends ListData>(
     let at = 0;
     for (const { start, end, slot } of entrySpans(item, text, settings, data)) {
       if (start < at) continue;
-      fragment.append(text.slice(at, start), mark(text.slice(start, end), slot));
+      append(fragment, text.slice(at, start), mark(text.slice(start, end), slot));
       at = end;
     }
-    fragment.append(text.slice(at));
+    append(fragment, text.slice(at));
     return fragment;
   }
 

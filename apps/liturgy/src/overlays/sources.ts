@@ -1,3 +1,4 @@
+import { append } from '@torahmap/kit/text/append.ts';
 import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { HEBREW } from '@torahmap/kit/controls/language.ts';
 import { anchor } from '@torahmap/kit/text/links.ts';
@@ -43,7 +44,7 @@ export const sourcesOverlay = (day: DaySlug): Overlay<SentenceItem, unknown, Ani
     const box = document.createElement('div');
     for (const { name, href } of links) {
       const line = document.createElement('div');
-      line.append(siddurIcon(true), ' ', anchor(href, name));
+      append(line, siddurIcon(true), ' ', anchor(href, name));
       box.append(line);
     }
     return box;
@@ -67,10 +68,14 @@ export const sourcesOverlay = (day: DaySlug): Overlay<SentenceItem, unknown, Ani
       if (first.index < at) continue; // two verses' words meeting inside one word
       const color = SWATCHES[PARTS.indexOf(part)].color;
       const stop = last.index + last[0].length;
-      fragment.append(text.slice(at, first.index), colorMark(text.slice(first.index, stop), color));
+      append(
+        fragment,
+        text.slice(at, first.index),
+        colorMark(text.slice(first.index, stop), color),
+      );
       at = stop;
     }
-    fragment.append(text.slice(at));
+    append(fragment, text.slice(at));
     return fragment;
   },
 });

@@ -1,5 +1,6 @@
 // Lights every passage that names the rabbis a reader picks, each rabbi in a color of his own.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import './rabbis.css';
 import { apart } from '@torahmap/kit/contracts/overlay.ts';
 import type { Overlay, SettingsUpdate, UrlParamSpec } from '@torahmap/kit/contracts/overlay.ts';
@@ -94,7 +95,7 @@ export function rabbisOverlay(
     const line = document.createElement('span');
     line.className = 'rabbi-line';
     const names = span('', '');
-    names.append(span('rabbi-en', rabbi.en), ' ', span('rabbi-he', rabbi.he, 'he'));
+    append(names, span('rabbi-en', rabbi.en), ' ', span('rabbi-he', rabbi.he, 'he'));
     line.append(names, pickMeta(eraLine(rabbi, dating)));
     return line;
   };
@@ -371,7 +372,8 @@ export function rabbisOverlay(
           const at = places.indexOf(who[0]);
           if (at >= 0) entry.append(pickSwatch(colors[at]));
           entry.classList.toggle('picked', at >= 0);
-          entry.append(
+          append(
+            entry,
             nameFor(rabbi.en, rabbi.id, link),
             ' · ',
             span('', rabbi.he, 'he'),
@@ -381,7 +383,7 @@ export function rabbisOverlay(
           const name = data.dating.people[person];
           if (seen.has(name.id)) continue;
           seen.add(name.id);
-          entry.append(`${name.en} · `, span('', name.he, 'he'), ' ?');
+          append(entry, `${name.en} · `, span('', name.he, 'he'), ' ?');
         }
         box.append(entry);
       }
@@ -390,7 +392,7 @@ export function rabbisOverlay(
 
     highlightItemText(item, text, language, settings, data) {
       const fragment = document.createDocumentFragment();
-      fragment.append(text);
+      append(fragment, text);
       const segment = data.dating.segments[item.id];
       const places = pickedPlaces(settings, data);
       if (language !== HEBREW || !segment || !places.length) return fragment;

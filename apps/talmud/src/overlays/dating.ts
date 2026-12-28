@@ -1,6 +1,7 @@
 // Colors each segment by the generation of the latest rabbi it names, so that a discussion reads
 // from its early voices to its late ones.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import { MAP_BACKGROUND } from '@torahmap/engine';
 import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { colorToCss, colorToCssAlpha, hslToRgb, type Color } from '@torahmap/utils';
@@ -264,20 +265,21 @@ export function datingOverlay(
         );
         // A shared name gives its latest candidate only where it dates the passage.
         const where = !sure && !uncertain ? ' ?' : ` (${eraText(era.code, era, sure ? '' : '?')})`;
-        entry.append(
+        append(
+          entry,
           nameFor(person.en, sure ? dating.rabbis[person.means[0]].id : null, link),
           ' · ',
           he,
           where,
         );
-        box.append(...(i ? ['; '] : []), entry);
+        append(box, ...(i ? ['; '] : []), entry);
       });
       return box;
     },
 
     highlightItemText(item, text, language, _settings, { dating }) {
       const fragment = document.createDocumentFragment();
-      fragment.append(text);
+      append(fragment, text);
       const segment = dating.segments[item.id];
       if (language !== HEBREW || !segment) return fragment;
       return markNames(fragment, text, segment[3], (place) => {

@@ -48,11 +48,28 @@ function installFakeWebGL2(): void {
 }
 
 /**
+ * Runs in the page before any of its scripts. `append` throws at text, as it does on an iPhone
+ * where something wraps it: the page adds text with the kit's `append`.
+ */
+function refuseText(): void {
+  for (const { prototype } of [Element, DocumentFragment]) {
+    prototype.append = new Proxy(prototype.append, {
+      apply(append, parent, added: unknown[]) {
+        const text = added.find((child) => !(child instanceof Node));
+        if (text !== undefined) throw new TypeError(`append was given text, not a node: ${text}`);
+        return Reflect.apply(append, parent, added);
+      },
+    });
+  }
+}
+
+/**
  * `test` with the map faked, except for a test tagged REAL_MAP, as a check that reads pixels is,
- * and under SCREENSHOTS.
+ * and under SCREENSHOTS. Either way the page must add its text as nodes.
  */
 export const test = base.extend({
   context: async ({ context }, use, testInfo) => {
+    await context.addInitScript(refuseText);
     const realMap = SCREENSHOTS || testInfo.tags.includes(REAL_MAP);
     if (!realMap) await context.addInitScript(installFakeWebGL2);
     // A limit of 0, as under --debug, is none.
