@@ -7,8 +7,11 @@ import { columns, EVENTS, RETIRED_EVENTS, type EventName } from '@torahmap/telem
 const dir = join(__dirname, '../scripts/telemetry');
 const queries = readdirSync(dir).filter((f) => f.endsWith('.sql'));
 
-// An alias that reads one column across events, naming the field it holds for each.
+// An alias that reads one column across events, naming the field it holds for each; undefined
+// where an event has no such column.
 const ALIASES: Record<string, Partial<Record<EventName, string>>> = {
+  error_source: { error: 'source', page_view: 'story_stop', visit_end: undefined },
+  error_message: { error: 'message', page_view: 'referrer', visit_end: undefined },
   choice_or_id: { word_menu_open: 'id', word_search: 'choice' },
   // blob6 of every event that has one: the first thing the event names.
   detail: {
@@ -64,9 +67,8 @@ describe('telemetry queries', () => {
       expect(EVENTS).toHaveProperty(event);
       for (const ref of references(sql)) {
         const actual = columns(event as EventName)[ref.kind][ref.n - 1];
-        const expected = ref.alias
-          ? (ALIASES[ref.alias]?.[event as EventName] ?? ref.alias)
-          : 'event';
+        const fields = ALIASES[ref.alias] ?? {};
+        const expected = event in fields ? fields[event as EventName] : (ref.alias ?? 'event');
         expect(actual, `${ref.text} in ${file} for ${event}`).toBe(expected);
       }
     }
