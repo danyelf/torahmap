@@ -452,6 +452,9 @@ importers:
       '@torahmap/stories':
         specifier: workspace:*
         version: link:../../packages/stories
+      '@torahmap/talmud':
+        specifier: workspace:*
+        version: link:../talmud
       '@torahmap/utils':
         specifier: workspace:*
         version: link:../../packages/utils

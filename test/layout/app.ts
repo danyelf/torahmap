@@ -470,6 +470,18 @@ export const STATES: State[] = [
     shown: ['#popup', '.popover', '.popover-choice:last-child'],
   },
   {
+    // Cited in several tractates, some more than once.
+    name: 'explore-talmud-pinned',
+    link: 'overlay=talmud&verse=Leviticus.19.18&zoom=2.5',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select', '#map-legend', '.citation-row:first-child a'],
+  },
+  {
+    name: 'explore-talmud-popup',
+    link: 'overlay=talmud&verse=Leviticus.19.18&zoom=2.5',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     name: 'explore-sefaria-liturgy',
     link: 'overlay=references&category=Liturgy',
     then: (page) => viaMenu(page, 'overlay'),

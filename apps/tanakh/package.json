@@ -16,6 +16,7 @@
     "@torahmap/shell": "workspace:*",
     "@torahmap/site": "workspace:*",
     "@torahmap/stories": "workspace:*",
+    "@torahmap/talmud": "workspace:*",
     "@torahmap/utils": "workspace:*"
   }
 }

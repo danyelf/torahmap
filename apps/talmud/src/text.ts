@@ -7,7 +7,7 @@ import { EXAMPLES, segmentReader } from './references.ts';
 import type { Story } from '@torahmap/stories';
 import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
-import { referencesQuery } from '@torahmap/overlay-catalog';
+import { talmudQuery } from '@torahmap/overlay-catalog';
 import { tanakhUrl } from '@torahmap/site';
 import './talmud.css';
 import {
@@ -75,10 +75,7 @@ const TALMUD_LINK_KEYS: LinkKeys = {
   zoom: { min: 0.05, max: 10, start: 1 },
 };
 
-// The References overlay's category for the Talmud, as public/data/overlays/commentary/ names it.
-export const TALMUD_CATEGORY = 'Talmud';
-
-const verseLink = (verse: string) => tanakhUrl(referencesQuery(verse, TALMUD_CATEGORY), __LIVE__);
+const verseLink = (verse: string) => tanakhUrl(talmudQuery(verse), __LIVE__);
 
 const linkTo = ({ start, end, verse }: Citation) => ({
   start,
