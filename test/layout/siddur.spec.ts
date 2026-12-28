@@ -201,6 +201,20 @@ test('plays, and stops where a drag of the map finds it', async ({ page }) => {
   expect(param(page, 'at')).toBe(await place());
 });
 
+test('an arrow key moves one stop, with the scrubber in focus and without', async ({ page }) => {
+  desktopOnly('the keys are the same on every screen');
+  await openMap(page, 'at=10', SIDDUR_PATH);
+  const scrubber = page.locator('#player input');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => param(page, 'at')).toBe('11');
+  await scrubber.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => param(page, 'at')).toBe('12');
+  await scrubber.blur();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => param(page, 'at')).toBe('11');
+});
+
 test('the verse named opens on the Tanakh map, and the service waits there', async ({ page }) => {
   desktopAndPhoneOnly();
   const at = stopAt('Psalms.40.12');

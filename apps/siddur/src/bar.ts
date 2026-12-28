@@ -20,6 +20,9 @@ const speedName = (speed: number) => `${speed === 0.5 ? '½' : speed}×`;
 const USES_SPACE =
   'button, select, textarea, input:not([type="range"]), [contenteditable]:not([contenteditable="false"])';
 
+/** What the arrow keys work in themselves; the slider among them. */
+const USES_ARROWS = 'select, textarea, input, [contenteditable]:not([contenteditable="false"])';
+
 /** The track: each stop's share of the width in its line's color. */
 function trackColors(file: ServiceFile, stops: Stop[]): string {
   const bands = stops.map(({ line }, i) => {
@@ -109,6 +112,16 @@ export function createBar(
   slider.max = String(last);
   slider.setAttribute('aria-label', 'Place in the service');
   slider.addEventListener('input', () => on.seek(slider.valueAsNumber));
+  // As the slider does with the focus: → is on through the service, though the map reads leftward.
+  window.addEventListener('keydown', (e) => {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (by === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((e.target as HTMLElement | null)?.closest?.(USES_ARROWS)) return;
+    const stop = slider.valueAsNumber + by;
+    if (stop < 0 || stop > last) return;
+    slider.value = String(stop);
+    on.seek(stop);
+  });
   const scrubber = make('div', 'player-scrubber', slider);
   scrubber.style.setProperty('--track', trackColors(file, stops));
 

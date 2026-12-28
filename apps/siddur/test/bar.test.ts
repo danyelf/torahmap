@@ -29,8 +29,8 @@ describe('the bar', () => {
   const button = () => container.querySelector('button')!;
   const slider = () => container.querySelector('input')!;
 
-  function press(target: EventTarget, key: string): KeyboardEvent {
-    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+  function press(target: EventTarget, key: string, init: KeyboardEventInit = {}): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
     target.dispatchEvent(event);
     return event;
   }
@@ -53,6 +53,46 @@ describe('the bar', () => {
     expect(on.toggle).toHaveBeenCalledTimes(2);
     expect(press(button(), ' ').defaultPrevented).toBe(false);
     expect(on.toggle).toHaveBeenCalledTimes(2);
+  });
+
+  it('steps on the arrow keys from anywhere, → on through the service and ← back', () => {
+    bar.show(clockAt(2));
+    press(document.body, 'ArrowRight');
+    expect(on.seek).toHaveBeenLastCalledWith(3);
+    // Before the next frame, as a held key may.
+    press(button(), 'ArrowRight');
+    expect(on.seek).toHaveBeenLastCalledWith(4);
+    press(document.body, 'ArrowLeft');
+    expect(on.seek).toHaveBeenLastCalledWith(3);
+  });
+
+  it('steps from where a seek is heading, and nowhere past the ends', () => {
+    bar.show(seek(clockAt(0), 2));
+    press(document.body, 'ArrowRight');
+    expect(on.seek).toHaveBeenLastCalledWith(3);
+    on.seek.mockClear();
+    for (const [stop, key] of [
+      [0, 'ArrowLeft'],
+      [LAST, 'ArrowRight'],
+    ] as const) {
+      bar.show(clockAt(stop));
+      press(document.body, key);
+    }
+    expect(on.seek).not.toHaveBeenCalled();
+  });
+
+  it('leaves the arrow keys to the slider, to a field, and to the browser’s shortcuts', () => {
+    bar.show(clockAt(2));
+    const field = document.body.appendChild(document.createElement('input'));
+    const left = [
+      press(slider(), 'ArrowRight'),
+      press(field, 'ArrowRight'),
+      ...(['altKey', 'metaKey', 'ctrlKey'] as const).map((modifier) =>
+        press(document.body, 'ArrowLeft', { [modifier]: true }),
+      ),
+    ];
+    expect(left.some((e) => e.defaultPrevented)).toBe(false);
+    expect(on.seek).not.toHaveBeenCalled();
   });
 
   it('cycles the speed on each click, and names the button with it', () => {
