@@ -76,7 +76,7 @@ export function shortcutLetter(e: KeyboardEvent): string {
   return /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : e.key;
 }
 
-/** Which way an arrow key steps: forward is the way the text reads. */
+/** Which way an arrow key steps: forward is ← under `rtl`, → under `ltr`. */
 export function arrowStep(key: string, direction: 'rtl' | 'ltr'): 1 | -1 | null {
   const [forward, back] =
     direction === 'rtl' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];

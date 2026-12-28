@@ -29,6 +29,9 @@ export const clockAt = (position: number): Clock => ({
 
 export const isMoving = (clock: Clock): boolean => clock.playing || clock.position !== clock.target;
 
+/** The stop the scrubber shows, which the arrow keys step from. */
+export const shownStop = (clock: Clock): number => Math.floor(clock.target);
+
 /** The clock `ms` later. A seek moves to its target at `rate`, slowing as it nears it, so the
  *  trail shrinks back. From there, playing takes `hopMs[k] / speed` over hop `k`, up to the last
  *  stop. */

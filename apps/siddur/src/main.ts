@@ -39,7 +39,7 @@ import { SECTION_SIZE } from '@torahmap/tanakh/labels.ts';
 import { tanakhMap } from '@torahmap/tanakh/map.ts';
 import { createBar } from './bar.ts';
 import { showBrowserBarHint } from './browserBar.ts';
-import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
+import { clockAt, isMoving, pause, play, seek, shownStop, tick } from './clock.ts';
 import { createColumn } from './column.ts';
 import { drawingOf } from './drawing.ts';
 import { approach, cameraFor, placesAhead } from './follow.ts';
@@ -354,7 +354,7 @@ async function start(): Promise<void> {
       leave() {},
       tap() {},
       step(by) {
-        const stop = Math.floor(clock.target) + by;
+        const stop = shownStop(clock) + by;
         if (stop >= 0 && stop <= last) scrubTo(stop);
       },
       escape() {},
