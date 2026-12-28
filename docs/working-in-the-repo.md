@@ -155,7 +155,8 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   app reads: `overlays/commentary`, `overlays/haftarah`, `search/` for the lexeme index,
   `talmud/` for Talmud text, `siddur/` for the services the siddur's page plays.
 - `data/` — see DATA_REGENERATION.md.
-- `build/` — code that runs while the site is built, by `pnpm build`.
+- `build/` — code that runs while the site is built, by `pnpm build`. A package's own generator
+  stays in its package, as `packages/stories/generate.mjs` does.
 - `scripts/` — what a person runs, never the build or the site: besides the data tooling, `demo/`,
   `talmud/` and the `telemetry/` queries.
 - `experiments/` — prototypes that never shipped.

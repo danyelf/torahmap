@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { MAP_BACKGROUND } from '@torahmap/engine';
 import { colorToCss } from '@torahmap/utils';
 import { fillPage } from '../packages/kit/src/contracts/page.ts';
-import { ownBody } from '../build.ts';
+import { ownBody } from '../build/contents.ts';
 import { PAGES, pageAt } from '../pages.ts';
 import { tanakhText } from '@torahmap/tanakh/text.ts';
 import { talmudText } from '@torahmap/talmud/text.ts';
