@@ -246,6 +246,14 @@ def test_said_lists_the_first_square_in_each_section_that_says_a_sentence():
     assert 'אא בב' not in numbers
 
 
+def test_sentences_counts_the_squares_that_say_each_on_each_day():
+    texts = {'weekday': {'he': {'a.0': 'אא', 'a.1': 'בב', 'a.2': 'אא'}}, 'shabbat': {'he': {'a.0': 'בב', 'a.1': 'גג'}}}
+    assert build.sentences_data(texts) == {
+        'days': ['weekday', 'shabbat'],
+        'sentences': [['אא', [2, 0]], ['בב', [1, 1]], ['גג', [0, 1]]],
+    }
+
+
 def test_a_verse_split_between_squares_is_quoted_once():
     halves = ['אא בב גג דד', 'הה וו זז חח']
     whole = ' '.join(halves)

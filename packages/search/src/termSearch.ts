@@ -97,10 +97,12 @@ export interface TermSearchSpec<D, X> {
   /** As SearchTool's `filesNow`. */
   filesNow?(settings: TermSettings): readonly string[];
   /**
-   * Whether going from `before` to `after` can change only what result rows quote, so while
-   * they find the same items the rows are quoted again in place.
+   * Whether going from `before` to `after` can change only what result rows quote and what is
+   * under the count, so while they find the same items both are drawn again in place.
    */
-  onlyQuotesChange?(before: D, after: D): boolean;
+  redrawsInPlace?(before: D, after: D): boolean;
+  /** What to show under the count of the items found, if anything. */
+  underCount?(data: D, settings: TermSettings): Node | null;
   /** What records the search, built from what it counts. */
   telemetry?(search: SearchCounts<D>): SearchTelemetry<TermSettings, D>;
 }
@@ -398,6 +400,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
   type SettingsChange = (update: SettingsUpdate<TermSettings>) => void;
   let searchResults: HTMLDivElement | null = null;
   let searchHitCaption: HTMLDivElement | null = null;
+  let searchUnderCount: HTMLDivElement | null = null;
   let searchClear: HTMLButtonElement | null = null;
   let requestChange: SettingsChange | null = null;
   let shown: TermSettings | null = null;
@@ -433,6 +436,11 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
     }
 
     searchHitCaption.textContent = message;
+  }
+
+  function updateUnderCount(settings: TermSettings, data: D | null): void {
+    const content = data && spec.underCount?.(data, settings);
+    searchUnderCount?.replaceChildren(...(content ? [content] : []));
   }
 
   const rtl = (term: SearchTerm) => languageOf(languages, term).rtl;
@@ -641,10 +649,12 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
           </div>
           <div id="search-places"></div>
           <div id="search-hit-caption"></div>
+          <div id="search-under-count"></div>
           <div id="search-results" class="results-list results-fill"></div>
         `;
 
         searchHitCaption = container.querySelector('#search-hit-caption');
+        searchUnderCount = container.querySelector('#search-under-count');
         searchResults = container.querySelector('#search-results');
         searchClear = container.querySelector('#search-clear-all');
         searchClear?.addEventListener('click', () => requestChange?.(() => ({ terms: noTerms() })));
@@ -697,9 +707,10 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
         settings === previous &&
         data &&
         previousData &&
-        spec.onlyQuotesChange?.(previousData, data) &&
+        spec.redrawsInPlace?.(previousData, data) &&
         sameFinds(searchFor(previousData, settings), searchFor(data, settings))
       ) {
+        updateUnderCount(settings, data);
         // Quote the list again in place, so the reader keeps their place in it.
         if (listed) {
           listed = { ...listed, snippet: snippetFor(data) };
@@ -711,6 +722,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       if (previous) followTerm(previous, settings);
       rows?.render();
       updateHitCaption(settings, data);
+      updateUnderCount(settings, data);
       renderResults(settings, data);
       if (searchClear) searchClear.disabled = typedTerms(settings).length === 0;
     },
@@ -745,6 +757,7 @@ export function createTermSearch<I extends { id: string }, D, X = never>(
       rows = null;
       searchResults = null;
       searchHitCaption = null;
+      searchUnderCount = null;
       searchClear = null;
       shown = null;
       listed = null;

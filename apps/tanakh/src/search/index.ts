@@ -108,7 +108,7 @@ export const tanakhSearch = createTermSearch<TanakhLayout, SearchData, MeaningsD
   ],
   urlParams: SEARCH_URL_PARAMS,
   // The parse marks a word better than its spelling: the list is quoted again in place.
-  onlyQuotesChange: onlyMarksDiffer,
+  redrawsInPlace: onlyMarksDiffer,
   telemetry: searchTelemetry({ delayMs: SEARCH_RECORD_DELAY_MS, send: trackSearchExecute }),
   extra: meanings,
   translate(data, id, from, ranges) {

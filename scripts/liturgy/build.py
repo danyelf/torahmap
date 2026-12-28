@@ -4,10 +4,10 @@
 
 <raw-dir> (default ~/data/torahmap/liturgy/raw, filled by download.sh) holds Sefaria's merged
 Koren siddur and its Rosh HaShana and Yom Kippur machzorim, Hebrew and English, as BOOKS names
-them. Writes public/data/liturgy/<day>/structure.json and texts.json, and said.json and verses.json
-for the five days together, and prints each day's squares, words and how much of it quotes the Tanakh. The
-English edition is read alongside the Hebrew, piece for piece: it names each prayer and carries the
-rubrics.
+them. Writes public/data/liturgy/<day>/structure.json and texts.json, and said.json, verses.json and
+sentences.json for the five days together, and prints each day's squares, words and how much of it
+quotes the Tanakh. The English edition is read alongside the Hebrew, piece for piece: it names each
+prayer and carries the rubrics.
 """
 
 import json
@@ -859,6 +859,16 @@ def verses_data(quotes):
     }
 
 
+def sentences_data(texts):
+    """sentences.json: each different sentence of the days' texts, with how many squares say it on
+    each day, in the order of `days`. texts: each day's texts.json, by its slug."""
+    counts = {}
+    for i, day_texts in enumerate(texts.values()):
+        for text in day_texts['he'].values():
+            counts.setdefault(text, [0] * len(texts))[i] += 1
+    return {'days': list(texts), 'sentences': [list(item) for item in counts.items()]}
+
+
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n')
@@ -902,14 +912,16 @@ def main():
     said, numbers = said_data(built)
     write(OUT / 'said.json', said)
     index = tanakh_index()
-    quotes = {}
+    quotes, all_texts = {}, {}
     for slug, services in built.items():
         structure, day_texts = day_data(slug, services, numbers, index)
         write(OUT / slug / 'structure.json', structure)
         write(OUT / slug / 'texts.json', day_texts)
         report(slug, structure, day_texts, said)
         quotes[slug] = quotings(structure, day_texts['he'])
+        all_texts[slug] = day_texts
     write(OUT / 'verses.json', verses_data(quotes))
+    write(OUT / 'sentences.json', sentences_data(all_texts))
 
 
 if __name__ == '__main__':

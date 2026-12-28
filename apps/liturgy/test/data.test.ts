@@ -4,11 +4,13 @@ import { parseVerseId, verseIdOfRef } from '@torahmap/link/tanakh';
 import { DAYS } from '../src/days.ts';
 import {
   SAID_FILE,
+  SENTENCES_FILE,
   VERSES_FILE,
   structureFile,
   textsFile,
   type QuotedVerses,
   type Said,
+  type Sentences,
   type Structure,
   type Texts,
 } from '../src/data.ts';
@@ -16,6 +18,7 @@ import {
 const shipped = <T>(file: string): T =>
   JSON.parse(readFileSync(`public/data/${file}`, 'utf8')) as T;
 const said = shipped<Said>(SAID_FILE);
+const sentences = shipped<Sentences>(SENTENCES_FILE);
 const { days, quoted } = shipped<QuotedVerses>(VERSES_FILE);
 const verses = shipped<Record<string, Record<string, Record<string, unknown>>>>('all-texts.json');
 
@@ -47,6 +50,16 @@ describe.each(DAYS)('the shipped $slug', ({ slug }) => {
     const wanted = squares.filter((s) => !s.square.reading).map((s) => s.square.id);
     expect(Object.keys(texts.he).sort()).toEqual([...wanted].sort());
     for (const id of wanted) expect(texts.he[id]).not.toBe('');
+  });
+
+  it('has each sentence counted as often as its squares say it', () => {
+    const said = new Map<string, number>();
+    for (const he of Object.values(texts.he)) said.set(he, (said.get(he) ?? 0) + 1);
+    const at = sentences.days.indexOf(slug);
+    const counted = sentences.sentences.flatMap(([he, counts]) =>
+      counts[at] ? [[he, counts[at]] as const] : [],
+    );
+    expect(new Map(counted)).toEqual(said);
   });
 
   it('points every square at a piece', () => {
