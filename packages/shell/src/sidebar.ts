@@ -202,7 +202,7 @@ function comparedBlock<I extends MapItem>(
 ): HTMLElement[] {
   const heading = document.createElement('div');
   heading.className = 'compared-ref';
-  append(heading, text.ref);
+  heading.textContent = text.ref;
   const words = document.createElement('div');
   words.className = 'compared-hebrew';
   append(words, hebrew ?? text.hebrew);
