@@ -1,3 +1,53 @@
 <h1 class="visually-hidden">%SITE_NAME%</h1>
 
 <section id="player" aria-label="Player"></section>
+
+<!-- Temporary, for #867: shows on the page what stops it from starting. -->
+<pre
+  id="startup-report"
+  hidden
+  style="
+    position: fixed;
+    inset: 8px 8px auto;
+    z-index: 99;
+    margin: 0;
+    padding: 8px;
+    max-height: 80%;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 11px/1.35 monospace;
+    color: #fff;
+    background: #700;
+  "
+></pre>
+<script>
+  (() => {
+    const box = document.getElementById('startup-report');
+    const show = (what) => {
+      box.hidden = false;
+      box.textContent += what + '\n';
+    };
+    const text = (e) => (e && e.stack ? e + '\n' + e.stack : String(e));
+    addEventListener('error', (e) => show('error: ' + text(e.error || e.message)));
+    addEventListener('unhandledrejection', (e) => show('rejection: ' + text(e.reason)));
+    const log = console.error;
+    console.error = (...all) => {
+      show('logged: ' + all.map(text).join(' '));
+      log(...all);
+    };
+    setTimeout(() => {
+      if (document.documentElement.dataset.loaded === '' && box.hidden) return;
+      const count = (of) => document.querySelectorAll(of).length;
+      show(
+        [
+          'loaded: ' + (document.documentElement.dataset.loaded === ''),
+          'window: ' + innerWidth + 'x' + innerHeight + ' @' + devicePixelRatio,
+          'words: ' + count('.column span') + ', reset button: ' + count('#zoom-reset'),
+          'link: ' + location.search,
+          navigator.userAgent,
+        ].join('\n'),
+      );
+    }, 6000);
+  })();
+</script>
