@@ -167,6 +167,20 @@ test('on a desktop, the words move with the map, and a button puts both back', a
   expect(after.name.x).toBeCloseTo(before.name.x, 0);
 });
 
+test('a window grown to a desktop’s size while playing shows the column', async ({ page }) => {
+  onlyOn(['desktop'], 'it sets its own sizes');
+  const errors: Error[] = [];
+  page.on('pageerror', (error) => errors.push(error));
+  await page.setViewportSize({ width: 900, height: 700 });
+  await openMap(page, `at=${stopAt('Psalms.40.12')}`, SIDDUR_PATH);
+  await expect(page.locator('.column')).toBeHidden();
+  await page.keyboard.press('Space');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('.column')).toBeVisible();
+  await expect.poll(async () => (await quotesInSpace(page)).length).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
 // On the real map, drawn in software, a hop takes several seconds.
 const PLAYING = { timeout: 20_000 };
 

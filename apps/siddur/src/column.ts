@@ -4,6 +4,7 @@ import { screenToWorld, worldToScreen, type Camera, type Viewport } from '@torah
 import type { ServiceFile, Stop } from '@torahmap/liturgy/animated/service.ts';
 import { colorToCss } from '@torahmap/utils';
 import { headColor, lineColor } from './colors.ts';
+import { make } from './make.ts';
 import { opensSection, skippedLines, type Passage } from './passage.ts';
 
 /** The empty space on the map that the column is brightest in, in CSS pixels of the window while
@@ -13,13 +14,6 @@ export interface Space {
   top: number;
   bottom: number;
 }
-
-const make = (className: string, ...children: (Node | string)[]): HTMLElement => {
-  const element = document.createElement('div');
-  element.className = className;
-  element.append(...children);
-  return element;
-};
 
 export function createColumn(
   container: HTMLElement,
@@ -37,12 +31,10 @@ export function createColumn(
   /** The words on the page, by their number: a skipped line shows only its first few. */
   const shownWords = new Map<number, HTMLElement>();
   const run = (className: string, from: number, end: number) => {
-    const element = document.createElement('span');
-    element.className = className;
+    const element = make('span', className);
     for (let w = from; w < end; w++) {
       const { word, quotes } = words[w];
-      const span = document.createElement('span');
-      span.textContent = word;
+      const span = make('span', '', word);
       if (quotes !== null) {
         const color = lineColor(file, quotes);
         span.style.setProperty('--quoted', colorToCss(color));
@@ -54,17 +46,18 @@ export function createColumn(
     return element;
   };
 
-  const roll = make('column-roll');
+  const roll = make('div', 'column-roll');
   roll.lang = 'he';
   const lines = rows.map(({ after, from, quote, quoteEnd, end }) => {
     for (const line of skippedLines(words, after, from)) {
-      if (opensSection(words, line.from)) roll.append(make('column-gap'));
+      if (opensSection(words, line.from)) roll.append(make('div', 'column-gap'));
       roll.append(
-        make('column-skipped', run('', line.from, line.end), ...(line.more ? ['…'] : [])),
+        make('div', 'column-skipped', run('', line.from, line.end), ...(line.more ? ['…'] : [])),
       );
     }
-    if (opensSection(words, from)) roll.append(make('column-gap'));
+    if (opensSection(words, from)) roll.append(make('div', 'column-gap'));
     const line = make(
+      'div',
       'column-row',
       run('column-around', from, quote),
       run('column-quote', quote, quoteEnd),
@@ -73,9 +66,9 @@ export function createColumn(
     roll.append(line);
     return line;
   });
-  const part = make('column-part');
-  const inSpace = make('column-space', make('column-pane', roll), part);
-  const column = make('column', inSpace);
+  const part = make('div', 'column-part');
+  const inSpace = make('div', 'column-space', make('div', 'column-pane', roll), part);
+  const column = make('div', 'column', inSpace);
   container.append(column);
 
   /** How far down the roll the middle of each halt's row is. */

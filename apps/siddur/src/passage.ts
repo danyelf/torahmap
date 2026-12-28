@@ -12,6 +12,8 @@ const PAUSE = /[.:,]$/;
 /** Each of these many skipped words has a line of its own, which shows the first few. */
 const LINE_EVERY = 25;
 const LINE_WORDS = 4;
+/** A quote with more words than this after its row has another row for its end. */
+const LONG_QUOTE = 25;
 
 export interface Word {
   word: string;
@@ -95,7 +97,7 @@ export function passageOf(file: ServiceFile): Passage {
     const next = quotes[stop + 1]?.at ?? words.length;
     const start = { stop, row: addRow(at, to, next) };
     // The last stop has no hop, so no time to reach its end in.
-    const long = verses > 1 && whole - to > LINE_EVERY && whole <= next && stop < quotes.length - 1;
+    const long = verses > 1 && whole - to > LONG_QUOTE && whole <= next && stop < quotes.length - 1;
     return long ? [start, { stop, row: addRow(lastWords(whole), whole, next) }] : [start];
   });
   return { words, quoted: quotes.map((quote) => quote.words), rows, halts };

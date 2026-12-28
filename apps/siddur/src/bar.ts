@@ -10,6 +10,7 @@ import { tanakhUrl } from '@torahmap/site';
 import { colorToCss } from '@torahmap/utils';
 import { lineColor } from './colors.ts';
 import type { Clock } from './clock.ts';
+import { make } from './make.ts';
 
 const ICONS = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z' };
 /** What the speed button steps through, as a multiple of the normal pace. */
@@ -18,17 +19,6 @@ const speedName = (speed: number) => `${speed === 0.5 ? '½' : speed}×`;
 // What Space already works, when it has the focus; not a link, so that Space plays on after one.
 const USES_SPACE =
   'button, select, textarea, input:not([type="range"]), [contenteditable]:not([contenteditable="false"])';
-
-function make<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.append(...children);
-  return element;
-}
 
 /** The track: each stop's share of the width in its line's color. */
 function trackColors(file: ServiceFile, stops: Stop[]): string {

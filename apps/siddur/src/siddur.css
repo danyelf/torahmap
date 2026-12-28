@@ -1,6 +1,7 @@
 /* The siddur's page has no panel: its map starts at the window's edge. */
 :root {
   --map-left: 0px;
+  --hebrew-font: 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
   --player-height: calc(86px + env(safe-area-inset-bottom));
 }
 
@@ -222,11 +223,7 @@
   min-width: 0;
   display: flex;
   direction: rtl;
-  font:
-    18px/1.6 'SBL Hebrew',
-    'Ezra SIL',
-    'Times New Roman',
-    serif;
+  font: 18px/1.6 var(--hebrew-font);
   color: #808080;
 }
 
@@ -417,11 +414,7 @@
   direction: rtl;
   text-align: center;
   white-space: nowrap;
-  font:
-    calc(0.17 * var(--tall)) / 1.4 'SBL Hebrew',
-    'Ezra SIL',
-    'Times New Roman',
-    serif;
+  font: calc(0.17 * var(--tall)) / 1.4 var(--hebrew-font);
   /* The siddur's own words; the Tanakh's have their line's color. */
   color: #8a8a8a;
 }

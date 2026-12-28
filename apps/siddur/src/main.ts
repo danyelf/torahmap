@@ -202,7 +202,7 @@ async function start(): Promise<void> {
     const [samuel, song] = [book('II.Samuel'), book('Song.of.Songs')];
     const onScreen = (x: number, y: number) => worldToScreen({ x, y }, whole, viewport());
     const above = onScreen((samuel.minX + samuel.maxX) / 2, samuel.maxY);
-    // The height of a book's name over its squares.
+    // Clear of the name over Song of Songs.
     const name = 20;
     column.place(
       {
@@ -271,7 +271,8 @@ async function start(): Promise<void> {
     );
     moveLabels(offset, camera.zoom);
     bar.show(clock);
-    if (column.shown) {
+    // Not `column.shown`: a window just grown may draw before the column is placed.
+    if (timing === withWords) {
       const along = alongLegs(timing.legs, clock.position);
       const at = reducedMotion.matches ? Math.floor(along) : rollAt(timing.legs, along);
       column.show(at, camera, viewport());
