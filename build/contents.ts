@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { TEXT_PAGES, type TextPage } from '@torahmap/site';
-import type { Page } from './pages.ts';
+import type { Page } from '../pages.ts';
 
 export function isLiveBuild(command: 'build' | 'serve', branch: string): boolean {
   return command === 'build' && branch === 'main';
@@ -22,6 +22,6 @@ export function unpublished(live: boolean, pages: readonly TextPage[] = TEXT_PAG
 
 /** A page's own markup, from its body file, if it has one. */
 export function ownBody(page: Page): string | undefined {
-  const file = resolve(import.meta.dirname, page.body);
+  const file = resolve(import.meta.dirname, '..', page.body);
   return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
 }

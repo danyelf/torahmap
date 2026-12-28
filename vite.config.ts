@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 import { storiesPlugin } from '@torahmap/stories/vite-plugin';
 import { fillPage } from '@torahmap/kit/contracts/page.ts';
 import { PAGES_BESIDE_TANAKH, TANAKH_PATH, type TextPage } from '@torahmap/site';
-import { builtPages, isLiveBuild, ownBody, unpublished } from './build.ts';
+import { builtPages, isLiveBuild, ownBody, unpublished } from './build/contents.ts';
 
 // Get the current git branch name
 function getGitBranch(): string {
@@ -85,7 +85,7 @@ function pageAddressPlugin(page: TextPage): Plugin {
   };
 }
 
-// Cloudflare does not publish these (build.ts).
+// Cloudflare does not publish these (build/contents.ts).
 function assetsIgnorePlugin(live: boolean): Plugin {
   return {
     name: 'assets-ignore',

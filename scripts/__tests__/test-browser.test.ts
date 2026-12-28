@@ -49,6 +49,7 @@ describe('suitesFor', () => {
   it('runs both for the page, its server and dependencies, and what both suites read', () => {
     for (const path of [
       'vite.config.ts',
+      'build/contents.ts',
       'pnpm-lock.yaml',
       'pnpm-workspace.yaml',
       'test/browser/page.ts',

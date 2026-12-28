@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { TextPage } from '@torahmap/site';
-import { builtPages, isLiveBuild, unpublished } from '../build.ts';
+import { builtPages, isLiveBuild, unpublished } from '../build/contents.ts';
 
 describe('which build is the live site’s', () => {
   it('is a build of main', () => {
