@@ -1,7 +1,7 @@
 // The liturgy map's page, at /liturgy/.
 import { expect, type Page } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
-import { onlyOn, openMap, viaMenu } from '../browser/page.ts';
+import { onlyOn, openMap, showSearchPanel, viaMenu } from '../browser/page.ts';
 import { LITURGY_STATES } from './app.ts';
 import { testPanelsOpen, testStates } from './check.ts';
 import { asReturningReader } from './page.ts';
@@ -41,6 +41,26 @@ test('picking Yom Kippur from the title keeps the search', async ({ page }) => {
   const params = new URL(page.url()).searchParams;
   expect(params.get('day')).toBe('yom-kippur');
   expect(params.get('search')).toBe('ברוך');
+  expect(errors).toEqual([]);
+});
+
+test('a day in the search’s line opens with the same search and finds the number it gave', async ({
+  page,
+}) => {
+  await asReturningReader(page);
+  const search = 'אבינו מלכנו';
+  const errors = await openMap(
+    page,
+    `day=shabbat&search=${encodeURIComponent(search)}`,
+    LITURGY_PATH,
+  );
+  await showSearchPanel(page);
+  const link = page.locator('.search-other-days a[href*="yom-kippur"]');
+  const promised = (await link.textContent())!.match(/\d+/)![0];
+  await Promise.all([page.waitForURL(/day=yom-kippur/), link.click()]);
+  expect(new URL(page.url()).searchParams.get('search')).toBe(search);
+  await showSearchPanel(page);
+  await expect(page.locator('#search-hit-caption')).toContainText(new RegExp(`^${promised}\\b`));
   expect(errors).toEqual([]);
 });
 

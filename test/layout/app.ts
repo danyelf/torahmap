@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import type { Chrome } from './check.ts';
-import { openFirstTerm, viaMenu } from '../browser/page.ts';
+import { openFirstTerm, showSearchPanel, viaMenu } from '../browser/page.ts';
 import { hoverIn, mapPart } from './page.ts';
 import { stopAt } from './siddur.ts';
 import { CITING, SEARCHED } from './visTexts.ts';
@@ -1168,6 +1168,16 @@ export const LITURGY_STATES: State[] = [
     name: 'liturgy-friday-night',
     link: 'day=shabbat&at=friday-night.130&zoom=2.2',
     then: (page) => page.locator('#popup .close-btn').click(),
+  },
+  {
+    name: 'liturgy-search',
+    link: `day=shabbat&search=${encodeURIComponent('אבינו מלכנו')}`,
+    returning: true,
+    then: async (page) => {
+      await showSearchPanel(page);
+      await page.locator('.search-other-days').waitFor();
+    },
+    shown: ['.search-other-days'],
   },
   {
     name: 'liturgy-picker-open',

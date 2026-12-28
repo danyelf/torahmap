@@ -32,6 +32,18 @@ export function squareLink(search: string, day: DaySlug, squareKey: string, id: 
   return `${LITURGY_PATH}?${params}`;
 }
 
+/** A link named `name` to `href()`, read again as the reader reaches for it: the page's address, which it may be built from, changes as they zoom and search. */
+export function linkOnReach(name: string, href: () => string): HTMLAnchorElement {
+  const link = document.createElement('a');
+  link.textContent = name;
+  const aim = () => {
+    link.href = href();
+  };
+  aim();
+  for (const reach of ['pointerenter', 'pointerdown', 'focus']) link.addEventListener(reach, aim);
+  return link;
+}
+
 /** From the Tanakh's map: opens `day` at a square that quotes it, with the Sources overlay naming the verse. */
 export function quoteLink(day: DaySlug, id: string, live: boolean): string {
   const params = new URLSearchParams({
