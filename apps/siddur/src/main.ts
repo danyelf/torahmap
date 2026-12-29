@@ -39,7 +39,7 @@ import { SECTION_SIZE } from '@torahmap/tanakh/labels.ts';
 import { tanakhMap } from '@torahmap/tanakh/map.ts';
 import { createBar } from './bar.ts';
 import { showBrowserBarHint } from './browserBar.ts';
-import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
+import { clockAt, isMoving, pause, play, seek, shownStop, tick } from './clock.ts';
 import { createColumn } from './column.ts';
 import { drawingOf } from './drawing.ts';
 import { approach, cameraFor, placesAhead } from './follow.ts';
@@ -150,10 +150,7 @@ async function start(): Promise<void> {
         aim ??= camera;
         requestFrame();
       },
-      seek(stop) {
-        aim ??= camera;
-        headFor(stop);
-      },
+      seek: scrubTo,
       // Leaves the aim alone, so that a map the reader has moved stays put.
       hold(stop) {
         if (isMoving(clock)) headFor(stop);
@@ -163,6 +160,11 @@ async function start(): Promise<void> {
   );
 
   const column = createColumn(document.body, file, stops, passage);
+
+  function scrubTo(stop: number): void {
+    aim ??= camera;
+    headFor(stop);
+  }
 
   function headFor(stop: number): void {
     if (reducedMotion.matches) {
@@ -333,7 +335,8 @@ async function start(): Promise<void> {
     onMap: (e) => mapPoint(e.clientX, e.clientY, origin),
     squareUnder: () => null,
     clickable: () => false,
-    direction: 'rtl',
+    // As the scrubber: → is on through the service, though the map reads leftward.
+    direction: 'ltr',
     intents: {
       pan(dx, dy) {
         letGo();
@@ -350,7 +353,10 @@ async function start(): Promise<void> {
       hover() {},
       leave() {},
       tap() {},
-      step() {},
+      step(by) {
+        const stop = shownStop(clock) + by;
+        if (stop >= 0 && stop <= last) scrubTo(stop);
+      },
       escape() {},
       find: () => false,
       stepHit: () => false,

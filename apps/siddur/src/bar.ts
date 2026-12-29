@@ -9,7 +9,7 @@ import { liturgyQuery } from '@torahmap/overlay-catalog';
 import { tanakhUrl } from '@torahmap/site';
 import { colorToCss } from '@torahmap/utils';
 import { lineColor } from './colors.ts';
-import type { Clock } from './clock.ts';
+import { shownStop, type Clock } from './clock.ts';
 import { make } from './make.ts';
 
 const ICONS = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z' };
@@ -196,7 +196,7 @@ export function createBar(
       button.setAttribute('aria-label', clock.playing ? 'Pause' : 'Play');
 
       // Where the clock is heading, not where it has got to, so the thumb stays under the finger.
-      const thumb = Math.floor(clock.target);
+      const thumb = shownStop(clock);
       slider.value = String(thumb);
       slider.setAttribute('aria-valuetext', namesOf(stops[thumb]).join(', '));
 
