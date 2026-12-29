@@ -93,7 +93,10 @@ async function start(): Promise<void> {
   const last = stops.length - 1;
   const { hops, pictureOf } = drawingOf(file, stops, map);
   const ownMs: number[] = hops.map((hop) => stepOf(hop).ms);
-  const passage = passageOf(file);
+  // MOCKUP #889
+  const query = new URLSearchParams(window.location.search);
+  const form = (query.get('psalm') as 'a' | 'b' | 'c' | 'd' | null) ?? undefined;
+  const passage = passageOf(file, form);
   const itemOf = new Map(map.items.map((item) => [item.id, item]));
 
   const labelLayer = document.createElement('div');
@@ -129,7 +132,24 @@ async function start(): Promise<void> {
   const withWords = timingOf(legsOf(passage.halts, passedBefore(passage), ownMs));
   let timing = plain;
 
-  let clock = clockAt(Math.min(at, last));
+  // MOCKUP #889: ?pos= opens part way through a stop, and __mock says when the column is where.
+  let clock = clockAt(Number(query.get('pos') ?? Math.min(at, last)));
+  Object.assign(window, {
+    __mock: (stop: number) => {
+      const own = withWords.legs.filter((leg) => leg.stop === stop);
+      const total = own.reduce((sum, { ms }) => sum + ms, 0);
+      const { ms, ownMs } = own[0];
+      return {
+        total,
+        rows: passage.halts.filter((halt) => halt.stop === stop).map((halt) => halt.row),
+        legs: own.map((leg) => ({ ms: leg.ms, ownMs: leg.ownMs, hops: leg.hops })),
+        // The column standing on the first line, half way to the last, and on the last.
+        first: stop,
+        half: stop + (ownMs / 2 + (ms - ownMs / 2) / 2) / total,
+        end: own.length > 1 ? stop + ms / total : stop,
+      };
+    },
+  });
   // The position the map was last drawn at, which the trail reaches back to; a jump moves it along.
   let drawn = clock.position;
   // The stops whose pictures the square buffer holds, and the pictures.
@@ -159,7 +179,7 @@ async function start(): Promise<void> {
     () => camera,
   );
 
-  const column = createColumn(document.body, file, stops, passage);
+  const column = createColumn(document.body, file, stops, passage, form);
 
   function scrubTo(stop: number): void {
     aim ??= camera;

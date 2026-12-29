@@ -34,6 +34,67 @@ export interface Row extends Stretch {
   small: boolean;
   /** Whether what it stands for goes on after its words. */
   more: boolean;
+  /** MOCKUP #889: the psalm's name over it, or the "…" for its middle. */
+  label?: string;
+  skip?: { verses: number };
+}
+
+// MOCKUP #889, throwaway: ?psalm=a|b|c|d shows a psalm said whole as its name, first line, "…" and
+// last line.
+export type PsalmForm = 'a' | 'b' | 'c' | 'd';
+/** Psalms whose first line is only a heading, listed by hand. */
+const HEADING_ONLY = new Set([19, 30, 34, 92]);
+
+function psalmRows(
+  file: ServiceFile,
+  words: readonly Word[],
+  sentences: readonly Stretch[],
+  rows: Row[],
+  form: PsalmForm,
+): Row[] {
+  let start = 0;
+  const starts = file.text.map(({ words: said }) => (start += said.length) - said.length);
+  for (const { text, places } of file.lines) {
+    for (const { verses, at, marked } of places) {
+      const [book, chapter, verse] = verses[0].split('.');
+      // Whole, in this data: from verse 1, and five verses or more.
+      if (book !== 'Psalms' || verse !== '1' || verses.length < 5) continue;
+      const from = starts[text] + at;
+      const last = starts[text] + marked.at(-1)!;
+      const first = sentences.findIndex(({ end }) => from < end);
+      const final = sentences.findIndex(({ end }) => last < end);
+      const head = first + (HEADING_ONLY.has(Number(chapter)) ? 1 : 0);
+      if (final <= head + 1) continue;
+      const full = (s: Stretch): Row[] =>
+        cut(words, s, ROW_WORDS).map((row) => ({ ...row, small: false, more: false }));
+      const ashrei = words[from].section === 'Ashrei' ? 'Ashrei · ' : '';
+      const count = form === 'b' ? ` · ${verses.length} verses` : '';
+      const block: Row[] = [
+        {
+          from: sentences[first].from,
+          end: sentences[first].from,
+          small: false,
+          more: false,
+          label: `${ashrei}Psalm ${chapter}${count}`,
+        },
+        ...sentences.slice(first, head + 1).flatMap(full),
+        {
+          from: sentences[head].end,
+          end: sentences[final].from,
+          small: false,
+          more: false,
+          skip: { verses: verses.length },
+        },
+        ...full(sentences[final]),
+      ];
+      const lo = sentences[first].from;
+      const hi = sentences[final].end;
+      const i = rows.findIndex((row) => row.from >= lo);
+      const j = rows.findIndex((row) => row.from >= hi);
+      rows = [...rows.slice(0, i), ...block, ...(j < 0 ? [] : rows.slice(j))];
+    }
+  }
+  return rows;
 }
 
 export interface Passage {
@@ -95,7 +156,7 @@ function smallRows(words: readonly Word[], { from, end }: Stretch): Row[] {
   return rows;
 }
 
-export function passageOf(file: ServiceFile): Passage {
+export function passageOf(file: ServiceFile, form?: PsalmForm): Passage {
   const words: Word[] = [];
   let opens = true;
   const starts = file.text.map(({ section, words: said, ends }) => {
@@ -134,7 +195,7 @@ export function passageOf(file: ServiceFile): Passage {
     return end;
   });
 
-  const rows: Row[] = [];
+  let rows: Row[] = [];
   for (let s = 0; s < sentences.length;) {
     let after = s;
     while (after < sentences.length && !whole.has(after)) after++;
@@ -151,6 +212,7 @@ export function passageOf(file: ServiceFile): Passage {
       s = after + 1;
     }
   }
+  if (form) rows = psalmRows(file, words, sentences, rows, form);
   const rowOf = (w: number) => rows.findIndex(({ from, end }) => from <= w && w < end);
   const halts = quotes.flatMap(({ at }, stop): Halt[] => {
     const end = ends[stop];

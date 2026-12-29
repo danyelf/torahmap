@@ -449,3 +449,27 @@
   font-weight: 600;
   line-height: 1.2;
 }
+
+/* MOCKUP #889 */
+.column-psalm {
+  direction: ltr;
+  font-family: system-ui, sans-serif;
+  font-size: max(12px, 0.52em);
+  font-weight: 600;
+  color: #b4b4b4;
+}
+
+.column-dots {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.09em;
+  padding-block: 0.2em;
+}
+
+.column-dots i {
+  width: 0.09em;
+  height: 0.09em;
+  border-radius: 50%;
+  background: currentColor;
+}

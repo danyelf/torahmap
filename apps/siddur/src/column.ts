@@ -20,6 +20,7 @@ export function createColumn(
   file: ServiceFile,
   stops: Stop[],
   { words, quoted, rows, halts }: Passage,
+  form?: string,
 ): {
   /** Whether this screen shows it. */
   readonly shown: boolean;
@@ -30,7 +31,28 @@ export function createColumn(
 } {
   /** The words on the page, by their number: a small row shows only its first few. */
   const shownWords = new Map<number, HTMLElement>();
-  const lines = rows.map(({ from, end, small, more }) => {
+  const lines = rows.map(({ from, end, small, more, label, skip }) => {
+    // MOCKUP #889
+    if (label !== undefined) {
+      const name = make('div', 'column-row column-psalm', label);
+      name.lang = 'en';
+      return name;
+    }
+    if (skip) {
+      const color = lineColor(file, words[from].quotes ?? words[from - 1].quotes!);
+      const span = make('span', '', '…');
+      span.style.setProperty('--quoted', colorToCss(color));
+      span.style.setProperty('--said', colorToCss(headColor(color)));
+      shownWords.set(from, span);
+      const row = make('div', 'column-row column-skip', span);
+      if (form === 'c') row.style.marginBlock = `${(skip.verses - 5) * 0.05}em`;
+      if (form === 'd') {
+        span.textContent = '';
+        span.classList.add('column-dots');
+        for (let v = 2; v < skip.verses; v++) span.append(make('i', ''));
+      }
+      return row;
+    }
     const spans: (Node | string)[] = [];
     for (let w = from; w < end; w++) {
       const { word, quotes } = words[w];
@@ -48,7 +70,8 @@ export function createColumn(
   const roll = make('div', 'column-roll');
   roll.lang = 'he';
   rows.forEach(({ from }, i) => {
-    if (opensSection(words, from)) roll.append(make('div', 'column-gap'));
+    if (opensSection(words, from) && from !== rows[i - 1]?.from)
+      roll.append(make('div', 'column-gap'));
     roll.append(lines[i]);
   });
   const part = make('div', 'column-part');
