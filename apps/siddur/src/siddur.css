@@ -436,6 +436,29 @@
   font-size: 0.7em;
 }
 
+.column-name {
+  direction: ltr;
+  font-family: var(--text-font);
+  font-size: max(12px, 0.52em);
+  font-weight: 600;
+  color: #b4b4b4;
+}
+
+.column-dots span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.09em;
+  padding-block: 0.2em;
+}
+
+.column-dots i {
+  width: 0.09em;
+  height: 0.09em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 /* On its side at the column's left, reading upward. */
 .column-part {
   position: absolute;

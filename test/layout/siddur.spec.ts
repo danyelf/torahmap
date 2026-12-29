@@ -136,6 +136,35 @@ test('on a desktop, the quote being said is brighter than the other quotes, and 
   await expect.poll(async () => (await look()).text).not.toBe(first.text);
 });
 
+test('on a desktop, a psalm said whole has its name over its first line, and its dots are lit with it', async ({
+  page,
+}) => {
+  onlyOn(COLUMN_SCREENS, 'the column shows on a desktop alone');
+  await openMap(page, `at=${stopAt('Psalms.136.1')}`, SIDDUR_PATH);
+  const [above, first, dots, last] = await page.evaluate(() => {
+    const lit = document.querySelector('.column-roll .said')!.parentElement!;
+    const dots = lit.nextElementSibling!;
+    return [lit.previousElementSibling!, lit, dots, dots.nextElementSibling!].map((row) => {
+      const { top, bottom } = row.getBoundingClientRect();
+      const said = row.querySelector('.said');
+      const drawn = row.querySelectorAll('i').length;
+      return {
+        name: row.className,
+        top,
+        bottom,
+        drawn,
+        color: said && getComputedStyle(said).color,
+      };
+    });
+  });
+  expect(above.name).toBe('column-name');
+  expect(above.bottom).toBeLessThanOrEqual(first.top);
+  expect(first.top).toBeCloseTo((await middleRow(page)).y - (first.bottom - first.top) / 2, 0);
+  expect(dots.drawn).toBeGreaterThan(3);
+  expect(dots.bottom - dots.top).toBeGreaterThan(first.bottom - first.top);
+  expect([dots.color, last.color]).toEqual([first.color, first.color]);
+});
+
 test('on a desktop, the words move with the map, and a button puts both back', async ({ page }) => {
   onlyOn(COLUMN_SCREENS, 'the column shows on a desktop alone');
   await openMap(page, `at=${stopAt('Psalms.40.12')}`, SIDDUR_PATH);

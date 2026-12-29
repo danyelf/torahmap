@@ -25,6 +25,12 @@ Psalms 33:20–22, before and after:
 - **A small line starts with the first new line 25 words or more after the last one started**
   (Danyel's choice), and with each prayer. Fewer than 10 words left of a prayer stay with the line above,
   and a prayer of fewer than 10 is small but whole.
+- **A psalm said whole is its name, its first line, a dot for each verse skipped, and its last
+  line** (Danyel's choice, issue #889), in place of small lines that did not help a reader know the
+  psalm. The dots keep a long psalm looking long: with one "…", 150 and 136 look alike and the words
+  crawl. Four psalms open with only a heading, and show the line after it too. In Ashrei the name
+  stands over Psalm 145, after the two verses that come first. Musaf's Psalm 92, whose first verse
+  stands apart, keeps its small lines.
 - **The quote being said is where its verse is.** Before, every pair of words the verse holds was
   marked anywhere in the passage. Now a short stretch does not count if a longer one has already
   said its words of the verse. One over half as long as the longest does: Psalms 19:15 is said twice
@@ -41,5 +47,6 @@ sentence end. Four are the same as the one above, as in "כל דבר שהיה ב
 liturgy's own repeats.
 
 ![Stop 92, before and after](2026-12-28-siddur-sentences/stop-92.png)
-![Psalm 136, stop 109, before and after](2026-12-28-siddur-sentences/stop-109.png)
+![Psalm 136, stop 109, before and after; a psalm said whole now shows as in the last picture](2026-12-28-siddur-sentences/stop-109.png)
 ![A long skip, stop 82, before and after](2026-12-28-siddur-sentences/stop-82.png)
+![Psalms 136, 19 and 93, said whole](2026-12-28-siddur-sentences/psalms.png)
