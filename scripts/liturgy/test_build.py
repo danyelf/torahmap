@@ -173,6 +173,13 @@ def test_a_service_is_an_occasion_at_its_own_time():
     assert said_on(service, ['Evening']) == [(build.Name('Evening', 'ערב'), [('אא בב', None)])]
 
 
+def test_an_evening_service_under_its_own_name_is_maariv_too():
+    service = service_file(*section('Evening', 'ערב', ('', '', "Ma'ariv", 'אא בב.'), ('', '', 'Minha', 'גג דד.')))
+    of = build.Day('Siddur', [('friday-night', 'Friday night', ['Evening'])], set(), {})
+    [(_, _, [(_, [(_, said)])])] = build.day(service, of, [])
+    assert [s.text for s in said] == ['אא בב']
+
+
 def test_an_occasion_a_section_or_a_part_that_is_not_there_is_refused():
     with pytest.raises(SystemExit, match='Purrim'):
         service_file(*section('Evening', 'ערב', ('', '', 'Purim; Purrim', 'אא בב.')))
@@ -190,6 +197,11 @@ def test_a_row_that_would_go_missing_is_refused():
         ((first, title), 'names the section'),
         ((title, first, (second[0], 'before the Amida ', *second[2:])), 'PARTS'),
         ((title, first, (second[0], '', *second[2:])), 'only some'),
+        ((title, first, second[:5]), 'cells'),
+        ((title, first, (*second, 'הה וו.')), 'cells'),
+        ((title, first, first), 'count up'),
+        ((title, second, first), 'count up'),
+        ((title, first, (second[0], 'the Amida', *second[2:]), (*first[:2], 3, *first[3:])), 'back to'),
     ]:
         with pytest.raises(SystemExit, match=problem):
             service_file(*rows)
@@ -197,6 +209,18 @@ def test_a_row_that_would_go_missing_is_refused():
 
 def test_the_shipped_file_builds():
     assert build.build_days().keys() == build.DAYS.keys()
+
+
+def test_a_section_no_day_says_is_refused(monkeypatch):
+    monkeypatch.setitem(build.DAYS, 'weekday', build.DAYS['weekday']._replace(services=[]))
+    with pytest.raises(SystemExit, match='Tahanun'):
+        build.build_days()
+
+
+def test_a_day_that_names_an_unknown_occasion_is_refused(monkeypatch):
+    monkeypatch.setitem(build.DAYS, 'weekday', build.DAYS['weekday']._replace(says={'Purrim'}))
+    with pytest.raises(SystemExit, match='Purrim'):
+        build.build_days()
 
 
 def test_an_instruction_that_names_an_occasion_needs_a_when():

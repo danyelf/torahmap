@@ -36,7 +36,7 @@ Section = namedtuple('Section', 'path part name', defaults=(None, None))
 # `services` is [(service, its name, sections)], in the order said, evening first; a section is a
 # path, or a Section. `says` and `marks` are the OCCASIONS the day takes in: what is said on one it
 # says is on the map like the rest, and on one it marks, with those words for when. A service's name is
-# an occasion too, for as long as it lasts. Anything said only on others is left out.
+# an occasion too, for as long as it lasts, and EVENINGS are Ma'ariv. Anything said only on others is left out.
 Day = namedtuple('Day', 'book services says marks')
 # What Sefaria calls the end of a weekday's Shacharit; elsewhere it files these prayers under the
 # section before them.
@@ -119,6 +119,7 @@ WEEKDAY_YOM_TOV = 'weekday Yom Tov'
 MONDAY = 'Monday'
 MONDAY_THURSDAY = 'Monday and Thursday'
 PSALM_27_SEASON = "Psalm 27's season"
+MAARIV = "Ma'ariv"
 OCCASIONS = {
     ALWAYS,
     SHABBAT,
@@ -152,12 +153,12 @@ OCCASIONS = {
     'fast days',
     'drought',
     'the rainy season',
-    "Ma'ariv",
+    MAARIV,
     'Shacharit',
     'Musaf',
     'Minha',
 }
-# When a piece is said, as its square's popup says it. apps/liturgy/src/when.ts marks the first two.
+# When a piece is said, in the words of its square's `when`.
 ON_SHABBAT = 'on Shabbat'
 NOT_ON_SHABBAT = 'not on Shabbat'
 ON_MONDAY = 'on Monday'
@@ -467,6 +468,9 @@ SERVICE_HE = {
     'motzaei-yom-kippur': 'מוצאי יום הכיפורים',
 }
 
+# The services that are Ma'ariv under a name of their own.
+EVENINGS = {'friday-night', 'motzaei-shabbat', 'kol-nidrei', 'motzaei-yom-kippur'}
+
 # The refrains of piyutim whose stanzas are each one sentence, picked by hand from what refrains.py
 # lists: each ends a row of its piyut, set apart from the stanzas before it.
 REFRAINS = {'חטאנו צורנו סלח לנו יוצרנו'}
@@ -614,8 +618,10 @@ def read_service(lines):
         raise SystemExit(f"{SERVICE.name}: {row['section']} {row['ref']}: {problem}")
 
     service = {}
-    for row in csv.DictReader(lines):
+    for row in csv.DictReader(lines, strict=True):
         section = row['section']
+        if None in row or None in row.values():
+            stop(row, 'too many or too few cells')
         if not row['ref']:
             if section in service:
                 stop(row, 'a second row with no ref')
@@ -624,6 +630,8 @@ def read_service(lines):
         if section not in service:
             stop(row, 'no row before it names the section')
         paragraphs = service[section][1]
+        if not row['ref'].isdecimal() or (paragraphs and int(row['ref']) <= int(paragraphs[-1].ref)):
+            stop(row, "a section's refs must count up")
         when = tuple(row['when'].split('; ')) if row['when'] else ()
         if unknown := set(when) - OCCASIONS:
             stop(row, f'{sorted(unknown)} not in OCCASIONS')
@@ -631,6 +639,8 @@ def read_service(lines):
             stop(row, f"{row['part']!r} not in PARTS")
         if paragraphs and bool(row['part']) != bool(paragraphs[0].part):
             stop(row, 'only some of the section has a part')
+        if paragraphs and row['part'] != paragraphs[-1].part and any(p.part == row['part'] for p in paragraphs):
+            stop(row, f"back to {row['part']!r} after another part")
         paragraphs.append(Paragraph(row['part'], row['ref'], row['english'], when, row['text']))
     return service
 
@@ -647,13 +657,31 @@ def unsettled(service):
     ]
 
 
+def section_key(book, section):
+    """What service.csv calls a Section of a book."""
+    return ', '.join([book, *section.path.split('/')])
+
+
+def sections_of(sections):
+    return [Section(s) if isinstance(s, str) else s for s in sections]
+
+
+def unread(service):
+    """The sections no day says."""
+    said = {
+        section_key(of.book, s) for of in DAYS.values() for _, _, some in of.services for s in sections_of(some)
+    }
+    return sorted(service.keys() - said)
+
+
 def pieces(service, book, section, says, marks):
     """The Name of a Section and its (Hebrew, English, ref, when) pieces, less what is said on none
     of the occasions in `says` or `marks`."""
-    path = ', '.join(section.path.split('/'))
-    if f'{book}, {path}' not in service:
-        raise SystemExit(f'{SERVICE.name} has no section {book}, {path}')
-    name, paragraphs = service[f'{book}, {path}']
+    key = section_key(book, section)
+    if key not in service:
+        raise SystemExit(f'{SERVICE.name} has no section {key}')
+    name, paragraphs = service[key]
+    path = key.removeprefix(f'{book}, ')
     if section.part:
         paragraphs = [p for p in paragraphs if p.part == section.part]
         if not paragraphs:
@@ -719,10 +747,8 @@ def day(service, of, kaddish):
     one."""
 
     def joined(sections, slug, name):
-        said = (
-            pieces(service, of.book, Section(s) if isinstance(s, str) else s, of.says | {ALWAYS, name}, of.marks)
-            for s in sections
-        )
+        says = of.says | {ALWAYS, name} | ({MAARIV} if slug in EVENINGS else set())
+        said = (pieces(service, of.book, s, says, of.marks) for s in sections_of(sections))
         for section, run in groupby(said, key=lambda s: s[0]):
             yield section, prayers([piece for _, some in run for piece in some], kaddish, slug)
 
@@ -1023,6 +1049,11 @@ def build_days():
         service = read_service(lines)
     if missing := unsettled(service):
         raise SystemExit(f'{SERVICE.name}: say when, or {ALWAYS!r}:\n' + '\n'.join(missing))
+    if left := unread(service):
+        raise SystemExit(f'{SERVICE.name}: no day says {left}')
+    for slug, of in DAYS.items():
+        if unknown := (of.says | of.marks.keys()) - OCCASIONS:
+            raise SystemExit(f'{slug}: {sorted(unknown)} not in OCCASIONS')
     kaddish = mourners_kaddish(service)
     return {slug: day(service, of, kaddish) for slug, of in DAYS.items()}
 

@@ -14,7 +14,7 @@ more than once, and what it quotes from the Tanakh.
 and they hold here:
 
 - **One map per day, read alone.** The days are not shown together, and they may be very different
-  lengths: Yom Kippur is about 6,200 squares, a weekday about 1,450.
+  lengths: Yom Kippur is about 6,200 squares, a weekday about 1,370.
 - **Days.** A weekday runs Ma'ariv, Shacharit, Minha. Shabbat runs Kabbalat Shabbat to
   Havdalah. The festival day is the first day of Sukkot. Rosh Hashanah is its
   first day. Yom Kippur runs Kol Nidrei to Havdalah. The exact sections of each are `DAYS` in
