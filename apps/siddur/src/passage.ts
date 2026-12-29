@@ -102,13 +102,11 @@ function smallRows(words: readonly Word[], { from, end }: Stretch): Row[] {
   return rows;
 }
 
-/** The number of the psalm that a place says whole, if it does: Ashrei, which opens with verses of
- *  others, does not. */
-function wholePsalm({ verses, at }: Place): number | null {
+/** The number of the psalm that a place says whole, if it does. Two verses are only a quote, with
+ *  none between them to skip. */
+function wholePsalm({ verses }: Place): number | null {
   const [book, chapter, verse] = verses[0].split('.');
-  return book === 'Psalms' && verse === '1' && verses.length > 1 && at === 0
-    ? Number(chapter)
-    : null;
+  return book === 'Psalms' && verse === '1' && verses.length > 2 ? Number(chapter) : null;
 }
 
 export function passageOf(file: ServiceFile): Passage {

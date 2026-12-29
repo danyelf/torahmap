@@ -28,8 +28,9 @@ Psalms 33:20–22, before and after:
 - **A psalm said whole is its name, its first line, a dot for each verse skipped, and its last
   line** (Danyel's choice, issue #889), in place of small lines that did not help a reader know the
   psalm. The dots keep a long psalm looking long: with one "…", 150 and 136 look alike and the words
-  crawl. Four psalms open with only a heading, and show the line after it too. Ashrei is its own
-  thing and keeps its small lines, as does Musaf's Psalm 92, whose first verse stands apart.
+  crawl. Four psalms open with only a heading, and show the line after it too. In Ashrei the name
+  stands over Psalm 145, after the two verses that come first. Musaf's Psalm 92, whose first verse
+  stands apart, keeps its small lines.
 - **The quote being said is where its verse is.** Before, every pair of words the verse holds was
   marked anywhere in the passage. Now a short stretch does not count if a longer one has already
   said its words of the verse. One over half as long as the longest does: Psalms 19:15 is said twice

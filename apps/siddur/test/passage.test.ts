@@ -205,9 +205,17 @@ describe('a psalm said whole', () => {
     ]);
   });
 
+  it('may start inside a line of the service, after other verses', () => {
+    expect(psalm([4, 56, 7, 'Psalms.8'])).toEqual([
+      'a0 a1 a2 a3',
+      '8: a4 a5 a6 a7 a8 a9',
+      '.....',
+      'a56 a57 a58 a59',
+    ]);
+  });
+
   it.each<[string, Quote]>([
-    ['with other verses before it', [4, 56, 7, 'Psalms.8']],
-    ['of a verse alone', [0, 60, 1, 'Psalms.8']],
+    ['of its first two verses', [0, 60, 2, 'Psalms.8']],
     ['of another book', [0, 60, 7, 'Isaiah.8']],
   ])('is not a quote %s', (_, quote) => {
     expect(psalm(quote).join()).not.toMatch(/8:|\.\./);
