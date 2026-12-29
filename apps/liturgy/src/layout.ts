@@ -8,6 +8,7 @@ import type { MapItem } from '@torahmap/engine';
 import { idHash, positionJitter } from '@torahmap/utils';
 import { HEBREW_LABEL_SCALE } from '@torahmap/kit/labels/typography.ts';
 import type { Prayer, Section, Service, Square, Structure } from './data.ts';
+import { shapeOf } from './when.ts';
 
 const SQUARE_SIZE = 6;
 const POSITION_JITTER = 0.7;
@@ -149,7 +150,7 @@ function blocksOf(section: Section, prayersAreSections: boolean): Block[] {
   });
 }
 
-export function computeLayout({ services }: Structure): Layout {
+export function computeLayout({ day, services }: Structure): Layout {
   const items: SentenceItem[] = [];
   const names: MapName[] = [];
   const serviceNames: MapName[] = [];
@@ -207,6 +208,7 @@ export function computeLayout({ services }: Structure): Layout {
                 x: x + n * SQUARE_SIZE,
                 y: (bandTop + row + r) * SQUARE_SIZE,
                 size: SQUARE_SIZE,
+                shape: shapeOf(square, day),
                 jitter: positionJitter(idHash(square.id), POSITION_JITTER),
                 square,
                 service,

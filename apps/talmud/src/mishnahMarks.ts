@@ -10,7 +10,7 @@ export interface Mark {
   letter: 'מ' | 'ג';
 }
 
-/** The squares that get a letter, from the items in reading order. The Mishnah's squares are the round ones. */
+/** The squares that get a letter, from the items in reading order. The Mishnah's squares are the circles. */
 export function mishnahMarks(items: readonly TalmudLayoutItem[]): Mark[] {
   const marks: Mark[] = [];
   let tractate = '';
@@ -20,7 +20,7 @@ export function mishnahMarks(items: readonly TalmudLayoutItem[]): Mark[] {
       tractate = item.tractate;
       inMishnah = false;
     }
-    const mishnah = item.round === true;
+    const mishnah = item.shape === 'circle';
     if (mishnah && !inMishnah) marks.push({ item, letter: 'מ' });
     if (!mishnah && inMishnah) marks.push({ item, letter: 'ג' });
     inMishnah = mishnah;

@@ -6,7 +6,14 @@ import { GEMARA_BASE_COLOR, MISHNAH_BASE_COLOR } from '../src/constants.ts';
 import { talmudFixture as fixture } from './helpers/talmudFixture.ts';
 
 const square = (tractate: string, segment: number, round: boolean): TalmudLayoutItem =>
-  ({ tractate, daf: 2, amud: 'a', segment, id: `${tractate}.${segment}`, round }) as never;
+  ({
+    tractate,
+    daf: 2,
+    amud: 'a',
+    segment,
+    id: `${tractate}.${segment}`,
+    shape: round ? 'circle' : undefined,
+  }) as never;
 const letters = (items: TalmudLayoutItem[]) =>
   mishnahMarks(items).map(({ item, letter }) => `${item.id} ${letter}`);
 
@@ -25,7 +32,7 @@ describe('mishnahMarks', () => {
     expect(letters(items)).toEqual(['T.1 מ', 'U.1 מ', 'U.2 ג']);
   });
 
-  it('reads the laid-out map: a Mishnah square is a round one, and TractA has two Mishnayot', () => {
+  it('reads the laid-out map: a Mishnah square is a circle, and TractA has two Mishnayot', () => {
     const { items } = computeTalmudLayout(fixture);
     const marks = mishnahMarks(items.filter((i) => i.tractate === 'TractA'));
     expect(marks.map((m) => `${m.item.daf}${m.item.amud}:${m.item.segment} ${m.letter}`)).toEqual([

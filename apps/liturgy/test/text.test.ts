@@ -83,6 +83,14 @@ describe('the liturgy as a text', () => {
     expect(popup.ref).not.toBe(open.popupText(item('shacharit.0'), loaded, null).ref);
   });
 
+  it('says when a sentence is said, if only on some days', () => {
+    const square = item('shacharit.0');
+    const marked = { ...square, square: { ...square.square, when: 'on Purim' } };
+    const detail = open.popupText(marked, loaded, null).refDetail;
+    expect(detail?.textContent).toMatch(/on purim/i);
+    expect(open.popupText(square, loaded, null).refDetail).toBeUndefined();
+  });
+
   it('shows no text before the texts file is in', () => {
     const popup = open.popupText(item('shacharit.0'), new Map(), null);
     expect(popup.hebrew).toBe('');

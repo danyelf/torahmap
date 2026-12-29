@@ -1,8 +1,8 @@
 # Text a liturgy map's day says only sometimes
 
-**Status:** the data is built for the weekday, Shabbat and Yom Tov (#808 and #811, which began as two
-designs); the map does not show its marks yet. Rosh Hashanah and Yom Kippur have only their daily
-psalm chosen; what they say only on Shabbat is next.
+**Status:** built for the weekday, Shabbat and Yom Tov (#808 and #811, which began as two designs).
+Rosh Hashanah and Yom Kippur have only their daily psalm chosen; what they say only on Shabbat is
+next.
 
 ## Problem
 
@@ -22,8 +22,31 @@ A map follows the flow of one service. Yom Tov is the first day of Sukkot.
    days can fall on a Monday. Yom Tov has Shabbat's too, by rule 5.
 4. **Psalm 27 is kept.** It is said for seven weeks, from Elul through Shemini Atzeret.
 5. **Yom Tov shows both of its versions,** on Shabbat and not on Shabbat. The data says which
-   is which.
+   is which, and the map marks them.
 6. **Different each week: a block.** The Torah reading.
+
+The popup says when Monday's psalm, Psalm 27 and the Monday and Thursday part of Tahanun are said.
+They have no mark on the map.
+
+## The marks
+
+| Said                       | Shape   | Color with no overlay |
+| -------------------------- | ------- | --------------------- |
+| On Yom Tov, on Shabbat     | Slanted | Gold                  |
+| On Yom Tov, not on Shabbat | Square  | Blue                  |
+| Shabbat's own map          | Slanted | Gray                  |
+
+An overlay gives its own colors, and gray where it has none; the slant stays. Danyel chose the
+slant, the gray and the second color, from these:
+
+![Circles, tilted squares, diamonds and slanted squares](images/2026-12-27-liturgy-said-only-sometimes/shapes.png)
+
+A diamond for every other occasion was built and dropped: it looked wrong, and with the narrow
+occasions gone there is little left for it to mark.
+
+**Small squares.** Slants are drawn from 3 device pixels a side. Below that, at zoom 0.25 and 0.22
+on screens of density 1.5 and 2, they are plain squares. Above it, dense blocks of slants are as
+even in brightness as the same blocks of squares.
 
 ## The lists
 

@@ -28,6 +28,7 @@ import {
   MAP_BACKGROUND,
   RINGS,
   STANDOUT_MIN_PX,
+  SLANT_MIN_PX,
 } from './constants.ts';
 
 function offsetFor(
@@ -237,8 +238,13 @@ export function renderOutline<T>(
   const { dpr } = state;
 
   const width = (item.width ?? item.size) - SQUARE_GAP;
-  const round = !!item.round && hasRingRoom(Math.min(width, item.size - SQUARE_GAP), camera.zoom);
-  const geometry = buildOutlineGeometry(item, thickness, round);
+  const side = Math.min(width, item.size - SQUARE_GAP);
+  const drawn =
+    item.shape === 'circle'
+      ? hasRingRoom(side, camera.zoom)
+      : side * camera.zoom * dpr >= SLANT_MIN_PX;
+  const shape = drawn ? item.shape : undefined;
+  const geometry = buildOutlineGeometry(item, thickness, shape);
 
   let currentBuffer = buffer;
   if (!currentBuffer) {
@@ -263,7 +269,7 @@ export function renderOutline<T>(
     item.x + (item.jitter?.x ?? 0) + radius,
     item.y + (item.jitter?.y ?? 0) + radius,
     radius,
-    round ? radius + band : 0,
+    shape === 'circle' ? radius + band : 0,
   );
 
   gl.bindBuffer(gl.ARRAY_BUFFER, currentBuffer);

@@ -16,7 +16,9 @@ import {
   STANDOUT_HALO,
   STANDOUT_LARGE,
   STANDOUT_MIN_PX,
+  SLANT_MIN_PX,
 } from './constants.ts';
+import { SLANT } from './shapes.ts';
 
 /** The draws of the squares, in order: each lies over the one before. */
 export const SQUARE_PASSES = { REST: 0, STANDOUTS: 1, LARGE: 2 } as const;
@@ -88,6 +90,9 @@ const VERTEX_SHADER = `#version 300 es
   // 1 for a square drawn as a circle: only where it has room for a ring's hole, since trimming
   // tiny squares would add moiré.
   flat out float v_round;
+  // How far a slant leans, 0 for any other square and below SLANT_MIN_PX. It straightens as the
+  // square fades into a glowing dot.
+  flat out float v_lean;
   out vec2 v_uv;
   out vec2 v_seed;
 
@@ -109,10 +114,6 @@ const VERTEX_SHADER = `#version 300 es
 
   float standout(vec4 shape) {
     return float((int(shape.w) & ${SHAPE_FLAGS.STANDOUT}) != 0);
-  }
-
-  float isRound(vec4 shape) {
-    return float((int(shape.w) & ${SHAPE_FLAGS.ROUND}) != 0);
   }
 
   float halo(vec4 shape) {
@@ -174,6 +175,10 @@ const VERTEX_SHADER = `#version 300 es
       v_halo = ${STANDOUT_HALO.PX.toFixed(4)} * cssPx / max(side * scale, 1.0);
     }
     float pad = max(max(bandReach(a_shape), bandReach(a_nextShape)), v_halo);
+    v_round = float(holes && (int(a_shape.w) & ${SHAPE_FLAGS.ROUND}) != 0);
+    bool slants = side >= ${SLANT_MIN_PX.toFixed(4)} && (int(a_shape.w) & ${SHAPE_FLAGS.SLANT}) != 0;
+    v_lean = slants ? ${SLANT.toFixed(4)} * (1.0 - v_glow) : 0.0;
+    pad = (0.5 + pad) * (1.0 + v_lean) - 0.5;
     uv = mix(vec2(-pad), vec2(1.0 + pad), uv);
     vec2 world = mix(rect.xy, rect.zw, uv);
     vec2 pos = (world + u_pan) * u_zoom;
@@ -188,7 +193,6 @@ const VERTEX_SHADER = `#version 300 es
       ? 1 + (ivec2(a_shape.w, a_nextShape.w) & ${SHAPE_FLAGS.UNCOLORED})
       : ivec2(0);
     v_side = (rect.zw - rect.xy) * u_zoom;
-    v_round = holes ? isRound(a_shape) : 0.0;
     v_uv = uv;
     // The square's own corner, which zooming does not move, seeds its dithering noise
     v_seed = a_rect.xy + a_jitter;
@@ -210,6 +214,7 @@ const FRAGMENT_SHADER = `#version 300 es
   flat in float v_glow;
   flat in float v_halo;
   flat in float v_round;
+  flat in float v_lean;
   in vec2 v_uv;
   in vec2 v_seed;
   out vec4 fragColor;
@@ -229,7 +234,7 @@ const FRAGMENT_SHADER = `#version 300 es
     return all(greaterThanEqual(p, vec2(0))) && all(lessThan(p, vec2(1)));
   }
 
-  // The square, or the circle in it for a round square.
+  // The square, or the circle in it.
   bool inShape(vec2 p) {
     return inSquare(p) && (v_round == 0.0 || length(p - 0.5) < 0.5);
   }
@@ -274,11 +279,16 @@ const FRAGMENT_SHADER = `#version 300 es
     return vec4(min(fill.rgb * ${HIGHLIGHT_CONSTANTS.BRIGHTNESS_FACTOR.toFixed(4)}, 1.0), 1.0);
   }
 
-  // One picture here: its ring, if it has one, and its fill inside the hole.
-  vec4 picture(highp vec4 fill, highp vec4 ring, int fillCount, int ringCount, int hover, float ringShare) {
-    if (ringCount == 0) return lit(stripes(fill, fillCount, v_uv, 0, ringShare), hover);
-    vec4 r = stripes(ring, ringCount, v_uv, 1, ringShare);
-    if (r.a == 0.0) return lit(stripes(fill, fillCount, v_uv, 2, ringShare), hover);
+  // Where this is in the square before it was slanted.
+  vec2 inSquareFrame() {
+    return vec2(v_uv.x + v_lean * (v_uv.y - 0.5), v_uv.y);
+  }
+
+  // One picture at p: its ring, if it has one, and its fill inside the hole.
+  vec4 picture(vec2 p, highp vec4 fill, highp vec4 ring, int fillCount, int ringCount, int hover, float ringShare) {
+    if (ringCount == 0) return lit(stripes(fill, fillCount, p, 0, ringShare), hover);
+    vec4 r = stripes(ring, ringCount, p, 1, ringShare);
+    if (r.a == 0.0) return lit(stripes(fill, fillCount, p, 2, ringShare), hover);
     // A fading ring dims toward the fill in its hole.
     if (ringShare > 0.0) r.rgb = mix(unpack(fill.x), r.rgb, ringShare);
     return r;
@@ -288,13 +298,14 @@ const FRAGMENT_SHADER = `#version 300 es
     // Each picture is drawn whole and the two are faded, so neither's stripes
     // have to move to meet the other's. A band that has slid past the square
     // shows in one picture only, and the map does not blend, so it shows whole.
-    vec4 a = picture(v_fill, v_ring, v_counts.x, v_counts.y, v_hover.x, v_ringShare.x);
-    vec4 b = picture(v_nextFill, v_nextRing, v_counts.z, v_counts.w, v_hover.y, v_ringShare.y);
+    vec2 p = inSquareFrame();
+    vec4 a = picture(p, v_fill, v_ring, v_counts.x, v_counts.y, v_hover.x, v_ringShare.x);
+    vec4 b = picture(p, v_nextFill, v_nextRing, v_counts.z, v_counts.w, v_hover.y, v_ringShare.y);
     if (a.a == 0.0 && b.a == 0.0) {
       if (v_halo <= 0.0) discard;
       // Outside the square of a standout with a halo: its fill, fading out.
-      vec2 outside = max(max(-v_uv, v_uv - 1.0), 0.0);
-      float away = v_round > 0.0 ? max(length(v_uv - 0.5) - 0.5, 0.0) : length(outside);
+      vec2 outside = max(max(-p, p - 1.0), 0.0);
+      float away = v_round > 0.0 ? max(length(p - 0.5) - 0.5, 0.0) : length(outside);
       float alpha = ${STANDOUT_HALO.ALPHA.toFixed(4)} * (1.0 - smoothstep(0.0, v_halo, away));
       if (alpha <= 0.0) discard;
       fragColor = vec4(mix(unpack(v_fill.x), unpack(v_nextFill.x), u_fade), alpha);

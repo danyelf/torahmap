@@ -158,7 +158,7 @@ OCCASIONS = {
     'Musaf',
     'Minha',
 }
-# When a piece is said, in the words of its square's `when`.
+# When a piece is said, in the words of its square's `when`. apps/liturgy/src/when.ts marks the first two.
 ON_SHABBAT = 'on Shabbat'
 NOT_ON_SHABBAT = 'not on Shabbat'
 ON_MONDAY = 'on Monday'

@@ -3,8 +3,9 @@
 import type { PictureArgs } from '@torahmap/kit/contracts/overlay.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
 import { brightnessJitter, colorToCss, hex, idHash, type Color } from '@torahmap/utils';
-import { BRIGHTNESS_JITTER, isReading } from '../baseColor.ts';
+import { BRIGHTNESS_JITTER, isReading, plainColor } from '../baseColor.ts';
 import type { SentenceItem } from '../layout.ts';
+import { whenColor } from '../when.ts';
 
 export interface Swatch {
   color: Color;
@@ -15,7 +16,7 @@ export interface Swatch {
 export const swatches = (colors: readonly string[], names: readonly string[]): Swatch[] =>
   colors.map((color, i) => ({ color: hex(color), name: names[i] }));
 
-/** `entryOf` is the index of a square's entry, or null to leave it its base color; so is a reading square. */
+/** `entryOf` is the index of a square's entry, or null to leave it uncolored; so is a reading square. */
 export function swatchOverlay<D = unknown>(
   about: { id: string; name: string; description: string },
   entries: readonly Swatch[],
@@ -26,8 +27,11 @@ export function swatchOverlay<D = unknown>(
     pictureFor: ({ items, data }: PictureArgs<SentenceItem, unknown, D>) => ({
       colors: items.map((item) => {
         const entry = isReading(item) ? null : entryOf(item, data);
+        // null leaves a square its base color, so only one with a mark's color needs its gray given.
         return entry === null
-          ? null
+          ? whenColor(item.square)
+            ? plainColor(item)
+            : null
           : brightnessJitter(entries[entry].color, idHash(item.id), BRIGHTNESS_JITTER);
       }),
     }),

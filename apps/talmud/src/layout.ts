@@ -376,7 +376,7 @@ function layoutTractate(tractate: TalmudTractate): LaidOutTractate {
           x: baseX,
           y,
           size: SEGMENT_SIZE,
-          round: seg.isMishnah,
+          shape: seg.isMishnah ? 'circle' : undefined,
           jitter: positionJitter(seed, POSITION_JITTER),
         });
       }

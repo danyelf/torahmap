@@ -1163,6 +1163,11 @@ export const LITURGY_STATES: State[] = [
     shown: ['#popup.visible'],
   },
   {
+    name: 'liturgy-on-shabbat',
+    link: 'day=yom-tov&at=musaf.457&zoom=2.5',
+    shown: ['#popup.visible'],
+  },
+  {
     name: 'liturgy-piyut',
     link: 'day=yom-kippur&at=musaf.1500&zoom=2.5',
     then: (page) => page.locator('#popup .close-btn').click(),

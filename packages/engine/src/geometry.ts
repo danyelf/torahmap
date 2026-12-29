@@ -1,6 +1,7 @@
 // Build the per-square buffer from spatial items (identity-agnostic)
 
 import type { Color } from '@torahmap/utils';
+import type { Shape } from './shapes.ts';
 import type { ItemColor, MapItem, SpatialItem } from './types.ts';
 import { HIGHLIGHT_CONSTANTS } from './constants.ts';
 
@@ -142,7 +143,13 @@ export const SHAPE_FLAGS = {
   ROUND: 8,
   FADING_RING: 16,
   LARGE: 32,
+  SLANT: 64,
 } as const;
+
+const SHAPE_FLAG: Record<Shape, number> = {
+  circle: SHAPE_FLAGS.ROUND,
+  slant: SHAPE_FLAGS.SLANT,
+};
 
 const SLOTS = {
   from: { fill: 'a_fill', ring: 'a_ring', shape: 'a_shape' },
@@ -174,6 +181,8 @@ export function buildItemGeometry<T>(
     fill.forEach((color, s) => (data[base + ITEM_OFFSETS[slots.fill] + s] = packColor(color)));
     ring.forEach((color, s) => (data[base + ITEM_OFFSETS[slots.ring] + s] = packColor(color)));
     const shape = base + ITEM_OFFSETS[slots.shape];
+    const { shape: itemShape } = items[i];
+    const shapeFlag = itemShape ? SHAPE_FLAG[itemShape] : 0;
     data[shape] = fill.length;
     data[shape + 1] = picture.growth?.[i] ?? (Math.max(fill.length, ring.length) > 1 ? 1 : 0);
     data[shape + 2] = ring.length;
@@ -183,7 +192,7 @@ export function buildItemGeometry<T>(
       (picture.halo?.[i] ? SHAPE_FLAGS.HALO : 0) |
       (picture.large?.[i] ? SHAPE_FLAGS.LARGE : 0) |
       (picture.fadingRings?.[i] ? SHAPE_FLAGS.FADING_RING : 0) |
-      (items[i].round ? SHAPE_FLAGS.ROUND : 0);
+      shapeFlag;
   };
 
   for (let i = 0; i < items.length; i++) {

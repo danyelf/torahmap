@@ -9,6 +9,7 @@ export * from './items.ts';
 export * from './mapPoint.ts';
 export * from './outline.ts';
 export * from './rendering.ts';
+export * from './shapes.ts';
 export * from './touchState.ts';
 export * from './types.ts';
 export * from './webgl.ts';
