@@ -46,5 +46,6 @@ sentence end. Four are the same as the one above, as in "כל דבר שהיה ב
 liturgy's own repeats.
 
 ![Stop 92, before and after](2026-12-28-siddur-sentences/stop-92.png)
-![Psalm 136, stop 109, before and after](2026-12-28-siddur-sentences/stop-109.png)
+![Psalm 136, stop 109, before and after; a psalm said whole now shows as in the last picture](2026-12-28-siddur-sentences/stop-109.png)
 ![A long skip, stop 82, before and after](2026-12-28-siddur-sentences/stop-82.png)
+![Psalms 136, 19 and 93, said whole](2026-12-28-siddur-sentences/psalms.png)
