@@ -61,6 +61,9 @@ export const BARS = {
   FULL_PX: 1.5,
 } as const;
 
+/** A slant is drawn from this side up, in device pixels; a smaller one is a plain square. */
+export const SLANT_MIN_PX = 3;
+
 /** The noise that breaks up moiré: how many cells cross a square, and how far one strays in brightness. */
 export const NOISE = { CELLS: 12, SPREAD: 0.1 } as const;
 

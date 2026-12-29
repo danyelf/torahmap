@@ -12,7 +12,7 @@ export const liturgySite: Site = {
   squareName: 'sentence',
   email: MAKER_EMAIL,
   aboutHtml:
-    '<p>An interactive map of one day’s prayer services, from the Koren siddur and machzorim. Each square is a sentence. One of five days is shown: a weekday, Shabbat, Yom Tov, Rosh Hashanah or Yom Kippur.</p>',
+    '<p>An interactive map of one day’s prayer services, from the Koren siddur and machzorim. Each square is a sentence. One of five days is shown: a weekday, Shabbat, Yom Tov, Rosh Hashanah or Yom Kippur.</p><p>Slanted squares are said on Shabbat. On Yom Tov, with no overlay on, blue squares are not said when it falls on Shabbat.</p>',
   credits: [
     {
       source: 'The Koren Siddur and machzorim, on Sefaria',

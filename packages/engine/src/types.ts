@@ -1,4 +1,5 @@
 import type { Color } from '@torahmap/utils';
+import type { Shape } from './shapes.ts';
 
 /** A square's color, or its stripes. */
 export type ItemColor = Color | Color[];
@@ -19,8 +20,8 @@ export interface MapItem {
    * into a grid. Taken out as they are widened into bars.
    */
   jitter?: { x: number; y: number };
-  /** Drawn as a circle, with a ring as a circular band, where the square is big enough for a ring's hole. */
-  round?: boolean;
+  /** Drawn in this shape, its ring too: a circle where the square has room for a ring's hole, a slant from SLANT_MIN_PX. */
+  shape?: Shape;
 }
 
 /** A text's own fields (book, chapter and verse; or a Talmud segment) on a square. */

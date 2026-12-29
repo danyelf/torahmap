@@ -23,9 +23,25 @@ describe('buildOutlineGeometry', () => {
     });
   });
 
-  describe('round', () => {
+  describe('a slant', () => {
+    const box = { x: 100, y: 200, size: 12 };
+    const corners = (shape?: 'slant') => {
+      const flat = Array.from(buildOutlineGeometry(box, 0, shape));
+      return flat.flatMap((x, i) => (i % 2 ? [] : [{ x, y: flat[i + 1] }]));
+    };
+
+    it('leans its outline right at the top, about the same center and as tall', () => {
+      const [top] = corners('slant');
+      expect(top.x).toBeGreaterThan(corners()[0].x);
+      expect(top.y).toBeCloseTo(corners()[0].y);
+      const xs = corners('slant').map(({ x }) => x);
+      expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(105);
+    });
+  });
+
+  describe('a circle', () => {
     it('is one rectangle round the square, for the shader to cut into a band', () => {
-      const buffer = buildOutlineGeometry({ x: 100, y: 200, size: 10 }, 2, true);
+      const buffer = buildOutlineGeometry({ x: 100, y: 200, size: 10 }, 2, 'circle');
       expect(buffer).toHaveLength(12);
       expect([buffer[0], buffer[1]]).toEqual([98, 198]);
       expect([buffer[10], buffer[11]]).toEqual([110, 210]);

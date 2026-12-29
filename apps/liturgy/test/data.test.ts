@@ -14,6 +14,7 @@ import {
   type Structure,
   type Texts,
 } from '../src/data.ts';
+import { shapeOf, whenColor } from '../src/when.ts';
 
 const shipped = <T>(file: string): T =>
   JSON.parse(readFileSync(`public/data/${file}`, 'utf8')) as T;
@@ -116,4 +117,15 @@ describe.each(DAYS)('the shipped $slug', ({ slug }) => {
       for (const [day, , id] of places)
         if (days[day] === slug) expect(id, ref).toBe(first.get(ref));
   });
+});
+
+it('marks squares of the shipped Yom Tov as on Shabbat, and others as not on Shabbat', () => {
+  const { services } = shipped<Structure>(structureFile('yom-tov'));
+  const marked = services
+    .flatMap(({ sections }) => sections.flatMap(({ prayers }) => prayers))
+    .flatMap(({ squares }) => squares)
+    .filter(whenColor);
+  expect(new Set(marked.map((square) => shapeOf(square, 'yom-tov')))).toEqual(
+    new Set(['slant', undefined]),
+  );
 });

@@ -248,9 +248,9 @@ describe('buildItemGeometry', () => {
       expect(field(buffer, 0, 'a_nextShape')[3]).toBe(0);
     });
 
-    it('marks a round square in both pictures, beside its other flags', () => {
+    it('marks a shape in both pictures, beside its other flags', () => {
       const buffer = buildItemGeometry(
-        [createItem({ round: true }), createItem()],
+        [createItem({ shape: 'circle' }), createItem()],
         { colors: [WHITE, WHITE], standout: [true, false] },
         { colors: [RED, RED] },
       );

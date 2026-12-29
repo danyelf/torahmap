@@ -13,7 +13,7 @@ import { tanakhUrl } from '@torahmap/site';
 import type { Story } from '@torahmap/stories';
 import { sefariaUrl } from '@torahmap/utils';
 import { baseColor, isReading, READING_RING } from './baseColor.ts';
-import { placeOf, structureFrom, textsFile, type Texts } from './data.ts';
+import { placeOf, structureFrom, textsFile, type Square, type Texts } from './data.ts';
 import { SOURCES_OVERLAY_ID, SQUARE_KEY } from './dayLink.ts';
 import { DAY_KEY, dayName, type DaySlug } from './days.ts';
 import { liturgyFiles } from './files.ts';
@@ -37,15 +37,27 @@ function verseLink(ref: string): HTMLAnchorElement {
   return link;
 }
 
-/** Links to the verses a square quotes, for its popup, or nothing when it quotes none. */
-function sourceLine({ square }: SentenceItem): Node | undefined {
-  if (!square.sources) return undefined;
+/** Links to the verses a square quotes. */
+function sourceLine(sources: NonNullable<Square['sources']>): Node {
   const line = document.createElement('div');
-  square.sources.forEach(({ ref }, i) => {
+  sources.forEach(({ ref }, i) => {
     if (i > 0) append(line, '; ');
     line.append(verseLink(ref));
   });
   return line;
+}
+
+/** When a sentence is said, if only on some days, and with Sources on the verses it quotes. */
+function detail({ square: { when, sources } }: SentenceItem, showSources: boolean) {
+  if (!when && !(showSources && sources)) return undefined;
+  const lines = document.createElement('div');
+  if (when) {
+    const line = document.createElement('div');
+    line.textContent = when[0].toUpperCase() + when.slice(1);
+    lines.append(line);
+  }
+  if (showSources && sources) lines.append(sourceLine(sources));
+  return lines;
 }
 
 // The shell opens on a story; the day's story is one stop showing all of it.
@@ -113,7 +125,7 @@ export function liturgyText(day: DaySlug): MapText<SentenceItem, TermSettings> {
             hebrew: reading ? '' : (texts?.he[item.id] ?? ''),
             english: '',
             link: piece ? pieceUrl(piece.ref) : '',
-            refDetail: overlay?.tool.id === SOURCES_OVERLAY_ID ? sourceLine(item) : undefined,
+            refDetail: detail(item, overlay?.tool.id === SOURCES_OVERLAY_ID),
           };
         },
 

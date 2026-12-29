@@ -39,6 +39,8 @@ export interface Square {
    * end pairs of word numbers.
    */
   sources?: { part: SourcePart; ref: string; words: number[] }[];
+  /** When it is said, as "on Shabbat"; none for one said on every day its map stands for. */
+  when?: string;
   /** A Torah reading, whose text the map does not hold. */
   reading?: true;
 }
