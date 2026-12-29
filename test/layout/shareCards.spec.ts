@@ -12,7 +12,7 @@ import {
 } from '@torahmap/ieeevis/data.ts';
 import { SIDDUR_PATH } from '@torahmap/siddur/page.ts';
 import { cameraLink, drawCard, genesisIn, readJson, wholeTanakh } from './card.ts';
-import { GENESIS_PICTURE, pictureFile, SECTION_PICTURE } from '@torahmap/welcome/page.ts';
+import { GENESIS_PICTURE, pictureFile, sectionPicture } from '@torahmap/welcome/page.ts';
 import { GENESIS_VIEWS, SECTIONS } from '@torahmap/welcome/questions.ts';
 import { stopAt } from './siddur.ts';
 import { cardCamera, LABELS_FILE, MARGIN } from '../../build/link-pictures/camera.ts';
@@ -81,22 +81,22 @@ test.describe('the welcome page’s pictures', () => {
     width: 2 * width,
     height: 2 * height,
   });
-  const view = twice(SECTION_PICTURE);
-  test.use({ viewport: view });
   const file = (name: string) => `public${pictureFile(name)}`;
 
-  for (const { id, questions } of SECTIONS) {
-    test(`${id}, showing its first question`, async ({ page }) => {
-      const [{ page: map, query }] = questions;
+  for (const section of SECTIONS) {
+    test(`${section.id}, showing its first question`, async ({ page }) => {
+      const [{ page: map, query }] = section.questions;
+      await page.setViewportSize(twice(sectionPicture(section)));
       // The siddur's first question opens at the beginning, before any line is drawn.
       const link = map === SIDDUR ? `at=${stopAt('Micah.4.2')}` : query.slice(1);
-      await drawCard(page, { path: map.path, link }, { ...JPEG, path: file(id) });
+      await drawCard(page, { path: map.path, link }, { ...JPEG, path: file(section.id) });
     });
   }
 
   for (const { id, query } of GENESIS_VIEWS) {
     test(`Genesis, ${id}`, async ({ page }) => {
       const size = twice(GENESIS_PICTURE);
+      const view = page.viewportSize()!;
       const clip = {
         x: (view.width - size.width) / 2,
         y: (view.height - size.height) / 2,

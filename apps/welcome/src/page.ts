@@ -5,8 +5,12 @@ import { escapeHtml } from '@torahmap/utils';
 import { GENESIS_VIEWS, SECTIONS, type Question, type Section } from './questions.ts';
 
 /** The pictures' sizes, in the pixels they are shown at; each file is drawn twice as dense. */
-export const GENESIS_PICTURE = { width: 270, height: 340 };
-export const SECTION_PICTURE = { width: 600, height: 380 };
+// Any wider, and Genesis has the edge of Exodus beside it.
+export const GENESIS_PICTURE = { width: 236, height: 340 };
+export const sectionPicture = ({ pictureHeight }: Section) => ({
+  width: 600,
+  height: pictureHeight,
+});
 
 /** A picture's address under the site's root. */
 export const pictureFile = (name: string): string => `/welcome/${name}.jpg`;
@@ -45,13 +49,13 @@ function key(genesis: readonly number[]): string {
 const question = ({ id, ask, page, query }: Question, live: boolean): string =>
   `<li><a href="${escapeHtml(hostedUrl(page, query, live))}" data-question="${id}">${escapeHtml(ask)}</a></li>`;
 
-const section = ({ id, name, hebrew, squares, alt, questions }: Section, live: boolean): string =>
+const section = (s: Section, live: boolean): string =>
   `<section class="text">
-    ${picture(id, SECTION_PICTURE, alt)}
+    ${picture(s.id, sectionPicture(s), s.alt)}
     <div>
-      <h3>${name} <span lang="he">${hebrew}</span></h3>
-      <p>${squares}</p>
-      <ul>${questions.map((q) => question(q, live)).join('')}</ul>
+      <h3>${s.name} <span lang="he">${s.hebrew}</span></h3>
+      <p>${s.squares}</p>
+      <ul>${s.questions.map((q) => question(q, live)).join('')}</ul>
     </div>
   </section>`;
 

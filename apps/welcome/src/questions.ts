@@ -19,6 +19,8 @@ export interface Section {
   squares: string;
   /** What its picture shows, for a reader who cannot see it: the first question's view. */
   alt: string;
+  /** The height its map takes in a picture as wide as the page's. */
+  pictureHeight: number;
   questions: readonly [Question, ...Question[]];
 }
 
@@ -35,6 +37,7 @@ export const SECTIONS: readonly Section[] = [
     hebrew: 'תנ״ך',
     squares: 'A square is a verse, a row is a chapter, a block is a book.',
     alt: 'The whole Tanakh, the verses with each of two names of God in its own color.',
+    pictureHeight: 330,
     questions: [
       {
         id: 'names-of-god',
@@ -64,6 +67,7 @@ export const SECTIONS: readonly Section[] = [
     squares:
       'A square is a line or two of text, a row is one side of a daf, a block is a tractate.',
     alt: 'The whole Babylonian Talmud, the passages naming Rabbi Yochanan and Reish Lakish in color.',
+    pictureHeight: 260,
     questions: [
       {
         id: 'yochanan-and-reish-lakish',
@@ -95,6 +99,7 @@ export const SECTIONS: readonly Section[] = [
     squares:
       'A square is a sentence, a block is a prayer. Shabbat morning also plays across the map of the Tanakh.',
     alt: 'The Shabbat morning service over the map of the Tanakh, a line running between the verses it quotes.',
+    pictureHeight: 380,
     questions: [
       {
         id: 'shabbat-morning',

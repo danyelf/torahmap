@@ -170,10 +170,13 @@ header {
   list-style: none;
 }
 
+a {
+  color: var(--link);
+}
+
 .text a {
   display: block;
   padding: 6px 0;
-  color: var(--link);
   text-decoration: none;
 }
 
