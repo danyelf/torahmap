@@ -3,7 +3,9 @@
 Run with:  uvx pytest scripts/liturgy/test_build.py
 """
 
+import csv
 import importlib.util
+import io
 import os
 
 import pytest
@@ -20,12 +22,12 @@ def _load_build():
 
 build = _load_build()
 
-READING_RUBRIC = '<i class="instruction">After the reading, the oleh says:</i>'
+READING_RUBRIC = 'After the reading, the oleh says:'
 
 
 def pieces(*hebrew):
-    """Hand-made (Hebrew, English, ref) pieces, the English left empty."""
-    return [(he, '', f'Book, Section {n + 1}') for n, he in enumerate(hebrew)]
+    """Hand-made (Hebrew, English, ref, when) pieces, the English left empty and none marked."""
+    return [(he, '', f'Book, Section {n + 1}', None) for n, he in enumerate(hebrew)]
 
 
 def row_starts(hebrew):
@@ -47,23 +49,36 @@ def test_a_lone_letter_starts_the_next_sentence():
 
 
 def test_a_prayer_is_named_by_its_header_in_both_languages():
-    header = [('<b>קַדִּישׁ יָתוֹם</b>', "<b>MOURNER'S KADDISH</b>", 'Book, Section 1')]
+    header = [('<b>קַדִּישׁ יָתוֹם</b>', "MOURNER'S KADDISH", 'Book, Section 1', None)]
     [(name, said)] = build.prayers(header + pieces('אא בב גג.'), [])
     assert name == build.Name("Mourner's Kaddish", 'קדיש יתום')
     assert [s.text for s in said] == ['אא בב גג']
 
 
-def test_a_section_is_named_by_its_schema_node():
-    schema = {'nodes': [{'enTitle': 'Musaf', 'heTitle': 'מוסף', 'nodes': [
-        {'enTitle': 'Viduy', 'heTitle': 'וידוי'},
-    ]}]}
-    assert build.heading(schema, ['Musaf', 'Viduy']) == 'וידוי'
+def service_file(*rows):
+    """A hand-made service.csv, from (section, part, ref, english, when, text) rows."""
+    out = io.StringIO()
+    csv.writer(out).writerows([('section', 'part', 'ref', 'english', 'when', 'text'), *rows])
+    return build.read_service(io.StringIO(out.getvalue()))
+
+
+def section(name, he, *paragraphs):
+    """A section's rows, from its (part, english, when, text) paragraphs."""
+    title = (f'Siddur, {name}', '', '', name, '', he)
+    return [title, *((title[0], part, n, *rest) for n, (part, *rest) in enumerate(paragraphs, 1))]
+
+
+def said_on(service, sections, says=(), marks={}):
+    """Each section of a day's one service, Maariv, with its sentences and when they are said."""
+    of = build.Day('Siddur', [('maariv', "Ma'ariv", sections)], set(says), marks)
+    [(_, _, built)] = build.day(service, of, [build.Sentence('כך כך', 'Kaddish', True)])
+    return [(name, [(s.text, s.when) for _, said in ps for s in said]) for name, ps in built]
 
 
 CLOSING_KADDISH = [
-    ('<b>קַדִּישׁ שָׁלֵם</b>', '<b>FULL KADDISH</b>', 'Book, Kaddish 1'),
-    ('יִתְגַּדַּל וְיִתְקַדַּשׁ.', '', 'Book, Kaddish 2'),
-    ('עֹשֶׂה הַשָּׁלוֹם בִּמְרוֹמָיו.', '', 'Book, Kaddish 3'),
+    ('<b>קַדִּישׁ שָׁלֵם</b>', 'FULL KADDISH', 'Book, Kaddish 1', None),
+    ('יִתְגַּדַּל וְיִתְקַדַּשׁ.', '', 'Book, Kaddish 2', None),
+    ('עֹשֶׂה הַשָּׁלוֹם בִּמְרוֹמָיו.', '', 'Book, Kaddish 3', None),
 ]
 ALEINU = 'עָלֵֽינוּ לְשַׁבֵּֽחַ לַאֲדוֹן הַכֹּל.'
 
@@ -76,7 +91,7 @@ def names(section):
 def test_a_closing_prayer_is_named_only_after_a_kaddish():
     amida = pieces(ALEINU, 'אא בב גג.')
     assert names(amida) == [('', 2)]
-    half = [('<b>חֲצִי קַדִּישׁ</b>', '<b>HALF KADDISH</b>', 'Book, Half 1')]
+    half = [('<b>חֲצִי קַדִּישׁ</b>', 'HALF KADDISH', 'Book, Half 1', None)]
     assert names(half + amida) == [('Half Kaddish', 2)]
     assert names(CLOSING_KADDISH + amida) == [('Full Kaddish', 2), ('Aleinu', 2)]
 
@@ -91,8 +106,8 @@ def test_a_kaddish_ends_at_its_last_line():
 
 
 def test_a_psalm_said_responsively_leaves_the_prayer_around_it_its_name():
-    header = [('<b>תְּפִלָּה</b>', '<b>PRAYER</b>', 'Book, Prayer 1')]
-    rubric = [('', '<i class="instruction">The following psalm is said responsively:</i>', 'Book, Prayer 2')]
+    header = [('<b>תְּפִלָּה</b>', 'PRAYER', 'Book, Prayer 1', None)]
+    rubric = [('', 'The following psalm is said responsively:', 'Book, Prayer 2', None)]
     psalm = pieces('לְדָוִד מִזְמוֹר, לַיהוה הָאָֽרֶץ וּמְלוֹאָהּ.')
     after = pieces('אא בב גג.')
     assert names(header + rubric + psalm + after) == [('Psalm 24', 1), ('Prayer', 1)]
@@ -104,15 +119,131 @@ def test_both_apostrophes_give_one_name():
 
 
 def test_a_part_of_a_section_can_have_its_own_name():
-    schema = {'nodes': [{'enTitle': 'Evening', 'heTitle': 'ערב'}]}
-    text = {'Evening': ['אא בב.', 'גג דד.']}
+    service = service_file(*section('Evening', 'ערב', ('before the Amida', '', '', 'אא בב.'), ('after the Amida', '', '', 'גג דד.')))
     end = build.Name('End', 'סוף')
-    services = [('maariv', "Ma'ariv", [('Evening', 0, 1), ('Evening', 1, None, end)])]
-    [(_, _, sections)] = build.day(text, {'Evening': ['', '']}, 'Book', schema, services, [])
-    assert [(name, [s.text for _, said in ps for s in said]) for name, ps in sections] == [
-        (build.Name('Evening', 'ערב'), ['אא בב']),
-        (end, ['גג דד']),
+    assert said_on(service, [build.Section('Evening', build.BEFORE_AMIDA), build.Section('Evening', build.AFTER_AMIDA, end)]) == [
+        (build.Name('Evening', 'ערב'), [('אא בב', None)]),
+        (end, [('גג דד', None)]),
     ]
+
+
+def test_a_day_leaves_out_what_is_said_only_on_other_days_and_the_rest_keep_their_refs():
+    service = service_file(
+        *section('Evening', 'ערב', ('', '', 'Purim', 'אא בב.'), ('', '', '', 'גג דד.'), ('', '', 'Shabbat', 'הה וו.'))
+    )
+    _, said = build.pieces(service, 'Siddur', build.Section('Evening'), {'Shabbat'}, {})
+    assert [ref for _, _, ref, _ in said] == [f'{build.BOOKS["Siddur"]}, Evening {n}' for n in (2, 3)]
+
+
+def test_a_piece_said_on_some_days_marks_its_sentences_and_no_others():
+    service = service_file(
+        *section(
+            'Evening',
+            'ערב',
+            ('', '', '', 'אא בב. גג דד.'),
+            ('', '', 'Monday', 'הה וו.'),
+            ('', 'Mourner’s Kaddish (page 1)', 'Monday', ''),
+            ('', '', 'always', 'זז חח.'),
+        )
+    )
+    [(_, said)] = said_on(service, ['Evening'], marks={'Monday': 'on Monday'})
+    assert said == [
+        ('אא בב', None),
+        ('גג דד', None),
+        ('הה וו', 'on Monday'),
+        ('כך כך', 'on Monday'),
+        ('זז חח', None),
+    ]
+
+
+def test_any_one_of_the_occasions_is_enough_and_one_the_day_says_leaves_it_unmarked():
+    service = service_file(*section('Evening', 'ערב', ('', '', 'Purim; Monday', 'אא בב.')))
+
+    def said(says, marks):
+        return said_on(service, ['Evening'], says, marks)[0][1]
+
+    assert said([], {'Monday': 'on Monday'}) == [('אא בב', 'on Monday')]
+    assert said(['Purim'], {'Monday': 'on Monday'}) == [('אא בב', None)]
+
+
+def test_a_service_is_an_occasion_at_its_own_time():
+    service = service_file(
+        *section('Evening', 'ערב', ('', '', "Minha; Ma'ariv", 'אא בב.'), ('', '', 'Minha', 'גג דד.'))
+    )
+    assert said_on(service, ['Evening']) == [(build.Name('Evening', 'ערב'), [('אא בב', None)])]
+
+
+def test_an_evening_service_under_its_own_name_is_maariv_too():
+    service = service_file(*section('Evening', 'ערב', ('', '', "Ma'ariv", 'אא בב.'), ('', '', 'Minha', 'גג דד.')))
+    of = build.Day('Siddur', [('friday-night', 'Friday night', ['Evening'])], set(), {})
+    [(_, _, [(_, [(_, said)])])] = build.day(service, of, [])
+    assert [s.text for s in said] == ['אא בב']
+
+
+def test_an_occasion_a_section_or_a_part_that_is_not_there_is_refused():
+    with pytest.raises(SystemExit, match='Purrim'):
+        service_file(*section('Evening', 'ערב', ('', '', 'Purim; Purrim', 'אא בב.')))
+    service = service_file(*section('Evening', 'ערב', ('before the Amida', '', '', 'אא בב.')))
+    with pytest.raises(SystemExit, match='Morning'):
+        said_on(service, ['Morning'])
+    with pytest.raises(SystemExit, match='after the Amida'):
+        said_on(service, [build.Section('Evening', build.AFTER_AMIDA)])
+
+
+def test_a_row_that_would_go_missing_is_refused():
+    title, first, second = section('Evening', 'ערב', ('before the Amida', '', '', 'אא בב.'), ('before the Amida', '', '', 'גג דד.'))
+    for rows, problem in [
+        ((title, first, (*second[:2], '', *second[3:])), 'no ref'),
+        ((first, title), 'names the section'),
+        ((title, first, (second[0], 'before the Amida ', *second[2:])), 'PARTS'),
+        ((title, first, (second[0], '', *second[2:])), 'only some'),
+        ((title, first, second[:5]), 'cells'),
+        ((title, first, (*second, 'הה וו.')), 'cells'),
+        ((title, first, first), 'count up'),
+        ((title, second, first), 'count up'),
+        ((title, first, (second[0], 'the Amida', *second[2:]), (*first[:2], 3, *first[3:])), 'back to'),
+    ]:
+        with pytest.raises(SystemExit, match=problem):
+            service_file(*rows)
+
+
+def test_the_shipped_file_builds():
+    assert build.build_days().keys() == build.DAYS.keys()
+
+
+def test_a_section_no_day_says_is_refused(monkeypatch):
+    monkeypatch.setitem(build.DAYS, 'weekday', build.DAYS['weekday']._replace(services=[]))
+    with pytest.raises(SystemExit, match='Tahanun'):
+        build.build_days()
+
+
+def test_a_day_that_names_an_unknown_occasion_is_refused(monkeypatch):
+    monkeypatch.setitem(build.DAYS, 'weekday', build.DAYS['weekday']._replace(says={'Purrim'}))
+    with pytest.raises(SystemExit, match='Purrim'):
+        build.build_days()
+
+
+def test_an_instruction_that_names_an_occasion_needs_a_when():
+    def unsettled(*paragraphs):
+        return len(build.unsettled(service_file(*section('Evening', 'ערב', *paragraphs))))
+
+    instruction, text = 'On Ḥanukka add:', 'אא בב.'
+    assert unsettled(('', instruction, '', text)) == 1
+    assert unsettled(('', instruction, '', ''), ('', '', '', text)) == 1
+    assert unsettled(('', instruction, 'Hanukka', text)) == 0
+    assert unsettled(('', instruction, '', ''), ('', '', 'Hanukka', text)) == 0
+    assert unsettled(('', instruction, 'always', ''), ('', '', '', text)) == 0
+    assert unsettled(('', 'Stand:', '', text)) == 0
+
+
+def test_stretches_in_a_row_under_one_name_are_one_section():
+    evening = build.Name('Evening', 'ערב')
+    service = service_file(
+        *section('Evening', 'ערב', ('before the Amida', '', '', 'אא בב.'), ('after the Amida', '', '', 'גג דד.')),
+        *section('Psalm', 'תהלים', ('', '', '', 'הה וו.')),
+    )
+    sections = [build.Section('Evening', build.BEFORE_AMIDA), build.Section('Psalm', name=evening), build.Section('Evening', build.AFTER_AMIDA)]
+    assert said_on(service, sections) == [(evening, [('אא בב', None), ('הה וו', None), ('גג דד', None)])]
 
 
 def test_a_refrain_ends_its_row():
@@ -188,9 +319,9 @@ def test_ids_count_within_a_service():
     maariv = build.prayers(pieces('אא בב גג. דד הה וו.'), [])
     shacharit = build.prayers(
         [
-            ('אא בב גג.', '', 'Book, Shacharit 1'),
-            ('', READING_RUBRIC, 'Book, Shacharit 2'),
-            ('דד הה וו.', '', 'Book, Shacharit 3'),
+            ('אא בב גג.', '', 'Book, Shacharit 1', None),
+            ('', READING_RUBRIC, 'Book, Shacharit 2', None),
+            ('דד הה וו.', '', 'Book, Shacharit 3', None),
         ],
         [],
         'shacharit',
@@ -289,8 +420,8 @@ def test_verses_list_the_days_that_quote_them():
 
 def test_tefillin_are_said_on_the_weekday_alone():
     says = {
-        day: any(build.TEFILLIN in sections for _, _, sections in services)
-        for day, (_, services) in build.DAYS.items()
+        day: any(build.TEFILLIN in sections for _, _, sections in of.services)
+        for day, of in build.DAYS.items()
     }
     assert [day for day, said in says.items() if said] == ['weekday']
 
