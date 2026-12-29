@@ -83,7 +83,7 @@ The whole Tanakh map, with a bar along the bottom (layout A below, chosen):
 
 - **▶ / ❚❚** at the left.
 - **The speed** beside it: a button that steps through ½×, 1×, 2× and 4× and shows the one in use.
-  It sets the pace of playing, the hop a pause finishes included, and leaves seeking as it is. It
+  It sets the pace of playing, and leaves seeking, and settling after a pause, as they are. It
   lasts as long as the page and is not in the link.
 - **The scrubber**: the service from start to end, colored by its six parts, each part as wide as
   its share of the hops. Each line of the service gets a width in proportion to its hops, so the
