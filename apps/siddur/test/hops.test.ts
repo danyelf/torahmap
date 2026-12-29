@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { stopsOf } from '@torahmap/liturgy/animated/service.ts';
 import { hopPointers, stepOf } from '../src/hops.ts';
-import { lineColor } from '../src/colors.ts';
+import { headColor, lineColor } from '../src/colors.ts';
 import { serviceOf } from './helpers/serviceFixture.ts';
 
 const at = (verse: string) => ({ x: verse.charCodeAt(0), y: 2 * verse.charCodeAt(0) });
@@ -32,6 +32,12 @@ describe('hops', () => {
   it('colors a hop by the line of the stop it reaches', () => {
     expect(hops[0].color).toEqual(lineColor(file, 0));
     expect(hops[1].color).toEqual(lineColor(file, 1));
+  });
+
+  it('gives a hop the color of the verse being said at its tip', () => {
+    expect(hops.map((hop) => hop.tipColor)).toEqual(
+      [0, 1].map((k) => headColor(lineColor(file, k))),
+    );
   });
 
   it.each([

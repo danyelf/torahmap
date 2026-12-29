@@ -3,6 +3,7 @@
 import type { Pointer } from '@torahmap/engine';
 import type { Color } from '@torahmap/utils';
 import type { Stop } from '@torahmap/liturgy/animated/service.ts';
+import { headColor } from './colors.ts';
 
 /** How long a hop takes at 1×: one shorter than `below`, in map units, takes `ms`. */
 export const HOP_STEPS = [
@@ -23,15 +24,19 @@ export const stepOf = (hop: Ends) => {
 
 /**
  * One pointer per hop, none shown at rest: hop `k` goes from stop `k` to stop `k + 1`, in the color
- * of stop `k + 1`'s line.
+ * of stop `k + 1`'s line and with a tip as bright as the verse being said.
  */
 export const hopPointers = (
   stops: Stop[],
   at: (verse: string) => { x: number; y: number },
   colorOf: (line: number) => Color,
 ): Pointer[] =>
-  stops.slice(1).map(({ line, place }, k) => ({
-    from: at(stops[k].place.verses[0]),
-    to: at(place.verses[0]),
-    color: colorOf(line),
-  }));
+  stops.slice(1).map(({ line, place }, k) => {
+    const color = colorOf(line);
+    return {
+      from: at(stops[k].place.verses[0]),
+      to: at(place.verses[0]),
+      color,
+      tipColor: headColor(color),
+    };
+  });

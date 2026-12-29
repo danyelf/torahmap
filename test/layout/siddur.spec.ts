@@ -1,6 +1,6 @@
 // The siddur's page, at /siddur/: the Tanakh's map with none of the app's panels.
 import { expect, type Page } from '@playwright/test';
-import { MAP_BACKGROUND } from '@torahmap/engine';
+import { cubicsLength, lerpColor, MAP_BACKGROUND } from '@torahmap/engine';
 import { drawingOf } from '@torahmap/siddur/drawing.ts';
 import { placesAhead } from '@torahmap/siddur/follow.ts';
 import { stopsOf } from '@torahmap/liturgy/animated/service.ts';
@@ -560,5 +560,15 @@ test.describe('on the real map', { tag: REAL_MAP }, () => {
       expect(await shown(k, k + 1)).toEqual([true, true, true]);
       expect(await shown(k, k)).toEqual([false, false, false]);
     }
+    // The newest hop's last stretch turns to its tip's color, clear of the light on the verse there,
+    // and is wide enough to cover a pixel, as the rest of the line is not.
+    const hop = smooth[long];
+    const { zoom } = await pointerCamera(page);
+    const paler = { ...hop, color: lerpColor(hop.color, hop.tipColor!, 0.7) };
+    const tipShown = () => drawnAlong(page, paler, [1 - 20 / (cubicsLength(hop) * zoom)], 0.8);
+    await shown(long, long + 1);
+    expect(await tipShown()).toEqual([true]);
+    await shown(long, long + 2);
+    expect(await tipShown()).toEqual([false]);
   });
 });

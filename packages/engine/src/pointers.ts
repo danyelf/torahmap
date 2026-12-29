@@ -17,7 +17,9 @@ import { compileProgram } from './webgl.ts';
  * fades out over most of its length toward its start; with `fadesIn`, it fades in over a fixed
  * distance on screen from its start. With `stopsShortOf`, it stops a fixed distance on screen
  * before it last enters that box. With `arrowAtEnd`, it ends in an arrowhead. With `cubics`, it runs
- * along them instead of bowing, `t` of the way along being that share of their length.
+ * along them instead of bowing, `t` of the way along being that share of their length. With
+ * `tipColor`, its last stretch widens and turns to that color toward wherever the line ends, as
+ * strongly as its arrowhead is drawn, though the arrowhead itself waits for the pointer's own end.
  */
 export interface Pointer {
   from: Point;
@@ -30,6 +32,7 @@ export interface Pointer {
   fadesIn?: boolean;
   stopsShortOf?: Box;
   arrowAtEnd?: boolean;
+  tipColor?: Color;
   cubics?: Cubics;
 }
 
@@ -133,7 +136,7 @@ export interface SetPointer {
    */
   start: number;
   end: number;
-  /** The arrowhead's strength, 0 to 1, in place of its `arrowAtEnd`. */
+  /** The strength of its arrowhead and its `tipColor`, 0 to 1, in place of its `arrowAtEnd`. */
   arrow: number;
 }
 
@@ -145,6 +148,11 @@ const HALF_WIDTH_HAIRLINE = 0.3;
 // An arrowhead's length and half width, in CSS pixels.
 const ARROW_LENGTH = 7;
 const ARROW_HALF_WIDTH = 3;
+// The stretch that takes a pointer's `tipColor`: its length in CSS pixels, at most this share of the
+// line so far, and its half width at the tip. The color alone does not show on a hairline.
+const TIP_LENGTH = 90;
+const TIP_SHARE = 0.6;
+const TIP_HALF_WIDTH = 1.3;
 // How far a bowed pointer strays from the straight line at its middle, as a share of the distance
 // between its ends, and how many straight pieces draw the curve.
 const BOW = 0.1;
@@ -181,8 +189,9 @@ const REST_OPACITY_MIN = 0.08;
 const REST_OPACITY_BESIDE_BRIGHT = 0.15;
 
 // from, to, length, color, reach, bow, whether it runs along cubics, fadesAtStart, fadesIn,
-// stopsShort, where it enters the box, the cubics' control points and their length
-const FLOATS_PER_POINTER = 27;
+// stopsShort, where it enters the box, tipColor and whether it has one, the cubics' control points
+// and their length
+const FLOATS_PER_POINTER = 31;
 // grown and opacity, the same for the copy fading out, then start, arrow and bright
 const FLOATS_PER_STATE = 7;
 
@@ -209,6 +218,8 @@ const VERTEX_SHADER = `#version 300 es
   in vec2 a_shape;
   // fadesAtStart, fadesIn, stopsShort, and where it enters its end's box.
   in vec4 a_flags;
+  // The color of its tip, and 1 when it has one.
+  in vec4 a_tip;
   // The cubics' control points between its ends, then their length in map units.
   in vec4 a_cubic0;
   in vec4 a_cubic1;
@@ -282,6 +293,8 @@ const VERTEX_SHADER = `#version 300 es
   flat out float v_fadeIn;
   // Where it ends: its end, or short of its end's box.
   flat out float v_tip;
+  // The color its last stretch turns to, and how strongly.
+  flat out vec4 v_tipColor;
 
   void main() {
     vec2 from = (a_from + u_pan) * u_zoom;
@@ -320,6 +333,7 @@ const VERTEX_SHADER = `#version 300 es
     v_distance = len;
     v_fadesAtStart = a_flags.x;
     v_arrow = a_cut.y;
+    v_tipColor = vec4(a_tip.rgb, a_tip.a * a_cut.y);
     // An arrowhead is u_arrow.x long along the curve. A bow's s runs along its straight line, which
     // a head on a steep curve takes less of; a cubics' s runs along them.
     v_head = u_arrow.x / (alongCubics ? 1.0 : length(vec2(1.0, 4.0 * ${BOW} * a_shape.x)));
@@ -362,6 +376,8 @@ const FRAGMENT_SHADER = `#version 300 es
   precision highp float;
   uniform vec4 u_widths;
   uniform vec2 u_arrow;
+  // The tip's stretch: its length and half width in device pixels.
+  uniform vec2 u_tip;
   in vec2 v_place;
   flat in float v_start;
   flat in float v_reach;
@@ -373,6 +389,7 @@ const FRAGMENT_SHADER = `#version 300 es
   flat in float v_head;
   flat in float v_fadeIn;
   flat in float v_tip;
+  flat in vec4 v_tipColor;
   out vec4 fragColor;
 
   // How much of the span from a to b a pixel centered on p covers.
@@ -393,18 +410,25 @@ const FRAGMENT_SHADER = `#version 300 es
     float grown = hair + (1.0 - t) * (1.0 - t) * (u_widths.y - hair);
     float flared = smoothstep(0.0, 0.3, v_grown);
     float halfWidth = mix(wedge, grown, flared);
+    float end = min(v_reach, v_tip);
+    float lit = 0.0;
+    if (v_tipColor.a > 0.0) {
+      float stretch = min(u_tip.x, end * ${TIP_SHARE});
+      lit = v_tipColor.a * pow(clamp(1.0 - (end - s) / stretch, 0.0, 1.0), 1.5);
+      halfWidth = max(halfWidth, mix(hair, u_tip.y, lit));
+    }
     float across = covered(v_place.y, -halfWidth, halfWidth);
     if (v_arrow > 0.0 && s > v_tip - v_head) {
       // A fading arrowhead leaves the line under it.
       float head = mix(wedge, u_arrow.y * (v_tip - s) / v_head, flared);
       across = mix(across, covered(v_place.y, -head, head), v_arrow);
     }
-    float alpha = across * covered(s, v_start, min(v_reach, v_tip));
+    float alpha = across * covered(s, v_start, end);
     float fadeAtStart = clamp(s / (v_distance * ${FADE_TO}), 0.0, 1.0);
     if (v_fadesAtStart > 0.0) alpha *= mix(1.0, fadeAtStart, flared);
     if (v_fadeIn > 0.0) alpha *= clamp(s / v_fadeIn, 0.0, 1.0);
     if (alpha <= 0.0) discard;
-    fragColor = vec4(v_color.rgb, v_color.a * alpha);
+    fragColor = vec4(mix(v_color.rgb, v_tipColor.rgb, lit), v_color.a * alpha);
   }
 `;
 
@@ -416,9 +440,10 @@ const ATTRIBUTES = {
   a_reach: { size: 1, offset: 8 },
   a_shape: { size: 2, offset: 9 },
   a_flags: { size: 4, offset: 11 },
-  a_cubic0: { size: 4, offset: 15 },
-  a_cubic1: { size: 4, offset: 19 },
-  a_cubic2: { size: 4, offset: 23 },
+  a_tip: { size: 4, offset: 15 },
+  a_cubic0: { size: 4, offset: 19 },
+  a_cubic1: { size: 4, offset: 23 },
+  a_cubic2: { size: 4, offset: 27 },
 } as const;
 
 /**
@@ -438,6 +463,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
     restOpacity: uniform('u_restOpacity'),
     arrow: uniform('u_arrow'),
     near: uniform('u_near'),
+    tip: uniform('u_tip'),
   };
   const pointerBuffer = gl.createBuffer();
   const stateBuffer = gl.createBuffer();
@@ -521,7 +547,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
       shownAtRest = pointers.filter(({ length }) => length).length;
       const next = [0, shownAtRest];
       pointers.forEach((pointer, i) => {
-        const { from, to, length = 0, color, reach = 1, bow = 0, cubics } = pointer;
+        const { from, to, length = 0, color, reach = 1, bow = 0, cubics, tipColor } = pointer;
         slot[i] = next[length ? 0 : 1]++;
         const { stopsShortOf } = pointer;
         const flags = [
@@ -531,7 +557,9 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
           stopsShortOf ? entersBox(pointer, stopsShortOf) : 1,
         ];
         const shape = [bow, cubics ? 1 : 0];
-        const values = [from.x, from.y, to.x, to.y, length, ...color, reach, ...shape, ...flags];
+        const tip = tipColor ? [...tipColor, 1] : [0, 0, 0, 0];
+        const line = [from.x, from.y, to.x, to.y, length, ...color, reach, ...shape];
+        const values = [...line, ...flags, ...tip];
         const controls = cubics
           ? [...cubics.flatMap(({ x, y }) => [x, y]), cubicsLength({ from, to, cubics })]
           : [];
@@ -651,6 +679,7 @@ export function createPointerRenderer(gl: WebGL2RenderingContext) {
         FLARE_MAX * dpr,
       );
       gl.uniform2f(uniforms.arrow, ARROW_LENGTH * dpr, ARROW_HALF_WIDTH * dpr);
+      gl.uniform2f(uniforms.tip, TIP_LENGTH * dpr, TIP_HALF_WIDTH * dpr);
       gl.uniform2f(uniforms.near, FADE_IN * dpr, stopShortAt(zoom) * dpr);
       gl.bindVertexArray(vertexArray);
       gl.enable(gl.BLEND);
