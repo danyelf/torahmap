@@ -2,6 +2,7 @@
 // and the first words of what is skipped where that is long. A psalm said whole is its name, its
 // first line, a dot for each verse skipped, and its last line.
 
+import { parseVerseId } from '@torahmap/link/tanakh';
 import type { Place, ServiceFile } from '@torahmap/liturgy/animated/service.ts';
 
 const PAUSE = /\.$/;
@@ -105,8 +106,8 @@ function smallRows(words: readonly Word[], { from, end }: Stretch): Row[] {
 /** The number of the psalm that a place says whole, if it does. Two verses are only a quote, with
  *  none between them to skip. */
 function wholePsalm({ verses }: Place): number | null {
-  const [book, chapter, verse] = verses[0].split('.');
-  return book === 'Psalms' && verse === '1' && verses.length > 2 ? Number(chapter) : null;
+  const first = parseVerseId(verses[0]);
+  return first?.book === 'Psalms' && first.verse === 1 && verses.length > 2 ? first.chapter : null;
 }
 
 export function passageOf(file: ServiceFile): Passage {

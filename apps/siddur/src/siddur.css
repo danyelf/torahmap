@@ -438,7 +438,7 @@
 
 .column-name {
   direction: ltr;
-  font-family: system-ui, sans-serif;
+  font-family: var(--text-font);
   font-size: max(12px, 0.52em);
   font-weight: 600;
   color: #b4b4b4;
