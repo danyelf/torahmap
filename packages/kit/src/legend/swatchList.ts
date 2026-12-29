@@ -1,5 +1,6 @@
 // The rows of an overlay's legend that pair a color with what it stands for.
 
+import { append } from '../text/append.ts';
 import type { Color } from '@torahmap/utils';
 import { pickSwatch } from '../picks/finder.ts';
 
@@ -7,7 +8,7 @@ import { pickSwatch } from '../picks/finder.ts';
 export function legendRow(...content: (Node | string)[]): HTMLElement {
   const row = document.createElement('div');
   row.className = 'legend-row';
-  row.append(...content);
+  append(row, ...content);
   return row;
 }
 

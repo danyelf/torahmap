@@ -18,14 +18,13 @@ export const tanakhUrl = (query: string, live: boolean): string =>
   `${live ? ORIGIN : ''}${TANAKH_PATH}${query}`;
 
 /**
- * A text's page at `query`, as another text links to it: at the root of its own host in a live
- * build, and at its path on the same host otherwise.
+ * A text's page at `query`, as another text links to it: in a live build at the root of its own
+ * host, or at its path on the site's where it has none, and otherwise at its path on the same host.
  */
-export const hostedUrl = (
-  page: TextPage & { hosts: readonly [string, ...string[]] },
-  query: string,
-  live: boolean,
-): string => `${live ? `https://${page.hosts[0]}/` : page.path}${query}`;
+export function hostedUrl({ hosts, path }: TextPage, query: string, live: boolean): string {
+  if (!live) return `${path}${query}`;
+  return `${hosts.length > 0 ? `https://${hosts[0]}/` : `${ORIGIN}${path}`}${query}`;
+}
 
 export const SEPARATOR = ' · ';
 

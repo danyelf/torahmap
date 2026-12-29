@@ -1,6 +1,6 @@
 # Talmud citation links open the Tanakh map at torahmap.org
 
-Status: built (#714).
+Status: built (#714). Since #850 the link opens the Babylonian Talmud overlay instead of References.
 
 ## The problem
 

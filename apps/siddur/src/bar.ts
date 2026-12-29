@@ -2,14 +2,15 @@
 
 import type { Camera } from '@torahmap/engine';
 import { anchor, torahmapIcon } from '@torahmap/kit/text/links.ts';
+import type { Place, ServiceFile, Stop } from '@torahmap/liturgy/animated/service.ts';
+import { LITURGY_MAP_NAME, siddurIcon } from '@torahmap/liturgy/icons.ts';
 import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
 import { liturgyQuery } from '@torahmap/overlay-catalog';
 import { tanakhUrl } from '@torahmap/site';
 import { colorToCss } from '@torahmap/utils';
 import { lineColor } from './colors.ts';
-import type { Clock } from './clock.ts';
-import type { Stop } from './hops.ts';
-import type { Place, ServiceFile } from './service.ts';
+import { shownStop, type Clock } from './clock.ts';
+import { make } from './make.ts';
 
 const ICONS = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z' };
 /** What the speed button steps through, as a multiple of the normal pace. */
@@ -18,17 +19,6 @@ const speedName = (speed: number) => `${speed === 0.5 ? '½' : speed}×`;
 // What Space already works, when it has the focus; not a link, so that Space plays on after one.
 const USES_SPACE =
   'button, select, textarea, input:not([type="range"]), [contenteditable]:not([contenteditable="false"])';
-
-function make<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.append(...children);
-  return element;
-}
 
 /** The track: each stop's share of the width in its line's color. */
 function trackColors(file: ServiceFile, stops: Stop[]): string {
@@ -39,16 +29,29 @@ function trackColors(file: ServiceFile, stops: Stop[]): string {
   return `linear-gradient(to right, ${bands.join(', ')})`;
 }
 
+// How many of its line's words the caption has for a place, and how many of them come before its
+// quote.
+const EXCERPT_WORDS = 20;
+const LEAD_IN = 3;
+
 /**
- * A place's words in two boxes, so that a narrow screen cuts what comes before the marked words
- * first and the end of the line next (siddur.css).
+ * A place's words in its line, in two boxes, so that a narrow screen cuts what comes before the
+ * marked words first and the end of the line next (siddur.css).
  */
-function wordBoxes({ words, marked, cutBefore, cutAfter }: Place): HTMLElement[] {
-  const nodes = words.map((word, i) => (marked.includes(i) ? make('b', '', word) : word));
+function wordBoxes(line: string[], { at, marked }: Place): HTMLElement[] {
+  const from = Math.max(0, at - LEAD_IN);
+  const shown = line.slice(from, from + EXCERPT_WORDS);
+  const nodes = shown.map((word, i) => (marked.includes(from + i) ? make('b', '', word) : word));
   const spaced = (some: (Node | string)[]) => some.flatMap((node) => [node, ' ']);
-  const start = marked[0] ?? 0;
-  const before = [...(cutBefore ? ['… '] : []), ...spaced(nodes.slice(0, start)).slice(0, -1)];
-  const rest = [...spaced(nodes.slice(start)), ...(cutAfter ? ['…'] : [])];
+  const start = Math.max(
+    0,
+    nodes.findIndex((node) => typeof node !== 'string'),
+  );
+  const before = [...(from > 0 ? ['… '] : []), ...spaced(nodes.slice(0, start)).slice(0, -1)];
+  const rest = [
+    ...spaced(nodes.slice(start)),
+    ...(from + EXCERPT_WORDS < line.length ? ['…'] : []),
+  ];
   const boxes = [make('span', 'words-rest', ...rest)];
   // Cut to nothing, a box still keeps the character next to the marked words: a space, not a letter.
   const edge = '\u00a0';
@@ -64,7 +67,12 @@ export function createBar(
   stops: Stop[],
   on: { toggle(): void; seek(stop: number): void; hold(stop: number): void },
   camera: () => Camera,
-): { show(clock: Clock): void; readonly speed: number } {
+): {
+  show(clock: Clock): void;
+  /** Links each verse named to where `sentenceUrl` finds it on the liturgy map, if anywhere. */
+  linkSentences(sentenceUrl: (verse: string) => string | null): void;
+  readonly speed: number;
+} {
   const last = stops.length - 1;
 
   const button = make('button', 'player-play');
@@ -135,53 +143,70 @@ export function createBar(
   const verseName = make('span', '');
   const verseLink = anchor('', '');
   verseLink.append(torahmapIcon(), verseName);
-  verse.append(verseLink);
+  const sentenceLink = anchor('', '');
+  sentenceLink.className = 'caption-siddur';
+  sentenceLink.title = LITURGY_MAP_NAME;
+  sentenceLink.append(siddurIcon(false));
+  sentenceLink.hidden = true;
+  verse.append(verseLink, sentenceLink);
   const caption = make('p', 'player-caption', make('span', 'caption-place', part, section, verse));
   caption.append(words);
   container.append(caption, button, speedButton, scrubber);
 
-  const namesOf = ({ line, place }: Stop): string[] => {
-    const said = file.lines[line];
-    return [file.parts[said.part], said.section, verseRef(parseVerseId(place.verses[0])!)];
-  };
+  const textOf = ({ line }: Stop) => file.text[file.lines[line].text];
+  const namesOf = (stop: Stop): string[] => [
+    file.parts[file.lines[stop.line].part],
+    textOf(stop).section,
+    verseRef(parseVerseId(stop.place.verses[0])!),
+  ];
 
   let captioned = -1;
   // At the press, since while playing the caption can change before the release; the click is for
   // the keyboard's Enter.
-  for (const press of ['pointerdown', 'click']) {
-    verseLink.addEventListener(press, () => {
-      aimLink();
-      on.hold(captioned);
-    });
+  for (const link of [verseLink, sentenceLink]) {
+    for (const press of ['pointerdown', 'click']) {
+      link.addEventListener(press, () => {
+        aimLinks();
+        on.hold(captioned);
+      });
+    }
   }
 
-  /** Points the link at the verse named, on a map standing where this one stands. */
-  function aimLink(): void {
+  let sentenceUrl: (verse: string) => string | null = () => null;
+
+  /** Points the links at the verse named, on a Tanakh map standing where this one stands. */
+  function aimLinks(): void {
     const [verse] = stops[captioned].place.verses;
     verseLink.href = tanakhUrl(liturgyQuery(verse, camera()), __LIVE__);
+    const sentence = sentenceUrl(verse);
+    sentenceLink.hidden = sentence === null;
+    if (sentence !== null) sentenceLink.href = sentence;
   }
 
   return {
     get speed() {
       return speed;
     },
+    linkSentences(find) {
+      sentenceUrl = find;
+      if (captioned >= 0) aimLinks();
+    },
     show(clock) {
       icon.setAttribute('d', clock.playing ? ICONS.pause : ICONS.play);
       button.setAttribute('aria-label', clock.playing ? 'Pause' : 'Play');
 
       // Where the clock is heading, not where it has got to, so the thumb stays under the finger.
-      const thumb = Math.floor(clock.target);
+      const thumb = shownStop(clock);
       slider.value = String(thumb);
       slider.setAttribute('aria-valuetext', namesOf(stops[thumb]).join(', '));
 
       const reached = Math.floor(clock.position);
       if (reached === captioned) return;
       captioned = reached;
-      const { place } = stops[reached];
       const names = namesOf(stops[reached]);
       [part, section, verseName].forEach((element, i) => (element.textContent = names[i]));
-      aimLink();
-      words.replaceChildren(...wordBoxes(place));
+      aimLinks();
+      words.replaceChildren(...wordBoxes(textOf(stops[reached]).words, stops[reached].place));
     },
   };
 }

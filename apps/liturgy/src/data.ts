@@ -13,6 +13,8 @@ export const textsFile = (day: DaySlug): string => `${LITURGY_DATA_DIR}/${day}/t
 export const SAID_FILE = `${LITURGY_DATA_DIR}/said.json`;
 /** How many times each day quotes each verse of the Tanakh, and where first. */
 export const VERSES_FILE = `${LITURGY_DATA_DIR}/verses.json`;
+/** Every different sentence, and how many squares say it on each day. */
+export const SENTENCES_FILE = `${LITURGY_DATA_DIR}/sentences.json`;
 
 /** Where in the Tanakh a quoted verse stands. */
 export type SourcePart = 'torah' | 'prophets' | 'psalms' | 'writings';
@@ -86,6 +88,12 @@ export interface QuotedVerses {
   days: DaySlug[];
   /** For each verse, as "Exodus 3:6", each day that quotes it, by number, and its first square there. */
   quoted: Readonly<Record<string, readonly [day: number, times: number, id: string][]>>;
+}
+
+export interface Sentences {
+  days: DaySlug[];
+  /** Each different sentence, with the number of squares that say it on each day. */
+  sentences: [he: string, counts: number[]][];
 }
 
 export function structureFrom(loaded: Loaded, day: DaySlug): Structure {

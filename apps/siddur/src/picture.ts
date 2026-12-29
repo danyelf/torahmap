@@ -4,7 +4,7 @@ import type { ItemColor, Picture } from '@torahmap/engine';
 import type { TanakhLayout } from '@torahmap/tanakh/types.ts';
 import type { Color } from '@torahmap/utils';
 import { headColor } from './colors.ts';
-import type { Stop } from './hops.ts';
+import type { Stop } from '@torahmap/liturgy/animated/service.ts';
 
 /** `head` is the verse the newest hop reaches, `line` any other verse of the line being said. */
 export type VerseState = 'heard' | 'line' | 'head';

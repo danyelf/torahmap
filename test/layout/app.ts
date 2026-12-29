@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { Chrome } from './check.ts';
-import { openFirstTerm, viaMenu } from '../browser/page.ts';
-import { hoverIn, mapPart } from './page.ts';
+import { openFirstTerm, showSearchPanel, viaMenu } from '../browser/page.ts';
+import { hoverIn, mapPart, openDayList } from './page.ts';
 import { stopAt } from './siddur.ts';
 import { CITING, SEARCHED } from './visTexts.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
@@ -464,6 +464,24 @@ export const STATES: State[] = [
     shown: ['#popup', '#map-legend'],
   },
   {
+    name: 'explore-liturgy-menu',
+    link: 'overlay=liturgy&verse=Psalms.92.2&zoom=2.5',
+    then: (page) => page.locator('#popup .overlay-info a[aria-haspopup]').click(),
+    shown: ['#popup', '.popover', '.popover-choice:last-child'],
+  },
+  {
+    // Cited in several tractates, some more than once.
+    name: 'explore-talmud-pinned',
+    link: 'overlay=talmud&verse=Leviticus.19.18&zoom=2.5',
+    then: (page) => viaMenu(page, 'overlay'),
+    shown: ['#overlay-select', '#map-legend', '.citation-row:first-child a'],
+  },
+  {
+    name: 'explore-talmud-popup',
+    link: 'overlay=talmud&verse=Leviticus.19.18&zoom=2.5',
+    shown: ['#popup', '#map-legend'],
+  },
+  {
     name: 'explore-sefaria-liturgy',
     link: 'overlay=references&category=Liturgy',
     then: (page) => viaMenu(page, 'overlay'),
@@ -635,7 +653,7 @@ export const STATES: State[] = [
       await expect(async () => {
         // A press outside the menu closes it; the click opens it again.
         await word.click();
-        await expect(page.locator('.word-menu-choice').nth(1)).toBeVisible({ timeout: 500 });
+        await expect(page.locator('.popover-choice').nth(1)).toBeVisible({ timeout: 500 });
       }).toPass();
     },
     shown: ['.word-menu'],
@@ -653,7 +671,7 @@ export const STATES: State[] = [
         // Escape closes a menu opened before the word was known, and Enter opens it again.
         if (await page.locator('.word-menu').count()) await page.keyboard.press('Escape');
         await page.keyboard.press('Enter');
-        await expect(page.locator('.word-menu-choice').nth(1)).toBeVisible({ timeout: 500 });
+        await expect(page.locator('.popover-choice').nth(1)).toBeVisible({ timeout: 500 });
       }).toPass();
     },
     shown: ['.word-menu', '#popup'],
@@ -958,25 +976,54 @@ export const TALMUD_STATES: State[] = [
 // Hodu, the longest line, at its fifth place.
 const HODU = `at=${stopAt('Psalms.40.12')}`;
 
+/** The link to the liturgy map comes after the map is drawn, with a file of its own. */
+const siddurLink = (page: Page) => page.locator('.caption-siddur').waitFor();
+
 /** The siddur's page, at /siddur/ (siddur.spec.ts). */
 export const SIDDUR_STATES: State[] = [
   { name: 'siddur', link: '', shown: ['#zoom-controls', '#player'] },
-  { name: 'siddur-hodu', link: HODU, shown: ['.caption-verse', '.caption-words b:first-of-type'] },
+  {
+    name: 'siddur-hodu',
+    link: HODU,
+    then: siddurLink,
+    shown: ['.caption-verse', '.caption-siddur'],
+  },
+  {
+    name: 'siddur-zoomed',
+    link: HODU,
+    async then(page) {
+      for (let i = 0; i < 3; i++) await page.locator('#zoom-in').click();
+      await siddurLink(page);
+    },
+    shown: ['#zoom-reset', '.caption-verse'],
+  },
   {
     name: 'siddur-phone-landscape',
     link: HODU,
     async then(page) {
       await page.setViewportSize({ width: 844, height: 390 });
+      await siddurLink(page);
     },
-    shown: ['#zoom-controls', '.caption-verse', '.caption-words b:first-of-type'],
+    shown: [
+      '#zoom-controls',
+      '.caption-verse',
+      '.caption-siddur',
+      '.caption-words b:first-of-type',
+    ],
   },
   {
     name: 'siddur-phone-upright',
     link: HODU,
     async then(page) {
       await page.setViewportSize({ width: 390, height: 844 });
+      await siddurLink(page);
     },
-    shown: ['.landscape-hint button', '.caption-verse', '.caption-words b:first-of-type'],
+    shown: [
+      '.landscape-hint button',
+      '.caption-verse',
+      '.caption-siddur',
+      '.caption-words b:first-of-type',
+    ],
   },
 ];
 
@@ -1083,6 +1130,12 @@ export const LITURGY_STATES: State[] = [
     shown: ['#map-legend'],
   },
   {
+    name: 'liturgy-animated',
+    link: 'day=shabbat&overlay=sources&at=shacharit.525&zoom=2.5',
+    then: (page) => page.locator('#popup .overlay-info a').waitFor(),
+    shown: ['#popup.visible', '#popup .overlay-info a'],
+  },
+  {
     name: 'liturgy-days',
     link: 'day=yom-kippur&overlay=days',
     returning: true,
@@ -1096,12 +1149,17 @@ export const LITURGY_STATES: State[] = [
   },
   {
     name: 'liturgy-days-popup',
-    link: 'day=weekday&overlay=days&at=shacharit.622&zoom=3',
+    link: 'day=weekday&overlay=days&at=shacharit.604&zoom=3',
     shown: ['#popup.visible'],
   },
   {
     name: 'liturgy-popup',
     link: 'day=weekday&at=maariv.3&zoom=3',
+    shown: ['#popup.visible'],
+  },
+  {
+    name: 'liturgy-daily-psalm',
+    link: 'day=weekday&at=shacharit.921&zoom=2.5',
     shown: ['#popup.visible'],
   },
   {
@@ -1126,10 +1184,20 @@ export const LITURGY_STATES: State[] = [
     then: (page) => page.locator('#popup .close-btn').click(),
   },
   {
+    name: 'liturgy-search',
+    link: `day=shabbat&search=${encodeURIComponent('אבינו מלכנו')}`,
+    returning: true,
+    then: async (page) => {
+      await showSearchPanel(page);
+      await page.locator('.search-other-days').waitFor();
+    },
+    shown: ['.search-other-days'],
+  },
+  {
     name: 'liturgy-picker-open',
     link: 'day=weekday',
     returning: true,
-    then: (page) => page.locator('.day-button').click(),
+    then: openDayList,
     shown: ['.day-list'],
   },
 ];

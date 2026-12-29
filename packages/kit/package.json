@@ -24,6 +24,7 @@
     "./picks/finder.ts": "./src/picks/finder.ts",
     "./picks/palette.ts": "./src/picks/palette.ts",
     "./picks/picks.ts": "./src/picks/picks.ts",
+    "./text/append.ts": "./src/text/append.ts",
     "./text/credits.ts": "./src/text/credits.ts",
     "./text/links.ts": "./src/text/links.ts",
     "./text/references.ts": "./src/text/references.ts",

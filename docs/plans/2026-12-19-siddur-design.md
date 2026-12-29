@@ -1,7 +1,7 @@
 # Siddur: a service played on the Tanakh map
 
-Status: built, in PR #777 (issue #762). It replaces the story that #771 built; #771 is closed
-unmerged and kept as a reference.
+Status: built, in PR #777 (issue #762). Live at siddur.torahmap.org and torahmap.org/siddur/, both
+public. It replaces the story that #771 built; #771 is closed unmerged and kept as a reference.
 
 ## Why
 
@@ -83,7 +83,7 @@ The whole Tanakh map, with a bar along the bottom (layout A below, chosen):
 
 - **▶ / ❚❚** at the left.
 - **The speed** beside it: a button that steps through ½×, 1×, 2× and 4× and shows the one in use.
-  It sets the pace of playing, the hop a pause finishes included, and leaves seeking as it is. It
+  It sets the pace of playing, and leaves seeking, and settling after a pause, as they are. It
   lasts as long as the page and is not in the link.
 - **The scrubber**: the service from start to end, colored by its six parts, each part as wide as
   its share of the hops. Each line of the service gets a width in proportion to its hops, so the
@@ -140,7 +140,9 @@ brighter, 9→10 at full strength with its arrowhead, and point 10 bright. Movin
 hop's time and together: 5→6 pulls in from 5 toward 6 like a tail, the others each step down one
 brightness, 10→11 grows from 10 to its arrowhead. As it nears point 11, point 10 dims to its line's
 soft glow (or to heard, if the line has ended) and point 11 lights up. The arrowhead passes to the
-newest hop. The colors move with the lines, forwards and back. The aim is cinematic: one body moving
+newest hop. So does a bright tip, for the eye to follow: the last stretch of the newest line widens and
+turns to the color of the current verse, and fades as the next hop sets off. The colors move with the
+lines, forwards and back. The aim is cinematic: one body moving
 through the text, never lines flicking on and off. The lines are #766's curved one-way lines.
 
 **The path is one smooth curve.** The hops run along a natural cubic spline, centripetal knots,

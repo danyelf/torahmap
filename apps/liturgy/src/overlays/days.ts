@@ -1,9 +1,10 @@
 // Which of the five days say each sentence, and links to where they say it.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { memoByValue } from '@torahmap/utils';
 import { SAID_FILE, type Said } from '../data.ts';
-import { squareLink } from '../dayLink.ts';
+import { linkOnReach, squareLink } from '../dayLink.ts';
 import { DAYS, dayName, type DaySlug } from '../days.ts';
 import type { SentenceItem } from '../layout.ts';
 import { swatches, swatchOverlay } from './swatchOverlay.ts';
@@ -80,18 +81,6 @@ function linksOf(places: Place[]): { name: string; id: string }[] {
     .map(({ service, id }) => ({ name: service, id }));
 }
 
-function placeLink(name: string, day: DaySlug, squareKey: string, id: string): HTMLAnchorElement {
-  const link = document.createElement('a');
-  link.textContent = name;
-  // The address changes as the reader zooms and searches, so the link is built again as they reach for it.
-  const aim = () => {
-    link.href = squareLink(location.search, day, squareKey, id);
-  };
-  aim();
-  for (const reach of ['pointerenter', 'pointerdown', 'focus']) link.addEventListener(reach, aim);
-  return link;
-}
-
 /** The overlay on `day`'s map, whose links name a square by `squareKey`. */
 export function daysOverlay(
   day: DaySlug,
@@ -137,7 +126,11 @@ export function daysOverlay(
         name.textContent = dayName(slug);
         const links = document.createElement('span');
         linksOf(places.filter((place) => place.day === slug)).forEach((link, i) => {
-          links.append(...(i ? [' · '] : []), placeLink(link.name, slug, squareKey, link.id));
+          append(
+            links,
+            ...(i ? [' · '] : []),
+            linkOnReach(link.name, () => squareLink(location.search, slug, squareKey, link.id)),
+          );
         });
         box.append(name, links);
       }

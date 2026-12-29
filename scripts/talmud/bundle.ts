@@ -16,6 +16,7 @@ import {
   SEARCH_FILE,
   SEARCH_ENGLISH_FILE,
   STRUCTURE_FILE as TALMUD_STRUCTURE_FILE,
+  VERSES_FILE,
   type TalmudSearchText,
 } from '@torahmap/talmud/data.ts';
 import { decomposePresentationForms, stripNikkud } from '@torahmap/hebrew';
@@ -49,6 +50,7 @@ import {
 import { englishMarkers } from './english.ts';
 import { englishCitationFinder, englishCitationsByPlace } from './englishCitations.ts';
 import { englishSearchText } from '@torahmap/talmud/english.ts';
+import { citedVerses } from './verses.ts';
 
 /**
  * A segment without its tags. Davidson's hold only <br>, <big>, <strong> and <b>; Wikisource's,
@@ -306,6 +308,7 @@ async function main(): Promise<void> {
   const structure: TalmudStructure = { tractates: [] };
   const search: TalmudSearchText = {};
   const searchEnglish: TalmudSearchText = {};
+  const shippedTexts: TalmudTractateText[] = [];
   const { books } = await readJson<{ books: TanakhBook[] }>(join(DATA_DIR, STRUCTURE_FILE));
   const texts = await readJson<VerseTexts>(join(DATA_DIR, TEXTS_FILE));
   const tanakh: Tanakh = {
@@ -364,6 +367,7 @@ async function main(): Promise<void> {
         ),
         englishCitations: referenced.citations,
       };
+      shippedTexts.push(shipped);
       await writeData(textsFile(ref.tractate), shipped);
       await writeData(englishFile(ref.tractate), tractateEnglish);
 
@@ -379,11 +383,13 @@ async function main(): Promise<void> {
   }
 
   await writeFile(join(DATA_DIR, TALMUD_STRUCTURE_FILE), JSON.stringify(structure), 'utf-8');
+  await writeData(VERSES_FILE, citedVerses(structure, shippedTexts));
   await writeFile(join(DATA_DIR, SEARCH_FILE), JSON.stringify(search), 'utf-8');
   await writeFile(join(DATA_DIR, SEARCH_ENGLISH_FILE), JSON.stringify(searchEnglish), 'utf-8');
 
   console.log('');
   console.log(`Structure: ${join(DATA_DIR, TALMUD_STRUCTURE_FILE)}`);
+  console.log(`Verses cited: ${join(DATA_DIR, VERSES_FILE)}`);
   console.log(`Search: ${join(DATA_DIR, SEARCH_FILE)}`);
   console.log(`English search: ${join(DATA_DIR, SEARCH_ENGLISH_FILE)}`);
   console.log(

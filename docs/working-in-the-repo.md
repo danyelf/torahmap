@@ -116,8 +116,8 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   replaces the part between the `app` marks. The dev server and every branch's preview
   have every page.
 - `test/` — that each package and app keeps to its imports and each page runs only its own text's
-  code, the saved telemetry queries, the shell's tests that need a text's data, and the browser
-  suites.
+  code and what links it to another's map, the saved telemetry queries, the shell's tests that need
+  a text's data, and the browser suites.
 - `packages/`, as pnpm workspace packages:
   - `link` — reading and writing links, under each text's keys.
   - `utils` — small helpers that depend on nothing else here.
@@ -155,7 +155,8 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   app reads: `overlays/commentary`, `overlays/haftarah`, `search/` for the lexeme index,
   `talmud/` for Talmud text, `siddur/` for the services the siddur's page plays.
 - `data/` — see DATA_REGENERATION.md.
-- `build/` — code that runs while the site is built, by `pnpm build`.
+- `build/` — code that runs while the site is built, by `pnpm build`. A package's own generator
+  stays in its package, as `packages/stories/generate.mjs` does.
 - `scripts/` — what a person runs, never the build or the site: besides the data tooling, `demo/`,
   `talmud/` and the `telemetry/` queries.
 - `experiments/` — prototypes that never shipped.
@@ -184,8 +185,8 @@ languages to show and whether this is a return visit. The dev server sends nothi
 `scripts/telemetry/report.sh` prints every saved query, `report-html.sh` beside it writes the same
 to `telemetry-report/report.html`, and `usage.sh` writes a chart of page views per day to
 `telemetry-report/usage.html`; all three need a Cloudflare account id and an API token.
-Cloudflare Access keeps chat apps' fetchers off PR preview links, so a preview is checked on
-torahmap.org after merge.
+A link's preview tags are in its page's source, on a PR preview too. Cloudflare Access keeps chat
+apps' fetchers off PR previews, so how an app shows one is checked on torahmap.org after merge.
 
 ## Data
 
@@ -204,7 +205,7 @@ rest with `jq -S 'del(.field)'`. The lexeme index takes under a minute; its setu
 
 The VIS map, at https://ieeevis.torahmap.org (its page is `/ieeevis/` in the build; the Worker
 serves it at that host's root, and at the root of its first host, https://ieeevis.danyelfisher.info,
-and sends the Talmud's and AI Act's pages to torahmap.org), reads
+and sends the other texts' pages to torahmap.org), reads
 three files in `public/data/ieeevis/`, all from the
 [ieeevis-scrape](https://github.com/danyelf/ieeevis-scrape) project's `scripts/build.py`:
 

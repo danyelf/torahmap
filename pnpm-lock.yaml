@@ -368,6 +368,9 @@ importers:
       '@torahmap/link':
         specifier: workspace:*
         version: link:../../packages/link
+      '@torahmap/liturgy':
+        specifier: workspace:*
+        version: link:../liturgy
       '@torahmap/overlay-catalog':
         specifier: workspace:*
         version: link:../../packages/overlay-catalog
@@ -449,6 +452,9 @@ importers:
       '@torahmap/stories':
         specifier: workspace:*
         version: link:../../packages/stories
+      '@torahmap/talmud':
+        specifier: workspace:*
+        version: link:../talmud
       '@torahmap/utils':
         specifier: workspace:*
         version: link:../../packages/utils

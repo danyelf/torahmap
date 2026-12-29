@@ -328,6 +328,9 @@ quote it, or else shows Wikisource's reference there, small (`quoteFinder`,
 `scripts/talmud/citations.ts`, says how). The bundle prints how many were placed
 each way.
 
+The bundle also writes `verses.json`: for each verse of the Tanakh, the segments whose Hebrew or
+English cites it, which the Tanakh map's Babylonian Talmud overlay reads.
+
 The popup's English is the William Davidson English (`english.json`), segment
 for segment with the Hebrew; the bundle fails if its shape differs. It ships
 apart from the Hebrew, in `english/`, one file per tractate, which only a reader
@@ -337,15 +340,16 @@ does not know or one left open. Hadran lines get none.
 
 ## Siddur
 
-The siddur's page plays one file, `public/data/siddur/shabbat-morning.json`: each line of the
-Shabbat morning service that quotes the Tanakh, with the places it quotes in the order said.
+The siddur's page plays one file, `public/data/siddur/shabbat-morning.json`: the words of the
+Shabbat morning service, and each line of it that quotes the Tanakh, with the places it quotes in
+the order said.
 
 ```bash
 bash scripts/siddur/download.sh        # the siddur's Hebrew, to data/siddur/siddur-daat.json
 node scripts/siddur/generate.ts        # builds the file
 ```
 
-The generator reads three sources:
+The generator reads four sources:
 
 - **The links** between the siddur and the Tanakh, from the export that
   `scripts/overlays/commentary/refresh.sh` downloads; run that first in a fresh clone.
@@ -353,6 +357,8 @@ The generator reads three sources:
   [Daat](http://www.daat.ac.il/daat/sidurim/tohen3.htm)), in the same Sefaria bucket. Why this
   edition is in `download.sh`. It records the edition's date.
 - **`all-texts.json`**, so rerun it when the verse texts change.
+- **The liturgy map's `shabbat/texts.json`**: the scrolling words break where its squares end, so rerun
+  it when that changes.
 
 Which sections are said, in what order and in which part of the service is kept by hand in
 `scripts/siddur/sections.txt`; the generator stops at a section that file does not list. The file also

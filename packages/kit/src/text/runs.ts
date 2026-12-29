@@ -1,3 +1,5 @@
+import { append } from './append.ts';
+
 /**
  * `fragment` with each run of characters `ownerAt` gives the same owner replaced by
  * `wrap(owner, run)`, and runs with no owner left as text.
@@ -42,7 +44,7 @@ export function wrapRuns<T>(
           let run = cursor + 1;
           while (run < content.length && ownerAt(offset + run) === owner) run++;
           const slice = content.slice(cursor, run);
-          pieces.append(owner === null ? slice : wrap(owner, slice));
+          append(pieces, owner === null ? slice : wrap(owner, slice));
           cursor = run;
         }
         offset += content.length;

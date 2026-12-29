@@ -1,6 +1,7 @@
 // The services', sections' and prayers' names, painted on the map where the layout put them: they
 // grow and move exactly as the squares do.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import { hebrewSpan } from '@torahmap/kit/labels/mapLabels.ts';
 import { NAME_LINE_EM, type MapName } from './layout.ts';
 
@@ -10,7 +11,7 @@ const MIN_PX = 3.5;
 function nameElement(name: MapName): HTMLDivElement {
   const el = document.createElement('div');
   el.className = `map-name ${name.kind}-name`;
-  el.append(hebrewSpan(name.he, 'map-name-he'), ' ');
+  append(el, hebrewSpan(name.he, 'map-name-he'), ' ');
   const en = document.createElement('span');
   en.textContent = name.en;
   en.style.fontFamily = 'var(--heading-font)';

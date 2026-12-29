@@ -271,6 +271,12 @@ describe('the keys', () => {
     target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
   };
 
+  it('leave the browser an arrow with a modifier, such as its Back', () => {
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey'])
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', [modifier]: true }));
+    expect(heard).toEqual([]);
+  });
+
   it('step and escape', () => {
     key('ArrowLeft');
     key('ArrowRight');

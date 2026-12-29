@@ -192,6 +192,21 @@ export async function hoverIn(
   throw new Error('no verse in that part of the map');
 }
 
+/** Tap the liturgy's day button, dragging the map down first if it opened above the screen. */
+export async function openDayList(page: Page): Promise<void> {
+  const button = page.locator('.day-button');
+  const { y } = (await button.boundingBox())!;
+  if (y < 0) {
+    const { width, height } = page.viewportSize()!;
+    // Over the map, clear of the phone's sheet.
+    await page.mouse.move(width / 2, height / 8);
+    await page.mouse.down();
+    await page.mouse.move(width / 2, height / 8 - y + 20, { steps: 5 });
+    await page.mouse.up();
+  }
+  await button.click();
+}
+
 /** The canvas as an area to hover in. */
 export async function canvasArea(page: Page) {
   const box = (await page.locator('#canvas').boundingBox())!;

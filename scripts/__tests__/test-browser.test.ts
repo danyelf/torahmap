@@ -49,6 +49,7 @@ describe('suitesFor', () => {
   it('runs both for the page, its server and dependencies, and what both suites read', () => {
     for (const path of [
       'vite.config.ts',
+      'build/contents.ts',
       'pnpm-lock.yaml',
       'pnpm-workspace.yaml',
       'test/browser/page.ts',
@@ -86,7 +87,7 @@ describe('suitesFor', () => {
 
 describe('textsOf', () => {
   it('names the text whose app, data or tests a file is', () => {
-    expect(textsOf('apps/talmud/src/text.ts')).toEqual(['talmud']);
+    expect(textsOf('apps/euaiact/src/text.ts')).toEqual(['euaiact']);
     expect(textsOf('public/data/euaiact/structure.json')).toEqual(['euaiact']);
     expect(textsOf('test/layout/ieeevis.spec.ts')).toEqual(['ieeevis']);
     expect(textsOf('test/layout/tanakh-analytics.spec.ts')).toEqual(['tanakh']);
@@ -110,6 +111,11 @@ describe('textsOf', () => {
     expect(textsOf('apps/siddur/src/trail.ts')).toEqual(['siddur']);
   });
 
+  it("names the Tanakh too for the Talmud's app and data, which its overlay reads", () => {
+    for (const path of ['apps/talmud/src/verses.ts', 'public/data/talmud/verses.json'])
+      expect(textsOf(path), path).toEqual(['talmud', 'tanakh']);
+  });
+
   it('names no text for what the texts share', () => {
     for (const path of [
       'packages/shell/src/main.ts',
@@ -123,14 +129,14 @@ describe('textsOf', () => {
 
 describe('plan', () => {
   it('lists each suite with the files that call for it, and leaves out a suite none does', () => {
-    expect(plan(['apps/talmud/src/text.ts', 'docs/x.md'])).toEqual(
-      new Map([['layout', { files: ['apps/talmud/src/text.ts'], texts: new Set(['talmud']) }]]),
+    expect(plan(['apps/euaiact/src/text.ts', 'docs/x.md'])).toEqual(
+      new Map([['layout', { files: ['apps/euaiact/src/text.ts'], texts: new Set(['euaiact']) }]]),
     );
   });
 
   it("runs only the texts the files are each one's own", () => {
-    const runs = plan(['apps/talmud/src/text.ts', 'apps/euaiact/src/text.ts']);
-    expect(runs.get('layout')!.texts).toEqual(new Set(['talmud', 'euaiact']));
+    const runs = plan(['apps/ieeevis/src/text.ts', 'apps/euaiact/src/text.ts']);
+    expect(runs.get('layout')!.texts).toEqual(new Set(['ieeevis', 'euaiact']));
   });
 
   it("runs the siddur's tests for a change to the Tanakh's map", () => {

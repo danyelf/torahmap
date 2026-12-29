@@ -1,6 +1,7 @@
 // The siddur's page: the Tanakh's map, drawn straight on the engine.
 import {
   FIT_MARGIN,
+  boxAround,
   cameraToFit,
   clampZoom,
   createPointerRenderer,
@@ -12,6 +13,7 @@ import {
   mapPoint,
   rebuildGeometry,
   render,
+  worldToScreen,
   zoomAtPoint,
   type Camera,
   type ItemColor,
@@ -22,6 +24,12 @@ import {
 import { loadFiles } from '@torahmap/kit/data/files.ts';
 import { reportError } from '@torahmap/kit/data/report.ts';
 import { sectionLabelReach } from '@torahmap/kit/labels/mapLabels.ts';
+import { ANIMATIONS } from '@torahmap/liturgy/animated/animations.ts';
+import { readLink, writeLink } from '@torahmap/liturgy/animated/link.ts';
+import { firstSentences } from '@torahmap/liturgy/animated/sentences.ts';
+import { SERVICE_FILE, stopsOf, type ServiceFile } from '@torahmap/liturgy/animated/service.ts';
+import { structureFile, structureFrom } from '@torahmap/liturgy/data.ts';
+import { quoteLink } from '@torahmap/liturgy/dayLink.ts';
 import { LINK_KEYS } from '@torahmap/overlay-catalog';
 import { reportUncaughtErrors } from '@torahmap/shell/analytics.ts';
 import { showCannotDraw } from '@torahmap/shell/cannotDraw.ts';
@@ -31,15 +39,17 @@ import { SECTION_SIZE } from '@torahmap/tanakh/labels.ts';
 import { tanakhMap } from '@torahmap/tanakh/map.ts';
 import { createBar } from './bar.ts';
 import { showBrowserBarHint } from './browserBar.ts';
-import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
+import { clockAt, isMoving, pause, play, seek, shownStop, tick } from './clock.ts';
+import { createColumn } from './column.ts';
 import { drawingOf } from './drawing.ts';
 import { approach, cameraFor, placesAhead } from './follow.ts';
-import { stepOf, stopsOf } from './hops.ts';
+import { stepOf } from './hops.ts';
 import { showLandscapeHint } from './landscape.ts';
-import { readLink, writeLink } from './link.ts';
 import { smoothPace } from './pace.ts';
+import { passageOf, passedBefore } from './passage.ts';
 import { fadeAt } from './picture.ts';
-import { SERVICE_FILE, type ServiceFile } from './service.ts';
+import { createResetZoom } from './resetZoom.ts';
+import { alongLegs, hopTimes, legsOf, lineAt, rollAt, type Leg } from './roll.ts';
 import { smoothHops } from './spline.ts';
 import { trailAt } from './trail.ts';
 import '@torahmap/shell/styles/zoom-buttons.css';
@@ -82,7 +92,8 @@ async function start(): Promise<void> {
   const stops = stopsOf(file);
   const last = stops.length - 1;
   const { hops, pictureOf } = drawingOf(file, stops, map);
-  const hopMs = hops.map((hop) => stepOf(hop).ms);
+  const ownMs: number[] = hops.map((hop) => stepOf(hop).ms);
+  const passage = passageOf(file);
   const itemOf = new Map(map.items.map((item) => [item.id, item]));
 
   const labelLayer = document.createElement('div');
@@ -98,10 +109,25 @@ async function start(): Promise<void> {
   const pointers = createPointerRenderer(context.gl);
   const smooth = smoothHops(hops);
   pointers.setPointers(smooth);
-  const pace = smoothPace(
-    smooth.map((hop) => cubicsLength(hop)),
-    hopMs,
+  const lengths = smooth.map((hop) => cubicsLength(hop));
+  const timingOf = (legs: Leg[]) => ({
+    legs,
+    hopMs: hopTimes(legs, hops.length),
+    pace: smoothPace(
+      legs.map(({ stop, hops }) => (hops ? lengths[stop] : 0)),
+      legs.map(({ ms }) => ms),
+    ),
+  });
+  const plain = timingOf(
+    legsOf(
+      stops.map((_, stop) => ({ stop, row: stop })),
+      stops.map(() => 0),
+      ownMs,
+    ),
   );
+  // Where the column shows, the line waits for its words.
+  const withWords = timingOf(legsOf(passage.halts, passedBefore(passage), ownMs));
+  let timing = plain;
 
   let clock = clockAt(Math.min(at, last));
   // The position the map was last drawn at, which the trail reaches back to; a jump moves it along.
@@ -124,10 +150,7 @@ async function start(): Promise<void> {
         aim ??= camera;
         requestFrame();
       },
-      seek(stop) {
-        aim ??= camera;
-        headFor(stop);
-      },
+      seek: scrubTo,
       // Leaves the aim alone, so that a map the reader has moved stays put.
       hold(stop) {
         if (isMoving(clock)) headFor(stop);
@@ -135,6 +158,13 @@ async function start(): Promise<void> {
     },
     () => camera,
   );
+
+  const column = createColumn(document.body, file, stops, passage);
+
+  function scrubTo(stop: number): void {
+    aim ??= camera;
+    headFor(stop);
+  }
 
   function headFor(stop: number): void {
     if (reducedMotion.matches) {
@@ -160,17 +190,42 @@ async function start(): Promise<void> {
     const bottom = player.offsetHeight + FIT_MARGIN;
     return cameraToFit(wholeMap, width, height, zoomRange, { bottom });
   };
-  // The opening fit, while the reader and the following have left it as it is: each pan, zoom and
-  // glide makes a new camera.
-  let fitted = fitWhole();
-  let camera = fitted;
+  // The camera is this very one while the reader and the following have left it as it is: each pan,
+  // zoom and glide makes a new one.
+  let whole = fitWhole();
+  let camera = whole;
+
+  /** Stands the column under Samuel, over Song of Songs, where the map is empty. */
+  function placeColumn(): void {
+    timing = column.shown ? withWords : plain;
+    if (!column.shown) return;
+    const book = (name: string) =>
+      boxAround(map.items.filter(({ id }) => id.startsWith(`${name}.`)));
+    const [samuel, song] = [book('II.Samuel'), book('Song.of.Songs')];
+    const onScreen = (x: number, y: number) => worldToScreen({ x, y }, whole, viewport());
+    const above = onScreen((samuel.minX + samuel.maxX) / 2, samuel.maxY);
+    // Clear of the name over Song of Songs.
+    const name = 20;
+    column.place(
+      {
+        middle: above.x,
+        top: above.y + 6,
+        bottom: onScreen(song.minX, song.minY).y - name,
+      },
+      whole,
+    );
+  }
+  placeColumn();
+
   // Where the camera is heading while it follows the service; null while the reader has the map.
   let aim: Camera | null = null;
 
   /** The position the map shows, the lines and the colors alike: under reduced motion, stop by
    *  stop. */
   const shownPosition = () =>
-    reducedMotion.matches ? Math.floor(clock.position) : pace(clock.position);
+    reducedMotion.matches
+      ? Math.floor(clock.position)
+      : lineAt(timing.legs, timing.pace(alongLegs(timing.legs, clock.position)));
 
   /** Turns the aim out to the places ahead, and moves the camera `ms` toward it. */
   function follow(ms: number): void {
@@ -179,6 +234,12 @@ async function start(): Promise<void> {
     aim = cameraFor(aim, viewport(), player.offsetHeight, places, zoomRange) ?? aim;
     camera = reducedMotion.matches ? aim : approach(camera, aim, viewport(), ms);
   }
+
+  const resetZoom = createResetZoom(() => {
+    aim = whole;
+    requestFrame();
+  });
+  document.getElementById('zoom-controls')!.prepend(resetZoom);
 
   function letGo(): void {
     aim = null;
@@ -212,6 +273,13 @@ async function start(): Promise<void> {
     );
     moveLabels(offset, camera.zoom);
     bar.show(clock);
+    // Not `column.shown`: a window just grown may draw before the column is placed.
+    if (timing === withWords) {
+      const along = alongLegs(timing.legs, clock.position);
+      const at = reducedMotion.matches ? Math.floor(along) : rollAt(timing.legs, along);
+      column.show(at, camera, viewport());
+    }
+    resetZoom.hidden = camera.zoom <= whole.zoom;
     drawn = position;
   }
 
@@ -226,9 +294,8 @@ async function start(): Promise<void> {
   function frame(now: number): void {
     request = null;
     const ms = frameAt === null ? 0 : Math.min(now - frameAt, MAX_FRAME_MS);
-    // The speed is the bar's, not the clock's, so the clocks clockAt, seek and pause make need not
-    // carry it.
-    clock = tick(clock, ms, hopMs, bar.speed);
+    // The speed is the bar's, not the clock's, so the clocks clockAt and seek make need not carry it.
+    clock = tick(clock, ms, timing.hopMs, bar.speed);
     follow(ms);
     const before = drawn;
     draw();
@@ -247,10 +314,13 @@ async function start(): Promise<void> {
 
   new ResizeObserver(() => {
     origin = fitCanvas(canvas, dpr);
-    if (camera === fitted) {
-      camera = fitted = fitWhole();
+    const untouched = camera === whole;
+    whole = fitWhole();
+    if (untouched) {
+      camera = whole;
       if (aim !== null) aim = camera;
     }
+    placeColumn();
     follow(0);
     // At once, since sizing the canvas blanks it.
     draw();
@@ -264,7 +334,8 @@ async function start(): Promise<void> {
     onMap: (e) => mapPoint(e.clientX, e.clientY, origin),
     squareUnder: () => null,
     clickable: () => false,
-    direction: 'rtl',
+    // As the scrubber: → is on through the service, though the map reads leftward.
+    direction: 'ltr',
     intents: {
       pan(dx, dy) {
         letGo();
@@ -281,7 +352,10 @@ async function start(): Promise<void> {
       hover() {},
       leave() {},
       tap() {},
-      step() {},
+      step(by) {
+        const stop = shownStop(clock) + by;
+        if (stop >= 0 && stop <= last) scrubTo(stop);
+      },
       escape() {},
       find: () => false,
       stepHit: () => false,
@@ -291,6 +365,16 @@ async function start(): Promise<void> {
 
   draw();
   document.documentElement.dataset.loaded = '';
+
+  // After the first draw, which does not wait for the liturgy map's file.
+  const { day, services } = ANIMATIONS.find(({ slug }) => slug === service)!;
+  const liturgy = await loadFiles([structureFile(day)]);
+  if (!liturgy.has(structureFile(day))) return;
+  const sentences = firstSentences(structureFrom(liturgy, day), services);
+  bar.linkSentences((verse) => {
+    const sentence = sentences.get(verse);
+    return sentence === undefined ? null : quoteLink(day, sentence, __LIVE__);
+  });
 }
 
 reportUncaughtErrors();

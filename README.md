@@ -15,6 +15,7 @@ Overlays, in the order the map offers them:
 
 - **References** — how many later texts link to each verse, counted from Sefaria's links, either in total or by kind of text, or where one chosen commentator comments.
 - **Liturgy** — how many times five days of Ashkenazi prayer services quote each verse.
+- **Babylonian Talmud** — how many passages of the Babylonian Talmud cite each verse, with links to them on the Talmud map.
 - **Trop** — the cantillation marks that say how the Hebrew is chanted. Pick one to see which verses carry it, and how often.
 - **Haftarah** — each weekly Torah portion and the passage from the Prophets read after it, in Ashkenazi or Sephardi custom.
 - **Verse Length** — how many Hebrew words each verse has.

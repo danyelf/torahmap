@@ -26,11 +26,13 @@ import type { TanakhIdentity, TanakhLayout } from '../types.ts';
 import { type Row, citationsOf, hasLines, rowsOf } from './references/citations.ts';
 import { COMMENTATOR_COLORS, type Commentator } from './references/colors.ts';
 import type { ReferencesData, VerseReferences } from './references/data.ts';
+import { citationList, type CitationRow } from './citationList.ts';
 import './references.css';
 import { heatmapLegend, heatmapStrip, heatmapTo, NONE } from './heatmap.ts';
 import { legendCaption, renderAxis } from './legend.ts';
 import { CONTROL } from '@torahmap/kit/controls/controls.ts';
 import { swatchList } from '@torahmap/kit/legend/swatchList.ts';
+import { anchor } from '@torahmap/kit/text/links.ts';
 import { needsDrawing } from '@torahmap/kit/panel/needsDrawing.ts';
 import { UNFOCUSED_BRIGHTNESS } from './unfocused.ts';
 import { STUB_LENGTH, stubShare } from './stubs.ts';
@@ -240,38 +242,13 @@ function farStubs(
   return [...new Set([...sources, ...cited])].flatMap((verse) => stubs.get(verse) ?? []);
 }
 
-/** A heading and a row per verse, which travels there, with a link to each work's comment on Sefaria. */
-function citationList(heading: string, rows: Row[], travelTo: (id: string) => void): HTMLElement {
-  const list = document.createElement('div');
-  list.className = 'citation-list';
-  const title = document.createElement('p');
-  title.textContent = heading;
-  const scroller = document.createElement('div');
-  scroller.className = 'citation-rows';
-  list.append(title, scroller);
-  for (const { place, verse, works } of rows) {
-    const row = document.createElement('div');
-    row.className = 'citation-row';
-    const at = document.createElement(verse ? 'button' : 'span');
-    at.className = 'citation-place';
-    at.textContent = place;
-    if (verse) {
-      (at as HTMLButtonElement).type = 'button';
-      at.addEventListener('click', () => travelTo(verse));
-    }
-    const links = works.map(({ work, url }) => {
-      const link = document.createElement('a');
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.textContent = work;
-      return link;
-    });
-    row.append(at, ...links);
-    scroller.append(row);
-  }
-  return list;
-}
+/** A row per verse, which travels there, with a link to each work's comment on Sefaria. */
+const verseRows = (rows: Row[], travelTo: (id: string) => void): CitationRow[] =>
+  rows.map(({ place, verse, works }) => ({
+    place,
+    travel: verse ? () => travelTo(verse) : undefined,
+    links: works.map(({ work, url }) => anchor(url, work)),
+  }));
 
 /** The highest `count` of any verse. */
 function highest(data: ReferencesData, count: (entry: VerseReferences) => number): number {
@@ -417,10 +394,10 @@ export const referencesOverlay: Overlay<TanakhIdentity, ReferencesSettings, Refe
     if (!needsDrawing(container, [found.verse.id, name, data, travelTo])) return;
     container.replaceChildren(
       ...(found.sources.length
-        ? [citationList(`Where ${name} cites it`, found.sources, travelTo)]
+        ? [citationList(`Where ${name} cites it`, verseRows(found.sources, travelTo))]
         : []),
       ...(found.cited.length
-        ? [citationList(`What ${name} cites here`, found.cited, travelTo)]
+        ? [citationList(`What ${name} cites here`, verseRows(found.cited, travelTo))]
         : []),
     );
   },

@@ -2,6 +2,7 @@ import type { TanakhOverlay } from './tanakhTypes.ts';
 import { registerOverlay, clearOverlays } from './registry.ts';
 import { referencesOverlay } from './references.ts';
 import { liturgyOverlay } from './liturgy.ts';
+import { talmudOverlay } from './talmud.ts';
 import { tropOverlay } from './trop.ts';
 import { haftarahOverlay } from './haftarah.ts';
 import { verseLengthOverlay } from './verse-length.ts';
@@ -17,6 +18,7 @@ export { registerOverlay, getOverlay, getAllOverlays } from './registry.ts';
 const IMPLEMENTATIONS: Record<OverlayId, TanakhOverlay> = {
   references: referencesOverlay,
   liturgy: liturgyOverlay,
+  talmud: talmudOverlay,
   trop: tropOverlay,
   haftarah: haftarahOverlay,
   'verse-length': verseLengthOverlay,

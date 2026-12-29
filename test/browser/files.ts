@@ -3,7 +3,10 @@ import { STRUCTURE_FILE, TEXTS_FILE } from '@torahmap/tanakh/verseTexts.ts';
 import { DICTIONARY_FILES, SEARCH_FILES } from '@torahmap/tanakh/search/data.ts';
 import { HAFTARAH_FILES } from '@torahmap/tanakh/overlays/haftarah/readings.ts';
 import { ECHOES_FILE } from '@torahmap/tanakh/overlays/echoes/data.ts';
+import { ANIMATIONS } from '@torahmap/liturgy/animated/animations.ts';
+import { SERVICE_FILE } from '@torahmap/liturgy/animated/service.ts';
 import { VERSES_FILE } from '@torahmap/liturgy/data.ts';
+import { VERSES_FILE as TALMUD_VERSES_FILE } from '@torahmap/talmud/data.ts';
 import { TEXT_DATING_FILE } from '@torahmap/tanakh/overlays/text-dating/data.ts';
 
 export { TEXTS_FILE };
@@ -30,4 +33,6 @@ export const EVERYTHING = [
   ECHOES_FILE,
   TEXT_DATING_FILE,
   VERSES_FILE,
+  TALMUD_VERSES_FILE,
+  ...ANIMATIONS.map(({ slug }) => SERVICE_FILE(slug)),
 ];

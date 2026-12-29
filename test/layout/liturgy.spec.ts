@@ -1,10 +1,10 @@
 // The liturgy map's page, at /liturgy/.
 import { expect, type Page } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
-import { onlyOn, openMap, viaMenu } from '../browser/page.ts';
+import { onlyOn, openMap, showSearchPanel, viaMenu } from '../browser/page.ts';
 import { LITURGY_STATES } from './app.ts';
 import { testPanelsOpen, testStates } from './check.ts';
-import { asReturningReader } from './page.ts';
+import { asReturningReader, openDayList } from './page.ts';
 import { LITURGY_PATH } from '@torahmap/liturgy/page.ts';
 
 testStates(LITURGY_STATES, LITURGY_PATH);
@@ -22,7 +22,7 @@ test('a square from another day opens with no popup and no console error', async
 test('an unknown day opens the weekday', async ({ page }) => {
   await asReturningReader(page);
   const errors = await openMap(page, 'day=pesach', LITURGY_PATH);
-  await page.locator('.day-button').click();
+  await openDayList(page);
   expect(await dayShown(page)).toBe('weekday');
   expect(errors).toEqual([]);
 });
@@ -44,6 +44,26 @@ test('picking Yom Kippur from the title keeps the search', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('a day in the search’s line opens with the same search and finds the number it gave', async ({
+  page,
+}) => {
+  await asReturningReader(page);
+  const search = 'אבינו מלכנו';
+  const errors = await openMap(
+    page,
+    `day=shabbat&search=${encodeURIComponent(search)}`,
+    LITURGY_PATH,
+  );
+  await showSearchPanel(page);
+  const link = page.locator('.search-other-days a[href*="yom-kippur"]');
+  const promised = (await link.textContent())!.match(/\d+/)![0];
+  await Promise.all([page.waitForURL(/day=yom-kippur/), link.click()]);
+  expect(new URL(page.url()).searchParams.get('search')).toBe(search);
+  await showSearchPanel(page);
+  await expect(page.locator('#search-hit-caption')).toContainText(new RegExp(`^${promised}\\b`));
+  expect(errors).toEqual([]);
+});
+
 test('the day button stays tappable at Yom Kippur’s fitted zoom', async ({ page }) => {
   await asReturningReader(page);
   const errors = await openMap(page, 'day=yom-kippur', LITURGY_PATH);
@@ -55,7 +75,7 @@ test('the day button stays tappable at Yom Kippur’s fitted zoom', async ({ pag
 test('nothing on the map is painted over the open day list', async ({ page }) => {
   await asReturningReader(page);
   await openMap(page, 'day=weekday', LITURGY_PATH);
-  await page.locator('.day-button').click();
+  await openDayList(page);
   // elementFromPoint skips whatever takes no pointer events, as the names do.
   await page.addStyleTag({ content: '#map-labels * { pointer-events: auto !important; }' });
   const { under, over } = await page.locator('.day-list').evaluate((list) => {
@@ -98,7 +118,7 @@ test('a link in the Days popup opens the other day with that sentence pinned', a
   await asReturningReader(page);
   const errors = await openMap(
     page,
-    'day=weekday&overlay=days&at=shacharit.622&zoom=3',
+    'day=weekday&overlay=days&at=shacharit.604&zoom=3',
     LITURGY_PATH,
   );
   const sentence = await page.locator('#popup .popup-hebrew').textContent();

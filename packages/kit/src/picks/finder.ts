@@ -1,6 +1,7 @@
 // The parts of a box for finding things to pick: a field to type in, suggestions, and the picks
 // so far, each in its color with a button to unpick it. The overlay decides what a row says.
 
+import { append } from '../text/append.ts';
 import './finder.css';
 import { colorToCss, type Color } from '@torahmap/utils';
 import { CONTROL } from '../controls/controls.ts';
@@ -82,7 +83,7 @@ export function pickRow(lines: (Node | string)[], onClick: () => void): HTMLButt
   const row = document.createElement('button');
   row.type = 'button';
   row.className = 'pick-row';
-  row.append(...lines);
+  append(row, ...lines);
   row.addEventListener('click', onClick);
   return row;
 }
@@ -105,7 +106,7 @@ export function pickedList(
     remove.addEventListener('click', onRemove);
     const body = document.createElement('div');
     body.className = 'pick-picked-text';
-    body.append(...text);
+    append(body, ...text);
     row.append(pickSwatch(color), body, remove);
     list.append(row);
   }

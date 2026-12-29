@@ -1,5 +1,6 @@
 // A list in the panel of the places the focused square is joined to, each a button that goes there.
 
+import { append } from '../text/append.ts';
 import { rowFor } from '../controls/keys.ts';
 import './placeList.css';
 
@@ -36,7 +37,7 @@ export function placeList(
     const quote = document.createElement('span');
     quote.className = 'place-quote';
     quote.dir = 'auto';
-    quote.append(place.quote);
+    append(quote, place.quote);
     row.append(ref, quote);
     row.addEventListener('click', () => click(place.id, row));
     list.appendChild(row);

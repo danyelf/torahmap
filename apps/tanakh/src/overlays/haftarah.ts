@@ -1,3 +1,4 @@
+import { append } from '@torahmap/kit/text/append.ts';
 import { HIGHLIGHT_CONSTANTS } from '@torahmap/engine';
 import {
   type Color,
@@ -465,9 +466,9 @@ export const haftarahOverlay: Overlay<TanakhIdentity, HaftarahSettings, Haftarah
     const box = document.createElement('div');
     for (const item of items) {
       const line = document.createElement('div');
-      line.append(`${item.name}: `);
+      append(line, `${item.name}: `);
       passagesOf(item, settings.custom).forEach((passage, i) => {
-        if (i > 0) line.append(' | ');
+        if (i > 0) append(line, ' | ');
         line.append(jumpLink(data, item, passage, actions.fitTo, actions.change));
       });
       box.append(line);

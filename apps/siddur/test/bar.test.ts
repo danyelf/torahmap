@@ -2,18 +2,13 @@ import type { Camera } from '@torahmap/engine';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBar } from '../src/bar.ts';
 import { clockAt, seek } from '../src/clock.ts';
-import { stopsOf } from '../src/hops.ts';
+import { stopsOf } from '@torahmap/liturgy/animated/service.ts';
 import { serviceOf } from './helpers/serviceFixture.ts';
 
 const file = serviceOf(['Psalms.1.1', 'Psalms.1.2', 'Psalms.1.3'], ['Psalms.1.4', 'Psalms.1.5']);
-file.lines[0].places[0] = {
-  verses: ['Psalms.1.1'],
-  words: ['a', 'b', 'c', 'd'],
-  marked: [1, 3],
-  cutBefore: true,
-  cutAfter: true,
-};
-file.lines[0].places[1] = { ...file.lines[0].places[1], words: ['e', 'f'] };
+file.text[0].words = Array.from({ length: 40 }, (_, i) => `w${i}`);
+file.lines[0].places[0] = { verses: ['Psalms.1.1'], at: 10, marked: [10, 12, 39] };
+file.text[1].words = ['e', 'f'];
 const LAST = 4;
 
 describe('the bar', () => {
@@ -148,6 +143,30 @@ describe('the bar', () => {
     expect(on.hold).toHaveBeenLastCalledWith(3);
   });
 
+  describe('the link to the liturgy map', () => {
+    const sentence = () => container.querySelectorAll<HTMLAnchorElement>('a')[1];
+    const find = (verse: string) => (verse === 'Psalms.1.1' ? null : `/liturgy/?at=${verse}`);
+
+    it('stands only by a verse that has a sentence there, once they are known', () => {
+      bar.show(clockAt(1));
+      expect(sentence().hidden).toBe(true);
+      bar.linkSentences(find);
+      expect(sentence().hidden).toBe(false);
+      expect(sentence().getAttribute('href')).toBe('/liturgy/?at=Psalms.1.2');
+      bar.show(clockAt(0));
+      expect(sentence().hidden).toBe(true);
+      bar.show(clockAt(3));
+      expect(sentence().getAttribute('href')).toBe('/liturgy/?at=Psalms.1.4');
+    });
+
+    it('holds the service at the verse named', () => {
+      bar.linkSentences(find);
+      bar.show({ ...clockAt(2.7), playing: true, target: 2.7 });
+      sentence().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      expect(on.hold).toHaveBeenLastCalledWith(2);
+    });
+  });
+
   it('plays on Space when the link has the focus', () => {
     press(link(), ' ');
     expect(on.toggle).toHaveBeenCalledOnce();
@@ -155,8 +174,8 @@ describe('the bar', () => {
 
   it('marks the words a place takes from its verses', () => {
     const marked = [...container.querySelectorAll('b')].map((word) => word.textContent);
-    expect(marked).toEqual(['b', 'd']);
-    bar.show(clockAt(1));
+    expect(marked).toEqual(['w10', 'w12']);
+    bar.show(clockAt(3));
     expect(container.querySelector('b')).toBeNull();
     const words = container.querySelector('[lang=he]')!.textContent;
     expect(words.trim().split(/\s+/)).toEqual(['e', 'f']);

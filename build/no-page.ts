@@ -1,7 +1,10 @@
 // Loaded before a script that draws the map without a page (node --import): the map's modules
-// import their stylesheets and pictures, which Node cannot load.
+// import their stylesheets and pictures, which Node cannot load, and read __LIVE__, which
+// vite.config.ts defines for a page.
 
 import { registerHooks } from 'node:module';
+
+Object.assign(globalThis, { __LIVE__: false });
 
 registerHooks({
   load: (url, context, nextLoad) =>

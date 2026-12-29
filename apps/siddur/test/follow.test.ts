@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { worldToScreen, type Camera } from '@torahmap/engine';
 import { approach, cameraFor, placesAhead } from '../src/follow.ts';
-import { stopsOf } from '../src/hops.ts';
+import { stopsOf } from '@torahmap/liturgy/animated/service.ts';
 import { LEAST_BOW } from '../src/spline.ts';
 import { serviceOf } from './helpers/serviceFixture.ts';
 

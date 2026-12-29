@@ -67,14 +67,13 @@ describe("the Talmud's popup", () => {
     });
   });
 
-  it('links each verse the segment cites to the Tanakh map, shaded by the Talmud’s commentary', () => {
+  it('links each verse the segment cites to the Tanakh map, under the Babylonian Talmud overlay', () => {
     const [cited] = open.popupText(second, both, null).hebrewLinks!;
     expect(cited).toMatchObject({ start: 0, end: 3 });
     expect(cited.href.startsWith('/?')).toBe(true);
     expect(readLink(cited.href.slice(1), LINK_KEYS)).toMatchObject({
       square: 'Psalms.36.7',
-      overlay: 'references',
-      overlayParams: { category: 'Talmud' },
+      overlay: 'talmud',
     });
   });
 
@@ -84,8 +83,7 @@ describe("the Talmud's popup", () => {
     expect(englishLinks![0]).toMatchObject({ start: 4, end: 10 });
     expect(readLink(englishLinks![0].href.slice(1), LINK_KEYS)).toMatchObject({
       square: 'Genesis.1.1',
-      overlay: 'references',
-      overlayParams: { category: 'Talmud' },
+      overlay: 'talmud',
     });
   });
 

@@ -35,6 +35,7 @@ export const KNOWN: Record<string, Known> = {
   'explore-search-phrase/phone/map-clear-of-panel': FULL_SHEET,
   'explore-search-related/phone/map-clear-of-panel': FULL_SHEET,
   'explore-search-related-added/phone/map-clear-of-panel': FULL_SHEET,
+  'liturgy-default/phone/expected-shown': TALL_DAY,
   'liturgy-shabbat/phone/expected-shown': TALL_DAY,
   'liturgy-yom-tov/phone/expected-shown': TALL_DAY,
   'liturgy-rosh-hashanah/phone/expected-shown': TALL_DAY,
