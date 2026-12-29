@@ -187,7 +187,6 @@ DAYS = {
                         'Tahanun',
                         'Conclusion of the Service',
                         'The Daily Psalm',
-                        'Readings after the Service',
                     ]
                 ],
             ),
