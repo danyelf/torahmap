@@ -1,5 +1,6 @@
 // Echoes: each verse colored by how far away the verses that share a phrase with it are.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import {
   type Color,
   type TextRange,
@@ -511,9 +512,9 @@ function markRanges(text: string, ranges: readonly MarkedRange[]): DocumentFragm
     const mark = document.createElement('mark');
     mark.className = className;
     mark.textContent = text.slice(start, end);
-    fragment.append(text.slice(at, start), mark);
+    append(fragment, text.slice(at, start), mark);
     at = end;
   }
-  fragment.append(text.slice(at));
+  append(fragment, text.slice(at));
   return fragment;
 }

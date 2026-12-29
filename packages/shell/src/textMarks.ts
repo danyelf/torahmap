@@ -1,6 +1,7 @@
 // Two tools each hand back an item's text with some stretches wrapped in a
 // mark; this lays both sets of marks over the one text.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import { overlaps, type TextRange } from '@torahmap/utils';
 
 interface Marked extends TextRange {
@@ -38,10 +39,10 @@ export function combineMarks(
   const fragment = document.createDocumentFragment();
   let at = 0;
   for (const { start, end, element } of [...top, ...kept].sort((a, b) => a.start - b.start)) {
-    if (start > at) fragment.append(text.slice(at, start));
+    if (start > at) append(fragment, text.slice(at, start));
     fragment.append(element);
     at = end;
   }
-  if (at < text.length) fragment.append(text.slice(at));
+  if (at < text.length) append(fragment, text.slice(at));
   return fragment;
 }

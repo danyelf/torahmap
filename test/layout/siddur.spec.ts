@@ -286,21 +286,6 @@ test('says so, and downloads nothing, in a browser without WebGL 2', async ({ pa
   expect(asked.filter((path) => path.startsWith('/data/'))).toEqual([]);
 });
 
-// Something on an iPhone wraps `append` so, taking all it is given for nodes.
-test('starts, and shows the words, where only nodes can be appended', async ({ page }) => {
-  desktopAndPhoneOnly();
-  await page.addInitScript(() => {
-    Element.prototype.append = new Proxy(Element.prototype.append, {
-      apply(append, parent, added: Node[]) {
-        for (const node of added) node.nodeName.toLowerCase();
-        return Reflect.apply(append, parent, added);
-      },
-    });
-  });
-  await openMap(page, '', SIDDUR_PATH);
-  await expect(page.locator('.caption-words b').first()).not.toBeEmpty();
-});
-
 test.describe('on a phone held sideways, under the browser’s bar', () => {
   const HINT = '.browser-bar-hint';
 

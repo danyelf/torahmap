@@ -2,6 +2,7 @@
 // WebGL 2 context; this answers with one that accepts every call and draws nothing, so the page
 // starts as it does with real WebGL, minus the software rendering that dominates the layout
 // suite's time. A WebGL call that would throw in a real browser is not caught here.
+// On the real map too, `append` refuses text (refuseText).
 import { test as base } from '@playwright/test';
 import { REAL_MAP } from './realMap.ts';
 
@@ -48,11 +49,28 @@ function installFakeWebGL2(): void {
 }
 
 /**
+ * Runs in the page before any of its scripts. `append` throws at text, so only the kit's `append`
+ * can add it.
+ */
+function refuseText(): void {
+  for (const { prototype } of [Element, DocumentFragment]) {
+    prototype.append = new Proxy(prototype.append, {
+      apply(append, parent, added: unknown[]) {
+        const text = added.find((child) => !(child instanceof Node));
+        if (text !== undefined) throw new TypeError(`append was given text, not a node: ${text}`);
+        return Reflect.apply(append, parent, added);
+      },
+    });
+  }
+}
+
+/**
  * `test` with the map faked, except for a test tagged REAL_MAP, as a check that reads pixels is,
  * and under SCREENSHOTS.
  */
 export const test = base.extend({
   context: async ({ context }, use, testInfo) => {
+    await context.addInitScript(refuseText);
     const realMap = SCREENSHOTS || testInfo.tags.includes(REAL_MAP);
     if (!realMap) await context.addInitScript(installFakeWebGL2);
     // A limit of 0, as under --debug, is none.

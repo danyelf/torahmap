@@ -1,4 +1,5 @@
 // Every sentence's Hebrew, and which other days say what is searched.
+import { append } from '@torahmap/kit/text/append.ts';
 import { memoByValue } from '@torahmap/utils';
 import { TERM_SEARCH_PARAMS } from '@torahmap/link';
 import { hebrew } from '@torahmap/hebrew';
@@ -86,7 +87,7 @@ function otherDays(day: DaySlug, file: Sentences, settings: TermSettings): Node 
   if (links.length === 0) return null;
   const line = document.createElement('div');
   line.className = 'search-other-days';
-  line.append('Other days: ', ...links.flatMap((link, i) => (i ? [' · ', link] : [link])));
+  append(line, 'Other days: ', ...links.flatMap((link, i) => (i ? [' · ', link] : [link])));
   return line;
 }
 

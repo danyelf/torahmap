@@ -1,5 +1,6 @@
 // The map's title as a button that lists the five days.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import { dayLink } from './dayLink.ts';
 import { DAYS, dayName, type DaySlug } from './days.ts';
 import './liturgy.css';
@@ -23,7 +24,7 @@ export function fillDayPicker(title: HTMLElement, current: DaySlug, squareKey: s
     hebrew.className = 'day-he';
     hebrew.lang = 'he';
     hebrew.textContent = he;
-    link.append(name, ' ', hebrew);
+    append(link, name, ' ', hebrew);
     link.dataset.day = slug;
     if (slug === current) link.setAttribute('aria-current', 'true');
     const item = document.createElement('li');

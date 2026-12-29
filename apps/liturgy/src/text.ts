@@ -1,5 +1,6 @@
 // One day's prayer services as a text for the app shell.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import { cameraToFit } from '@torahmap/engine';
 import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
@@ -41,7 +42,7 @@ function sourceLine({ square }: SentenceItem): Node | undefined {
   if (!square.sources) return undefined;
   const line = document.createElement('div');
   square.sources.forEach(({ ref }, i) => {
-    if (i > 0) line.append('; ');
+    if (i > 0) append(line, '; ');
     line.append(verseLink(ref));
   });
   return line;

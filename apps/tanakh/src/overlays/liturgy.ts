@@ -1,5 +1,6 @@
 // How many times the liturgy map's five days quote each verse, and links to where.
 
+import { append } from '@torahmap/kit/text/append.ts';
 import type { Overlay } from '@torahmap/kit/contracts/overlay.ts';
 import { anchor } from '@torahmap/kit/text/links.ts';
 import { verseRef } from '@torahmap/link/tanakh';
@@ -58,10 +59,10 @@ export const liturgyOverlay: Overlay<TanakhIdentity, void, LiturgyData> = {
       return line;
     }
     const total = timesIn(quotes);
-    line.append(`Quoted ${total === 1 ? 'once' : `${total} times`}: `);
+    append(line, `Quoted ${total === 1 ? 'once' : `${total} times`}: `);
     quotes.forEach(([number, times, id], i) => {
       const day = data.verses.days[number];
-      if (i > 0) line.append(', ');
+      if (i > 0) append(line, ', ');
       const map = quoteLink(day, id, __LIVE__);
       const animations = animationLinks(day, [verse.id], data, __LIVE__);
       line.append(
@@ -69,7 +70,7 @@ export const liturgyOverlay: Overlay<TanakhIdentity, void, LiturgyData> = {
           ? dayMenu(dayName(day), map, animations, actions.holdPopup)
           : anchor(map, dayName(day)),
       );
-      if (quotes.length > 1) line.append(`\u00a0${times}`);
+      if (quotes.length > 1) append(line, `\u00a0${times}`);
     });
     return line;
   },
