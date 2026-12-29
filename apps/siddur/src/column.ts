@@ -30,25 +30,36 @@ export function createColumn(
 } {
   /** The words on the page, by their number: a small row shows only its first few. */
   const shownWords = new Map<number, HTMLElement>();
-  const lines = rows.map(({ from, end, small, more }) => {
-    const spans: (Node | string)[] = [];
-    for (let w = from; w < end; w++) {
-      const { word, quotes } = words[w];
-      const span = make('span', '', word);
-      if (quotes !== null) {
-        const color = lineColor(file, quotes);
-        span.style.setProperty('--quoted', colorToCss(color));
-        span.style.setProperty('--said', colorToCss(headColor(color)));
-      }
-      shownWords.set(w, span);
-      spans.push(span, ' ');
+  /** Shows word `w` as `content`, in its quote's color. */
+  function showWord(w: number, ...content: (Node | string)[]): HTMLElement {
+    const span = make('span', '', ...content);
+    const { quotes } = words[w];
+    if (quotes !== null) {
+      const color = lineColor(file, quotes);
+      span.style.setProperty('--quoted', colorToCss(color));
+      span.style.setProperty('--said', colorToCss(headColor(color)));
     }
+    shownWords.set(w, span);
+    return span;
+  }
+  const lines = rows.map(({ from, end, small, more, dots }) => {
+    if (dots) {
+      const verses = Array.from({ length: dots }, () => make('i', ''));
+      return make('div', 'column-row column-dots', showWord(from, ...verses));
+    }
+    const spans: (Node | string)[] = [];
+    for (let w = from; w < end; w++) spans.push(showWord(w, words[w].word), ' ');
     return make('div', small ? 'column-row column-small' : 'column-row', ...spans, more ? '…' : '');
   });
   const roll = make('div', 'column-roll');
   roll.lang = 'he';
-  rows.forEach(({ from }, i) => {
+  rows.forEach(({ from, psalm }, i) => {
     if (opensSection(words, from)) roll.append(make('div', 'column-gap'));
+    if (psalm) {
+      const name = make('div', 'column-name', `Psalm ${psalm}`);
+      name.lang = 'en';
+      roll.append(name);
+    }
     roll.append(lines[i]);
   });
   const part = make('div', 'column-part');

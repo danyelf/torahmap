@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { ServiceFile } from '@torahmap/liturgy/animated/service.ts';
+import { SERVICE_FILE, type ServiceFile } from '@torahmap/liturgy/animated/service.ts';
 import { passageOf, passedBefore, type Passage } from '../src/passage.ts';
 
 const said = (name: string, count: number) => Array.from({ length: count }, (_, i) => name + i);
@@ -8,7 +9,8 @@ const pausing = (words: string[], ...at: number[]) =>
   words.map((word, i) => (at.includes(i) ? `${word}.` : word));
 const range = (from: number, count: number) => Array.from({ length: count }, (_, i) => from + i);
 
-type Quote = [at: number, count: number, verses?: number];
+/** `verses` of them from the first, of chapter A unless `chapter` says. */
+type Quote = [at: number, count: number, verses?: number, chapter?: string];
 
 /** One part, whose lines hold these words, sentences that end at `ends`, and the quotes that start
  *  `at` and run for `count`. */
@@ -24,8 +26,8 @@ const serviceWith = (
           {
             part: 0,
             text,
-            places: quotes.map(([at, count, verses = 1]) => ({
-              verses: said('A', verses),
+            places: quotes.map(([at, count, verses = 1, chapter = 'A.1']) => ({
+              verses: range(1, verses).map((verse) => `${chapter}.${verse}`),
               at,
               marked: range(at, count),
             })),
@@ -34,13 +36,15 @@ const serviceWith = (
   ),
 });
 
-/** The rows as a reader sees them, a small one in brackets. */
+/** The rows as a reader sees them, a small one in brackets and a psalm's number before its first. */
 const show = ({ words, rows }: Passage) =>
-  rows.map(({ from, end, small, more }) => {
+  rows.map(({ from, end, small, more, psalm, dots }) => {
+    if (dots) return '.'.repeat(dots);
     const text = words
       .slice(from, end)
       .map(({ word }) => word)
       .join(' ');
+    if (psalm) return `${psalm}: ${text}`;
     return small ? `(${text}${more ? ' …' : ''})` : text;
   });
 const row = (name: string, from: number, count: number) =>
@@ -166,6 +170,64 @@ describe('the small rows, for what is skipped', () => {
       ),
     );
     expect(show(passage)).toEqual(['(a0 a1 a2 a3 …)', '(b0 b1 b2)', 'c0 c1 c2']);
+  });
+});
+
+describe('a psalm said whole', () => {
+  const psalm = (quote: Quote) =>
+    show(passageOf(serviceWith({ words: said('a', 60), ends: [3, 9, 55], quotes: [quote] })));
+
+  it('is its number, its first line, a dot for each verse skipped, and its last line', () => {
+    expect(psalm([0, 60, 7, 'Psalms.8'])).toEqual(['8: a0 a1 a2 a3', '.....', 'a56 a57 a58 a59']);
+  });
+
+  it('shows the line after its heading too, where its first is only that', () => {
+    expect(psalm([0, 60, 7, 'Psalms.19'])).toEqual([
+      '19: a0 a1 a2 a3',
+      'a4 a5 a6 a7 a8 a9',
+      '....',
+      'a56 a57 a58 a59',
+    ]);
+  });
+
+  it('keeps the rows around it', () => {
+    const service = serviceWith(
+      { words: said('b', 4), ends: [3] },
+      { words: said('a', 60), ends: [3, 55, 59], quotes: [[0, 60, 7, 'Psalms.8']] },
+      { words: said('c', 40) },
+    );
+    expect(show(passageOf(service))).toEqual([
+      'b0 b1 b2 b3',
+      '8: a0 a1 a2 a3',
+      '.....',
+      'a56 a57 a58 a59',
+      '(c0 c1 c2 c3 …)',
+    ]);
+  });
+
+  it.each<[string, Quote]>([
+    ['with other verses before it', [4, 56, 7, 'Psalms.8']],
+    ['of a verse alone', [0, 60, 1, 'Psalms.8']],
+    ['of another book', [0, 60, 7, 'Isaiah.8']],
+  ])('is not a quote %s', (_, quote) => {
+    expect(psalm(quote).join()).not.toMatch(/8:|\.\./);
+  });
+
+  it('is, in the service, all of its verses', () => {
+    const read = (path: string) => JSON.parse(readFileSync(`public/data/${path}`, 'utf8'));
+    const file: ServiceFile = read(SERVICE_FILE('shabbat-morning'));
+    const books: { name: string; chapters: number[] }[] = read('tanakh-structure.json').books;
+    const { chapters } = books.find(({ name }) => name === 'Psalms')!;
+    const { rows, halts } = passageOf(file);
+    const places = file.lines.flatMap((line) => line.places);
+    const named = halts.filter(({ row }) => rows[row].psalm);
+    expect(named).not.toEqual([]);
+    for (const { stop, row } of named) {
+      const chapter = rows[row].psalm!;
+      expect(places[stop].verses, `Psalm ${chapter}`).toEqual(
+        range(1, chapters[chapter - 1]).map((verse) => `Psalms.${chapter}.${verse}`),
+      );
+    }
   });
 });
 
