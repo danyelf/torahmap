@@ -1,35 +1,38 @@
-// The words of the service as its column shows them: a row for each quote, with a little of the
-// siddur around it, and another for the end of a long one; and what is skipped between two rows.
+// The words of the service as its column shows them, sentence by sentence: whole around each quote,
+// and the first words of what is skipped where that is long.
 
 import type { ServiceFile } from '@torahmap/liturgy/animated/service.ts';
 
-// The most words of a quote that show, and of the siddur before and after it.
-const QUOTE_WORDS = 6;
-const AROUND = 3;
-// The siddur's own pause ends a quote sooner, once this many of its words show.
-const LEAST_QUOTE = 3;
-const PAUSE = /[.:,]$/;
-/** Each of these many skipped words has a line of its own, which shows the first few. */
-const LINE_EVERY = 25;
-const LINE_WORDS = 4;
-/** A quote with more words than this after its row has another row for its end. */
-const LONG_QUOTE = 25;
+const PAUSE = /[.:]$/;
+/** The most words in a row. */
+const ROW_WORDS = 9;
+/** Up to this many words show whole: of a quote, and of what is between two. A small row stands for
+ *  at least as many of a longer skip. */
+const WHOLE = 25;
+/** How many of them a small row shows, and the fewest one is worth. */
+const SMALL_WORDS = 4;
+const LEAST_SMALL = 10;
 
 export interface Word {
   word: string;
   section: string;
+  /** Whether a sentence starts with it. */
+  opens: boolean;
   /** The line of the file it quotes a verse in, if it does. */
   quotes: number | null;
 }
 
-/** Words are numbered through the whole service; each stretch ends before the next one starts. */
-export interface Row {
-  /** Where the row before it ends: from there to `from` is skipped. */
-  after: number;
+/** Words by their number through the whole service, from the first up to `end`. */
+interface Stretch {
   from: number;
-  quote: number;
-  quoteEnd: number;
   end: number;
+}
+
+export interface Row extends Stretch {
+  /** Whether it stands for what is skipped. */
+  small: boolean;
+  /** Whether what it stands for goes on after its words. */
+  more: boolean;
 }
 
 export interface Passage {
@@ -37,8 +40,8 @@ export interface Passage {
   /** The words each stop quotes, all of them. Two stops may share some. */
   quoted: number[][];
   rows: Row[];
-  /** Where the column stands, in order: at each stop's row, and then at the row its passage ends
-   *  in, if that has its own. Two stops that quote the same words share a row. */
+  /** Where the column stands, in order: at the row each stop's quote starts in, and then the row
+   *  its passage ends in, if that is far. Stops whose quotes start in one row share it. */
   halts: Halt[];
 }
 
@@ -47,84 +50,114 @@ export interface Halt {
   row: number;
 }
 
-export function passageOf(file: ServiceFile): Passage {
-  const words: Word[] = [];
-  const starts = file.text.map(({ section, words: said }) => {
-    const start = words.length;
-    words.push(...said.map((word) => ({ word, section, quotes: null })));
-    return start;
-  });
-  const quotes = file.lines.flatMap(({ text, places }, line) =>
-    places.map(({ verses, at, marked }) => {
-      for (const m of marked) words[starts[text] + m].quotes = line;
-      const near = marked.filter((m) => m >= at && m < at + QUOTE_WORDS);
-      const pause = near.find(
-        (m) => m >= at + LEAST_QUOTE - 1 && PAUSE.test(file.text[text].words[m]),
-      );
-      const last = pause ?? near.at(-1) ?? at;
-      const start = starts[text];
-      return {
-        at: start + at,
-        to: start + last + 1,
-        words: marked.map((m) => start + m),
-        whole: start + (marked.at(-1) ?? last) + 1,
-        verses: verses.length,
-      };
-    }),
-  );
-
-  /** Where the last words of a quote that ends at `end` start: after a pause, if there is one. */
-  const lastWords = (end: number) => {
-    const first = end - QUOTE_WORDS;
-    for (let w = end - LEAST_QUOTE; w > first; w--) if (PAUSE.test(words[w - 1].word)) return w;
-    return first;
-  };
-
-  const rows: Row[] = [];
-  const addRow = (at: number, to: number, before: number): number => {
-    const after = rows.at(-1)?.end ?? 0;
-    if (to <= after) return rows.length - 1;
-    const quote = Math.max(after, at);
-    const inSection = (w: number) => words[w]?.section === words[quote].section;
-    let from = quote;
-    while (from > Math.max(after, at - AROUND) && inSection(from - 1)) from--;
-    let end = to;
-    while (end < Math.min(to + AROUND, Math.max(to, before)) && inSection(end)) end++;
-    return rows.push({ after, from, quote, quoteEnd: to, end }) - 1;
-  };
-  const halts = quotes.flatMap(({ at, to, whole, verses }, stop): Halt[] => {
-    // Where the next stop's quote starts, which may be inside this one.
-    const next = quotes[stop + 1]?.at ?? words.length;
-    const start = { stop, row: addRow(at, to, next) };
-    // The last stop has no hop, so no time to reach its end in.
-    const long = verses > 1 && whole - to > LONG_QUOTE && whole <= next && stop < quotes.length - 1;
-    return long ? [start, { stop, row: addRow(lastWords(whole), whole, next) }] : [start];
-  });
-  return { words, quoted: quotes.map((quote) => quote.words), rows, halts };
-}
-
-/** How many words are skipped on the way to each halt. */
-export const skippedBefore = ({ rows, halts }: Passage): number[] =>
-  halts.map(({ row }, i) => (row === halts[i - 1]?.row ? 0 : rows[row].from - rows[row].after));
-
 /** Whether word `w` opens its section. */
 export const opensSection = (words: readonly Word[], w: number): boolean =>
   words[w].section !== words[w - 1]?.section;
 
-/** The lines for the words skipped from `from` up to `to`: the words each shows, and whether more
- *  follow them. */
-export function skippedLines(
-  words: readonly Word[],
-  from: number,
-  to: number,
-): { from: number; end: number; more: boolean }[] {
-  const lines: ReturnType<typeof skippedLines> = [];
-  for (let at = from; at < to;) {
-    let stop = at + 1;
-    while (stop < Math.min(to, at + LINE_EVERY) && !opensSection(words, stop)) stop++;
-    const end = Math.min(stop, at + LINE_WORDS);
-    lines.push({ from: at, end, more: end < stop });
-    at = stop;
-  }
-  return lines;
+/** Cuts a stretch into some of up to `most` words: after a pause that leaves no word alone, else
+ *  evenly. */
+function cut(words: readonly Word[], { from, end }: Stretch, most: number): Stretch[] {
+  const count = end - from;
+  if (count <= most) return [{ from, end }];
+  let at = Math.min(from + most, end - 2);
+  while (at > from + 1 && !PAUSE.test(words[at - 1].word)) at--;
+  if (at === from + 1) at = from + Math.ceil(count / Math.ceil(count / most));
+  return [{ from, end: at }, ...cut(words, { from: at, end }, most)];
 }
+
+/** The sentences, a long one in parts. */
+function sentencesOf(words: readonly Word[]): Stretch[] {
+  const starts = words.flatMap(({ opens }, w) => (opens ? [w] : []));
+  return starts.flatMap((from, i) =>
+    cut(words, { from, end: starts[i + 1] ?? words.length }, WHOLE),
+  );
+}
+
+/** The small rows for a long skip. One starts with each section, and with the first sentence to
+ *  start `WHOLE` words or more after the last one did. */
+function smallRows(words: readonly Word[], { from, end }: Stretch): Row[] {
+  const starts = [from];
+  for (let w = from + 1; w < end; w++) {
+    const far = w - starts.at(-1)! >= WHOLE && end - w >= LEAST_SMALL;
+    if (opensSection(words, w) || (far && words[w].opens)) starts.push(w);
+  }
+  return starts.map((start, i) => {
+    const next = starts[i + 1] ?? end;
+    // Too few to trail off from.
+    if (next - start < LEAST_SMALL) return { from: start, end: next, small: true, more: false };
+    let shown = start + 1;
+    while (shown < Math.min(next, start + SMALL_WORDS) && !words[shown].opens) shown++;
+    return { from: start, end: shown, small: true, more: shown < next };
+  });
+}
+
+export function passageOf(file: ServiceFile): Passage {
+  const words: Word[] = [];
+  let opens = true;
+  const starts = file.text.map(({ section, words: said, ends }) => {
+    const start = words.length;
+    said.forEach((word, i) => {
+      opens ||= section !== words.at(-1)?.section;
+      words.push({ word, section, opens, quotes: null });
+      opens = ends.includes(i);
+    });
+    return start;
+  });
+  const quotes = file.lines.flatMap(({ text, places }, line) =>
+    places.map(({ verses, at, marked }) => {
+      const quoted = marked.map((m) => starts[text] + m);
+      for (const w of quoted) words[w].quotes = line;
+      return { at: starts[text] + at, words: quoted, verses: verses.length };
+    }),
+  );
+
+  const sentences = sentencesOf(words);
+  const sentenceOf = (w: number) => sentences.findIndex(({ end }) => w < end);
+  const whole = new Set<number>();
+  /** The last word of each stop's passage, where the column stands at that too. */
+  const ends = quotes.map(({ at, words: quoted, verses }, stop) => {
+    // Where the next quote starts, which may be inside this one.
+    const next = quotes[stop + 1]?.at ?? words.length;
+    const first = sentenceOf(at);
+    const last = quoted.filter((w) => w < next).at(-1) ?? at;
+    whole.add(first);
+    if (last - at < WHOLE) for (let s = first; s <= sentenceOf(last); s++) whole.add(s);
+    const end = quoted.at(-1) ?? at;
+    const far = verses > 1 && end - sentences[first].end >= WHOLE;
+    // The last stop has no hop, so no time to reach its end in.
+    if (!far || end >= next || stop === quotes.length - 1) return null;
+    whole.add(sentenceOf(end));
+    return end;
+  });
+
+  const rows: Row[] = [];
+  for (let s = 0; s < sentences.length;) {
+    let after = s;
+    while (after < sentences.length && !whole.has(after)) after++;
+    const skipped = { from: sentences[s].from, end: sentences[after]?.from ?? words.length };
+    if (skipped.end - skipped.from > WHOLE) {
+      rows.push(...smallRows(words, skipped));
+      s = after;
+    } else {
+      for (const sentence of sentences.slice(s, after + 1)) {
+        for (const row of cut(words, sentence, ROW_WORDS)) {
+          rows.push({ ...row, small: false, more: false });
+        }
+      }
+      s = after + 1;
+    }
+  }
+  const rowOf = (w: number) => rows.findIndex(({ from, end }) => from <= w && w < end);
+  const halts = quotes.flatMap(({ at }, stop): Halt[] => {
+    const end = ends[stop];
+    return [at, ...(end === null ? [] : [end])].map((w) => ({ stop, row: rowOf(w) }));
+  });
+  return { words, quoted: quotes.map((quote) => quote.words), rows, halts };
+}
+
+/** How many words pass on the way to each halt. */
+export const skippedBefore = ({ rows, halts }: Passage): number[] =>
+  halts.map(({ row }, i) => {
+    const before = halts[i - 1]?.row;
+    return row === before ? 0 : rows[row].from - (rows[before]?.end ?? 0);
+  });

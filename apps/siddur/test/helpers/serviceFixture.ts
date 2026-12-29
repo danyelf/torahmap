@@ -10,6 +10,6 @@ export const place = (verse: string): Place => ({
  *  lines have no words. */
 export const serviceOf = (...lines: string[][]): ServiceFile => ({
   parts: ['Part'],
-  text: lines.map(() => ({ section: '', words: [] })),
+  text: lines.map(() => ({ section: '', words: [], ends: [] })),
   lines: lines.map((verses, text) => ({ part: 0, text, places: verses.map(place) })),
 });

@@ -61,7 +61,7 @@ const quotesInSpace = (page: Page) =>
     const [from, to] = ['--top', '--bottom'].map(
       (name) => top + parseFloat(style.getPropertyValue(name)) * scale,
     );
-    return [...document.querySelectorAll('.column-quote')]
+    return [...document.querySelectorAll('.column-row:not(.column-small)')]
       .map((quote) => ({ text: quote.textContent, box: quote.getBoundingClientRect() }))
       .map(({ text, box }) => ({ text, x: box.x, y: box.y + box.height / 2, height: box.height }))
       .filter(({ y }) => y > from && y < to)
