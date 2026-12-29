@@ -1,6 +1,7 @@
 # A welcome page at torahmap.org
 
-Status: approved by Danyel on 2026-12-28 (#882). Version B of the mockups.
+Status: approved by Danyel on 2026-12-28 (#882). Version B of the mockups, made
+calmer after he saw it built.
 
 ## Why
 
@@ -12,17 +13,20 @@ at once, then explore.
 
 ## The page
 
-![The page on a desktop](2026-12-28-welcome-page/b2-questions-desktop.png)
+![The page on a desktop and a phone](2026-12-28-welcome-page/calmer-B.png)
 
-- **What it is.** A map; a square, a row and a block; every verse stays in its place; tap to read.
-- **The same verses, asked different questions.** Genesis four times, under four colorings.
-- **What are you curious about?** Each text, with a picture and its questions. A question is a link
-  that opens its map already showing the answer.
+- **A verse the reader knows.** Genesis 1:1, then its square, its chapter and its book on a picture of
+  Genesis. The first version opened on a diagram of a square, a row and a block, which taught the
+  encoding before the reader had seen a map, and the page was too dense (Danyel).
+- **What the colors mean.** The picture shows Abraham, Isaac and Jacob, more interesting there than the
+  two names of God in the mockup (Danyel), and a link asks where else they are named.
+- **What are you curious about?** Three short lists of questions. A question is a link that opens its map
+  already showing the answer.
 
 | Text | Question | Opens |
 |---|---|---|
 | Tanakh | Which name of God, and where? | search יהוה, אלהים |
-| | Is he Jacob, or Israel? | search יעקב, ישראל |
+| | Which kingdom, Israel or Judah? | search ישראל, יהודה |
 | | Which verses run longest? | Verse Length |
 | | Which phrases come back? | Echoes |
 | Talmud | Where do Rabbi Yochanan and Reish Lakish appear? | Rabbis, those two |
@@ -33,6 +37,9 @@ at once, then explore.
 
 Each link opens on the whole map, so the pattern shows at first sight. The other maps already open
 whole when a link names no place; the Tanakh's, which opens close in on Genesis, changes to match.
+
+The search finds every Israel and Judah, the sons and the tribe as well as the kingdoms: the data does not
+tell them apart.
 
 Text Dating is not on the page (Danyel's choice). It stays on the map.
 
@@ -56,7 +63,7 @@ what a reader does there.
 ## Claude's calls
 
 - **A plain page.** HTML, a stylesheet and pictures, with no map engine, so it opens fast on a phone.
-- **The pictures are drawn by a script** from the same links the questions use, as the share cards are.
+- **The picture is drawn by a script** from the link beside it, as the share cards are.
 - **The links come from one list**, and a test checks that each names a view its map can open.
 - **The tour becomes an ordinary story.** The Tanakh's map opens plain and whole, with its list of overlays
   and stories, where the tour still is.

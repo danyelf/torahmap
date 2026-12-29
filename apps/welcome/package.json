@@ -6,6 +6,7 @@
     "./*": "./src/*"
   },
   "dependencies": {
+    "@torahmap/kit": "workspace:*",
     "@torahmap/shell": "workspace:*",
     "@torahmap/site": "workspace:*",
     "@torahmap/utils": "workspace:*"

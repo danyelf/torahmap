@@ -1,11 +1,7 @@
 :root {
   color-scheme: dark;
   --ink: #f2f2f2;
-  --quiet: #b5b5b5;
   --link: #7fbcf8;
-  --verse: #ffd34d;
-  --chapter: #6cb0f5;
-  --book: #dddddd;
   --serif: Georgia, 'David Libre', serif;
 }
 
@@ -15,13 +11,13 @@
 }
 
 body {
-  max-width: 1180px;
+  max-width: 1100px;
   margin: auto;
-  padding: 44px 32px 32px;
+  padding: 56px 32px 32px;
   background: #131313;
   color: #dddddd;
   font:
-    17px/1.5 system-ui,
+    18px/1.5 system-ui,
     sans-serif;
 }
 
@@ -35,191 +31,120 @@ h1 {
   font: 700 60px/1 var(--serif);
 }
 
-h1 span {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--quiet);
-  font-size: 20px;
-  font-weight: 400;
-}
-
 h2 {
-  margin: 44px 0 16px;
-  font-size: 23px;
-}
-
-h2.ask {
+  margin: 72px 0 24px;
   font: 400 34px/1.2 var(--serif);
 }
 
-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 8px;
-}
-
-header {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 50px;
-  align-items: center;
-}
-
-.lead {
-  margin: 18px 0;
-  color: var(--ink);
-  font-size: 23px;
-  line-height: 1.4;
-}
-
-.key svg {
-  display: block;
-  width: 100%;
-  max-width: 400px;
-  margin-left: auto;
-  fill: #8b8b8b;
-}
-
-.key svg .verse {
-  fill: var(--verse);
-  stroke: var(--verse);
-  stroke-width: 3;
-}
-
-.key svg .chapter {
-  fill: none;
-  stroke: var(--chapter);
-  stroke-width: 1.5;
-}
-
-.key svg .book {
-  fill: var(--book);
-}
-
-.key figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px 22px;
-  margin-top: 16px;
-  color: var(--quiet);
-  font-size: 15px;
-}
-
-.key figcaption span::before {
-  content: '';
-  display: inline-block;
-  height: 11px;
-  margin-right: 7px;
-}
-
-.key figcaption .verse::before {
-  width: 11px;
-  background: var(--verse);
-}
-
-.key figcaption .chapter::before {
-  width: 26px;
-  border: 1.5px solid var(--chapter);
-}
-
-.key figcaption .book::before {
-  width: 3px;
-  background: var(--book);
-}
-
-.genesis {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
-
-.genesis figcaption {
-  margin-top: 8px;
-  color: var(--quiet);
-}
-
-.text {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 34px;
-  align-items: center;
-  padding: 26px 0;
-  border-top: 1px solid #333333;
-}
-
-.text h3 {
-  font-size: 23px;
-}
-
-.text h3 span {
-  color: var(--quiet);
-  font-family: var(--serif);
-  font-weight: 400;
-}
-
-.text p {
-  margin: 6px 0;
-  color: var(--quiet);
-  font-size: 16px;
-}
-
-.text ul {
-  padding: 0;
-  list-style: none;
+h3 {
+  margin-bottom: 8px;
+  font-size: 21px;
 }
 
 a {
   color: var(--link);
 }
 
-.text a {
+.lead {
+  margin-top: 18px;
+  color: var(--ink);
+  font-size: 23px;
+}
+
+.genesis {
+  display: grid;
+  grid-template:
+    'verse picture' 1fr
+    'words picture' 1fr / 1fr 420px;
+  gap: 34px 70px;
+  margin-top: 40px;
+}
+
+.genesis blockquote {
+  grid-area: verse;
+  align-self: end;
+  padding-left: 18px;
+  border-left: 4px solid;
+}
+
+.genesis [lang='he'] {
+  color: var(--ink);
+  font: 34px/1.4 var(--serif);
+  text-align: left;
+}
+
+.genesis img {
   display: block;
-  padding: 6px 0;
+  grid-area: picture;
+  width: 100%;
+  height: auto;
+}
+
+.words {
+  grid-area: words;
+}
+
+.words p + p {
+  margin-top: 14px;
+}
+
+.texts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+}
+
+.texts ul {
+  padding: 0;
+  list-style: none;
+}
+
+.texts a {
+  display: block;
+  padding: 7px 0;
   text-decoration: none;
 }
 
-.text a:hover,
-.text a:focus-visible {
+.texts a:hover,
+.texts a:focus-visible {
   text-decoration: underline;
 }
 
 footer {
-  margin-top: 34px;
-  color: var(--quiet);
+  margin-top: 60px;
+  color: #b5b5b5;
   font-size: 15px;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 800px) {
   body {
-    padding: 26px 18px;
-  }
-
-  header,
-  .text {
-    grid-template-columns: 1fr;
-    gap: 22px;
+    padding: 28px 18px;
   }
 
   h1 {
     font-size: 44px;
   }
 
-  .lead {
-    font-size: 19px;
+  h2 {
+    margin-top: 50px;
   }
 
-  .key figcaption {
-    justify-content: flex-start;
+  .lead {
+    font-size: 20px;
   }
 
   .genesis {
-    grid-template-columns: 1fr 1fr;
+    grid-template: 'verse' 'picture' 'words' / 1fr;
+    gap: 26px;
+  }
+
+  .texts {
+    grid-template-columns: 1fr;
+    gap: 34px;
   }
 
   /* Tall enough for a finger. */
-  .text a {
+  .texts a {
     padding: 10px 0;
   }
 }

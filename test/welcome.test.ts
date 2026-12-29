@@ -10,7 +10,7 @@ import { liturgyText } from '@torahmap/liturgy/text.ts';
 import { talmudText } from '@torahmap/talmud/text.ts';
 import { tanakhText } from '@torahmap/tanakh/text.ts';
 import { welcomeHtml } from '@torahmap/welcome/page.ts';
-import { GENESIS_VIEWS, SECTIONS } from '@torahmap/welcome/questions.ts';
+import { FATHERS, SECTIONS } from '@torahmap/welcome/questions.ts';
 import { talmudFixture } from '../apps/talmud/test/helpers/talmudFixture.ts';
 
 const talmud = talmudText.open(new Map<string, unknown>([[STRUCTURE_FILE, talmudFixture]]));
@@ -23,7 +23,7 @@ const MAPS = {
   [LITURGY.name]: { link: liturgyText('yom-kippur').link, has: () => false },
 };
 const mapOf = (name: string) => MAPS[name as keyof typeof MAPS];
-const questions = SECTIONS.flatMap((s) => s.questions);
+const questions = [FATHERS, ...SECTIONS.flatMap((s) => s.questions)];
 
 describe('a question on the welcome page', () => {
   // The siddur opens at its beginning.
@@ -62,7 +62,7 @@ describe('a question on the welcome page', () => {
 describe('the welcome page', () => {
   const links = (live: boolean) => {
     const template = document.createElement('template');
-    template.innerHTML = welcomeHtml(live, [31, 25, 24, 26, 32]);
+    template.innerHTML = welcomeHtml(live);
     return [...template.content.querySelectorAll('a[data-question]')].map((a) =>
       a.getAttribute('href'),
     );
@@ -71,12 +71,5 @@ describe('the welcome page', () => {
   it('links each question to its map, on its own host in a live build', () => {
     expect(links(true)).toEqual(questions.map((q) => hostedUrl(q.page, q.query, true)));
     expect(links(false)).toEqual(questions.map((q) => hostedUrl(q.page, q.query, false)));
-  });
-
-  it('shows Genesis in views the Tanakh’s map has', () => {
-    for (const { query } of GENESIS_VIEWS) {
-      const { overlay } = readLink(query, tanakhText.link);
-      if (overlay) expect(overlayName(overlay)).toBeDefined();
-    }
   });
 });

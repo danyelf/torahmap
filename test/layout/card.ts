@@ -26,11 +26,22 @@ export const wholeTanakh = () => {
   return cameraLink(wholeMap(bounds));
 };
 
-/** The camera that fits Genesis in the middle of the map, in a space of this size. */
-export function genesisIn({ width, height }: { width: number; height: number }): CameraPosition {
+/** Room for a book's name above it, at the zoom Genesis is drawn at. */
+const BOOK_NAME = 60;
+
+/** The camera that fits Genesis in the middle of a space of this size, and where its first verse is there. */
+export function genesisIn({ width, height }: { width: number; height: number }) {
   const items = computeLayout(readJson(STRUCTURE_FILE) as never);
-  const genesis = boxAround(items.filter((verse) => verse.book === 'Genesis'));
-  return cameraToFit(genesis, width, height, LINK_KEYS.zoom);
+  const genesis = items.filter((verse) => verse.book === 'Genesis');
+  const camera = cameraToFit(boxAround(genesis), width, height, LINK_KEYS.zoom, {
+    top: BOOK_NAME,
+  });
+  const [{ x, y, size }] = genesis;
+  const firstVerse = {
+    x: (x + size / 2 - camera.x) * camera.zoom + width / 2,
+    y: (y + size / 2 - camera.y) * camera.zoom + height / 2,
+  };
+  return { camera, firstVerse };
 }
 
 /** Opens a link with nothing but its map, at a card’s size, and takes a screenshot. */

@@ -464,6 +464,9 @@ importers:
 
   apps/welcome:
     dependencies:
+      '@torahmap/kit':
+        specifier: workspace:*
+        version: link:../../packages/kit
       '@torahmap/shell':
         specifier: workspace:*
         version: link:../../packages/shell

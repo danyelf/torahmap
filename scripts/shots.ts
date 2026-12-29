@@ -1,6 +1,6 @@
 // Draws the named layout states on the real map, on a desktop and a phone, redraws the share
-// cards and the welcome page's pictures, and publishes the pictures for the pull request, printing their Markdown. A share card
-// is published when the branch changes it.
+// cards and the welcome page's picture, and publishes them for the pull request, printing their
+// Markdown. A share card is published when the branch changes it.
 //
 //   pnpm shots explore-search act-search
 //

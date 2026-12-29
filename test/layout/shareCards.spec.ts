@@ -1,6 +1,6 @@
 // Redraws the pictures link previews show, on the runs that take screenshots
 // (pnpm shots, pnpm test:layout:shots). Each camera is worked out from the layout.
-import { SIDDUR, TANAKH } from '@torahmap/site';
+import { TANAKH } from '@torahmap/site';
 import { test } from '../browser/fakeMap.ts';
 import { hold } from '../browser/page.ts';
 import { standInTextsFile } from './visTexts.ts';
@@ -12,8 +12,8 @@ import {
 } from '@torahmap/ieeevis/data.ts';
 import { SIDDUR_PATH } from '@torahmap/siddur/page.ts';
 import { cameraLink, drawCard, genesisIn, readJson, wholeTanakh } from './card.ts';
-import { GENESIS_PICTURE, pictureFile, sectionPicture } from '@torahmap/welcome/page.ts';
-import { GENESIS_VIEWS, SECTIONS } from '@torahmap/welcome/questions.ts';
+import { GENESIS_PICTURE, VERSE_COLOR } from '@torahmap/welcome/page.ts';
+import { FATHERS } from '@torahmap/welcome/questions.ts';
 import { stopAt } from './siddur.ts';
 import { cardCamera, LABELS_FILE, MARGIN } from '../../build/link-pictures/camera.ts';
 import { CARD } from '@torahmap/kit/contracts/page.ts';
@@ -74,37 +74,23 @@ test.describe('share cards', () => {
   });
 });
 
-// Drawn twice as large as they are shown, at a width that has the desktop's layout.
-test.describe('the welcome page’s pictures', () => {
-  test.skip(!process.env.SCREENSHOTS, 'they are redrawn only by the screenshot run');
-  const twice = ({ width, height }: { width: number; height: number }) => ({
-    width: 2 * width,
-    height: 2 * height,
-  });
-  const file = (name: string) => `public${pictureFile(name)}`;
-
-  for (const section of SECTIONS) {
-    test(`${section.id}, showing its first question`, async ({ page }) => {
-      const [{ page: map, query }] = section.questions;
-      await page.setViewportSize(twice(sectionPicture(section)));
-      // The siddur's first question opens at the beginning, before any line is drawn.
-      const link = map === SIDDUR ? `at=${stopAt('Micah.4.2')}` : query.slice(1);
-      await drawCard(page, { path: map.path, link }, { ...JPEG, path: file(section.id) });
-    });
-  }
-
-  for (const { id, query } of GENESIS_VIEWS) {
-    test(`Genesis, ${id}`, async ({ page }) => {
-      const size = twice(GENESIS_PICTURE);
-      const view = page.viewportSize()!;
-      const clip = {
-        x: (view.width - size.width) / 2,
-        y: (view.height - size.height) / 2,
-        ...size,
-      };
-      const link = `${query.slice(1)}&${cameraLink(genesisIn(size))}`;
-      const path = file(`genesis-${id}`);
-      await drawCard(page, { path: TANAKH.path, link }, { ...JPEG, path, clip });
-    });
-  }
+test('the welcome page’s picture of Genesis', async ({ page }) => {
+  test.skip(!process.env.SCREENSHOTS, 'it is redrawn only by the screenshot run');
+  // Twice as large as it is shown, cut from a window wide enough for the desktop's layout.
+  const size = { width: 2 * GENESIS_PICTURE.width, height: 2 * GENESIS_PICTURE.height };
+  const view = { width: 1440, height: size.height };
+  await page.setViewportSize(view);
+  const { camera, firstVerse } = genesisIn(size);
+  const clip = { x: (view.width - size.width) / 2, y: 0, ...size };
+  const across = 32;
+  const style = `body::after {
+    content: ''; position: fixed; box-sizing: border-box; border-radius: 6px;
+    width: ${across}px; height: ${across}px; border: 5px solid ${VERSE_COLOR};
+    left: ${clip.x + firstVerse.x - across / 2}px; top: ${firstVerse.y - across / 2}px;
+  }`;
+  await drawCard(
+    page,
+    { path: TANAKH.path, link: `${FATHERS.query.slice(1)}&${cameraLink(camera)}`, style },
+    { ...JPEG, path: `public${GENESIS_PICTURE.file}`, clip },
+  );
 });

@@ -1,6 +1,6 @@
 // The welcome page: its layout, its links to the maps, and what it records.
 import { expect } from '@playwright/test';
-import { SECTIONS } from '@torahmap/welcome/questions.ts';
+import { FATHERS, SECTIONS } from '@torahmap/welcome/questions.ts';
 import { TANAKH } from '@torahmap/site';
 import { test } from '../browser/fakeMap.ts';
 import {
@@ -23,21 +23,16 @@ const TAP = 44;
 test('welcome', async ({ page }, info) => {
   const errors = collectErrors(page);
   await page.goto('/');
-  // The pictures load as they are scrolled to.
-  for (const picture of await page.locator('img').all()) {
-    await picture.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
-      .toBeGreaterThan(0);
-  }
-  await page.evaluate(() => scrollTo(0, 0));
+  await expect
+    .poll(() => page.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
   const { scroll, client } = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
     client: document.documentElement.clientWidth,
   }));
   expect(scroll, 'nothing runs off the side').toBeLessThanOrEqual(client);
   if (info.project.name === 'phone')
-    for (const question of await page.locator('a[data-question]').all())
+    for (const question of await page.locator('.texts a').all())
       expect((await question.boundingBox())!.height).toBeGreaterThanOrEqual(TAP);
   expect(errors).toEqual([]);
   await attachScreenshot(page, info, { fullPage: true });
@@ -60,7 +55,7 @@ test('the questions are links without a script', async ({ browser, baseURL }) =>
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
   await page.goto('/');
-  for (const { id } of SECTIONS.flatMap((s) => s.questions))
+  for (const { id } of [FATHERS, ...SECTIONS.flatMap((s) => s.questions)])
     await expect(page.locator(link(id))).toHaveAttribute('href', /^\//);
   await context.close();
 });

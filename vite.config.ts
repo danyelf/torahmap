@@ -48,7 +48,6 @@ function pagePlugin(): Plugin {
 }
 
 const WELCOME = resolve(import.meta.dirname, 'index.html');
-const STRUCTURE = resolve(import.meta.dirname, 'public/data/tanakh-structure.json');
 
 // The welcome page, index.html, has its body from apps/welcome.
 function welcomePlugin(live: boolean): Plugin {
@@ -56,11 +55,8 @@ function welcomePlugin(live: boolean): Plugin {
     name: 'welcome',
     transformIndexHtml: {
       order: 'pre',
-      handler: async (html, { path }) => {
-        if (path !== '/index.html') return html;
-        const { books } = JSON.parse(await readFile(STRUCTURE, 'utf8'));
-        return html.replace('<!-- welcome -->', () => welcomeHtml(live, books[0].chapters));
-      },
+      handler: (html, { path }) =>
+        path === '/index.html' ? html.replace('<!-- welcome -->', () => welcomeHtml(live)) : html,
     },
   };
 }
