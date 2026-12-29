@@ -76,6 +76,7 @@ Shacharit, Blessings of the Shema, First Blessing before Shema
 Shacharit, Blessings of the Shema, Second Blessing before Shema
 Shacharit, Blessings of the Shema, Shema
 Shacharit, Blessings of the Shema, Blessing after Shema
+> Shacharit, Blessings of the Shema, Blessing after Shema, line 1, I Chronicles 17:14: וכסאו נכון
 > Shacharit, Blessings of the Shema, Blessing after Shema, line 3, Isaiah 44:6: אתה הוא ראשון ואתה הוא אחרון ומבלעדיך אין
 
 ## Amidah

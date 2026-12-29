@@ -5,7 +5,7 @@ import type { ServiceFile, Stop } from '@torahmap/liturgy/animated/service.ts';
 import { colorToCss } from '@torahmap/utils';
 import { headColor, lineColor } from './colors.ts';
 import { make } from './make.ts';
-import { opensSection, skippedLines, type Passage } from './passage.ts';
+import { opensSection, type Passage } from './passage.ts';
 
 /** The empty space on the map that the column is brightest in, in CSS pixels of the window while
  *  the whole map is fitted to it. */
@@ -28,9 +28,9 @@ export function createColumn(
   /** Rolls it to `at`, a halt or between two, and moves it with the map to `camera`. */
   show(at: number, camera: Camera, view: Viewport): void;
 } {
-  /** The words on the page, by their number: a skipped line shows only its first few. */
+  /** The words on the page, by their number: a small row shows only its first few. */
   const shownWords = new Map<number, HTMLElement>();
-  const run = (className: string, from: number, end: number) => {
+  const lines = rows.map(({ from, end, small, more }) => {
     const spans: (Node | string)[] = [];
     for (let w = from; w < end; w++) {
       const { word, quotes } = words[w];
@@ -43,28 +43,13 @@ export function createColumn(
       shownWords.set(w, span);
       spans.push(span, ' ');
     }
-    return make('span', className, ...spans);
-  };
-
+    return make('div', small ? 'column-row column-small' : 'column-row', ...spans, more ? '…' : '');
+  });
   const roll = make('div', 'column-roll');
   roll.lang = 'he';
-  const lines = rows.map(({ after, from, quote, quoteEnd, end }) => {
-    for (const line of skippedLines(words, after, from)) {
-      if (opensSection(words, line.from)) roll.append(make('div', 'column-gap'));
-      roll.append(
-        make('div', 'column-skipped', run('', line.from, line.end), ...(line.more ? ['…'] : [])),
-      );
-    }
+  rows.forEach(({ from }, i) => {
     if (opensSection(words, from)) roll.append(make('div', 'column-gap'));
-    const line = make(
-      'div',
-      'column-row',
-      run('column-around', from, quote),
-      run('column-quote', quote, quoteEnd),
-      run('column-around', quoteEnd, end),
-    );
-    roll.append(line);
-    return line;
+    roll.append(lines[i]);
   });
   const part = make('div', 'column-part');
   const inSpace = make('div', 'column-space', make('div', 'column-pane', roll), part);

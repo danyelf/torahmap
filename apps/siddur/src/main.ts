@@ -39,14 +39,14 @@ import { SECTION_SIZE } from '@torahmap/tanakh/labels.ts';
 import { tanakhMap } from '@torahmap/tanakh/map.ts';
 import { createBar } from './bar.ts';
 import { showBrowserBarHint } from './browserBar.ts';
-import { clockAt, isMoving, pause, play, seek, tick } from './clock.ts';
+import { clockAt, isMoving, pause, play, seek, shownStop, tick } from './clock.ts';
 import { createColumn } from './column.ts';
 import { drawingOf } from './drawing.ts';
 import { approach, cameraFor, placesAhead } from './follow.ts';
 import { stepOf } from './hops.ts';
 import { showLandscapeHint } from './landscape.ts';
 import { smoothPace } from './pace.ts';
-import { passageOf, skippedBefore } from './passage.ts';
+import { passageOf, passedBefore } from './passage.ts';
 import { fadeAt } from './picture.ts';
 import { createResetZoom } from './resetZoom.ts';
 import { alongLegs, hopTimes, legsOf, lineAt, rollAt, type Leg } from './roll.ts';
@@ -126,7 +126,7 @@ async function start(): Promise<void> {
     ),
   );
   // Where the column shows, the line waits for its words.
-  const withWords = timingOf(legsOf(passage.halts, skippedBefore(passage), ownMs));
+  const withWords = timingOf(legsOf(passage.halts, passedBefore(passage), ownMs));
   let timing = plain;
 
   let clock = clockAt(Math.min(at, last));
@@ -150,10 +150,7 @@ async function start(): Promise<void> {
         aim ??= camera;
         requestFrame();
       },
-      seek(stop) {
-        aim ??= camera;
-        headFor(stop);
-      },
+      seek: scrubTo,
       // Leaves the aim alone, so that a map the reader has moved stays put.
       hold(stop) {
         if (isMoving(clock)) headFor(stop);
@@ -163,6 +160,11 @@ async function start(): Promise<void> {
   );
 
   const column = createColumn(document.body, file, stops, passage);
+
+  function scrubTo(stop: number): void {
+    aim ??= camera;
+    headFor(stop);
+  }
 
   function headFor(stop: number): void {
     if (reducedMotion.matches) {
@@ -292,8 +294,7 @@ async function start(): Promise<void> {
   function frame(now: number): void {
     request = null;
     const ms = frameAt === null ? 0 : Math.min(now - frameAt, MAX_FRAME_MS);
-    // The speed is the bar's, not the clock's, so the clocks clockAt, seek and pause make need not
-    // carry it.
+    // The speed is the bar's, not the clock's, so the clocks clockAt and seek make need not carry it.
     clock = tick(clock, ms, timing.hopMs, bar.speed);
     follow(ms);
     const before = drawn;
@@ -333,7 +334,8 @@ async function start(): Promise<void> {
     onMap: (e) => mapPoint(e.clientX, e.clientY, origin),
     squareUnder: () => null,
     clickable: () => false,
-    direction: 'rtl',
+    // As the scrubber: → is on through the service, though the map reads leftward.
+    direction: 'ltr',
     intents: {
       pan(dx, dy) {
         letGo();
@@ -350,7 +352,10 @@ async function start(): Promise<void> {
       hover() {},
       leave() {},
       tap() {},
-      step() {},
+      step(by) {
+        const stop = shownStop(clock) + by;
+        if (stop >= 0 && stop <= last) scrubTo(stop);
+      },
       escape() {},
       find: () => false,
       stepHit: () => false,
