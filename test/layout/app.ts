@@ -1131,7 +1131,7 @@ export const LITURGY_STATES: State[] = [
   },
   {
     name: 'liturgy-animated',
-    link: 'day=shabbat&overlay=sources&at=shacharit.536&zoom=2.5',
+    link: 'day=shabbat&overlay=sources&at=shacharit.525&zoom=2.5',
     then: (page) => page.locator('#popup .overlay-info a').waitFor(),
     shown: ['#popup.visible', '#popup .overlay-info a'],
   },
@@ -1149,12 +1149,17 @@ export const LITURGY_STATES: State[] = [
   },
   {
     name: 'liturgy-days-popup',
-    link: 'day=weekday&overlay=days&at=shacharit.622&zoom=3',
+    link: 'day=weekday&overlay=days&at=shacharit.604&zoom=3',
     shown: ['#popup.visible'],
   },
   {
     name: 'liturgy-popup',
     link: 'day=weekday&at=maariv.3&zoom=3',
+    shown: ['#popup.visible'],
+  },
+  {
+    name: 'liturgy-daily-psalm',
+    link: 'day=weekday&at=shacharit.921&zoom=2.5',
     shown: ['#popup.visible'],
   },
   {

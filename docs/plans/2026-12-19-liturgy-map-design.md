@@ -14,9 +14,9 @@ more than once, and what it quotes from the Tanakh.
 and they hold here:
 
 - **One map per day, read alone.** The days are not shown together, and they may be very different
-  lengths: Yom Kippur is about 6,200 squares, a weekday about 1,700.
-- **Days.** A weekday (Monday) runs Ma'ariv, Shacharit, Minha. Shabbat runs Kabbalat Shabbat to
-  Havdalah. The festival day is the first day of Sukkot falling on a weekday. Rosh Hashanah is its
+  lengths: Yom Kippur is about 6,200 squares, a weekday about 1,450.
+- **Days.** A weekday runs Ma'ariv, Shacharit, Minha. Shabbat runs Kabbalat Shabbat to
+  Havdalah. The festival day is the first day of Sukkot. Rosh Hashanah is its
   first day. Yom Kippur runs Kol Nidrei to Havdalah. The exact sections of each are `DAYS` in
   `scripts/liturgy/build.py`.
 - **Text.** The Koren Shalem Siddur and the Koren Rosh Hashana and Yom Kippur machzorim (Ashkenaz),
@@ -31,9 +31,10 @@ and they hold here:
   left of a column starts the next, and one longer than a column is shared out evenly over as few
   columns as hold it (Danyel's choice, for the Leader's Repetition); a column runs past 48 rows only
   for a paragraph that is longer.
-- **Leaving out.** The daily psalm is Monday's only. The Torah reading and haftarah are a small
-  solid placeholder block (two rows at Shacharit, one at Minha), not their text, on the days whose
-  services read the Torah. The weekday leaves its reading out, as Danyel chose.
+- **Leaving out.** A map is an ordinary day of its kind. See
+  [its own design](2026-12-27-liturgy-said-only-sometimes.md). The Torah reading and haftarah are a
+  small solid placeholder block (two rows at Shacharit, one at Minha), not their text, on the days
+  whose services read the Torah. The weekday leaves its reading out, as Danyel chose.
 - **Names are Hebrew and English**, set above what they name, as a siddur prints them (Danyel's
   choice after seeing English names beside the columns).
 - **Sources.** A sentence quotes a verse when it shares a run of four words with it, after spelling
@@ -53,8 +54,7 @@ and they hold here:
 ## Non-goals
 
 - Comparing days side by side, or keeping a sentence's place from one day to the next.
-- Which services or seasons a sentence is said in ("when is this said"), the other days' psalms,
-  allusions, the Torah reading's text. Each may come later.
+- Allusions, the Torah reading's text. Each may come later.
 - English. Koren's English is aligned with the Hebrew per piece (a paragraph), not per sentence,
   and Sefaria's pieces are sometimes off by one: a sentence of ברכו showed the rubric before it, and
   a run of piyut half-lines showed one English sentence for four. Danyel dropped it after seeing it
@@ -137,10 +137,8 @@ rules and the source match, drops the SVG drawing, and writes for each day, to
   placeholder is marked as such.
 - `texts.json`: each square's Hebrew sentence, and each piece's Sefaria reference.
 
-It reads the Koren files from `~/data/torahmap/liturgy/raw/`, which `scripts/liturgy/download.sh`
-fetches from Sefaria's export bucket (`json/Liturgy/...`; `scripts/download-texts.sh` names the
-Tanakh's editions and stays as it is), and the Tanakh from `public/data/all-texts.json`. The data
-files go in git, as the AI Act's do; CI does not run the script, and the tests check the files as
+It reads the Koren text, with when each paragraph is said, from `scripts/liturgy/service.csv`, which
+is edited by hand, and the Tanakh from `public/data/all-texts.json`. The data files go in git, as the AI Act's do; CI does not run the script, and the tests check the files as
 committed. Running the script twice gives identical files.
 
 Square ids are `<service>.<n>`, n counting the service's squares from 0 (`shacharit.212`), so a link

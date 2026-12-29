@@ -118,7 +118,7 @@ test('a link in the Days popup opens the other day with that sentence pinned', a
   await asReturningReader(page);
   const errors = await openMap(
     page,
-    'day=weekday&overlay=days&at=shacharit.622&zoom=3',
+    'day=weekday&overlay=days&at=shacharit.604&zoom=3',
     LITURGY_PATH,
   );
   const sentence = await page.locator('#popup .popup-hebrew').textContent();

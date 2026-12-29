@@ -4,7 +4,7 @@ siddur and machzorim.
     python3 -I scripts/liturgy/compare_links.py [report.md] [--examples N]
 
 Needs, under ~/data/torahmap/liturgy/ (fetched when missing):
-  raw/siddur-ashkenaz.he.json                      (download.sh)
+  raw/siddur-ashkenaz.he.json                      (json/Liturgy/Siddur/Siddur Ashkenaz/Hebrew/merged.json)
   ashkenaz/Machzor-{Rosh-Hashanah,Yom-Kippur}-Ashkenaz.he.json
                                                    (json/Liturgy/High Holidays/<title>/Hebrew/merged.json)
   links/ashkenaz-links.csv                         (rows of the bucket's links/links*.csv with a

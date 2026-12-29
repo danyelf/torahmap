@@ -1,27 +1,43 @@
 """Write the liturgy map's data: each day of the Koren siddur, a square per sentence.
 
-    python3 -I scripts/liturgy/build.py [raw-dir]
+    python3 -I scripts/liturgy/build.py
 
-<raw-dir> (default ~/data/torahmap/liturgy/raw, filled by download.sh) holds Sefaria's merged
-Koren siddur and its Rosh HaShana and Yom Kippur machzorim, Hebrew and English, as BOOKS names
-them. Writes public/data/liturgy/<day>/structure.json and texts.json, and said.json, verses.json and
-sentences.json for the five days together, and prints each day's squares, words and how much of it
-quotes the Tanakh. The English edition is read alongside the Hebrew, piece for piece: it names each
-prayer and carries the rubrics.
+Reads service.csv, the text of the siddur and its Rosh HaShana and Yom Kippur machzorim with when
+each paragraph is said. Writes public/data/liturgy/<day>/structure.json and texts.json, and
+said.json, verses.json and sentences.json for the five days together, and prints each day's squares,
+words and how much of it quotes the Tanakh.
+
+service.csv is edited by hand. A section's first row, with no ref, holds its English and Hebrew
+names. Each row after it is a paragraph, as Koren prints them:
+
+    section  the book and section, as Sefaria names them
+    part     where a day says only some of a section: which part of it this is
+    ref      the paragraph's number on sefaria.org
+    english  a header's English name, or the instructions printed there
+    when     the OCCASIONS it is said on, split by '; ', any one being enough; empty for every day
+    text     the Hebrew, a header in <b>; a / between plain spaces divides a line of verse, and one
+             between thin spaces, a choice of words
 """
 
+import csv
 import json
 import re
-import sys
 from collections import Counter, namedtuple
-from difflib import SequenceMatcher
 from functools import cache
-from itertools import count
+from itertools import count, groupby, zip_longest
 from pathlib import Path
 
 # What a service, section or prayer is called, in English and Hebrew.
 Name = namedtuple('Name', 'en he')
 NO_NAME = Name('', '')
+# A section a day says, by its path in the book; `part` for one part of it alone. `name` is for
+# where Sefaria's is wrong for that part.
+Section = namedtuple('Section', 'path part name', defaults=(None, None))
+# `services` is [(service, its name, sections)], in the order said, evening first; a section is a
+# path, or a Section. `says` and `marks` are the OCCASIONS the day takes in: what is said on one it
+# says is on the map like the rest, and on one it marks, with those words for when. A service's name is
+# an occasion too, for as long as it lasts. Anything said only on others is left out.
+Day = namedtuple('Day', 'book services says marks')
 # What Sefaria calls the end of a weekday's Shacharit; elsewhere it files these prayers under the
 # section before them.
 CONCLUSION = Name('Conclusion of the Service', 'סיום התפילה')
@@ -73,13 +89,87 @@ MACHZOR_MORNING = [
         'The Amida',
     ]
 ]
-# {day: (book, [(service, its name, sections)])}, services in the order said, evening first. A
-# section is a path into the book, or (path, start, stop) for the pieces of it said that day, with
-# a Name after them where Sefaria's is wrong for those pieces.
+
+
+# The parts service.csv splits a section into.
+BEFORE_AMIDA = 'before the Amida'
+AMIDA = 'the Amida'
+AFTER_AMIDA = 'after the Amida'
+DAILY_PSALM = 'the daily psalm'
+AFTER_PSALM = 'after the daily psalm'
+AVINU_MALKENU = 'Avinu Malkenu'
+AFTER_AVINU_MALKENU = 'after Avinu Malkenu'
+PARTS = {
+    BEFORE_AMIDA,
+    AMIDA,
+    AFTER_AMIDA,
+    DAILY_PSALM,
+    AFTER_PSALM,
+    AVINU_MALKENU,
+    AFTER_AVINU_MALKENU,
+}
+
+# Every occasion service.csv may name. ALWAYS is for a paragraph under an instruction that names an
+# occasion, when it is on the map all the same, as one that mixes days is.
+ALWAYS = 'always'
+SHABBAT = 'Shabbat'
+# Not a Yom Tov that falls on Shabbat, nor, for some of what it labels, Shabbat Hol HaMo'ed.
+ORDINARY_SHABBAT = 'ordinary Shabbat'
+WEEKDAY_YOM_TOV = 'weekday Yom Tov'
+MONDAY = 'Monday'
+MONDAY_THURSDAY = 'Monday and Thursday'
+PSALM_27_SEASON = "Psalm 27's season"
+OCCASIONS = {
+    ALWAYS,
+    SHABBAT,
+    ORDINARY_SHABBAT,
+    WEEKDAY_YOM_TOV,
+    MONDAY,
+    MONDAY_THURSDAY,
+    PSALM_27_SEASON,
+    'Sunday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    "Motza'ei Shabbat",
+    "Motza'ei Yom Tov",
+    'Yom Tov',
+    "Hol HaMo'ed",
+    'Pesah',
+    'Shavuot',
+    'Sukkot',
+    'Hoshana Raba',
+    'Shemini Atzeret',
+    'Ten Days',
+    'Rosh Hodesh',
+    'Hanukka',
+    'Purim',
+    'Shushan Purim',
+    "Yom HaAtzma'ut",
+    'Yom Yerushalayim',
+    "Tisha B'Av",
+    'fast days',
+    'drought',
+    'the rainy season',
+    "Ma'ariv",
+    'Shacharit',
+    'Musaf',
+    'Minha',
+}
+# When a piece is said, as its square's popup says it. apps/liturgy/src/when.ts marks the first two.
+ON_SHABBAT = 'on Shabbat'
+NOT_ON_SHABBAT = 'not on Shabbat'
+ON_MONDAY = 'on Monday'
+ON_MONDAY_THURSDAY = 'on Mondays and Thursdays'
+IN_PSALM_27_SEASON = 'from Elul through Shemini Atzeret'
+
+# Each day is an ordinary one, and a Monday where it can be: what is said only on a holiday, a fast
+# or Rosh Hodesh is left out, but Psalm 27, said for seven weeks, is kept. What differs by place or
+# custom stays.
 DAYS = {
-    # A Monday.
-    'weekday': (
-        'siddur',
+    'weekday': Day(
+        'Siddur',
         [
             ('maariv', "Ma'ariv", ["Weekdays/Ma'ariv for Weekdays"]),
             (
@@ -94,7 +184,6 @@ DAYS = {
                         'Blessings of the Shema',
                         'The Amida',
                         'Viduy',
-                        'Avinu Malkenu',
                         'Tahanun',
                         'Conclusion of the Service',
                         'The Daily Psalm',
@@ -104,9 +193,15 @@ DAYS = {
             ),
             ('minha', 'Minha', ['Weekdays/Minha for Weekdays']),
         ],
+        says=set(),
+        marks={
+            MONDAY: ON_MONDAY,
+            MONDAY_THURSDAY: ON_MONDAY_THURSDAY,
+            PSALM_27_SEASON: IN_PSALM_27_SEASON,
+        },
     ),
-    'shabbat': (
-        'siddur',
+    'shabbat': Day(
+        'Siddur',
         [
             (
                 'friday-night',
@@ -136,19 +231,22 @@ DAYS = {
                 ["Shabbat/Ma'ariv for Motza'ei Shabbat", 'Shabbat/Havdala at Home'],
             ),
         ],
+        says={SHABBAT, ORDINARY_SHABBAT},
+        marks={PSALM_27_SEASON: IN_PSALM_27_SEASON},
     ),
-    # The first day of Sukkot, on a weekday: the Shabbat services with the festival Amida in place
-    # of Shabbat's (Koren's page jumps).
-    'yom-tov': (
-        'siddur',
+    # The first day of Sukkot, which may fall on Shabbat: the Shabbat services with the festival
+    # Amida in place of Shabbat's (Koren's page jumps). Yom Tov's own Kiddush is not on the map.
+    'yom-tov': Day(
+        'Siddur',
         [
             (
                 'maariv',
                 "Ma'ariv",
                 [
-                    ("Shabbat/Ma'ariv for Shabbat and Yom Tov", 0, 32),
+                    'Shabbat/Kabbalat Shabbat',
+                    Section("Shabbat/Ma'ariv for Shabbat and Yom Tov", BEFORE_AMIDA),
                     'Festivals/Amida for Yom Tov',
-                    ("Shabbat/Ma'ariv for Shabbat and Yom Tov", 92, None),
+                    Section("Shabbat/Ma'ariv for Shabbat and Yom Tov", AFTER_AMIDA),
                 ],
             ),
             (
@@ -169,27 +267,34 @@ DAYS = {
                 'musaf',
                 'Musaf',
                 [
-                    ('Shabbat/Musaf for Shabbat', 0, 22),
+                    Section('Shabbat/Musaf for Shabbat', BEFORE_AMIDA),
                     'Festivals/Musaf for Festivals',
                     'Festivals/Birkat Kohanim',
                     'Festivals/Hoshanot',
-                    ('Shabbat/Musaf for Shabbat', 91, None, CONCLUSION),
+                    "Festivals/Hoshanot for Shabbat Hol HaMo'ed",
+                    Section('Shabbat/Musaf for Shabbat', AFTER_AMIDA, CONCLUSION),
+                    # Shabbat's psalm, then Monday's.
+                    Section('Shabbat/Musaf for Shabbat', DAILY_PSALM, CONCLUSION),
+                    Section('Weekdays/The Daily Psalm', DAILY_PSALM, CONCLUSION),
+                    Section('Shabbat/Musaf for Shabbat', AFTER_PSALM, CONCLUSION),
                 ],
             ),
             (
                 'minha',
                 'Minha',
                 [
-                    ('Shabbat/Minha for Shabbat and Yom Tov', 0, 17),
+                    Section('Shabbat/Minha for Shabbat and Yom Tov', BEFORE_AMIDA),
                     'Festivals/Amida for Yom Tov',
-                    ('Shabbat/Minha for Shabbat and Yom Tov', 118, None),
+                    Section('Shabbat/Minha for Shabbat and Yom Tov', AFTER_AMIDA),
                 ],
             ),
         ],
+        says={'Yom Tov', 'Sukkot', PSALM_27_SEASON},
+        marks={SHABBAT: ON_SHABBAT, WEEKDAY_YOM_TOV: NOT_ON_SHABBAT, MONDAY: NOT_ON_SHABBAT},
     ),
     # The first day.
-    'rosh-hashanah': (
-        'rh',
+    'rosh-hashanah': Day(
+        'Rosh HaShana',
         [
             ('maariv', "Ma'ariv", ["Ma'ariv for Rosh HaShana"]),
             (
@@ -212,16 +317,17 @@ DAYS = {
                 [
                     "First Day/Leader's Prayer",
                     'First Day/Musaf',
-                    ("First Day/Leader's Repetition for Musaf", 0, 357),
-                    ("First Day/Leader's Repetition for Musaf", 357, None, CONCLUSION),
+                    Section("First Day/Leader's Repetition for Musaf", AMIDA),
+                    Section("First Day/Leader's Repetition for Musaf", AFTER_AMIDA, CONCLUSION),
                 ],
             ),
-            # On a weekday Minha has no Torah reading.
-            ('minha', 'Minha', [('Minha', 0, 15), ('Minha', 63, None), 'Tashlikh']),
+            ('minha', 'Minha', ['Minha', 'Tashlikh']),
         ],
+        says=set(),
+        marks={MONDAY: ON_MONDAY},
     ),
-    'yom-kippur': (
-        'yk',
+    'yom-kippur': Day(
+        'Yom Kippur',
         [
             ('kol-nidrei', 'Kol Nidrei', ['Yom Kippur Eve/Tefilla Zaka', 'Yom Kippur Eve/Kol Nidrei']),
             (
@@ -232,8 +338,8 @@ DAYS = {
                     for s in ["Ma'ariv for Yom Kippur", 'Selihot', 'Viduy']
                 ]
                 + [
-                    ('Yom Kippur Evening/Avinu Malkenu', 0, 55),
-                    ('Yom Kippur Evening/Avinu Malkenu', 55, None, CONCLUSION),
+                    Section('Yom Kippur Evening/Avinu Malkenu', AVINU_MALKENU),
+                    Section('Yom Kippur Evening/Avinu Malkenu', AFTER_AVINU_MALKENU, CONCLUSION),
                 ],
             ),
             (
@@ -299,6 +405,8 @@ DAYS = {
                 ["Ma'ariv for Motza'ei Yom Kippur", 'Havdala'],
             ),
         ],
+        says=set(),
+        marks={MONDAY: ON_MONDAY},
     ),
 }
 # A row starts at a piece of at least PARAGRAPH sentences and at the one after it, where verse (a
@@ -308,21 +416,26 @@ DAYS = {
 PARAGRAPH = 4
 VERSE = ' / '
 REFRAIN = 6
+# Each book of service.csv, as Sefaria titles it.
 BOOKS = {
-    'siddur': 'koren',
-    'rh': 'koren-rh',
-    'yk': 'koren-yk',
+    'Siddur': 'The Koren Shalem Siddur; Ashkenaz',
+    'Rosh HaShana': 'The Koren Rosh HaShana Mahzor; Ashkenaz',
+    'Yom Kippur': 'The Koren Yom Kippur Mahzor; Ashkenaz',
 }
 # A solid block of this many rows stands for the Torah reading, at the rubric that follows it.
 # The machzorim print the reading and Haftara: those prayers are left out.
 READING = re.compile(r'^After the reading, the oleh says')
 READING_ROWS = {'shacharit': 2, 'minha': 1}
 READING_TEXT = re.compile(r'^(TORAH READING|MAFTIR|HAFTARA)\b')
-OTHER_DAYS = ('Sunday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Shabbat')
 # The width of a prayer, in squares; PRAYER_WIDTH in apps/liturgy/src/layout.ts must match.
 WIDTH = 12
 
-HEADER = re.compile(r'<b>(.*?)</b>')
+# An instruction that says on what days something is said.
+NAMES_OCCASION = re.compile(
+    r"Shabbat|Yom Tov|Motza[’']ei|Ḥanukka|Purim|Rosh Ḥodesh|Ḥol HaMo[’']ed|Rosh HaShana|Yom Kippur"
+    r"|Festival|Pesaḥ|Shavuot|Sukkot|Shemini Atzeret|Hoshana Raba|Elul|[Ff]ast|Tisha B[’']Av"
+    r"|(Sun|Mon|Tues|Wednes|Thurs|Fri)days?\b|drought"
+)
 INSTRUCTION = re.compile(r'<i class="instruction">(.*?)</i>')
 TAG = re.compile(r'<[^>]+>')
 SENTENCE_END = re.compile(r'[\u05c3.:]')
@@ -335,6 +448,7 @@ MOURNERS_KADDISH = Name("Mourner's Kaddish", 'קדיש יתום')
 
 REPO = Path(__file__).parents[2]
 TANAKH = REPO / 'public' / 'data'
+SERVICE = Path(__file__).parent / 'service.csv'
 # The prayers said only on occasion, in groups; edited by hand.
 COLLAPSE = Path(__file__).parent / 'collapse.json'
 OUT = TANAKH / 'liturgy'
@@ -388,9 +502,12 @@ KADDISH_END = re.compile('עשה ה?שלום')
 PSALM_24_RUBRIC = re.compile('the following psalm is said responsively', re.I)
 PSALM_24 = Name('Psalm 24', 'תהלים כ״ד')
 
+# A row of service.csv under a section's first; `when` is its occasions.
+Paragraph = namedtuple('Paragraph', 'part ref english when text')
+
 # One square: its Hebrew sentence (None for the Torah reading), the Sefaria ref of the piece it is
-# in, and whether it starts a row.
-Sentence = namedtuple('Sentence', 'text piece row refrain opener', defaults=(False, False))
+# in, whether it starts a row, and when it is said, if only on some of the days.
+Sentence = namedtuple('Sentence', 'text piece row refrain opener when', defaults=(False, False, None))
 
 
 def normal(text):
@@ -407,12 +524,6 @@ def sentences(piece):
             yield ' '.join(s.split())
 
 
-def rubric(en):
-    """The English instruction a piece is made of, or None."""
-    m = INSTRUCTION.match(en.strip())
-    return TAG.sub('', m.group(1)).strip() if m else None
-
-
 def is_header(he):
     return bool(re.fullmatch(r'\s*<b>[^<]*</b>\s*', he))
 
@@ -420,14 +531,6 @@ def is_header(he):
 def unpointed(he):
     """Hebrew markup as plain letters, without its vowels and marks."""
     return ' '.join(MARKS.sub('', TAG.sub(' ', he)).split())
-
-
-def heading(schema, path):
-    """The Hebrew title of the schema node at `path`, a list of its nodes' English titles."""
-    node = schema
-    for key in path:
-        node = next(n for n in node['nodes'] if n.get('enTitle', n.get('title')) == key)
-    return node['heTitle']
 
 
 def title(name):
@@ -438,55 +541,23 @@ def is_full_length_kaddish(name):
     return 'קדיש' in name.he and 'חצי' not in name.he
 
 
-def shape(piece, english):
-    """H a header, R an instruction alone (or no Hebrew), T text."""
-    if english:
-        if re.fullmatch(r'\s*(<small>)?<b>.*?</b>(</small>)?\s*', piece):
-            return 'H'
-        return 'R' if rubric(piece) is not None and not normal(piece) else 'T'
-    if is_header(piece):
-        return 'H'
-    return 'T' if normal(piece) else 'R'
-
-
-def aligned(he_pieces, en_pieces):
-    """Pair each Hebrew piece with its English one. The two editions differ by a piece or two
-    in some sections, so they are matched by shape, not position; a Hebrew piece with no match
-    gets ''."""
-    a = ''.join(shape(p, False) for p in he_pieces)
-    b = ''.join(shape(p, True) for p in en_pieces)
-    pairs = []
-    for op, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-        for k in range(i2 - i1):
-            same = op == 'equal' or (op == 'replace' and i2 - i1 == j2 - j1)
-            pairs.append((he_pieces[i1 + k], en_pieces[j1 + k] if same else ''))
-    return pairs
-
-
 def prayers(pieces, kaddish, service=''):
-    """A section's prayers under Koren's headers, from its (Hebrew, English, ref) pieces:
+    """A section's prayers under Koren's headers, from its (Hebrew, English, ref, when) pieces:
     [(Name, [Sentence])].
 
-    Keeps only Monday's daily psalm, and writes out the Mourner's Kaddish where the book only
-    points to it.
+    Writes out the Mourner's Kaddish where the book only points to it.
     """
-    out, skipping, reading, previous = [(NO_NAME, [])], False, False, 0
+    out, reading, previous = [(NO_NAME, [])], False, 0
     was_verse, after_rubric, after_refrain = False, False, False
     # The name the next piece starts a prayer of, when it is known before the piece is read.
     next_name = None
     # A letter Koren prints apart from the rest of its word, as the ו before an insert.
     prefix = ''
-    for he, en, ref in pieces:
-        r = rubric(en) if not normal(he) else None
-        kaddish_here = bool(r and KADDISH_REFERENCE.match(r))
-        if r and r.split(':')[0] in OTHER_DAYS:
-            skipping = True
-        if skipping:
-            skipping = not kaddish_here
-            continue
+    for he, en, ref, when in pieces:
+        r = en if not normal(he) else ''
+        kaddish_here = KADDISH_REFERENCE.match(r)
         if is_header(he):
-            m = HEADER.search(en)
-            name = TAG.sub('', m.group(1)) if m else TAG.sub('', he)
+            name = en or TAG.sub('', he)
             reading = bool(READING_TEXT.match(name))
             if not reading:
                 out.append((Name(title(name), unpointed(he)), []))
@@ -494,15 +565,15 @@ def prayers(pieces, kaddish, service=''):
         elif reading:
             continue
         elif kaddish_here:
-            out += [(MOURNERS_KADDISH, list(kaddish)), (NO_NAME, [])]
-        elif r and READING.match(r) and service in READING_ROWS:
-            block = [Sentence(None, ref, False)] * WIDTH * READING_ROWS[service]
+            out += [(MOURNERS_KADDISH, [s._replace(when=when) for s in kaddish]), (NO_NAME, [])]
+        elif READING.match(r) and service in READING_ROWS:
+            block = [Sentence(None, ref, False, when=when)] * WIDTH * READING_ROWS[service]
             out += [(Name('Torah reading', 'קריאת התורה'), block), (NO_NAME, [])]
         else:
             said = list(sentences(he))
             if not said:
                 after_rubric = True
-                if r and PSALM_24_RUBRIC.search(r):
+                if PSALM_24_RUBRIC.search(r):
                     next_name = PSALM_24
                 continue
             said[0], prefix = prefix + said[0], ''
@@ -529,38 +600,83 @@ def prayers(pieces, kaddish, service=''):
                 next_name = NO_NAME
             opened = next((len(o) - 1 for o in OPENERS if tuple(plain[: len(o)]) == o), None)
             out[-1][1].extend(
-                Sentence(s, ref, new_row and i == 0, refrain, i == opened)
+                Sentence(s, ref, new_row and i == 0, refrain, i == opened, when)
                 for i, s in enumerate(said)
             )
             previous, was_verse, after_rubric, after_refrain = len(said), verse, False, refrain
     return [p for p in out if p[1]]
 
 
-def books(raw):
-    """Each book's (Hebrew, English, title, schema)."""
-    out = {}
-    for b, name in BOOKS.items():
-        he, en = (json.loads((raw / f'{name}.{lang}.json').read_text()) for lang in ('he', 'en'))
-        out[b] = (he['text'], en['text'], he['title'], he['schema'])
-    return out
+def read_service(lines):
+    """service.csv as {section: (its Name, its Paragraphs)}. Stops at a row that would otherwise go
+    missing from the map."""
+
+    def stop(row, problem):
+        raise SystemExit(f"{SERVICE.name}: {row['section']} {row['ref']}: {problem}")
+
+    service = {}
+    for row in csv.DictReader(lines):
+        section = row['section']
+        if not row['ref']:
+            if section in service:
+                stop(row, 'a second row with no ref')
+            service[section] = (Name(row['english'], row['text']), [])
+            continue
+        if section not in service:
+            stop(row, 'no row before it names the section')
+        paragraphs = service[section][1]
+        when = tuple(row['when'].split('; ')) if row['when'] else ()
+        if unknown := set(when) - OCCASIONS:
+            stop(row, f'{sorted(unknown)} not in OCCASIONS')
+        if row['part'] and row['part'] not in PARTS:
+            stop(row, f"{row['part']!r} not in PARTS")
+        if paragraphs and bool(row['part']) != bool(paragraphs[0].part):
+            stop(row, 'only some of the section has a part')
+        paragraphs.append(Paragraph(row['part'], row['ref'], row['english'], when, row['text']))
+    return service
 
 
-def pairs(he, en, book, section):
-    """A section's (Hebrew, English, ref) pieces; a range of them counts the Hebrew pieces."""
-    path, start, stop, *_ = section if isinstance(section, tuple) else (section, None, None)
-    keys = path.split('/')
-    for key in keys:
-        he, en = he[key], en[key]
-    # sefaria.org loads a piece as '<book>, <section>, <subsection> <n>', n counted from 1.
-    ref = ', '.join([book, *keys])
-    return [(h, e, f'{ref} {n}') for n, (h, e) in enumerate(aligned(he, en), 1)][start:stop]
+def unsettled(service):
+    """The siddur's paragraphs whose instruction names an occasion when neither they nor the next
+    paragraph say when they are said."""
+    return [
+        f'{section} {p.ref}: {p.english}'
+        for section, (_, paragraphs) in service.items()
+        if section.startswith('Siddur, ')
+        for p, after in zip_longest(paragraphs, paragraphs[1:])
+        if NAMES_OCCASION.search(p.english) and not is_header(p.text) and not p.when and not (after and after.when)
+    ]
 
 
-def mourners_kaddish(he, en, book, _schema):
-    for section in he['Weekdays']:
-        for name, said in prayers(pairs(he, en, book, f'Weekdays/{section}'), []):
-            if name.he == MOURNERS_KADDISH.he or name.en == MOURNERS_KADDISH.en:
-                return said
+def pieces(service, book, section, says, marks):
+    """The Name of a Section and its (Hebrew, English, ref, when) pieces, less what is said on none
+    of the occasions in `says` or `marks`."""
+    path = ', '.join(section.path.split('/'))
+    if f'{book}, {path}' not in service:
+        raise SystemExit(f'{SERVICE.name} has no section {book}, {path}')
+    name, paragraphs = service[f'{book}, {path}']
+    if section.part:
+        paragraphs = [p for p in paragraphs if p.part == section.part]
+        if not paragraphs:
+            raise SystemExit(f'{SERVICE.name}: {book}, {path} has no part {section.part!r}')
+    out = []
+    for p in paragraphs:
+        always = not p.when or not says.isdisjoint(p.when)
+        when = None if always else next((marks[w] for w in p.when if w in marks), None)
+        if always or when:
+            # sefaria.org loads a piece as '<book>, <section>, <subsection> <n>'.
+            out.append((p.text, p.english, f'{BOOKS[book]}, {path} {p.ref}', when))
+    return section.name or name, out
+
+
+def mourners_kaddish(service):
+    for section in service:
+        book, path = section.split(', ', 1)
+        if book == 'Siddur' and path.startswith('Weekdays, '):
+            _, said = pieces(service, book, Section(path.replace(', ', '/')), {ALWAYS}, {})
+            for name, sentences in prayers(said, []):
+                if name.he == MOURNERS_KADDISH.he or name.en == MOURNERS_KADDISH.en:
+                    return sentences
     raise SystemExit("no Mourner's Kaddish printed")
 
 
@@ -599,18 +715,21 @@ def collapse(sections, groups):
     return out
 
 
-def day(he, en, book, schema, services, kaddish):
-    """[(service, its Name, [(section Name, prayers)])]."""
+def day(service, of, kaddish):
+    """A Day's [(service, its Name, [(section Name, prayers)])]. Sections in a row with one name are
+    one."""
 
-    def section(s, service):
-        path, *part = s if isinstance(s, tuple) else (s,)
-        path = path.split('/')
-        name = part[2] if len(part) > 2 else Name(path[-1], heading(schema, path))
-        return name, prayers(pairs(he, en, book, s), kaddish, service)
+    def joined(sections, slug, name):
+        said = (
+            pieces(service, of.book, Section(s) if isinstance(s, str) else s, of.says | {ALWAYS, name}, of.marks)
+            for s in sections
+        )
+        for section, run in groupby(said, key=lambda s: s[0]):
+            yield section, prayers([piece for _, some in run for piece in some], kaddish, slug)
 
     return [
-        (service, Name(name, SERVICE_HE[service]), [section(s, service) for s in sections])
-        for service, name, sections in services
+        (slug, Name(name, SERVICE_HE[slug]), list(joined(sections, slug, name)))
+        for slug, name, sections in of.services
     ]
 
 
@@ -782,6 +901,8 @@ def day_data(slug, services, numbers, index):
             sq['refrain'] = True
         if s.opener:
             sq['opener'] = True
+        if s.when:
+            sq['when'] = s.when
         if s.text is None:
             sq['reading'] = True
             return sq
@@ -892,15 +1013,23 @@ def report(slug, structure, texts, said):
     print(
         f'{slug}: {len(squares)} squares, {words} words; {len(quoted)} quote the Tanakh '
         f'({len(quoted) / len(squares):.0%}) {dict(Counter(quoted).most_common())}; '
-        f'days saying each: {dict(spread)}'
+        f'days saying each: {dict(spread)}; '
+        f'said only: {dict(Counter(sq["when"] for sq in squares if "when" in sq).most_common())}'
     )
 
 
+def build_days():
+    """Each day() of DAYS, from service.csv."""
+    with SERVICE.open(encoding='utf-8-sig', newline='') as lines:
+        service = read_service(lines)
+    if missing := unsettled(service):
+        raise SystemExit(f'{SERVICE.name}: say when, or {ALWAYS!r}:\n' + '\n'.join(missing))
+    kaddish = mourners_kaddish(service)
+    return {slug: day(service, of, kaddish) for slug, of in DAYS.items()}
+
+
 def main():
-    raw = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / 'data/torahmap/liturgy/raw'
-    texts = books(raw)
-    kaddish = mourners_kaddish(*texts['siddur'])
-    built = {slug: day(*texts[book], services, kaddish) for slug, (book, services) in DAYS.items()}
+    built = build_days()
     groups = read_groups()
     starts = {said[0].piece for services in built.values() for said in prayers_in(services)}
     if missing := groups.keys() - starts:
