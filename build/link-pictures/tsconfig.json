@@ -1,5 +1,0 @@
-{
-  "extends": "../../tsconfig.json",
-  "compilerOptions": { "types": ["node", "vite/client"] },
-  "include": [".", "../no-page.ts", "../../packages/shell/src/env.d.ts"]
-}
