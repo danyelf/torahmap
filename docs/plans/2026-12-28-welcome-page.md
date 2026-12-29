@@ -1,6 +1,6 @@
 # A welcome page at torahmap.org
 
-Status: proposed (#882). Version B of the mockups.
+Status: approved by Danyel on 2026-12-28 (#882). Version B of the mockups.
 
 ## Why
 
@@ -31,25 +31,34 @@ at once, then explore.
 | Prayer | Where does Shabbat morning take its words from? | the animated siddur |
 | | Where does Yom Kippur say Avinu Malkeinu? | the liturgy map on Yom Kippur, search אבינו מלכנו |
 
-Each link opens on the whole map, so the pattern shows at first sight; a link that names no zoom opens
-the Tanakh too close for that.
+Each link opens on the whole map, so the pattern shows at first sight. The other maps already open
+whole when a link names no place; the Tanakh's, which opens close in on Genesis, changes to match.
 
 Text Dating is not on the page (Danyel's choice). It stays on the map.
 
 ## Where the Tanakh's map goes
 
-- **A. To `/tanakh/`, beside `/talmud/` and `/liturgy/` (recommended).** The welcome page has `/` to
-  itself. A link to `/` that names a view redirects to `/tanakh/`, so links people already have work.
-- **B. It stays at `/`, and the Worker shows the welcome page when the link names no view.** Less to
-  change. But the map at its opening view has a bare address, so reloading it would land on the
-  welcome page, and the dev server, which has no Worker, would need the same rule.
+**To `tanakh.torahmap.org`** (Danyel's choice), as the Talmud, liturgy and siddur maps have their own
+subdomains. The welcome page has `torahmap.org/` to itself.
+
+- `torahmap.org/tanakh/` redirects to the subdomain. Previews and the dev server, which have one host,
+  serve the map at `/tanakh/`.
+- A link to `torahmap.org/` that names a view redirects to the same view on the subdomain.
+- The link previews, which name a link's view and show its picture, move with the map.
+
+Considered: `torahmap.org/tanakh/` alone, unlike the other maps' addresses; and leaving the map at `/`
+with the welcome page shown only when a link names no view, where reloading the map at its opening view
+would land on the welcome page.
+
+The siddur and liturgy keep their addresses. The welcome page puts both under Prayer and names each by
+what a reader does there.
 
 ## Claude's calls
 
 - **A plain page.** HTML, a stylesheet and pictures, with no map engine, so it opens fast on a phone.
 - **The pictures are drawn by a script** from the same links the questions use, as the share cards are.
 - **The links come from one list**, and a test checks that each names a view its map can open.
-- **The tour becomes an ordinary story.** `/tanakh/` opens on the plain map with its list of overlays
+- **The tour becomes an ordinary story.** The Tanakh's map opens plain and whole, with its list of overlays
   and stories, where the tour still is.
 - **A way back.** The menu of the Tanakh, Talmud and liturgy maps gets a "Torahmap home" item. The
   siddur has no menu, so it has none for now.
