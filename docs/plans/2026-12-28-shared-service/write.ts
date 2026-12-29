@@ -5,8 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const ADD = 'add',
   RENAME = 'same words, one name',
   DROP = 'drop',
-  GONE = 'goes with the text',
-  ASK = 'your call';
+  GONE = 'goes with the text';
 type Row = [suggestion: string, verses: string, why?: string];
 const SIDDUR: Row[] = [
   [ADD, 'I.Samuel.2.2', 'only at stop 165: Koren does not have the words at 297'],
@@ -57,16 +56,16 @@ const SIDDUR: Row[] = [
   [RENAME, 'Leviticus.3.2', 'Leviticus 1:11, which is the verse said'],
   [RENAME, 'Psalms.46.12', 'Psalms 46:8, word for word the same'],
   [RENAME, 'Nehemiah.9.32', 'Deuteronomy 10:17, as in the Amidah'],
-  [ASK, 'Isaiah.37.16', 'Isaiah 37:16 or II Kings 19:15 (the liturgy map’s)'],
-  [ASK, 'I.Kings.8.23', 'I Kings 8:23 or Deuteronomy 4:39 (the liturgy map’s)'],
-  [ASK, 'Exodus.3.15', 'Exodus 3:15 or 3:6 (the liturgy map’s)'],
-  [ASK, 'Psalms.108.7', 'Psalms 108:7 or 60:7 (the liturgy map’s)'],
-  [ASK, 'Micah.4.2', 'Micah 4:2 or Isaiah 2:3 (the liturgy map’s)'],
-  [ASK, 'Zechariah.12.1', 'Zechariah 12:1 or Isaiah 51:13 (the liturgy map’s)'],
-  [ASK, 'Psalms.133.1', 'the same pattern, how good and how pleasant, about something else'],
-  [ASK, 'I.Chronicles.17.14', 'His throne is established; in the verse, David’s line’s'],
-  [ASK, 'Esther.3.2', 'kneel and bow; in the verse, to Haman'],
-  [ASK, 'Job.4.16', 'a form before the eyes; the prayer is about Moses'],
+  [RENAME, 'Isaiah.37.16', 'II Kings 19:15, the earlier; Isaiah 37:16 says the same'],
+  [RENAME, 'I.Kings.8.23', 'Deuteronomy 4:39, the earlier; I Kings 8:23 says the same'],
+  [RENAME, 'Exodus.3.15', 'Exodus 3:6, the earlier; Exodus 3:15 says the same'],
+  [RENAME, 'Psalms.108.7', 'Psalms 60:7, the earlier; Psalms 108:7 says the same'],
+  [RENAME, 'Micah.4.2', 'Isaiah 2:3, the earlier; Micah 4:2 says the same'],
+  [RENAME, 'Zechariah.12.1', 'Isaiah 51:13, the earlier; Zechariah 12:1 says the same'],
+  [DROP, 'Psalms.133.1', 'the same pattern, how good and how pleasant, about something else'],
+  [DROP, 'I.Chronicles.17.14', 'His throne is established; in the verse, David’s line’s'],
+  [DROP, 'Esther.3.2', 'kneel and bow; in the verse, to Haman'],
+  [DROP, 'Job.4.16', 'a form before the eyes; the prayer is about Moses'],
   [DROP, 'Song.of.Songs.4.14', 'two spices in a list'],
   [
     DROP,
@@ -97,7 +96,11 @@ const LITURGY: Row[] = [
   [RENAME, 'Psalms.106.1', 'I Chronicles 16:34 in Hodu, Psalms 136:1 in Psalm 136'],
   [RENAME, 'Deuteronomy.32.36 Psalms.115.5 Psalms.115.8', 'Psalm 135'],
   [RENAME, 'Exodus.6.10 Exodus.31.12 Isaiah.5.27', 'see the first list'],
-  [ASK, 'II.Kings.19.15 Exodus.3.6 Psalms.60.7 Isaiah.51.13', 'the pairs in the first list'],
+  [
+    RENAME,
+    'II.Kings.19.15 Exodus.3.6 Psalms.60.7 Isaiah.51.13',
+    'the earlier of two that say the same, so these stay as they are',
+  ],
   [DROP, 'Jeremiah.14.22 Lamentations.4.12 Ezra.3.2', 'chance matches, as agreed in #833'],
   [
     GONE,
@@ -162,12 +165,11 @@ const out: string[] = [];
 const count = new Map<string, [number, number]>();
 const headA: Record<string, string> = {
   [ADD]: 'Add to the shared list by hand',
-  [ASK]: 'Your call',
   [RENAME]: 'Both have the words, and name different verses',
   [DROP]: 'Drop: the words match by chance',
   [GONE]: 'Not in Koren, so the stop goes',
 };
-for (const k of [ASK, ADD, RENAME, DROP, GONE]) {
+for (const k of [RENAME, ADD, RENAME, DROP, GONE]) {
   const verses = [...new Set<string>(A.map((x: any) => x.verses[0]))].filter(
     (v) => a.get(v)![0] === k,
   );
@@ -190,12 +192,11 @@ const outB: string[] = [];
 const countB = new Map<string, number>();
 const headB: Record<string, string> = {
   [ADD]: 'New to the siddur',
-  [RENAME]: 'Named wrongly on the liturgy map',
-  [ASK]: 'Your call, from the first list',
+  [RENAME]: 'Same words as another verse',
   [DROP]: 'Drop: the words match by chance',
   [GONE]: 'Not said on an ordinary Shabbat',
 };
-for (const k of [ADD, RENAME, ASK, DROP, GONE]) {
+for (const k of [ADD, RENAME, DROP, GONE]) {
   const rows = LITURGY.filter((r) => r[0] === k);
   const n = rows.reduce((s, r) => s + r[1].split(' ').length, 0);
   countB.set(k, n);
@@ -219,7 +220,9 @@ writeFileSync(
   new URL('quotes.md', import.meta.url),
   `# The two lists of quotes, compared
 
-Status: for Danyel to go through (#799). Both maps will use Koren's text, with quotes found by matching
+Status: Danyel is going through it (#799). Decided on 2026-12-28: where two verses say the same and no
+neighbor settles it, the earlier is named; and four doubtful echoes are dropped (Psalms 133:1,
+I Chronicles 17:14, Esther 3:2, Job 4:16). Both maps will use Koren's text, with quotes found by matching
 words and the rest added by hand. The suggestions are Claude's, from reading each phrase beside its verse.
 Written by \`write.ts\` from what \`compare.ts\` finds.
 

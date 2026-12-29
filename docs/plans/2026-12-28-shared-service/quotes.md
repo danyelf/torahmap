@@ -1,6 +1,8 @@
 # The two lists of quotes, compared
 
-Status: for Danyel to go through (#799). Both maps will use Koren's text, with quotes found by matching
+Status: Danyel is going through it (#799). Decided on 2026-12-28: where two verses say the same and no
+neighbor settles it, the earlier is named; and four doubtful echoes are dropped (Psalms 133:1,
+I Chronicles 17:14, Esther 3:2, Job 4:16). Both maps will use Koren's text, with quotes found by matching
 words and the rest added by hand. The suggestions are Claude's, from reading each phrase beside its verse.
 Written by `write.ts` from what `compare.ts` finds.
 
@@ -8,20 +10,30 @@ Written by `write.ts` from what `compare.ts` finds.
 
 101 of the siddur's 340 stops, 83 verses, whose first verse the liturgy map does not name in Shabbat morning.
 
-### Your call (10)
+### Both have the words, and name different verses (20)
 
 | Verse | Stops | Prayer | Words | Note |
 |---|---|---|---|---|
-| Psalms 133:1 | 25 | Sovereignty of Heaven | מַה טּוב וּמַה נָּעִים | the same pattern, how good and how pleasant, about something else |
-| Isaiah 37:16 | 37 | Sovereignty of Heaven | אַתָּה הוּא הָאֱלהִים לְבַדְּךָ לְכל מַמְלְכות הָאָרֶץ: | Isaiah 37:16 or II Kings 19:15 (the liturgy map’s) |
-| I Kings 8:23 | 170 | First Blessing before Shema | בַּשָּׁמַיִם מִמַּעַל וְעַל הָאָרֶץ מִתָּחַת: | I Kings 8:23 or Deuteronomy 4:39 (the liturgy map’s) |
-| I Chronicles 17:14 | 185 | Blessing after Shema | וְכִסְאו נָכון. | His throne is established; in the verse, David’s line’s |
-| Exodus 3:15 | 194, 265 | Patriarchs | אֱלהֵי אַבְרָהָם. אֱלהֵי יִצְחָק. וֵאלהֵי יַעֲקב. | Exodus 3:15 or 3:6 (the liturgy map’s) |
-| Psalms 108:7 | 214, 288 | Concluding Passage | לְמַעַן יֵחָלְצוּן יְדִידֶיךָ הושִׁיעָה יְמִינְךָ וַעֲנֵנִי: | Psalms 108:7 or 60:7 (the liturgy map’s) |
-| Micah 4:2 | 225 | Vayehi Binsoa | כִּי מִצִּיּון תֵּצֵא תורָה. וּדְבַר ה' מִירוּשָׁלָיִם: | Micah 4:2 or Isaiah 2:3 (the liturgy map’s) |
-| Esther 3:2 | 313 | Alenu | כּורְעִים וּמִשְׁתַּחֲוִים | kneel and bow; in the verse, to Haman |
-| Zechariah 12:1 | 314 | Alenu | נוטֶה שָׁמַיִם וְיוסֵד אָרֶץ. | Zechariah 12:1 or Isaiah 51:13 (the liturgy map’s) |
-| Job 4:16 | 332 | Shir HaKavod | לְנֶגֶד עֵינָיו: | a form before the eyes; the prayer is about Moses |
+| Deuteronomy 11:20 | 34 | Sovereignty of Heaven | וּכְתַבְתָּם עַל מְזֻזות בֵּיתֶךָ וּבִשְׁעָרֶיךָ: | Deuteronomy 6:9: only the first paragraph of the Shema is said here |
+| Isaiah 37:16 | 37 | Sovereignty of Heaven | אַתָּה הוּא הָאֱלהִים לְבַדְּךָ לְכל מַמְלְכות הָאָרֶץ: | II Kings 19:15, the earlier; Isaiah 37:16 says the same |
+| Exodus 30:17 | 41 | Kiyor | וַיְדַבֵּר ה' אֶל משֶׁה לֵּאמר: | the verse that opens the passage; the liturgy map says Exodus 6:10 |
+| Exodus 40:7 | 43 | Kiyor | וְנָתַתָּ אתו בֵּין אהֶל מועֵד וּבֵין הַמִּזְבֵּחַ. וְנָתַתָּ | Exodus 30:18, as the rest of the passage |
+| Leviticus 6:1 | 47 | Terumat HaDeshen | וַיְדַבֵּר ה' אֶל משֶׁה לֵּאמר: | the verse that opens the passage; the liturgy map says Exodus 6:10 |
+| Leviticus 4:12 | 51 | Terumat HaDeshen | אֶל מִחוּץ לַמַּחֲנֶה אֶל מָקום טָהור: | Leviticus 6:4, as the rest of the passage |
+| Numbers 28:1 | 54 | Korban HaTamid | וַיְדַבֵּר ה' אֶל משֶׁה לֵּאמר: | the verse that opens the passage; the liturgy map says Exodus 6:10 |
+| Numbers 29:36 | 56 | Korban HaTamid | רֵיחַ נִיחחִי. | Numbers 28:2, as the rest of the passage |
+| Leviticus 3:2 | 63 | Korban HaTamid | וְזָרְקוּ בְּנֵי אַהֲרן הַכּהֲנִים אֶת עַל הַמִּזְבֵּחַ סָבִיב: | Leviticus 1:11, which is the verse said |
+| Psalms 46:12 | 72 | Ketoret | ה' צְבָאות עִמָּנוּ מִשגָּב לָנוּ אֱלהֵי יַעֲקב סֶלָה: | Psalms 46:8, word for word the same |
+| I Chronicles 16:8 | 85 | Hodu | הודוּ לה' קִרְאוּ בִשְׁמו. הודִיעוּ בָעַמִּים עֲלִילותָיו: שִׁירוּ לו … | I Chronicles, as the rest of Hodu; the liturgy map says Isaiah 12:4 |
+| Psalms 136:1 | 109 | Psalm 136 | הודוּ לה' כִּי טוב כִּי לְעולָם חַסְדּו: הודוּ לֵאלהֵי … | Psalms 136:1, as the rest of the psalm; the liturgy map says Psalms 106:1 |
+| Psalms 121:4 | 150 | Nishmat Kol Chai | לא יָנוּם וְלא יִישָׁן. | Psalms 121:4, as agreed in #833; the liturgy map says Isaiah 5:27 |
+| I Kings 8:23 | 170 | First Blessing before Shema | בַּשָּׁמַיִם מִמַּעַל וְעַל הָאָרֶץ מִתָּחַת: | Deuteronomy 4:39, the earlier; I Kings 8:23 says the same |
+| Nehemiah 9:32 | 173 | First Blessing before Shema | הַגָּדול הַגִּבּוֹר וְהַנּוֹרָא | Deuteronomy 10:17, as in the Amidah |
+| Numbers 15:37 | 184 | Shema | וַיּאמֶר ה' אֶל משֶׁה לֵּאמר: דַּבֵּר אֶל בְּנֵי יִשרָאֵל … | Numbers 15:37, as the rest of the paragraph; the liturgy map says Exodus 31:12 |
+| Exodus 3:15 | 194, 265 | Patriarchs | אֱלהֵי אַבְרָהָם. אֱלהֵי יִצְחָק. וֵאלהֵי יַעֲקב. | Exodus 3:6, the earlier; Exodus 3:15 says the same |
+| Psalms 108:7 | 214, 288 | Concluding Passage | לְמַעַן יֵחָלְצוּן יְדִידֶיךָ הושִׁיעָה יְמִינְךָ וַעֲנֵנִי: | Psalms 60:7, the earlier; Psalms 108:7 says the same |
+| Micah 4:2 | 225 | Vayehi Binsoa | כִּי מִצִּיּון תֵּצֵא תורָה. וּדְבַר ה' מִירוּשָׁלָיִם: | Isaiah 2:3, the earlier; Micah 4:2 says the same |
+| Zechariah 12:1 | 314 | Alenu | נוטֶה שָׁמַיִם וְיוסֵד אָרֶץ. | Isaiah 51:13, the earlier; Zechariah 12:1 says the same |
 
 ### Add to the shared list by hand (44)
 
@@ -72,11 +84,12 @@ Written by `write.ts` from what `compare.ts` finds.
 | Exodus 30:23 | 337 | Shir HaKavod | וְאותָהּ קַח לְךָ | Shir HaKavod is built from such phrases |
 | Psalms 104:34 | 338 | Shir HaKavod | יֶעֱרַב שיחִי | Shir HaKavod is built from such phrases |
 
-### Both have the words, and name different verses (14)
+### Both have the words, and name different verses (20)
 
 | Verse | Stops | Prayer | Words | Note |
 |---|---|---|---|---|
 | Deuteronomy 11:20 | 34 | Sovereignty of Heaven | וּכְתַבְתָּם עַל מְזֻזות בֵּיתֶךָ וּבִשְׁעָרֶיךָ: | Deuteronomy 6:9: only the first paragraph of the Shema is said here |
+| Isaiah 37:16 | 37 | Sovereignty of Heaven | אַתָּה הוּא הָאֱלהִים לְבַדְּךָ לְכל מַמְלְכות הָאָרֶץ: | II Kings 19:15, the earlier; Isaiah 37:16 says the same |
 | Exodus 30:17 | 41 | Kiyor | וַיְדַבֵּר ה' אֶל משֶׁה לֵּאמר: | the verse that opens the passage; the liturgy map says Exodus 6:10 |
 | Exodus 40:7 | 43 | Kiyor | וְנָתַתָּ אתו בֵּין אהֶל מועֵד וּבֵין הַמִּזְבֵּחַ. וְנָתַתָּ | Exodus 30:18, as the rest of the passage |
 | Leviticus 6:1 | 47 | Terumat HaDeshen | וַיְדַבֵּר ה' אֶל משֶׁה לֵּאמר: | the verse that opens the passage; the liturgy map says Exodus 6:10 |
@@ -88,24 +101,33 @@ Written by `write.ts` from what `compare.ts` finds.
 | I Chronicles 16:8 | 85 | Hodu | הודוּ לה' קִרְאוּ בִשְׁמו. הודִיעוּ בָעַמִּים עֲלִילותָיו: שִׁירוּ לו … | I Chronicles, as the rest of Hodu; the liturgy map says Isaiah 12:4 |
 | Psalms 136:1 | 109 | Psalm 136 | הודוּ לה' כִּי טוב כִּי לְעולָם חַסְדּו: הודוּ לֵאלהֵי … | Psalms 136:1, as the rest of the psalm; the liturgy map says Psalms 106:1 |
 | Psalms 121:4 | 150 | Nishmat Kol Chai | לא יָנוּם וְלא יִישָׁן. | Psalms 121:4, as agreed in #833; the liturgy map says Isaiah 5:27 |
+| I Kings 8:23 | 170 | First Blessing before Shema | בַּשָּׁמַיִם מִמַּעַל וְעַל הָאָרֶץ מִתָּחַת: | Deuteronomy 4:39, the earlier; I Kings 8:23 says the same |
 | Nehemiah 9:32 | 173 | First Blessing before Shema | הַגָּדול הַגִּבּוֹר וְהַנּוֹרָא | Deuteronomy 10:17, as in the Amidah |
 | Numbers 15:37 | 184 | Shema | וַיּאמֶר ה' אֶל משֶׁה לֵּאמר: דַּבֵּר אֶל בְּנֵי יִשרָאֵל … | Numbers 15:37, as the rest of the paragraph; the liturgy map says Exodus 31:12 |
+| Exodus 3:15 | 194, 265 | Patriarchs | אֱלהֵי אַבְרָהָם. אֱלהֵי יִצְחָק. וֵאלהֵי יַעֲקב. | Exodus 3:6, the earlier; Exodus 3:15 says the same |
+| Psalms 108:7 | 214, 288 | Concluding Passage | לְמַעַן יֵחָלְצוּן יְדִידֶיךָ הושִׁיעָה יְמִינְךָ וַעֲנֵנִי: | Psalms 60:7, the earlier; Psalms 108:7 says the same |
+| Micah 4:2 | 225 | Vayehi Binsoa | כִּי מִצִּיּון תֵּצֵא תורָה. וּדְבַר ה' מִירוּשָׁלָיִם: | Isaiah 2:3, the earlier; Micah 4:2 says the same |
+| Zechariah 12:1 | 314 | Alenu | נוטֶה שָׁמַיִם וְיוסֵד אָרֶץ. | Isaiah 51:13, the earlier; Zechariah 12:1 says the same |
 
-### Drop: the words match by chance (11)
+### Drop: the words match by chance (15)
 
 | Verse | Stops | Prayer | Words | Note |
 |---|---|---|---|---|
+| Psalms 133:1 | 25 | Sovereignty of Heaven | מַה טּוב וּמַה נָּעִים | the same pattern, how good and how pleasant, about something else |
 | Song of Songs 4:14 | 69, 299 | Ketoret, Pitum Haketoret | נֵרְדְּ וְכַרְכּם | two spices in a list |
 | Ezra 5:11 | 83 | Kaddish DeRabbanan | דִּי וְאַרְעָא | common words |
 | Psalms 45:18 | 160 | Shochen Ad | בְּכָל דּור וָדור. | common words |
 | I Samuel 17:58 | 161 | Shochen Ad | דָּוִד בֶּן | common words |
 | Nehemiah 9:19 | 166 | First Blessing before Shema | בְּרַחֲמֶיךָ הָרַבִּים | common words |
+| I Chronicles 17:14 | 185 | Blessing after Shema | וְכִסְאו נָכון. | His throne is established; in the verse, David’s line’s |
 | Isaiah 34:10 | 198 | Kedushah | וּלְנֵֽצַח נְצָחִים: | common words |
 | II Chronicles 20:7 | 202 | Sanctity of the Day | עַמְּךָ לְזֶרַע | common words |
 | Zechariah 7:9 | 210, 284 | Peace | וָחֶסֶד וְרַחֲמִים | common words |
 | Daniel 7:12 | 240, 241 | Yekum Purkan | זְמַן וְעִדָּן. | common words |
 | Exodus 3:16 | 242 | Yekum Purkan | אַבְרָהָם יִצְחָק וְיַעֲקֹב. | common words |
 | I Samuel 30:3 | 243 | Yekum Purkan | וּנְשֵׁיהֶם וּבְנֵיהֶם וּבְנוֹתֵיהֶם | common words |
+| Esther 3:2 | 313 | Alenu | כּורְעִים וּמִשְׁתַּחֲוִים | kneel and bow; in the verse, to Haman |
+| Job 4:16 | 332 | Shir HaKavod | לְנֶגֶד עֵינָיו: | a form before the eyes; the prayer is about Moses |
 
 ### Not in Koren, so the stop goes (4)
 
@@ -133,7 +155,7 @@ Written by `write.ts` from what `compare.ts` finds.
 | Proverbs 3:16, Isaiah 42:21 | אֹֽרֶךְ יָמִים בִּימִינָהּ, בִּשְׂמאוֹלָהּ עֹֽשֶׁר וְכָבוֹד<br>יהוה חָפֵץ לְמַֽעַן צִדְקוֹ יַגְדִּיל תּוֹרָה וְיַאְדִּיר | as the Torah is raised |
 | Psalms 106:2 | ◂מִי יְמַלֵּל גְּבוּרוֹת יהוה, יַשְׁמִֽיעַ כָּל־תְּהִלָּתוֹ | the end of Shir HaKavod |
 
-### Named wrongly on the liturgy map (17)
+### Same words as another verse (21)
 
 | Verses | Words | Note |
 |---|---|---|
@@ -142,12 +164,7 @@ Written by `write.ts` from what `compare.ts` finds.
 | Psalms 106:1 | הוֹדוּ לַיהוה כִּי טוֹב, כִּי לְעוֹלָם חַסְדּוֹ | I Chronicles 16:34 in Hodu, Psalms 136:1 in Psalm 136 |
 | Deuteronomy 32:36, Psalms 115:5, Psalms 115:8 | כִּי־יָדִין יהוה עַמּוֹ, וְעַל־עֲבָדָיו יִתְנֶחָם<br>פֶּה־לָהֶם וְלֹא יְדַבֵּֽרוּ, עֵינַֽיִם לָהֶם וְלֹא יִרְאוּ<br>כְּמוֹהֶם יִהְיוּ עֹשֵׂיהֶם, כֹּל אֲשֶׁר־בֹּטֵֽחַ בָּהֶם | Psalm 135 |
 | Exodus 6:10, Exodus 31:12, Isaiah 5:27 | וַיְדַבֵּר יהוה אֶל־מֹשֶׁה לֵּאמֹר<br>וַיֹּ֥אמֶר יהו֖ה אֶל־מֹשֶׁ֥ה לֵּאמֹֽר<br>לֹא יָנוּם וְלֹא יִישָׁן | see the first list |
-
-### Your call, from the first list (4)
-
-| Verses | Words | Note |
-|---|---|---|
-| II Kings 19:15, Exodus 3:6, Psalms 60:7, Isaiah 51:13 | אַתָּה הוּא הָאֱלֹהִים לְבַדְּךָ לְכֹל מַמְלְכוֹת הָאָֽרֶץ<br>אֱלֹהֵי אַבְרָהָם, אֱלֹהֵי יִצְחָק, וֵאלֹהֵי יַעֲקֹב<br>לְמַֽעַן יֵחָלְצוּן יְדִידֶֽיךָ, הוֹשִֽׁיעָה יְמִינְךָ וַעֲנֵֽנִי<br>נוֹטֶה שָׁמַֽיִם וְיוֹסֵד אָֽרֶץ | the pairs in the first list |
+| II Kings 19:15, Exodus 3:6, Psalms 60:7, Isaiah 51:13 | אַתָּה הוּא הָאֱלֹהִים לְבַדְּךָ לְכֹל מַמְלְכוֹת הָאָֽרֶץ<br>אֱלֹהֵי אַבְרָהָם, אֱלֹהֵי יִצְחָק, וֵאלֹהֵי יַעֲקֹב<br>לְמַֽעַן יֵחָלְצוּן יְדִידֶֽיךָ, הוֹשִֽׁיעָה יְמִינְךָ וַעֲנֵֽנִי<br>נוֹטֶה שָׁמַֽיִם וְיוֹסֵד אָֽרֶץ | the earlier of two that say the same, so these stay as they are |
 
 ### Drop: the words match by chance (3)
 
