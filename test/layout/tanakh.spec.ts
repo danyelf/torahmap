@@ -19,7 +19,6 @@ import {
   viaMenu,
 } from '../browser/page.ts';
 import {
-  asReturningReader,
   boxes,
   closeFromLegend,
   desktopAndPhoneOnly,
@@ -64,8 +63,7 @@ test('the rules report a layout broken on purpose', async ({ page }) => {
 testStates(STATES);
 testPanelsOpen();
 
-test("a returning reader's Search button opens search, ready to type", async ({ page }) => {
-  await asReturningReader(page);
+test('the Search button a first visit opens on opens search, ready to type', async ({ page }) => {
   await openMap(page, '');
   await page.locator('[data-start="search"]').click();
   await expect(page.locator('#search-input')).toBeFocused();

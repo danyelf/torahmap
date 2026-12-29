@@ -272,6 +272,11 @@ describe('a returning reader', () => {
     expect(opensFolded(readLink('?stop=abraham_zoom', LINK_KEYS), true)).toBe(false);
   });
 
+  it('opens folded on a first visit to a map that opens without its story, except at a stop', () => {
+    expect(opensFolded(readLink('', LINK_KEYS), false, false)).toBe(true);
+    expect(opensFolded(readLink('?stop=abraham_zoom', LINK_KEYS), false, false)).toBe(false);
+  });
+
   it('opens unfolded when the story was never folded', () => {
     expect(opensFolded(readLink('?verse=Genesis.1.1', LINK_KEYS), false)).toBe(false);
   });

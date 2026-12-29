@@ -57,6 +57,8 @@ export interface MapText<I extends MapItem, S = unknown> {
   /** The languages its popup gives. With two, the reader chooses which to show. */
   languages: readonly TextLanguage[];
   files: TextFiles<I>;
+  /** False for a map that opens without its story, even on a first visit. */
+  opensStory?: false;
   /** The text, laid out from its first files. */
   open(loaded: Loaded): OpenText<I, S>;
 }

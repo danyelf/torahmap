@@ -1,5 +1,6 @@
 // The Tanakh as a text for the app shell.
 
+import { createCamera } from './camera.ts';
 import { tanakhMap } from './map.ts';
 import { popupText } from './popup.ts';
 import { EXAMPLES, verseReader } from './references.ts';
@@ -20,10 +21,11 @@ export const tanakhText: MapText<TanakhLayout, SearchSettings> = {
   link: LINK_KEYS,
   languages: [HEBREW, ENGLISH],
   files: tanakhFiles,
+  opensStory: false,
 
   open(loaded) {
     registerAllOverlays();
-    const { data, sections, map } = tanakhMap(loaded);
+    const { data, sections, bounds, map } = tanakhMap(loaded);
 
     return {
       ...map,
@@ -36,7 +38,16 @@ export const tanakhText: MapText<TanakhLayout, SearchSettings> = {
 
       stories: {
         list: STORIES,
-        resolve: (...args) => resolveStops(...args, LINK_KEYS.zoom),
+        resolve: (stops, _start, items, squares, focus, viewport) =>
+          resolveStops(
+            stops,
+            createCamera(viewport, bounds, LINK_KEYS.zoom),
+            items,
+            squares,
+            focus,
+            viewport,
+            LINK_KEYS.zoom,
+          ),
       },
 
       goTo: { examples: EXAMPLES, ...verseReader(data.books) },

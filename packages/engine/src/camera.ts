@@ -141,6 +141,16 @@ export function cameraToFit(
 }
 
 /**
+ * `cameraToFit`, but a box too wide for the smallest zoom keeps its right edge on screen, as far in
+ * as a fitted box's: a map read from the right starts there.
+ */
+export function cameraToFitFromRight(box: WorldBox, view: Viewport, range: ZoomRange): Camera {
+  const camera = cameraToFit(box, view.width, view.height, range);
+  const overhang = (box.maxX - box.minX) / 2 - (view.width / 2 - FIT_MARGIN) / camera.zoom;
+  return overhang > 0 ? { ...camera, x: camera.x + overhang } : camera;
+}
+
+/**
  * The camera that brings an item into view at `focus`, zoomed in if the map
  * is currently scaled out past `minZoom`.
  *

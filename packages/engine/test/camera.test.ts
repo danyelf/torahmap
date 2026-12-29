@@ -3,6 +3,8 @@ import {
   boxAround,
   clampZoom,
   cameraToFit,
+  cameraToFitFromRight,
+  FIT_MARGIN,
   screenToWorld,
   viewOffset,
   zoomAtPoint,
@@ -82,6 +84,23 @@ describe('cameraToFit', () => {
     expect(c.zoom).toBeCloseTo(1);
     expect(onScreen(box.minX, box.minY, c, 4000, 340).y).toBeCloseTo(40);
     expect(onScreen(box.maxX, box.maxY, c, 4000, 340).y).toBeCloseTo(240);
+  });
+});
+
+describe('cameraToFitFromRight', () => {
+  const box = { minX: 100, minY: 50, maxX: 500, maxY: 250 };
+
+  it('fits a box as cameraToFit does', () => {
+    const view = { width: 832, height: 1000 };
+    expect(cameraToFitFromRight(box, view, ZOOM)).toEqual(cameraToFit(box, 832, 1000, ZOOM));
+  });
+
+  it('keeps the right edge of a box too wide to fit on screen, as far in as a fitted one', () => {
+    const view = { width: 390, height: 600 };
+    const wide = { ...box, maxX: 9000 };
+    const c = cameraToFitFromRight(wide, view, ZOOM);
+    expect(c.zoom).toBe(ZOOM.min);
+    expect(worldToScreen({ x: wide.maxX, y: 0 }, c, view).x).toBeCloseTo(390 - FIT_MARGIN);
   });
 });
 

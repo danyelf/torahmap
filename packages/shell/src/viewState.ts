@@ -68,9 +68,10 @@ export function resolveViewState(
   };
 }
 
-/** A returning reader opens with the story folded, unless the link names a stop. */
-export function opensFolded(link: UrlState, hasVisited: boolean): boolean {
-  return hasVisited && linkKind(link) !== 'stop';
+/** Whether the story starts folded: for a returning reader, or on a map that opens without it, unless
+ *  the link names a stop. */
+export function opensFolded(link: UrlState, hasVisited: boolean, opensStory = true): boolean {
+  return (hasVisited || !opensStory) && linkKind(link) !== 'stop';
 }
 
 /**

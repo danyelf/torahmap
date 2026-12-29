@@ -294,7 +294,7 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
   let built: unknown[] = [];
 
   const visited = hasVisited();
-  const startsFolded = opensFolded(parseUrlState(source.link), visited);
+  const startsFolded = opensFolded(parseUrlState(source.link), visited, source.opensStory);
   let driver: Driver = startsFolded ? readerTakesOver(0) : STORY_DRIVING;
   configureAnalytics({ getMode: () => driverKind(driver) });
 

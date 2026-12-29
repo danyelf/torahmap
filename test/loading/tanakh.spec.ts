@@ -207,13 +207,13 @@ test('load timing says when the texts landed, after the first frame', async ({ p
 
 test.describe('the drawn map', { tag: REAL_MAP }, () => {
   test(
-    'the bare address draws the map and opens the story before any data',
+    'the bare address draws the map before any data, and opens beside the places to start',
     PHONE_TOO,
     async ({ page }) => {
       const { release, errors } = await open(page, '', EVERYTHING);
       await expectPlainMap(page);
-      await expect(page.locator('body')).toHaveAttribute('data-mode', 'story');
-      await expect(page.locator('#story')).toBeVisible();
+      await expect(page.locator('body')).toHaveAttribute('data-mode', 'explore');
+      await expect(page.locator('[data-start="search"]')).toBeVisible();
       release();
       await allLoaded(page);
       expect(errors).toEqual([]);
