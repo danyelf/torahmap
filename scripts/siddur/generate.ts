@@ -6,7 +6,8 @@
  * Reads the links export References downloads (scripts/overlays/commentary/refresh.sh);
  * sections.txt beside this file, which orders the sections, sorts them into the six parts of the
  * service and marks those left out, and names the words of a few quotes; the Hebrew of Siddur
- * Ashkenaz (download.sh beside this file); and the Hebrew of the Tanakh, to find the words a line
+ * Ashkenaz (download.sh beside this file); the liturgy map's Shabbat, whose sentences say where a
+ * line of the siddur breaks; and the Hebrew of the Tanakh, to find the words a line
  * takes from its verses. Every link from a kept line
  * to the Tanakh counts, whatever its type; a range counts every verse in it.
  *
@@ -24,9 +25,10 @@ import {
   type ServiceLine,
   type TextLine,
 } from '@torahmap/liturgy/animated/service.ts';
+import { textsFile } from '@torahmap/liturgy/data.ts';
 import { STRUCTURE_FILE, TEXTS_FILE, getVerseText } from '@torahmap/tanakh/verseTexts.ts';
 import { checkLines, readSections } from './sections.ts';
-import { quoteIn, saidOrder, wordsOf } from './words.ts';
+import { quoteIn, saidOrder, sentenceEnds, wordsOf } from './words.ts';
 
 const SIDDUR = 'Siddur Ashkenaz, Shabbat, ';
 const ROOT = new URL('../../', import.meta.url);
@@ -34,6 +36,7 @@ const LINKS_DIR = new URL('data/overlays/commentary/sefaria-links/', ROOT);
 const PUBLIC = new URL('public/data/', ROOT);
 const SECTIONS = new URL('sections.txt', import.meta.url);
 const SIDDUR_TEXT = new URL('data/siddur/siddur-daat.json', ROOT);
+const LITURGY_TEXTS = new URL(textsFile('shabbat'), PUBLIC);
 const OUT = new URL(SERVICE_FILE('shabbat-morning'), PUBLIC);
 
 /** The fields of one line of the export; no field in it spans lines. */
@@ -218,6 +221,10 @@ async function main(): Promise<void> {
     ),
   );
 
+  const liturgy = JSON.parse(await readFile(LITURGY_TEXTS, 'utf-8')) as {
+    he: Record<string, string>;
+  };
+  const endsOf = sentenceEnds(Object.values(liturgy.he));
   const text: TextLine[] = [];
   // The place in `text` of each line said, by section and line number; a block's is its section's.
   const textAt = new Map<string, number>();
@@ -233,7 +240,7 @@ async function main(): Promise<void> {
       : said) {
       if (words.length === 0) continue;
       textAt.set(key, text.length);
-      text.push({ section, words });
+      text.push({ section, words, ends: endsOf(words) });
     }
   }
 

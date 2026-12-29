@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { alongLegs, hopTimes, legsOf, lineAt, rollAt, skipMs } from '../src/roll.ts';
+import { alongLegs, hopTimes, legsOf, lineAt, rollAt, passMs } from '../src/roll.ts';
 
-describe('the time a skip adds', () => {
+describe('the time that words passed add', () => {
   it('grows with each word, up to a number of them', () => {
-    expect(skipMs(0)).toBe(0);
-    expect(skipMs(20)).toBeCloseTo(2 * skipMs(10), 9);
-    expect(skipMs(300)).toBe(skipMs(200));
+    expect(passMs(0)).toBe(0);
+    expect(passMs(20)).toBeCloseTo(2 * passMs(10), 9);
+    expect(passMs(300)).toBe(passMs(200));
   });
 });
 
@@ -27,7 +27,7 @@ describe('the roll', () => {
   });
 
   it('gives a hop the time of the passage before it', () => {
-    expect(hopMs).toEqual([600, 2 * 1000 + skipMs(200) + skipMs(10), 1400]);
+    expect(hopMs).toEqual([600, 2 * 1000 + passMs(200) + passMs(10), 1400]);
   });
 
   it('reaches the end of a passage, and stands there, before the line leaves', () => {
@@ -39,7 +39,7 @@ describe('the roll', () => {
     expect(line(later)).toBeGreaterThan(1);
   });
 
-  it('stands still for half of a leg’s own time, however much it skips', () => {
+  it('stands still for half of a leg’s own time, however much it passes', () => {
     expect(roll(1 + 490 / hopMs[1])).toBe(1);
     expect(roll(1 + 600 / hopMs[1])).toBeGreaterThan(1);
   });

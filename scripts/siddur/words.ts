@@ -50,8 +50,34 @@ export const lettersOf = (word: string): string =>
 /** The words a maqaf joins in `word`. */
 const partsOf = (word: string): string[] => word.split('\u05BE').map(lettersOf).filter(Boolean);
 
+// The last words of a sentence, by which it is known; fewer are as likely chance.
+const LAST_WORDS = 3;
+const lastWords = (words: string[]): string | null => {
+  const last = words.slice(-LAST_WORDS).flatMap(partsOf).slice(-LAST_WORDS);
+  return last.length < LAST_WORDS ? null : last.join(' ');
+};
+
+/** Where the sentences of a line of the siddur end, by the last word of each: at a colon; at a period
+ *  where one of `sentences`, the liturgy's own, ends too, since the siddur also puts one at a mere
+ *  pause; and with the line, unless it breaks off with no mark. */
+export function sentenceEnds(sentences: string[]): (words: string[]) => number[] {
+  const known = new Set(sentences.map((sentence) => lastWords(sentence.split(/\s+/))));
+  known.delete(null);
+  const endsAt = (words: string[], i: number) =>
+    /:\]?$/.test(words[i]) ||
+    (words[i].endsWith('.') && known.has(lastWords(words.slice(0, i + 1)))) ||
+    (i === words.length - 1 && /[.\]]$/.test(words[i]));
+  return (words) => words.flatMap((_, i) => (endsAt(words, i) ? [i] : []));
+}
+
+interface Pair {
+  pair: string;
+  first: number;
+  second: number;
+}
+
 /** Each two words side by side in `words`, with the place of the first and of the second. */
-function pairsOf(words: string[]): { pair: string; first: number; second: number }[] {
+function pairsOf(words: string[]): Pair[] {
   const all = words
     .map((word, at) => ({ parts: partsOf(word), at }))
     .filter(({ parts }) => parts.length > 0);
@@ -87,18 +113,51 @@ function recastFrom(words: string[], verses: string[]): boolean[] {
   );
 }
 
+const follows = (last: Pair, next: Pair) => next.first === last.first || next.first === last.second;
+
+/** The stretches of a line that go through a verse in its order: the places of their words, in the
+ *  line and in the verse. A single word in common is as likely chance. */
+function stretchesOf(words: string[], verse: string): { line: Set<number>; verse: Set<number> }[] {
+  const theirs = pairsOf(verse.split(/\s+/));
+  const stretches: { ours: Pair; its: Pair }[][] = [];
+  for (const ours of pairsOf(words)) {
+    for (const its of theirs) {
+      if (its.pair !== ours.pair) continue;
+      const open = stretches.find((pairs) => {
+        const last = pairs.at(-1)!;
+        return follows(last.ours, ours) && follows(last.its, its);
+      });
+      if (open) open.push({ ours, its });
+      else stretches.push([{ ours, its }]);
+    }
+  }
+  const places = (pairs: Pair[]) => new Set(pairs.flatMap(({ first, second }) => [first, second]));
+  return stretches.map((pairs) => ({
+    line: places(pairs.map(({ ours }) => ours)),
+    verse: places(pairs.map(({ its }) => its)),
+  }));
+}
+
+/** The words of a line that say `verse`. A short stretch of words a longer one has said already is
+ *  chance, or another verse that shares them; one over half as long as the longest says it again. */
+function wordsSaying(words: string[], verse: string): number[] {
+  const stretches = stretchesOf(words, verse).sort((a, b) => b.line.size - a.line.size);
+  const said = new Set<number>();
+  return stretches.flatMap(({ line, verse: its }) => {
+    const again = line.size > stretches[0].line.size / 2;
+    if (!again && [...its].every((w) => said.has(w))) return [];
+    for (const w of its) said.add(w);
+    return [...line];
+  });
+}
+
 /**
  * Which of a line's words it takes from `verses`: those in a pair of words side by side in one of
- * them, or, where there are none, words of theirs near each other. A single word in common is as
- * likely chance.
+ * them, or, where there are none, words of theirs near each other.
  */
 export function wordsFrom(words: string[], verses: string[]): boolean[] {
-  const quoted = new Set(verses.flatMap((v) => pairsOf(v.split(/\s+/)).map(({ pair }) => pair)));
-  const from = words.map(() => false);
-  for (const { pair, first, second } of pairsOf(words)) {
-    if (quoted.has(pair)) from[first] = from[second] = true;
-  }
-  return from.includes(true) ? from : recastFrom(words, verses);
+  const from = new Set(verses.flatMap((verse) => wordsSaying(words, verse)));
+  return from.size > 0 ? words.map((_, i) => from.has(i)) : recastFrom(words, verses);
 }
 
 /**

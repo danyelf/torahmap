@@ -104,7 +104,7 @@ describe('a day with an animated service', () => {
     },
     'shabbat-morning': {
       parts: ['Part'],
-      text: [{ section: '', words: [] }],
+      text: [{ section: '', words: [], ends: [] }],
       lines: [{ part: 0, text: 0, places: [place('Psalms.1.1'), place('Exodus.3.6')] }],
     },
   };

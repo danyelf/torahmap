@@ -46,7 +46,7 @@ import { approach, cameraFor, placesAhead } from './follow.ts';
 import { stepOf } from './hops.ts';
 import { showLandscapeHint } from './landscape.ts';
 import { smoothPace } from './pace.ts';
-import { passageOf, skippedBefore } from './passage.ts';
+import { passageOf, passedBefore } from './passage.ts';
 import { fadeAt } from './picture.ts';
 import { createResetZoom } from './resetZoom.ts';
 import { alongLegs, hopTimes, legsOf, lineAt, rollAt, type Leg } from './roll.ts';
@@ -126,7 +126,7 @@ async function start(): Promise<void> {
     ),
   );
   // Where the column shows, the line waits for its words.
-  const withWords = timingOf(legsOf(passage.halts, skippedBefore(passage), ownMs));
+  const withWords = timingOf(legsOf(passage.halts, passedBefore(passage), ownMs));
   let timing = plain;
 
   let clock = clockAt(Math.min(at, last));

@@ -1,6 +1,7 @@
 # Siddur: the words of the service, scrolling
 
-**Status: approved, and built for desktops (issue #862). It also settles #790.**
+**Status: approved, and built for desktops (issue #862). It also settles #790. Its rows and small
+lines are now as in [by sentence](2026-12-28-siddur-sentences.md).**
 
 ## The problem
 

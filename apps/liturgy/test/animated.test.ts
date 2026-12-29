@@ -15,7 +15,7 @@ const place = (...verses: string[]) => ({
 });
 const file: ServiceFile = {
   parts: ['Part'],
-  text: [{ section: '', words: [] }],
+  text: [{ section: '', words: [], ends: [] }],
   lines: [
     { part: 0, text: 0, places: [place('Psalms.1.1'), place('Psalms.1.2', 'Psalms.1.3')] },
     { part: 0, text: 0, places: [place('Psalms.1.3'), place('Exodus.3.6')] },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lettersOf, quoteIn, saidOrder, wordsFrom, wordsOf } from '../words.ts';
+import { lettersOf, quoteIn, saidOrder, sentenceEnds, wordsFrom, wordsOf } from '../words.ts';
 
 const split = (text: string) => text.split(' ');
 
@@ -84,12 +84,79 @@ describe('wordsFrom', () => {
     expect(wordsFrom(split('אבג דהז חטכ'), ['למנ דהז סעפ'])).toEqual([false, false, false]);
   });
 
+  it('leaves unmarked a pair of a verse’s words that comes again apart from the verse', () => {
+    const marked = (line: string, ...verses: string[]) =>
+      wordsFrom(split(line), verses).flatMap((mark, i) => (mark ? [i] : []));
+    expect(marked('ב ג . א ב ג ד', 'א ב ג ד')).toEqual([3, 4, 5, 6]);
+    // Right after the verse too, where another begins alike.
+    expect(marked('א ב ג ד ה א ב ק', 'א ב ג ד ה')).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it('marks a verse said twice both times, and one said in two parts in both', () => {
+    expect(wordsFrom(split('א ב ג . א ב ג'), ['א ב ג'])).toEqual([
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+    ]);
+    expect(wordsFrom(split('א ב ג ד . ה ז'), ['א ב ג ד ה ז'])).toEqual([
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it('marks each verse of several, however short beside the others', () => {
+    expect(wordsFrom(split('א ב ג ד ה . ז ח'), ['א ב ג ד ה', 'ז ח'])).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+    ]);
+  });
+
   it('marks words the line recasts, near each other but not side by side', () => {
     expect(wordsFrom(split('יֶעֱרַב נָא שיחִי'), ['יֶעֱרַ֣ב עָלָ֣יו שִׂיחִ֑י'])).toEqual([
       true,
       false,
       true,
     ]);
+  });
+});
+
+describe('sentenceEnds', () => {
+  const ends = (line: string, ...sentences: string[]) => sentenceEnds(sentences)(split(line));
+
+  it('are at each colon, and at a period where a sentence of the liturgy ends', () => {
+    expect(ends('א ב ג. ד ה ז. ח ט: כ ל', 'ק א ב ג', 'ד ה ז, ח ט')).toEqual([2, 7]);
+  });
+
+  it('are at a colon that a bracket closes after', () => {
+    expect(ends('א [ב ג:] ד ה')).toEqual([2]);
+  });
+
+  it('are at the end of the line, unless it breaks off', () => {
+    expect(ends('א ב. ג ד.')).toEqual([3]);
+    expect(ends('א ב. ג ד')).toEqual([]);
+  });
+
+  it('meet the liturgy however it spells the words', () => {
+    expect(ends("אֲדון עולָם ה'. כל עוד", 'אֲדוֹן־עוֹלָם יהוה')).toEqual([2]);
+  });
+
+  it('are at no period after a word or two, which may end anything', () => {
+    expect(ends('א ב. ג ד', 'א ב')).toEqual([]);
   });
 });
 

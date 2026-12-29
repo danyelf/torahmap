@@ -19,6 +19,8 @@ export interface Place {
 export interface TextLine {
   section: string;
   words: string[];
+  /** The last word of each sentence in it. The last may go on into the next line. */
+  ends: number[];
 }
 
 export interface ServiceLine {
