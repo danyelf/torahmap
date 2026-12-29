@@ -67,14 +67,14 @@ function colorsNear(page: Page, png: Buffer, points: { x: number; y: number }[])
   );
 }
 
-/** Whether `pixel` is `color` laid over the map's background, at a third of its strength or more. */
-function isShadeOf(pixel: number[], color: Color): boolean {
+/** Whether `pixel` is `color` laid over the map's background, at `least` of its strength or more. */
+function isShadeOf(pixel: number[], color: Color, least: number): boolean {
   const over = color.map((c, i) => c - MAP_BACKGROUND[i]);
   const seen = pixel.map((c, i) => c - MAP_BACKGROUND[i]);
   const strength =
     seen.reduce((sum, c, i) => sum + c * over[i], 0) / over.reduce((sum, c) => sum + c * c, 0);
   const off = Math.hypot(...seen.map((c, i) => c - strength * over[i]));
-  return strength > 1 / 3 && off < 0.15;
+  return strength > least && off < 0.15;
 }
 
 /** The camera the pointers were last drawn with, in CSS pixels per map unit; the page must have
@@ -85,13 +85,14 @@ export async function pointerCamera(page: Page) {
   return { pan, zoom: zoom / dpr, dpr };
 }
 
-/** Whether the map shows `pointer`'s color where pointAlong puts it at each of `shares`. */
-export async function drawnAlong(page: Page, pointer: Pointer, shares: number[]) {
+/** Whether the map shows `pointer`'s color, at `least` of its strength or more, where pointAlong puts
+ *  it at each of `shares`. */
+export async function drawnAlong(page: Page, pointer: Pointer, shares: number[], least = 1 / 3) {
   const { pan, zoom, dpr } = await pointerCamera(page);
   const points = shares.map((t) => {
     const { x, y } = pointAlong(pointer, t);
     return { x: Math.round((x + pan[0]) * zoom * dpr), y: Math.round((y + pan[1]) * zoom * dpr) };
   });
   const near = await colorsNear(page, await canvasShot(page), points);
-  return near.map((colors) => colors.some((color) => isShadeOf(color, pointer.color)));
+  return near.map((colors) => colors.some((color) => isShadeOf(color, pointer.color, least)));
 }

@@ -328,6 +328,14 @@ describe('what the shader is given for each pointer', () => {
     expect(length).toBeCloseTo(cubicsLength(spline), 4);
   });
 
+  it('gives a pointer its tip’s color beside its cubics, and marks one without', () => {
+    const tipColor: Pointer['color'] = [1, 0.5, 0.25];
+    const { of } = attributesFor([{ ...bowed, tipColor }, { ...spline, tipColor }, spline]);
+    expect(of(0)).toMatchObject({ a_tip: [...tipColor, 1], a_cubic0: [0, 0, 0, 0] });
+    expect(of(1)).toMatchObject({ a_tip: [...tipColor, 1], a_cubic0: [1, -1, 2, -2] });
+    expect(of(2).a_tip[3]).toBe(0);
+  });
+
   it('draws no more vertices for a list without cubics than its bows need', () => {
     const verticesFor = (pointers: Pointer[]) => {
       const gl = createMockWebGL2Context();
