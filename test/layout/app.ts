@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { Chrome } from './check.ts';
 import { openFirstTerm, showSearchPanel, viaMenu } from '../browser/page.ts';
-import { hoverIn, mapPart } from './page.ts';
+import { hoverIn, mapPart, openDayList } from './page.ts';
 import { stopAt } from './siddur.ts';
 import { CITING, SEARCHED } from './visTexts.ts';
 import { GO_TO_BOX_ID } from '../../packages/shell/src/goToBox.ts';
@@ -1197,7 +1197,7 @@ export const LITURGY_STATES: State[] = [
     name: 'liturgy-picker-open',
     link: 'day=weekday',
     returning: true,
-    then: (page) => page.locator('.day-button').click(),
+    then: openDayList,
     shown: ['.day-list'],
   },
 ];
