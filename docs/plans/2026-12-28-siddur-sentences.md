@@ -23,7 +23,7 @@ Psalms 33:20–22, before and after:
 - **Up to 25 words between two quotes show whole**, and so does a quote of up to 25. Small print now
   means that a lot is skipped. Danyel does not mind the taller column.
 - **A small line starts with the first new line 25 words or more after the last one started**
-  (Danyel's choice), and with each prayer. Fewer than 10 words left over stay with the line above,
+  (Danyel's choice), and with each prayer. Fewer than 10 words left of a prayer stay with the line above,
   and a prayer of fewer than 10 is small but whole.
 - **The quote being said is where its verse is.** Before, every pair of words the verse holds was
   marked anywhere in the passage. Now a short stretch does not count if a longer one has already
@@ -33,7 +33,7 @@ Psalms 33:20–22, before and after:
 | | Before | After |
 |---|---|---|
 | Full-size rows | 365 | 709 |
-| Small rows | 506 | 273 |
+| Small rows | 506 | 267 |
 | The service at 1× | 8:45 | 8:53 |
 
 A small line stands for 77 words at most, so no other rule is needed for a long stretch with no
