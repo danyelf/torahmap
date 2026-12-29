@@ -42,7 +42,7 @@ Written by `write.ts` from what `compare.ts` finds.
 | Deuteronomy 28:59 | 153 | Nishmat Kol Chai | רָעִים וְנֶאֱמָנִים |  |
 | Isaiah 57:15 | 158 | Shochen Ad | שׁוכֵן עַד מָרום וְקָדושׁ שְׁמו. |  |
 | I Chronicles 17:27 | 163, 235, 236 | Barchu, Birkat HaTorah | בָּרוּךְ ה' הַמְברָךְ לְעולָם וָעֶד: | its words are already named by hand in the siddur’s list |
-| I Samuel 2:2 | 165, 297 | First Blessing before Shema, Ein Keloheinu | אֵין קָדושׁ כַּיהוָה: |  |
+| I Samuel 2:2 | 165, 297 | First Blessing before Shema, Ein Keloheinu | אֵין קָדושׁ כַּיהוָה: | only at stop 165: Koren does not have the words at 297 |
 | Genesis 2:3 | 167 | First Blessing before Shema | מִכָּל מְלַאכְתּו: וְיום הַשְּׁבִיעִי |  |
 | I Kings 8:56 | 169 | First Blessing before Shema | מְנוּחָה לְעַמּו יִשרָאֵל |  |
 | Psalms 86:11 | 177 | Second Blessing before Shema | וְיַחֵד וּלְיִרְאָה שְׁמֶךָ. |  |

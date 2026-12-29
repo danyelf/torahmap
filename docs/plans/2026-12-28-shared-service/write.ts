@@ -9,6 +9,7 @@ const ADD = 'add',
   ASK = 'your call';
 type Row = [suggestion: string, verses: string, why?: string];
 const SIDDUR: Row[] = [
+  [ADD, 'I.Samuel.2.2', 'only at stop 165: Koren does not have the words at 297'],
   [
     ADD,
     'Psalms.95.6 Psalms.31.6 Deuteronomy.34.10 Job.38.36 Isaiah.40.29 Proverbs.6.4 Psalms.15.2 Isaiah.44.6 Isaiah.11.12 Hosea.14.3 Psalms.126.2 Deuteronomy.28.59 Isaiah.57.15 Genesis.2.3 I.Kings.8.56 Psalms.86.11 Isaiah.25.9 Psalms.68.7 I.Samuel.2.6 Exodus.34.29 Psalms.79.13 Psalms.55.18 Lamentations.3.22 Psalms.68.20 Psalms.18.31 Isaiah.55.11 Lamentations.5.21 Job.25.2',
