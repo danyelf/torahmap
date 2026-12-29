@@ -58,13 +58,13 @@ const lastWords = (words: string[]): string | null => {
 };
 
 /** Where the sentences of a line of the siddur end, by the last word of each: at a colon; at a period
- *  where one of `sentences`, the liturgy's own, ends too, as the siddur also writes one where they
+ *  where one of `sentences`, the liturgy's own, ends too, since the siddur also puts one at a mere
  *  pause; and with the line, unless it breaks off with no mark. */
 export function sentenceEnds(sentences: string[]): (words: string[]) => number[] {
   const known = new Set(sentences.map((sentence) => lastWords(sentence.split(/\s+/))));
   known.delete(null);
   const endsAt = (words: string[], i: number) =>
-    words[i].endsWith(':') ||
+    /:\]?$/.test(words[i]) ||
     (words[i].endsWith('.') && known.has(lastWords(words.slice(0, i + 1)))) ||
     (i === words.length - 1 && /[.\]]$/.test(words[i]));
   return (words) => words.flatMap((_, i) => (endsAt(words, i) ? [i] : []));

@@ -142,6 +142,10 @@ describe('sentenceEnds', () => {
     expect(ends('א ב ג. ד ה ז. ח ט: כ ל', 'ק א ב ג', 'ד ה ז, ח ט')).toEqual([2, 7]);
   });
 
+  it('are at a colon that a bracket closes after', () => {
+    expect(ends('א [ב ג:] ד ה')).toEqual([2]);
+  });
+
   it('are at the end of the line, unless it breaks off', () => {
     expect(ends('א ב. ג ד.')).toEqual([3]);
     expect(ends('א ב. ג ד')).toEqual([]);

@@ -51,8 +51,8 @@ test('the map’s title drops the Tanakh map’s tagline and keeps its names', a
   for (const name of await names.all()) await expect(name).toBeVisible();
 });
 
-/** The quotes the column shows within its space, top to bottom: their text and where they are. */
-const quotesInSpace = (page: Page) =>
+/** The full-size rows the column shows within its space, top to bottom: their text and where they are. */
+const rowsInSpace = (page: Page) =>
   page.evaluate(() => {
     const pane = document.querySelector('.column-space')!;
     const style = getComputedStyle(document.querySelector('.column')!);
@@ -62,16 +62,16 @@ const quotesInSpace = (page: Page) =>
       (name) => top + parseFloat(style.getPropertyValue(name)) * scale,
     );
     return [...document.querySelectorAll('.column-row:not(.column-small)')]
-      .map((quote) => ({ text: quote.textContent, box: quote.getBoundingClientRect() }))
+      .map((row) => ({ text: row.textContent, box: row.getBoundingClientRect() }))
       .map(({ text, box }) => ({ text, x: box.x, y: box.y + box.height / 2, height: box.height }))
       .filter(({ y }) => y > from && y < to)
-      .map((quote) => ({ ...quote, off: quote.y - (from + to) / 2 }));
+      .map((row) => ({ ...row, off: row.y - (from + to) / 2 }));
   });
 
-/** The quote in the middle of the column's space. */
-async function middleQuote(page: Page) {
-  const quotes = await quotesInSpace(page);
-  return quotes.sort((a, b) => Math.abs(a.off) - Math.abs(b.off))[0];
+/** The full-size row in the middle of the column's space. */
+async function middleRow(page: Page) {
+  const rows = await rowsInSpace(page);
+  return rows.sort((a, b) => Math.abs(a.off) - Math.abs(b.off))[0];
 }
 
 // A quote's letters do not stand quite in the middle of their line.
@@ -86,11 +86,11 @@ test('on a desktop, the words of the place it is at stand in the space under Sam
   const at = stopAt('Psalms.40.12');
   await openMap(page, `at=${at}`, SIDDUR_PATH);
   await expect(page.locator('.caption-words')).toBeHidden();
-  const first = await middleQuote(page);
+  const first = await middleRow(page);
   expect(Math.abs(first.off)).toBeLessThan(NEAR_PX);
   await page.locator('#player input').fill(String(at + 1));
   await expect.poll(() => param(page, 'at')).toBe(String(at + 1));
-  const second = await middleQuote(page);
+  const second = await middleRow(page);
   expect(Math.abs(second.off)).toBeLessThan(NEAR_PX);
   expect(second.text).not.toBe(first.text);
 });
@@ -104,7 +104,7 @@ test('on a desktop, the quote being said is brighter than the other quotes, and 
   /** The words being said, and the colors of three kinds of word. */
   const look = () =>
     page.evaluate(() => {
-      const words = [...document.querySelectorAll<HTMLElement>('.column-roll span:not(:has(*))')];
+      const words = [...document.querySelectorAll<HTMLElement>('.column-roll span')];
       const colors = (kind: (word: HTMLElement) => boolean) => [
         ...new Set(words.filter(kind).map((word) => getComputedStyle(word).color)),
       ];
@@ -125,7 +125,7 @@ test('on a desktop, the quote being said is brighter than the other quotes, and 
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const first = await look();
-  expect(first.text).toBe((await middleQuote(page)).text!.trim());
+  expect(first.text).toBe((await middleRow(page)).text!.trim());
   expect(first.said).toHaveLength(1);
   const brightest = Math.max(...first.others.map(luminance));
   expect(luminance(first.said[0])).toBeGreaterThan(brightest);
@@ -144,7 +144,7 @@ test('on a desktop, the words move with the map, and a button puts both back', a
   // A book's name keeps its size, so where it stands shows how the map has moved.
   const standing = async () => {
     const names = await boxes(page, '#book-labels > *');
-    return { name: names[0], words: await middleQuote(page) };
+    return { name: names[0], words: await middleRow(page) };
   };
   const before = await standing();
   const { width, height } = page.viewportSize()!;
@@ -152,13 +152,13 @@ test('on a desktop, the words move with the map, and a button puts both back', a
   await page.mouse.down();
   await page.mouse.move(width / 2 + 60, height / 2 + 30);
   await page.mouse.up();
-  await expect.poll(async () => (await middleQuote(page)).x - before.words.x).toBeCloseTo(60, 0);
-  expect((await middleQuote(page)).y - before.words.y).toBeCloseTo(30, 0);
+  await expect.poll(async () => (await middleRow(page)).x - before.words.x).toBeCloseTo(60, 0);
+  expect((await middleRow(page)).y - before.words.y).toBeCloseTo(30, 0);
   await expect(reset).toBeHidden();
 
   await page.locator('#zoom-in').click();
   await expect(reset).toBeVisible();
-  expect((await middleQuote(page)).height).toBeGreaterThan(before.words.height * 1.05);
+  expect((await middleRow(page)).height).toBeGreaterThan(before.words.height * 1.05);
   await reset.click();
   await expect(reset).toBeHidden();
   const after = await standing();
@@ -177,7 +177,7 @@ test('a window grown to a desktop’s size while playing shows the column', asyn
   await page.keyboard.press('Space');
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator('.column')).toBeVisible();
-  await expect.poll(async () => (await quotesInSpace(page)).length).toBeGreaterThan(0);
+  await expect.poll(async () => (await rowsInSpace(page)).length).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 

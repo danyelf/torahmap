@@ -2,12 +2,12 @@
 
 import type { Halt } from './passage.ts';
 
-/** What a skipped word adds to its leg at 1×, and the most words that add to it. */
-const SKIP_MS = 15;
-const MOST_SKIPPED = 100;
+/** What a word it passes adds to its leg at 1×, and the most words that add to it. */
+const PASS_MS = 15;
+const MOST_PASSED = 100;
 
-/** What `words` skipped words add to their leg. */
-export const skipMs = (words: number): number => Math.min(words, MOST_SKIPPED) * SKIP_MS;
+/** What passing `words` words adds to their leg. */
+export const passMs = (words: number): number => Math.min(words, MOST_PASSED) * PASS_MS;
 
 /** The way from one halt to the next. */
 export interface Leg {
@@ -16,22 +16,22 @@ export interface Leg {
   /** Whether it goes on to another stop, as the line does, or to the end of its own passage, while
    *  the line waits. */
   hops: boolean;
-  /** Its time, `ownMs` of it without the time for what it skips. */
+  /** Its time, `ownMs` of it without the time for what it passes. */
   ms: number;
   ownMs: number;
 }
 
-/** The legs between `halts`, for hops that take `hopMs` of their own; `skipped` is by halt. A leg
- *  to the end of a passage takes as long as the hop after it, before what each skips. */
+/** The legs between `halts`, for hops that take `hopMs` of their own; `passed` is by halt. A leg
+ *  to the end of a passage takes as long as the hop after it, before what each passes. */
 export const legsOf = (
   halts: readonly Halt[],
-  skipped: readonly number[],
+  passed: readonly number[],
   hopMs: readonly number[],
 ): Leg[] =>
   halts.slice(1).map(({ stop: to }, i) => {
     const { stop } = halts[i];
     const ownMs = hopMs[stop];
-    return { stop, hops: to !== stop, ownMs, ms: ownMs + skipMs(skipped[i + 1]) };
+    return { stop, hops: to !== stop, ownMs, ms: ownMs + passMs(passed[i + 1]) };
   });
 
 /** The time each of `hops` hops takes, with the leg through its passage before it. */

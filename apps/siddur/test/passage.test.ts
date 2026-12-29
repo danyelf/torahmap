@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ServiceFile } from '@torahmap/liturgy/animated/service.ts';
-import { passageOf, skippedBefore, type Passage } from '../src/passage.ts';
+import { passageOf, passedBefore, type Passage } from '../src/passage.ts';
 
 const said = (name: string, count: number) => Array.from({ length: count }, (_, i) => name + i);
 /** The words, with a pause after each of the ones `at` these places. */
@@ -132,6 +132,14 @@ describe('the small rows, for what is skipped', () => {
     expect(starts(90)).toEqual([0]);
   });
 
+  it('leave the last few words of a section to the row above too', () => {
+    const service = serviceWith(
+      { words: said('a', 35), ends: [29] },
+      { section: 'two', words: said('b', 30) },
+    );
+    expect(show(passageOf(service))).toEqual(['(a0 a1 a2 a3 …)', '(b0 b1 b2 b3 …)']);
+  });
+
   it('stop at the end of their sentence', () => {
     const service = serviceWith(
       { words: said('a', 60), ends: [1] },
@@ -197,7 +205,7 @@ describe('where the column stands', () => {
         ],
       }),
     );
-    expect(skippedBefore(passage)).toEqual([7, 0, 38]);
+    expect(passedBefore(passage)).toEqual([7, 0, 38]);
   });
 
   describe('for a long quote of several verses', () => {

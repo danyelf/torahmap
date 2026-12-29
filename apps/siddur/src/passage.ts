@@ -3,13 +3,14 @@
 
 import type { ServiceFile } from '@torahmap/liturgy/animated/service.ts';
 
-const PAUSE = /[.:]$/;
+const PAUSE = /\.$/;
 /** The most words in a row. */
 const ROW_WORDS = 9;
-/** Up to this many words show whole: of a quote, and of what is between two. A small row stands for
- *  at least as many of a longer skip. */
+/** Up to this many words show whole: of a quote, and of what is between two. */
 const WHOLE = 25;
-/** How many of them a small row shows, and the fewest one is worth. */
+/** In a longer skip, the fewest words from one small row to the next in a section, how many of them
+ *  a row shows, and the fewest one is worth. */
+const SMALL_EVERY = 25;
 const SMALL_WORDS = 4;
 const LEAST_SMALL = 10;
 
@@ -74,21 +75,24 @@ function sentencesOf(words: readonly Word[]): Stretch[] {
 }
 
 /** The small rows for a long skip. One starts with each section, and with the first sentence to
- *  start `WHOLE` words or more after the last one did. */
+ *  start `SMALL_EVERY` words or more after the last one did. */
 function smallRows(words: readonly Word[], { from, end }: Stretch): Row[] {
-  const starts = [from];
-  for (let w = from + 1; w < end; w++) {
-    const far = w - starts.at(-1)! >= WHOLE && end - w >= LEAST_SMALL;
-    if (opensSection(words, w) || (far && words[w].opens)) starts.push(w);
-  }
-  return starts.map((start, i) => {
-    const next = starts[i + 1] ?? end;
+  const rows: Row[] = [];
+  for (let start = from; start < end;) {
+    let next = start + 1;
+    while (next < end && !opensSection(words, next)) next++;
+    const sectionEnd = next;
+    next = start + SMALL_EVERY;
+    while (next < sectionEnd && !words[next].opens) next++;
+    // Too few to start another with.
+    if (sectionEnd - next < LEAST_SMALL) next = sectionEnd;
     // Too few to trail off from.
-    if (next - start < LEAST_SMALL) return { from: start, end: next, small: true, more: false };
-    let shown = start + 1;
+    let shown = next - start < LEAST_SMALL ? next : start + 1;
     while (shown < Math.min(next, start + SMALL_WORDS) && !words[shown].opens) shown++;
-    return { from: start, end: shown, small: true, more: shown < next };
-  });
+    rows.push({ from: start, end: shown, small: true, more: shown < next });
+    start = next;
+  }
+  return rows;
 }
 
 export function passageOf(file: ServiceFile): Passage {
@@ -97,8 +101,8 @@ export function passageOf(file: ServiceFile): Passage {
   const starts = file.text.map(({ section, words: said, ends }) => {
     const start = words.length;
     said.forEach((word, i) => {
-      opens ||= section !== words.at(-1)?.section;
       words.push({ word, section, opens, quotes: null });
+      words[start + i].opens ||= opensSection(words, start + i);
       opens = ends.includes(i);
     });
     return start;
@@ -156,7 +160,7 @@ export function passageOf(file: ServiceFile): Passage {
 }
 
 /** How many words pass on the way to each halt. */
-export const skippedBefore = ({ rows, halts }: Passage): number[] =>
+export const passedBefore = ({ rows, halts }: Passage): number[] =>
   halts.map(({ row }, i) => {
     const before = halts[i - 1]?.row;
     return row === before ? 0 : rows[row].from - (rows[before]?.end ?? 0);

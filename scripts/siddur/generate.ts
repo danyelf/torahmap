@@ -25,6 +25,7 @@ import {
   type ServiceLine,
   type TextLine,
 } from '@torahmap/liturgy/animated/service.ts';
+import { textsFile } from '@torahmap/liturgy/data.ts';
 import { STRUCTURE_FILE, TEXTS_FILE, getVerseText } from '@torahmap/tanakh/verseTexts.ts';
 import { checkLines, readSections } from './sections.ts';
 import { quoteIn, saidOrder, sentenceEnds, wordsOf } from './words.ts';
@@ -35,7 +36,7 @@ const LINKS_DIR = new URL('data/overlays/commentary/sefaria-links/', ROOT);
 const PUBLIC = new URL('public/data/', ROOT);
 const SECTIONS = new URL('sections.txt', import.meta.url);
 const SIDDUR_TEXT = new URL('data/siddur/siddur-daat.json', ROOT);
-const LITURGY_TEXTS = new URL('liturgy/shabbat/texts.json', PUBLIC);
+const LITURGY_TEXTS = new URL(textsFile('shabbat'), PUBLIC);
 const OUT = new URL(SERVICE_FILE('shabbat-morning'), PUBLIC);
 
 /** The fields of one line of the export; no field in it spans lines. */
