@@ -1,3 +1,4 @@
+import { TANAKH } from '@torahmap/site';
 import { expect } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
 import { REAL_MAP } from '../browser/realMap.ts';
@@ -179,7 +180,7 @@ test.describe('the drawn map', { tag: REAL_MAP }, () => {
         if (/^draw(Arrays|Elements|RangeElements)/.test(name)) proto[name] = () => {};
       }
     });
-    await page.goto('/?overlay=references');
+    await page.goto(`${TANAKH.path}?overlay=references`);
     await allLoaded(page);
     expect(await drawnPixels(page)).toBeLessThan(DRAWN_FLOOR);
   });

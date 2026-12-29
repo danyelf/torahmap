@@ -1,6 +1,7 @@
 // The map draws before its data and fills in as each file lands. Each case
 // holds files back on a throttled connection, so "before the data" is a state
 // the case sets rather than a race it hopes to win.
+import { TANAKH } from '@torahmap/site';
 import { expect, type Page } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
 import { REAL_MAP } from '../browser/realMap.ts';
@@ -277,7 +278,7 @@ test.describe('the drawn map', { tag: REAL_MAP }, () => {
 
       // Centered where it is with every file in: the same plain map, the same pin.
       const settled = await page.context().newPage();
-      await settled.goto(`/?${link}`);
+      await settled.goto(`${TANAKH.path}?${link}`);
       await allLoaded(settled);
       expect((await stillShot(page)).equals(await stillShot(settled))).toBe(true);
       await settled.close();

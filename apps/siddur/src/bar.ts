@@ -6,7 +6,7 @@ import type { Place, ServiceFile, Stop } from '@torahmap/liturgy/animated/servic
 import { LITURGY_MAP_NAME, siddurIcon } from '@torahmap/liturgy/icons.ts';
 import { parseVerseId, verseRef } from '@torahmap/link/tanakh';
 import { liturgyQuery } from '@torahmap/overlay-catalog';
-import { tanakhUrl } from '@torahmap/site';
+import { hostedUrl, TANAKH } from '@torahmap/site';
 import { colorToCss } from '@torahmap/utils';
 import { lineColor } from './colors.ts';
 import type { Clock } from './clock.ts';
@@ -177,7 +177,7 @@ export function createBar(
   /** Points the links at the verse named, on a Tanakh map standing where this one stands. */
   function aimLinks(): void {
     const [verse] = stops[captioned].place.verses;
-    verseLink.href = tanakhUrl(liturgyQuery(verse, camera()), __LIVE__);
+    verseLink.href = hostedUrl(TANAKH, liturgyQuery(verse, camera()), __LIVE__);
     const sentence = sentenceUrl(verse);
     sentenceLink.hidden = sentence === null;
     if (sentence !== null) sentenceLink.href = sentence;

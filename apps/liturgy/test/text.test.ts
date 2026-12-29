@@ -157,8 +157,8 @@ describe('the sources line in the popup', () => {
     });
     const view = { overlay: 'liturgy', zoom: '3.5' };
     expect(links).toEqual([
-      ['Psalms 84:5', '/', { verse: 'Psalms.84.5', ...view }],
-      ['II Samuel 7:14', '/', { verse: 'II.Samuel.7.14', ...view }],
+      ['Psalms 84:5', '/tanakh/', { verse: 'Psalms.84.5', ...view }],
+      ['II Samuel 7:14', '/tanakh/', { verse: 'II.Samuel.7.14', ...view }],
     ]);
   });
 });

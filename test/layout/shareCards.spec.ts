@@ -1,5 +1,6 @@
 // Redraws the pictures link previews show, on the runs that take screenshots
 // (pnpm shots, pnpm test:layout:shots). Each camera is worked out from the layout.
+import { TANAKH } from '@torahmap/site';
 import { test } from '../browser/fakeMap.ts';
 import { hold } from '../browser/page.ts';
 import { standInTextsFile } from './visTexts.ts';
@@ -26,7 +27,7 @@ test.describe('share cards', () => {
     await drawCard(
       page,
       {
-        path: '/',
+        path: TANAKH.path,
         link: wholeTanakh(),
         style: 'html,body{background:transparent!important}#canvas{visibility:hidden!important}',
       },
@@ -38,7 +39,7 @@ test.describe('share cards', () => {
     await drawCard(
       page,
       {
-        path: '/',
+        path: TANAKH.path,
         link: `overlay=references&${wholeTanakh()}`,
       },
       { ...JPEG, path: 'public/og-image.jpg' },

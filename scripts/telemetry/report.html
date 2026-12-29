@@ -208,7 +208,7 @@
       const SHOWN = 15;
 
       document.getElementById('range').textContent =
-        `torahmap.org, last ${data.days} days · fetched ${data.fetched.replace('T', ' ')} · ` +
+        `The Tanakh’s map, last ${data.days} days · fetched ${data.fetched.replace('T', ' ')} · ` +
         'counts are weighted by the sample interval, so they are estimates';
       document.getElementById('contents').innerHTML = data.queries
         .map((q) => `<a href="#${q.name}">${q.name}</a>`)

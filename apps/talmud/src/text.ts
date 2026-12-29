@@ -8,7 +8,7 @@ import type { Story } from '@torahmap/stories';
 import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
 import { talmudQuery } from '@torahmap/overlay-catalog';
-import { tanakhUrl } from '@torahmap/site';
+import { hostedUrl, TANAKH } from '@torahmap/site';
 import './talmud.css';
 import {
   amudName,
@@ -76,7 +76,7 @@ const TALMUD_LINK_KEYS: LinkKeys = {
   zoom: { min: 0.05, max: 10, start: 1 },
 };
 
-const verseLink = (verse: string) => tanakhUrl(talmudQuery(verse), __LIVE__);
+const verseLink = (verse: string) => hostedUrl(TANAKH, talmudQuery(verse), __LIVE__);
 
 const linkTo = ({ start, end, verse }: Citation) => ({
   start,

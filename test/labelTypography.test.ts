@@ -11,8 +11,8 @@ import { HEBREW_LABEL_FONT } from '../packages/kit/src/labels/typography.ts';
 const familyName = HEBREW_LABEL_FONT.split(',')[0].replace(/"/g, '').trim();
 
 describe('map label typography', () => {
-  it('index.html requests the family the labels are set in', () => {
-    const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
+  it('map.html requests the family the labels are set in', () => {
+    const html = readFileSync(join(process.cwd(), 'map.html'), 'utf8');
     const requested = [...html.matchAll(/fonts\.googleapis\.com\/css2\?family=([^:&"]+)/g)].map(
       (m) => decodeURIComponent(m[1]).replace(/\+/g, ' '),
     );

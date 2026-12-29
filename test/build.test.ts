@@ -21,13 +21,13 @@ const page = (name: string, live: boolean): TextPage => ({
   live,
   hosts: [],
 });
-const TANAKH: TextPage = { name: 'tanakh', path: '/', dataDir: null, live: true, hosts: [] };
+const TANAKH: TextPage = { name: 'tanakh', path: '/tanakh/', dataDir: null, live: true, hosts: [] };
 const NONE_LIVE = [TANAKH, page('talmud', false), page('euaiact', false)];
 const TALMUD_LIVE = [TANAKH, page('talmud', true), page('euaiact', false)];
 const names = (pages: TextPage[]) => pages.map((p) => p.name);
 
 describe('the live site’s build', () => {
-  it('writes the Tanakh’s page alone while no other page is live', () => {
+  it('writes the Tanakh’s page alone of the texts’ while no other page is live', () => {
     expect(names(builtPages(true, NONE_LIVE))).toEqual(['tanakh']);
   });
 

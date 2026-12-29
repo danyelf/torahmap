@@ -1,4 +1,4 @@
-// What the Tanakh's site calls itself: torahmap.org.
+// What the Tanakh's site calls itself.
 
 import { MAKER_EMAIL } from '@torahmap/site';
 import { describeLink } from '@torahmap/site/tanakh';

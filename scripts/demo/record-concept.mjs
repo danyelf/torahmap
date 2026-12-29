@@ -5,7 +5,7 @@
 // Usage:
 //   node scripts/demo/record-concept.mjs <name> [url]
 //     <name>  output basename (e.g. "torah-rain")
-//     [url]   defaults to http://localhost:5173
+//     [url]   defaults to http://localhost:5173/tanakh/
 //
 // Tunable env vars:
 //   HOVER_SWEEP=1      Wander cursor across nearby verses to retrigger
@@ -35,7 +35,7 @@ if (!name) {
   console.error('usage: record-concept.mjs <name> [url]');
   process.exit(2);
 }
-const url = process.argv[3] || 'http://localhost:5173/';
+const url = process.argv[3] || 'http://localhost:5173/tanakh/';
 const outWebm = join(videosDir, `${name}.webm`);
 
 // Find a worktree with Playwright installed and resolve from there.

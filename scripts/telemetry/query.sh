@@ -7,8 +7,9 @@ set -euo pipefail
 
 file="$1"
 days="${2:-30}"
+# The Tanakh's map was at torahmap.org, so its older rows name that host.
 # What {{SITE}} in each query expands to: the live site's rows in the window.
-hosts="${SITE_HOST:-torahmap.org}"
+hosts="${SITE_HOST:-torahmap.org,tanakh.torahmap.org}"
 site="blob5 IN ('${hosts//,/\',\'}') AND timestamp > NOW() - INTERVAL '$days' DAY"
 : "${CLOUDFLARE_ACCOUNT_ID:?set CLOUDFLARE_ACCOUNT_ID}"
 : "${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN}"

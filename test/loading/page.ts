@@ -1,6 +1,7 @@
 // What the loading cases share beyond test/browser/page.ts: opening the map on a slow
 // connection with files held back, and reading the map.
 import { expect, type Page } from '@playwright/test';
+import { TANAKH } from '@torahmap/site';
 import {
   allLoaded,
   hold,
@@ -82,7 +83,7 @@ export async function open(
     releaseHeld();
   };
   const errors = collectErrors(page, { console });
-  await page.goto(link ? `/?${link}` : '/');
+  await page.goto(link ? `${TANAKH.path}?${link}` : TANAKH.path);
   if (until === 'loaded') await allLoaded(page);
   else await firstFrame(page, 90_000);
   return { release, errors };

@@ -1,4 +1,4 @@
-// Rewrites the shipped index.html's <title> and its description and og:
+// Rewrites the Tanakh's built page's <title> and its description and og:
 // tags, as text, to name one link.
 
 import { escapeHtml } from '@torahmap/utils';

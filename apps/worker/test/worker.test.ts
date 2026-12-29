@@ -189,8 +189,8 @@ function envWithIndex(
   return e;
 }
 
-describe('the page at /', () => {
-  const GENESIS = 'https://torahmap.org/?verse=Genesis.12.1';
+describe('the Tanakh’s page', () => {
+  const GENESIS = 'https://tanakh.torahmap.org/?verse=Genesis.12.1';
 
   it.each([
     ['a chat app', slack],
@@ -203,7 +203,7 @@ describe('the page at /', () => {
     expect(html).toContain('content="Genesis 12:1 · Torahmap"');
   });
 
-  it('is the page as built for a link that names nothing', async () => {
+  it('is the welcome page at the site’s root for a link that names nothing', async () => {
     const e = envWithIndex();
     const request = page('https://torahmap.org/?utm_source=x');
     const response = await worker.fetch(request, e);
@@ -214,7 +214,7 @@ describe('the page at /', () => {
   it('cannot be broken out of by what a link says', async () => {
     const search = encodeURIComponent('"><script x=');
     const response = await worker.fetch(
-      page(`https://torahmap.org/?search=${search}`),
+      page(`https://tanakh.torahmap.org/?search=${search}`),
       envWithIndex(),
     );
     const html = await response.text();
@@ -236,17 +236,19 @@ describe('the page at /', () => {
       const e = env();
       e.ASSETS.fetch = vi.fn(async (request: Request) => {
         const { pathname } = new URL(request.url);
-        if (pathname === '/')
+        if (pathname === '/tanakh/')
           return new Response(CARD, { headers: { 'Content-Type': 'text/html' } });
         return new Response(null, { status: built.includes(pathname) ? 200 : 404 });
       });
-      const response = await worker.fetch(page(`https://torahmap.org/${query}`, slack), e);
+      const response = await worker.fetch(page(`https://tanakh.torahmap.org/${query}`, slack), e);
       return (await response.text()).match(/content="([^"]*)"/)?.[1];
     }
 
     it('is the overlay’s, where the build made one', async () => {
       const file = '/link-pictures/text-dating.png';
-      expect(await pictureFor('?overlay=text-dating', [file])).toBe(`https://torahmap.org${file}`);
+      expect(await pictureFor('?overlay=text-dating', [file])).toBe(
+        `https://tanakh.torahmap.org${file}`,
+      );
     });
 
     it('stays the site’s card for a setting with no picture, and for a verse', async () => {
@@ -259,33 +261,35 @@ describe('the page at /', () => {
     const e = envWithIndex();
     const site = e.ASSETS.fetch;
     e.ASSETS.fetch = vi.fn(async (request: Request) => {
-      if (new URL(request.url).pathname !== '/') throw new Error('no files');
+      if (new URL(request.url).pathname !== '/tanakh/') throw new Error('no files');
       return site(request);
     });
     const response = await worker.fetch(
-      page('https://torahmap.org/?overlay=text-dating', slack),
+      page('https://tanakh.torahmap.org/?overlay=text-dating', slack),
       e,
     );
-    expect(await response.text()).toContain('content="https://torahmap.org/?overlay=text-dating"');
+    expect(await response.text()).toContain(
+      'content="https://tanakh.torahmap.org/?overlay=text-dating"',
+    );
   });
 
   it('points og:url at the link as the app reads it', async () => {
     const response = await worker.fetch(
-      page('https://torahmap.org/?verse=Genesis.12.1&fbclid=abc&utm_source=x', slack),
+      page('https://tanakh.torahmap.org/?verse=Genesis.12.1&fbclid=abc&utm_source=x', slack),
       envWithIndex(),
     );
     expect(await response.text()).toContain(
-      '<meta property="og:url" content="https://torahmap.org/?verse=Genesis.12.1" />',
+      '<meta property="og:url" content="https://tanakh.torahmap.org/?verse=Genesis.12.1" />',
     );
   });
 
   it('keeps a stop without a story in og:url', async () => {
     const response = await worker.fetch(
-      page('https://torahmap.org/?stop=abraham_zoom', slack),
+      page('https://tanakh.torahmap.org/?stop=abraham_zoom', slack),
       envWithIndex(),
     );
     expect(await response.text()).toContain(
-      '<meta property="og:url" content="https://torahmap.org/?stop=abraham_zoom" />',
+      '<meta property="og:url" content="https://tanakh.torahmap.org/?stop=abraham_zoom" />',
     );
   });
 
@@ -299,6 +303,34 @@ describe('the page at /', () => {
       e.ASSETS.fetch = vi.fn(async () => answer);
       expect(await worker.fetch(page(GENESIS, slack), e)).toBe(answer);
     }
+  });
+
+  it('has an old link to a view at the site’s root sent to it, whole', async () => {
+    for (const query of ['?search=x', '?story=tour&stop=intro', '?verse=Genesis.12.1&fbclid=a']) {
+      const live = await worker.fetch(page(`https://torahmap.org/${query}`), env());
+      expect(live.status).toBe(302);
+      expect(live.headers.get('Location')).toBe(`https://tanakh.torahmap.org/${query}`);
+      const preview = 'https://pr-1-torahmap.example.workers.dev';
+      const there = await worker.fetch(page(`${preview}/${query}`), env());
+      expect(there.headers.get('Location')).toBe(`${preview}/tanakh/${query}`);
+    }
+  });
+
+  it('moves from its path on every other host to its own', async () => {
+    for (const host of ['torahmap.org', 'tanakh.torahmap.org', 'ieeevis.torahmap.org']) {
+      const response = await worker.fetch(page(`https://${host}/tanakh/?verse=Genesis.1.1`), env());
+      expect(response.headers.get('Location')).toBe(
+        'https://tanakh.torahmap.org/?verse=Genesis.1.1',
+      );
+    }
+  });
+
+  it('names the link at its path on a preview', async () => {
+    const link = 'https://pr-1-torahmap.example.workers.dev/tanakh/?verse=Genesis.12.1';
+    const response = await worker.fetch(page(link), envWithIndex());
+    const html = await response.text();
+    expect(html).toContain('<title>Genesis 12:1 · Torahmap</title>');
+    expect(html).toContain(`<meta property="og:url" content="${link}" />`);
   });
 
   it("serves a text's page at the root of its own subdomain", async () => {
@@ -370,7 +402,7 @@ describe('the page at /', () => {
     expect(e.ASSETS.fetch).toHaveBeenCalledOnce();
   });
 
-  it('serves the Tanakh at the root of a preview whose name has another text in it', async () => {
+  it('serves the welcome page at the root of a preview whose name has another text in it', async () => {
     const e = envWithIndex();
     await worker.fetch(page('https://talmud-fix-torahmap.example.workers.dev/'), e);
     expect(new URL(e.ASSETS.fetch.mock.calls[0][0].url).pathname).toBe('/');
@@ -389,7 +421,10 @@ describe('the page at /', () => {
     });
     const html = '<title>Torahmap</title><meta property="og:title" content="Torahmap" />';
     const e = envWithIndex(html);
-    const response = await worker.fetch(page('https://torahmap.org/?verse=Genesis.12.1', slack), e);
+    const response = await worker.fetch(
+      page('https://tanakh.torahmap.org/?verse=Genesis.12.1', slack),
+      e,
+    );
     expect(await response.text()).toBe(html);
     expect(consoleError).toHaveBeenCalled();
     const { blobs } = e.TORAHMAP_EVENTS.writeDataPoint.mock.calls
@@ -406,10 +441,10 @@ describe('the page at /', () => {
 describe('link_preview', () => {
   it('records a chat app fetching a view', async () => {
     const e = envWithIndex();
-    await worker.fetch(page('https://torahmap.org/?verse=Genesis.12.1', slack), e);
+    await worker.fetch(page('https://tanakh.torahmap.org/?verse=Genesis.12.1', slack), e);
     expect(e.TORAHMAP_EVENTS.writeDataPoint).toHaveBeenCalledWith({
       indexes: ['link_preview'],
-      blobs: ['link_preview', '', '', 'desktop', 'torahmap.org', 'slack', 'view'],
+      blobs: ['link_preview', '', '', 'desktop', 'tanakh.torahmap.org', 'slack', 'view'],
       doubles: [],
     });
   });
@@ -426,17 +461,17 @@ describe('link_preview', () => {
 
   it('records "stop" for a story link', async () => {
     const e = envWithIndex();
-    await worker.fetch(page('https://torahmap.org/?story=tour&stop=intro', slack), e);
+    await worker.fetch(page('https://tanakh.torahmap.org/?story=tour&stop=intro', slack), e);
     expect(e.TORAHMAP_EVENTS.writeDataPoint).toHaveBeenCalledWith({
       indexes: ['link_preview'],
-      blobs: ['link_preview', '', '', 'desktop', 'torahmap.org', 'slack', 'stop'],
+      blobs: ['link_preview', '', '', 'desktop', 'tanakh.torahmap.org', 'slack', 'stop'],
       doubles: [],
     });
   });
 
   it('writes nothing for an ordinary browser', async () => {
     const e = envWithIndex();
-    await worker.fetch(page('https://torahmap.org/?verse=Genesis.12.1'), e);
+    await worker.fetch(page('https://tanakh.torahmap.org/?verse=Genesis.12.1'), e);
     expect(e.TORAHMAP_EVENTS.writeDataPoint).not.toHaveBeenCalled();
   });
 
@@ -458,7 +493,10 @@ describe('link_preview', () => {
     e.TORAHMAP_EVENTS.writeDataPoint = vi.fn(() => {
       throw new Error('boom');
     });
-    const response = await worker.fetch(page('https://torahmap.org/?verse=Genesis.12.1', slack), e);
+    const response = await worker.fetch(
+      page('https://tanakh.torahmap.org/?verse=Genesis.12.1', slack),
+      e,
+    );
     expect(response.status).toBe(200);
     expect(consoleError).toHaveBeenCalled();
     consoleError.mockRestore();

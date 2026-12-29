@@ -40,6 +40,7 @@ describe('suitesFor', () => {
       'test/layout/talmud.spec.ts',
       'test/layout/page.ts',
       'index.html',
+      'map.html',
       'public/favicon.png',
       'scripts/ieeevis/pack.ts',
     ])
@@ -122,6 +123,7 @@ describe('textsOf', () => {
       'test/layout/check.ts',
       'test/layout/shareCards.spec.ts',
       'index.html',
+      'map.html',
     ])
       expect(textsOf(path), path).toEqual([]);
   });
