@@ -10,7 +10,7 @@ import { liturgyText } from '@torahmap/liturgy/text.ts';
 import { talmudText } from '@torahmap/talmud/text.ts';
 import { tanakhText } from '@torahmap/tanakh/text.ts';
 import { welcomeHtml } from '@torahmap/welcome/page.ts';
-import { FATHERS, SECTIONS } from '@torahmap/welcome/questions.ts';
+import { FATHERS, FATHERS_HEBREW, SECTIONS } from '@torahmap/welcome/questions.ts';
 import { talmudFixture } from '../apps/talmud/test/helpers/talmudFixture.ts';
 
 const talmud = talmudText.open(new Map<string, unknown>([[STRUCTURE_FILE, talmudFixture]]));
@@ -23,7 +23,7 @@ const MAPS = {
   [LITURGY.name]: { link: liturgyText('yom-kippur').link, has: () => false },
 };
 const mapOf = (name: string) => MAPS[name as keyof typeof MAPS];
-const questions = [FATHERS, ...SECTIONS.flatMap((s) => s.questions)];
+const questions = [FATHERS, FATHERS_HEBREW, ...SECTIONS.flatMap((s) => s.questions)];
 
 describe('a question on the welcome page', () => {
   // The siddur opens at its beginning.

@@ -18,22 +18,28 @@ at once, then explore.
 - **A verse the reader knows.** Genesis 1:1, then its square, its chapter and its book on a picture of
   Genesis. The first version opened on a diagram of a square, a row and a block, which taught the
   encoding before the reader had seen a map, and the page was too dense (Danyel).
-- **What the colors mean.** The picture shows Abraham, Isaac and Jacob, more interesting there than the
-  two names of God in the mockup (Danyel), and a link asks where else they are named.
-- **What are you curious about?** Three short lists of questions. A question is a link that opens its map
-  already showing the answer.
+- **A concordance, then overlays.** The page uses both words (Danyel). The picture shows Abraham, Isaac and
+  Jacob, more interesting there than the two names of God in the mockup (Danyel), and a link asks where
+  else they appear.
+- **Places to start.** Three short lists of questions. A question is a link that opens its map already
+  showing the answer.
+- **Searches in English**, so a reader without Hebrew can follow the words and the list of verses (Danyel
+  asked for this). The English finds nearly the same verses: 493 against 500 for the fathers, 2,832 against
+  2,892 for Israel and Judah, 512 against 505 for kal va'homer. The three names are also linked in Hebrew,
+  which shows that either language works. Two stay in Hebrew: the names of God, both "God" in the English,
+  and Avinu Malkeinu, since the liturgy map has no English.
 
 | Text | Question | Opens |
 |---|---|---|
-| Tanakh | Which name of God, and where? | search יהוה, אלהים |
-| | Which kingdom, Israel or Judah? | search ישראל, יהודה |
-| | Which verses run longest? | Verse Length |
-| | Which phrases come back? | Echoes |
+| Tanakh | Where is God called יהוה, and where אלהים? | search יהוה, אלהים |
+| | When is the story about Israel, and when about Judah? | search Israel, Judah |
+| | Which verses are the longest? | Verse Length |
+| | Which phrases are repeated? | Echoes |
 | Talmud | Where do Rabbi Yochanan and Reish Lakish appear? | Rabbis, those two |
-| | Where does the Talmud argue kal va'homer? | search קל וחומר |
-| | Which generation is speaking? | Dating |
-| Prayer | Where does Shabbat morning take its words from? | the animated siddur |
-| | Where does Yom Kippur say Avinu Malkeinu? | the liturgy map on Yom Kippur, search אבינו מלכנו |
+| | Where does the Talmud argue a fortiori (kal va'homer)? | search a fortiori |
+| | Which generation of rabbis is speaking? | Dating |
+| Prayer | Which verses does Shabbat morning quote? | the animated siddur |
+| | When is Avinu Malkeinu said on Yom Kippur? | the liturgy map on Yom Kippur, search אבינו מלכנו |
 
 Each link opens on the whole map, so the pattern shows at first sight. The other maps already open
 whole when a link names no place; the Tanakh's, which opens close in on Genesis, changes to match.

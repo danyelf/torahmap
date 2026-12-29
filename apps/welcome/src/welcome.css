@@ -54,7 +54,7 @@ a {
 .genesis {
   display: grid;
   grid-template:
-    'verse picture' 1fr
+    'verse picture' auto
     'words picture' 1fr / 1fr 420px;
   gap: 34px 70px;
   margin-top: 40px;
@@ -62,7 +62,6 @@ a {
 
 .genesis blockquote {
   grid-area: verse;
-  align-self: end;
   padding-left: 18px;
   border-left: 4px solid;
 }

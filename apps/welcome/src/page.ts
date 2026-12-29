@@ -3,12 +3,12 @@
 import { TERM_PALETTE } from '@torahmap/kit/picks/palette.ts';
 import { hostedUrl } from '@torahmap/site';
 import { colorToCss, escapeHtml } from '@torahmap/utils';
-import { FATHERS, SECTIONS, type Question, type Section } from './questions.ts';
+import { FATHERS, FATHERS_HEBREW, SECTIONS, type Question, type Section } from './questions.ts';
 
 /** Genesis with FATHERS showing, at the size it is shown; the file is drawn twice as dense. */
 export const GENESIS_PICTURE = { file: '/welcome/genesis.jpg', width: 420, height: 605 };
 /** The box round the first verse. */
-export const VERSE_COLOR = '#ffd34d';
+export const VERSE_COLOR = '#ffffff';
 
 /** A name in the color search gives it in FATHERS, by its place in the palette. */
 const named = (name: string, place: number) =>
@@ -28,7 +28,7 @@ export function welcomeHtml(live: boolean): string {
   const { file, width, height } = GENESIS_PICTURE;
   return `<header>
     <h1>Torahmap</h1>
-    <p class="lead">A map of the Tanakh, the Talmud and the prayers.</p>
+    <p class="lead">A visual concordance of the Tanakh, the Talmud and the prayers.</p>
   </header>
   <main>
     <div class="genesis">
@@ -36,14 +36,15 @@ export function welcomeHtml(live: boolean): string {
         <p lang="he" dir="rtl">בְּרֵאשִׁית בָּרָא אֱלֹהִים</p>
         <p>In the beginning God created…</p>
       </blockquote>
-      <img src="${file}" width="${width}" height="${height}" alt="Genesis, a row of squares for each chapter. The first square has a yellow box round it." />
+      <img src="${file}" width="${width}" height="${height}" alt="Genesis, a row of squares for each chapter. The first square has a white box round it." />
       <div class="words">
-        <p>That verse is the square in the yellow box. The rest of its chapter runs left from it, and the next chapter starts below. This is all of Genesis.</p>
-        <p>Blue verses name ${named('Abraham', 3)}, once he is no longer Abram; red ones ${named('Isaac', 0)}; purple ones ${named('Jacob', 1)}. ${question(FATHERS, live)}</p>
-        <p>Ask something else and the colors change. The verses stay where they are.</p>
+        <p>The white box marks that verse. The rest of its chapter runs to its left, the next chapter starts on the row below, and so on to the end of Genesis.</p>
+        <p>Look up a word, as in any concordance, and every verse that uses it lights up. Here ${named('Abraham', 0)} is red, starting where God changes his name from Abram; ${named('Isaac', 1)} is purple and ${named('Jacob', 2)} is yellow. ${question(FATHERS, live)}</p>
+        <p>You can search in Hebrew too: ${question(FATHERS_HEBREW, live)}</p>
+        <p>An overlay colors the verses another way, such as by how long they are or how often the Talmud cites them. The verses never move, so you can compare one overlay with the next.</p>
       </div>
     </div>
-    <h2>What are you curious about?</h2>
+    <h2>Places to start</h2>
     <div class="texts">
     ${SECTIONS.map((s) => section(s, live)).join('')}
     </div>

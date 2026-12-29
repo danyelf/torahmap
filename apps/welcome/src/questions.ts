@@ -21,7 +21,14 @@ const view = (params: Record<string, string>) => `?${new URLSearchParams(params)
 /** Asked beside the picture of Genesis, which shows its view. */
 export const FATHERS: Question = {
   id: 'abraham-isaac-jacob',
-  ask: 'Where else are they named?',
+  ask: 'Where else do they appear?',
+  page: TANAKH,
+  query: view({ search: 'Abraham,Isaac,Jacob' }),
+};
+
+export const FATHERS_HEBREW: Question = {
+  id: 'abraham-isaac-jacob-hebrew',
+  ask: 'אברהם, יצחק, יעקב',
   page: TANAKH,
   query: view({ search: 'אברהם,יצחק,יעקב' }),
 };
@@ -31,26 +38,27 @@ export const SECTIONS: readonly Section[] = [
     name: 'Tanakh',
     questions: [
       {
+        // In Hebrew: the English says "God" for both.
         id: 'names-of-god',
-        ask: 'Which name of God, and where?',
+        ask: 'Where is God called יהוה, and where אלהים?',
         page: TANAKH,
         query: view({ search: 'יהוה,אלהים' }),
       },
       {
         id: 'israel-or-judah',
-        ask: 'Which kingdom, Israel or Judah?',
+        ask: 'When is the story about Israel, and when about Judah?',
         page: TANAKH,
-        query: view({ search: 'ישראל,יהודה' }),
+        query: view({ search: 'Israel,Judah' }),
       },
       {
         id: 'longest-verses',
-        ask: 'Which verses run longest?',
+        ask: 'Which verses are the longest?',
         page: TANAKH,
         query: view({ overlay: 'verse-length' }),
       },
       {
         id: 'phrases',
-        ask: 'Which phrases come back?',
+        ask: 'Which phrases are repeated?',
         page: TANAKH,
         query: view({ overlay: 'echoes' }),
       },
@@ -70,13 +78,13 @@ export const SECTIONS: readonly Section[] = [
       },
       {
         id: 'kal-vahomer',
-        ask: 'Where does the Talmud argue kal va’homer?',
+        ask: 'Where does the Talmud argue a fortiori (kal va’homer)?',
         page: TALMUD,
-        query: view({ search: 'קל וחומר' }),
+        query: view({ search: 'a fortiori' }),
       },
       {
         id: 'generations',
-        ask: 'Which generation is speaking?',
+        ask: 'Which generation of rabbis is speaking?',
         page: TALMUD,
         query: view({ overlay: 'dating' }),
       },
@@ -87,13 +95,13 @@ export const SECTIONS: readonly Section[] = [
     questions: [
       {
         id: 'shabbat-morning',
-        ask: 'Where does Shabbat morning take its words from?',
+        ask: 'Which verses does Shabbat morning quote?',
         page: SIDDUR,
         query: '',
       },
       {
         id: 'avinu-malkeinu',
-        ask: 'Where does Yom Kippur say Avinu Malkeinu?',
+        ask: 'When is Avinu Malkeinu said on Yom Kippur?',
         page: LITURGY,
         query: view({ day: 'yom-kippur', search: 'אבינו מלכנו' }),
       },

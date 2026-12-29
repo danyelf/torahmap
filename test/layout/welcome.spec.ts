@@ -1,6 +1,6 @@
 // The welcome page: its layout, its links to the maps, and what it records.
 import { expect } from '@playwright/test';
-import { FATHERS, SECTIONS } from '@torahmap/welcome/questions.ts';
+import { FATHERS, FATHERS_HEBREW, SECTIONS } from '@torahmap/welcome/questions.ts';
 import { TANAKH } from '@torahmap/site';
 import { test } from '../browser/fakeMap.ts';
 import {
@@ -55,7 +55,7 @@ test('the questions are links without a script', async ({ browser, baseURL }) =>
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
   await page.goto('/');
-  for (const { id } of [FATHERS, ...SECTIONS.flatMap((s) => s.questions)])
+  for (const { id } of [FATHERS, FATHERS_HEBREW, ...SECTIONS.flatMap((s) => s.questions)])
     await expect(page.locator(link(id))).toHaveAttribute('href', /^\//);
   await context.close();
 });
