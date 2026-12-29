@@ -32,6 +32,10 @@ export const EVENTS = {
     blobs: ['story_stop', 'referrer', 'story', 'arrived_with', 'visited', 'browser'],
     doubles: [],
   },
+  // The welcome page. Not a page_view, since rows of that from torahmap.org are the Tanakh's map's,
+  // which was there first.
+  welcome_view: { blobs: ['referrer', 'browser'], doubles: [] },
+  question_open: { blobs: ['question'], doubles: [] },
   story_stop: { blobs: ['stop_id', 'story'], doubles: ['stop_number', 'total_stops'] },
   story_exit: { blobs: ['stop_id', 'how', 'story'], doubles: ['stop_number'] },
   story_return: { blobs: ['stop_id', 'how', 'story'], doubles: [] },

@@ -1,5 +1,5 @@
 // Draws the named layout states on the real map, on a desktop and a phone, redraws the share
-// cards, and publishes the pictures for the pull request, printing their Markdown. A share card
+// cards and the welcome page's pictures, and publishes the pictures for the pull request, printing their Markdown. A share card
 // is published when the branch changes it.
 //
 //   pnpm shots explore-search act-search
@@ -104,11 +104,13 @@ function main(states: string[]): void {
 
   const cards = changedFiles().filter(
     (p) =>
-      /^(public\/[^/]*og-image\.jpg|build\/link-pictures\/labels\.png)$/.test(p) && existsSync(p),
+      /^(public\/[^/]*og-image\.jpg|public\/welcome\/[^/]*\.jpg|build\/link-pictures\/labels\.png)$/.test(
+        p,
+      ) && existsSync(p),
   );
   console.log(publish([...shots, ...cards], `Screenshots: ${[...states, ...cards].join(', ')}`));
   if (cards.length)
-    console.log(`\nThis branch changes the share cards: commit ${cards.join(' and ')}.`);
+    console.log(`\nThis branch changes the pictures the site shows: commit ${cards.join(', ')}.`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

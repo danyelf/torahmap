@@ -24,6 +24,8 @@ import type { TextLanguage } from '../controls/language.ts';
 export interface Site {
   /** Its page, and its name there and everywhere. */
   page: PageCopy;
+  /** The address of the page that introduces every map, for a map its readers may come from. */
+  home?: string;
   /** Which way the text reads, and so which arrow key steps forward. */
   direction: 'rtl' | 'ltr';
   /** What a reader calls one square, in plain text: "verse", "segment". */

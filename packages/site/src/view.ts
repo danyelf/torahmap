@@ -6,6 +6,8 @@ import type { TextPage } from './pages.ts';
 /** The site's name, and the Tanakh's map's. */
 export const SITE_NAME = 'Torahmap';
 export const ORIGIN = 'https://torahmap.org';
+/** The welcome page, as a map links to it. */
+export const homeUrl = (live: boolean): string => `${live ? ORIGIN : ''}/`;
 /** Where a reader writes to the maps' maker. */
 export const MAKER_EMAIL = 'danyel@torahmap.org';
 

@@ -1,4 +1,4 @@
-export { hostedUrl, MAKER_EMAIL, ORIGIN, SITE_NAME, viewTitle } from './view.ts';
+export { homeUrl, hostedUrl, MAKER_EMAIL, ORIGIN, SITE_NAME, viewTitle } from './view.ts';
 export {
   EUAIACT,
   folderOf,

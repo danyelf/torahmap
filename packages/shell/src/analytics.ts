@@ -101,6 +101,20 @@ export function trackPageView(
   });
 }
 
+/** The host of the page that linked here, or '' for none or this one. */
+export function referrerHost(): string {
+  const host = document.referrer ? new URL(document.referrer).hostname : '';
+  return host === location.hostname ? '' : host;
+}
+
+export function trackWelcomeView(): void {
+  track('welcome_view', { referrer: referrerHost() });
+}
+
+export function trackQuestionOpen(question: string): void {
+  track('question_open', { question });
+}
+
 /** What the first page's link named; a reload or Back/Forward is not an arrival. */
 export function arrivedWith(state: UrlState, navigationType: string | undefined): LinkKind {
   if (navigationType === 'reload' || navigationType === 'back_forward') return 'nothing';

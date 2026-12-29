@@ -3,6 +3,7 @@ import { menuHtml } from '../packages/shell/src/menu.ts';
 import { SHORTCUT_KEYS, shortcutLabel } from '../packages/shell/src/shortcuts.ts';
 import { PANELS } from '../packages/shell/src/frame.ts';
 import { tanakhSite } from '@torahmap/tanakh/site.ts';
+import { euaiactSite } from '@torahmap/euaiact/site.ts';
 import { talmudSite } from '@torahmap/talmud/site.ts';
 
 function items(html: string): HTMLButtonElement[] {
@@ -51,6 +52,16 @@ describe('menuHtml', () => {
   it('makes every item a real button', () => {
     for (const b of items(menuHtml(tanakhSite, { number: 1, total: 2, title: 'x' }, PANELS, MAC)))
       expect(b.type).toBe('button');
+  });
+
+  it('ends with a link to the welcome page, on a map that has one', () => {
+    const last = (site: typeof tanakhSite) => {
+      const div = document.createElement('div');
+      div.innerHTML = menuHtml(site, { number: 1, total: 2, title: 'x' }, PANELS, MAC);
+      return div.lastElementChild!;
+    };
+    expect(last(tanakhSite).getAttribute('href')).toBe('/');
+    expect(last(euaiactSite).matches('button')).toBe(true);
   });
 
   it("is headed with the site's name", () => {

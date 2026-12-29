@@ -50,7 +50,7 @@ import {
   PANEL_TITLES,
   isPanel,
 } from './frame.ts';
-import { CONTINUE_STORY, SHARE, menuHtml } from './menu.ts';
+import { CONTINUE_STORY, HOME, SHARE, menuHtml } from './menu.ts';
 import { bindGoTo, goToPanelHtml } from './goTo.ts';
 import { GO_TO_BOX_ID } from './goToBox.ts';
 import { drawSearchPlaces } from './searchPlaces.ts';
@@ -64,6 +64,7 @@ import { applyLanguageChoice, bindLanguageChoice, shownLanguages } from './langu
 import { ENGLISH, type TextLanguage } from '@torahmap/kit/controls/language.ts';
 import {
   arrivedWith,
+  referrerHost,
   configureAnalytics,
   driverChangeEvent,
   trackOverlaySwitch,
@@ -1650,6 +1651,11 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
       menuRecord.chose(action);
       return dispatch({ type: 'story' });
     }
+    if (action === HOME) {
+      // The link itself goes there.
+      menuRecord.chose(action);
+      return dispatch({ type: 'menu' });
+    }
     if (action === SHARE) {
       // A share already in flight ignores a second tap: sharing again would
       // double the clipboard write, or, mid share-sheet, throw InvalidStateError.
@@ -2024,11 +2030,10 @@ export async function createApp<I extends MapItem, S>(source: MapText<I, S>): Pr
     applyTools();
   }
 
-  const referrer = document.referrer ? new URL(document.referrer).hostname : '';
   trackPageView(
     link.story ?? '',
     link.stop ?? '',
-    referrer === location.hostname ? '' : referrer,
+    referrerHost(),
     arrivedWith(
       link,
       (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)
