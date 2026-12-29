@@ -19,7 +19,7 @@ import { compileProgram } from './webgl.ts';
  * before it last enters that box. With `arrowAtEnd`, it ends in an arrowhead. With `cubics`, it runs
  * along them instead of bowing, `t` of the way along being that share of their length. With
  * `tipColor`, its last stretch widens and turns to that color toward wherever the line ends, as
- * strongly as its arrowhead is drawn, though the arrowhead itself waits for the pointer's own end.
+ * strongly as its arrowhead is drawn.
  */
 export interface Pointer {
   from: Point;
@@ -292,7 +292,7 @@ const VERTEX_SHADER = `#version 300 es
   // How far it fades in from its start, 0 when it does not.
   flat out float v_fadeIn;
   // Where it ends: its end, or short of its end's box.
-  flat out float v_tip;
+  flat out float v_stop;
   // The color its last stretch turns to, and how strongly.
   flat out vec4 v_tipColor;
 
@@ -339,7 +339,7 @@ const VERTEX_SHADER = `#version 300 es
     v_head = u_arrow.x / (alongCubics ? 1.0 : length(vec2(1.0, 4.0 * ${BOW} * a_shape.x)));
     v_fadeIn = a_flags.y * min(u_near.x, len * 0.5);
     float enters = a_flags.w * len;
-    v_tip = a_flags.z > 0.0 ? enters - min(u_near.y, enters * 0.5) : len;
+    v_stop = a_flags.z > 0.0 ? enters - min(u_near.y, enters * 0.5) : len;
     // A pixel past each end and each side, to hold the antialiasing.
     vec2 corner = CORNERS[gl_VertexID % 6];
     float piece = float(gl_VertexID / 6) + corner.x;
@@ -388,7 +388,7 @@ const FRAGMENT_SHADER = `#version 300 es
   flat in float v_arrow;
   flat in float v_head;
   flat in float v_fadeIn;
-  flat in float v_tip;
+  flat in float v_stop;
   flat in vec4 v_tipColor;
   out vec4 fragColor;
 
@@ -410,7 +410,7 @@ const FRAGMENT_SHADER = `#version 300 es
     float grown = hair + (1.0 - t) * (1.0 - t) * (u_widths.y - hair);
     float flared = smoothstep(0.0, 0.3, v_grown);
     float halfWidth = mix(wedge, grown, flared);
-    float end = min(v_reach, v_tip);
+    float end = min(v_reach, v_stop);
     float lit = 0.0;
     if (v_tipColor.a > 0.0) {
       float stretch = min(u_tip.x, end * ${TIP_SHARE});
@@ -418,9 +418,9 @@ const FRAGMENT_SHADER = `#version 300 es
       halfWidth = max(halfWidth, mix(hair, u_tip.y, lit));
     }
     float across = covered(v_place.y, -halfWidth, halfWidth);
-    if (v_arrow > 0.0 && s > v_tip - v_head) {
+    if (v_arrow > 0.0 && s > v_stop - v_head) {
       // A fading arrowhead leaves the line under it.
-      float head = mix(wedge, u_arrow.y * (v_tip - s) / v_head, flared);
+      float head = mix(wedge, u_arrow.y * (v_stop - s) / v_head, flared);
       across = mix(across, covered(v_place.y, -head, head), v_arrow);
     }
     float alpha = across * covered(s, v_start, end);

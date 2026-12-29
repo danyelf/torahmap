@@ -565,10 +565,12 @@ test.describe('on the real map', { tag: REAL_MAP }, () => {
     const hop = smooth[long];
     const { zoom } = await pointerCamera(page);
     const paler = { ...hop, color: lerpColor(hop.color, hop.tipColor!, 0.7) };
-    const tipShown = () => drawnAlong(page, paler, [1 - 20 / (cubicsLength(hop) * zoom)], 0.8);
+    const tipShown = (least: number) =>
+      drawnAlong(page, paler, [1 - 20 / (cubicsLength(hop) * zoom)], least);
     await shown(long, long + 1);
-    expect(await tipShown()).toEqual([true]);
+    expect(await tipShown(0.8)).toEqual([true]);
     await shown(long, long + 2);
-    expect(await tipShown()).toEqual([false]);
+    // One hop on, the whole line is fainter: a tip that stayed would show at about 0.6.
+    expect(await tipShown(0.45)).toEqual([false]);
   });
 });
