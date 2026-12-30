@@ -119,6 +119,7 @@ WEEKDAY_YOM_TOV = 'weekday Yom Tov'
 MONDAY = 'Monday'
 MONDAY_THURSDAY = 'Monday and Thursday'
 PSALM_27_SEASON = "Psalm 27's season"
+MOTZAEI_SHABBAT = "Motza'ei Shabbat"
 MAARIV = "Ma'ariv"
 OCCASIONS = {
     ALWAYS,
@@ -133,7 +134,7 @@ OCCASIONS = {
     'Wednesday',
     'Thursday',
     'Friday',
-    "Motza'ei Shabbat",
+    MOTZAEI_SHABBAT,
     "Motza'ei Yom Tov",
     'Yom Tov',
     "Hol HaMo'ed",
@@ -164,6 +165,8 @@ NOT_ON_SHABBAT = 'not on Shabbat'
 ON_MONDAY = 'on Monday'
 ON_MONDAY_THURSDAY = 'on Mondays and Thursdays'
 IN_PSALM_27_SEASON = 'from Elul through Shemini Atzeret'
+# For a holiday, which may fall on Shabbat or on a Monday.
+SHABBAT_OR_NOT = {SHABBAT: ON_SHABBAT, WEEKDAY_YOM_TOV: NOT_ON_SHABBAT, MONDAY: NOT_ON_SHABBAT}
 
 # Each day is an ordinary one, and a Monday where it can be: what is said only on a holiday, a fast
 # or Rosh Hodesh is left out, but Psalm 27, said for seven weeks, is kept. What differs by place or
@@ -290,9 +293,9 @@ DAYS = {
             ),
         ],
         says={'Yom Tov', 'Sukkot', PSALM_27_SEASON},
-        marks={SHABBAT: ON_SHABBAT, WEEKDAY_YOM_TOV: NOT_ON_SHABBAT, MONDAY: NOT_ON_SHABBAT},
+        marks=SHABBAT_OR_NOT,
     ),
-    # The first day.
+    # The first day, which never begins as Shabbat ends.
     'rosh-hashanah': Day(
         'Rosh HaShana',
         [
@@ -324,7 +327,7 @@ DAYS = {
             ('minha', 'Minha', ['Minha', 'Tashlikh']),
         ],
         says=set(),
-        marks={MONDAY: ON_MONDAY},
+        marks=SHABBAT_OR_NOT,
     ),
     'yom-kippur': Day(
         'Yom Kippur',
@@ -406,7 +409,8 @@ DAYS = {
             ),
         ],
         says=set(),
-        marks={MONDAY: ON_MONDAY},
+        # The night after a Yom Kippur on Shabbat.
+        marks=SHABBAT_OR_NOT | {MOTZAEI_SHABBAT: ON_SHABBAT},
     ),
 }
 # A row starts at a piece of at least PARAGRAPH sentences and at the one after it, where verse (a
@@ -646,12 +650,11 @@ def read_service(lines):
 
 
 def unsettled(service):
-    """The siddur's paragraphs whose instruction names an occasion when neither they nor the next
+    """The paragraphs whose instruction names an occasion when neither they nor the next
     paragraph say when they are said."""
     return [
         f'{section} {p.ref}: {p.english}'
         for section, (_, paragraphs) in service.items()
-        if section.startswith('Siddur, ')
         for p, after in zip_longest(paragraphs, paragraphs[1:])
         if NAMES_OCCASION.search(p.english) and not is_header(p.text) and not p.when and not (after and after.when)
     ]

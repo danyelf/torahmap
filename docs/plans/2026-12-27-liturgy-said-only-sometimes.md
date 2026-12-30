@@ -1,8 +1,7 @@
 # Text a liturgy map's day says only sometimes
 
-**Status:** the data is built for the weekday, Shabbat and Yom Tov (#808 and #811, which began as two
-designs); the map does not show its marks yet. Rosh Hashanah and Yom Kippur have only their daily
-psalm chosen; what they say only on Shabbat is next.
+**Status:** the data is built for all five days (#808 and #811, which began as two designs, and
+#873); the map does not show its marks yet.
 
 ## Problem
 
@@ -19,11 +18,14 @@ A map follows the flow of one service. Yom Tov is the first day of Sukkot.
    Rosh Hashanah and Yom Kippur, fast days (with Avinu Malkenu), Ya'aleh VeYavo. The rest of what
    those days add, such as Hallel, was never on the map.
 3. **One daily psalm.** Shabbat's on Shabbat, and Monday's on the other four maps: each of those
-   days can fall on a Monday. Yom Tov has Shabbat's too, by rule 5.
+   days can fall on a Monday. The three holidays have Shabbat's too, by rule 5.
 4. **Psalm 27 is kept.** It is said for seven weeks, from Elul through Shemini Atzeret.
-5. **Yom Tov shows both of its versions,** on Shabbat and not on Shabbat. The data says which
-   is which.
+5. **Yom Tov, Rosh Hashanah and Yom Kippur show both of their versions,** on Shabbat and not on
+   Shabbat. The data says which is which. The night after Yom Kippur goes with the day: what it adds
+   as Shabbat ends is marked as Shabbat's.
 6. **Different each week: a block.** The Torah reading.
+7. **Rosh Hashanah is its first day,** which never begins on a Saturday night, so what is said only
+   then is left out.
 
 ## The lists
 
@@ -38,4 +40,4 @@ What they leave in, unmarked:
 
 ## What stays imperfect
 
-Repeats on Yom Tov counts both versions, though no one day says both.
+Repeats on the three holidays counts both versions, though no one day says both.
