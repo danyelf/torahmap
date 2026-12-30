@@ -1,7 +1,8 @@
 // Screenshots of the map alone, at the size of a link preview's picture.
 import { readFileSync } from 'node:fs';
 import type { Page, PageScreenshotOptions } from '@playwright/test';
-import type { CameraPosition } from '@torahmap/engine';
+import { boxAround, cameraToFit, type CameraPosition } from '@torahmap/engine';
+import { LINK_KEYS } from '@torahmap/overlay-catalog';
 import { computeLayout, getLayoutBounds } from '@torahmap/tanakh/layout.ts';
 import { STRUCTURE_FILE } from '@torahmap/tanakh/verseTexts.ts';
 import { wholeMap } from '../../build/link-pictures/camera.ts';
@@ -24,6 +25,24 @@ export const wholeTanakh = () => {
   const bounds = getLayoutBounds(computeLayout(readJson(STRUCTURE_FILE) as never));
   return cameraLink(wholeMap(bounds));
 };
+
+/** Room for a book's name above it, at the zoom Genesis is drawn at. */
+const BOOK_NAME = 60;
+
+/** The camera that fits Genesis in the middle of a space of this size, and where its first verse is there. */
+export function genesisIn({ width, height }: { width: number; height: number }) {
+  const items = computeLayout(readJson(STRUCTURE_FILE) as never);
+  const genesis = items.filter((verse) => verse.book === 'Genesis');
+  const camera = cameraToFit(boxAround(genesis), width, height, LINK_KEYS.zoom, {
+    top: BOOK_NAME,
+  });
+  const [{ x, y, size }] = genesis;
+  const firstVerse = {
+    x: (x + size / 2 - camera.x) * camera.zoom + width / 2,
+    y: (y + size / 2 - camera.y) * camera.zoom + height / 2,
+  };
+  return { camera, firstVerse };
+}
 
 /** Opens a link with nothing but its map, at a card’s size, and takes a screenshot. */
 export async function drawCard(

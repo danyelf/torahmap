@@ -60,7 +60,7 @@ const RULES: [RegExp, Suite[]][] = [
   [/^test\/layout\//, LAYOUT],
   // The page, its build and its dependencies. A dependency changes
   // pnpm-lock.yaml; package.json alone is scripts and settings.
-  [/^index\.html$/, LAYOUT],
+  [/^(index|map)\.html$/, LAYOUT],
   [/^(vite\.config\.ts|pages\.ts|build\/contents\.ts|pnpm-(lock|workspace)\.yaml)$/, BOTH],
   // The VIS layout tests pack their stand-in text with it.
   [/^scripts\/ieeevis\/pack\.ts$/, LAYOUT],

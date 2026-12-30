@@ -24,6 +24,8 @@ import type { TextLanguage } from '../controls/language.ts';
 export interface Site {
   /** Its page, and its name there and everywhere. */
   page: PageCopy;
+  /** The address of the page that introduces every map, for a map its readers may come from. */
+  home?: string;
   /** Which way the text reads, and so which arrow key steps forward. */
   direction: 'rtl' | 'ltr';
   /** What a reader calls one square, in plain text: "verse", "segment". */
@@ -57,6 +59,8 @@ export interface MapText<I extends MapItem, S = unknown> {
   /** The languages its popup gives. With two, the reader chooses which to show. */
   languages: readonly TextLanguage[];
   files: TextFiles<I>;
+  /** False for a map that opens without its story, even on a first visit. */
+  opensStory?: false;
   /** The text, laid out from its first files. */
   open(loaded: Loaded): OpenText<I, S>;
 }

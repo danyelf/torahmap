@@ -6,6 +6,7 @@ import { expect } from '@playwright/test';
 import { PNG } from 'pngjs';
 import { readLink } from '@torahmap/link';
 import { LINK_KEYS, pictureFile } from '@torahmap/overlay-catalog';
+import { TANAKH } from '@torahmap/site';
 import { CARD } from '@torahmap/kit/contracts/page.ts';
 import { test } from '../browser/fakeMap.ts';
 import { REAL_MAP } from '../browser/realMap.ts';
@@ -28,7 +29,7 @@ test.describe('a link’s picture looks like the map', { tag: REAL_MAP }, () => 
   ]) {
     test(link, async ({ page }, info) => {
       const map = PNG.sync.read(
-        await drawCard(page, { path: '/', link: `${link}&${wholeTanakh()}` }),
+        await drawCard(page, { path: TANAKH.path, link: `${link}&${wholeTanakh()}` }),
       );
 
       const file = pictureFile(readLink(link, LINK_KEYS))!;

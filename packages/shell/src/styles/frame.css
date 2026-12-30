@@ -243,6 +243,7 @@ body[data-menu] #panel-body {
   font: inherit;
   font-size: 15px;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 

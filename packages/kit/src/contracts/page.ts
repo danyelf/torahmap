@@ -1,4 +1,4 @@
-// A text's page: index.html, filled from its copy.
+// A text's page: map.html, filled from its copy.
 
 import { MAP_BACKGROUND } from '@torahmap/engine';
 import { colorToCss, escapeHtml } from '@torahmap/utils';

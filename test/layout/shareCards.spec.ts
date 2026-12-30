@@ -1,5 +1,6 @@
 // Redraws the pictures link previews show, on the runs that take screenshots
 // (pnpm shots, pnpm test:layout:shots). Each camera is worked out from the layout.
+import { TANAKH } from '@torahmap/site';
 import { test } from '../browser/fakeMap.ts';
 import { hold } from '../browser/page.ts';
 import { standInTextsFile } from './visTexts.ts';
@@ -10,7 +11,9 @@ import {
   TEXTS_FILE as VIS_TEXTS,
 } from '@torahmap/ieeevis/data.ts';
 import { SIDDUR_PATH } from '@torahmap/siddur/page.ts';
-import { cameraLink, drawCard, readJson, wholeTanakh } from './card.ts';
+import { cameraLink, drawCard, genesisIn, readJson, wholeTanakh } from './card.ts';
+import { GENESIS_PICTURE, VERSE_COLOR } from '@torahmap/welcome/page.ts';
+import { FATHERS } from '@torahmap/welcome/questions.ts';
 import { stopAt } from './siddur.ts';
 import { cardCamera, LABELS_FILE, MARGIN } from '../../build/link-pictures/camera.ts';
 import { CARD } from '@torahmap/kit/contracts/page.ts';
@@ -26,7 +29,7 @@ test.describe('share cards', () => {
     await drawCard(
       page,
       {
-        path: '/',
+        path: TANAKH.path,
         link: wholeTanakh(),
         style: 'html,body{background:transparent!important}#canvas{visibility:hidden!important}',
       },
@@ -38,7 +41,7 @@ test.describe('share cards', () => {
     await drawCard(
       page,
       {
-        path: '/',
+        path: TANAKH.path,
         link: `overlay=references&${wholeTanakh()}`,
       },
       { ...JPEG, path: 'public/og-image.jpg' },
@@ -69,4 +72,25 @@ test.describe('share cards', () => {
       { ...JPEG, path: 'public/siddur-og-image.jpg' },
     );
   });
+});
+
+test('the welcome page’s picture of Genesis', async ({ page }) => {
+  test.skip(!process.env.SCREENSHOTS, 'it is redrawn only by the screenshot run');
+  // Twice as large as it is shown, cut from a window wide enough for the desktop's layout.
+  const size = { width: 2 * GENESIS_PICTURE.width, height: 2 * GENESIS_PICTURE.height };
+  const view = { width: 1440, height: size.height };
+  await page.setViewportSize(view);
+  const { camera, firstVerse } = genesisIn(size);
+  const clip = { x: (view.width - size.width) / 2, y: 0, ...size };
+  const across = 32;
+  const style = `body::after {
+    content: ''; position: fixed; box-sizing: border-box; border-radius: 6px;
+    width: ${across}px; height: ${across}px; border: 5px solid ${VERSE_COLOR};
+    left: ${clip.x + firstVerse.x - across / 2}px; top: ${firstVerse.y - across / 2}px;
+  }`;
+  await drawCard(
+    page,
+    { path: TANAKH.path, link: `${FATHERS.query.slice(1)}&${cameraLink(camera)}`, style },
+    { ...JPEG, path: `public${GENESIS_PICTURE.file}`, clip },
+  );
 });

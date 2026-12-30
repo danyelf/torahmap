@@ -1,6 +1,7 @@
-// The site's Worker. It owns /api/event, which writes one Analytics Engine data point, and the page
-// at /, whose tags name the link asked for. Each text's page is served at the root of its hosts, and
-// a page asked for on the wrong host redirects to its own. The IEEE VIS papers' text comes from a
+// The site's Worker. It owns /api/event, which writes one Analytics Engine data point, and the
+// Tanakh's page, whose tags name the link asked for. The site's root is the welcome page; a link there
+// that names a view is the Tanakh's, and redirects. Each text's page is served at the root of its hosts,
+// and a page asked for on the wrong host redirects to its own. The IEEE VIS papers' text comes from a
 // bucket (ieeevisTexts.ts). Every other path is served as a static file.
 
 import {
@@ -13,9 +14,9 @@ import {
   type RequestContext,
   type WorkerEvent,
 } from '@torahmap/telemetry';
-import { readLink, writeLink, linkKind, type UrlState } from '@torahmap/link';
+import { readLink, writeLink, linkKind, type LinkKind, type UrlState } from '@torahmap/link';
 import { LINK_KEYS, overlayName, pictureFile } from '@torahmap/overlay-catalog';
-import { folderOf, ORIGIN, PAGES_BESIDE_TANAKH } from '@torahmap/site';
+import { folderOf, hostedUrl, ORIGIN, TANAKH, TEXT_PAGES, type TextPage } from '@torahmap/site';
 import { describeLink } from '@torahmap/site/tanakh';
 import { rewritePage, type PageTags } from './page.ts';
 import { previewFetcher } from './fetchers.ts';
@@ -105,28 +106,44 @@ async function pictureOf(link: UrlState, url: URL, env: Env): Promise<PageTags['
   return { url: image.href, alt: `The ${overlayName(link.overlay!)} overlay on the whole Tanakh` };
 }
 
+/** The site's root: the welcome page, or for a link that names a view, a redirect to the Tanakh's map. */
+async function rootPage(request: Request, url: URL, env: Env): Promise<Response> {
+  if (linkKind(readLink(url.search, LINK_KEYS)) !== 'nothing') {
+    const view = hostedUrl(TANAKH, url.search, url.hostname === SITE_HOST);
+    return Response.redirect(new URL(view, url).href, 302);
+  }
+  recordPreview('nothing', request, url, env);
+  return env.ASSETS.fetch(request);
+}
+
+/** Counts a chat app's fetch of a link, for its preview. */
+function recordPreview(what: LinkKind, request: Request, url: URL, env: Env): void {
+  const fetcher = previewFetcher(request.headers.get('User-Agent') ?? '');
+  if (fetcher) writeWorkerEvent('link_preview', { fetcher, what }, request, url, env);
+}
+
 /**
- * The page at /, naming the view its link does. Everyone gets the same page for a link: fetchers
+ * The Tanakh's page, naming the view its link does. Everyone gets the same page for a link: fetchers
  * cannot all be known by name, and one that varied by reader would mislead caches.
  */
 async function linkPage(request: Request, url: URL, env: Env): Promise<Response> {
   const link = readLink(url.search, LINK_KEYS);
   const what = linkKind(link);
-  const fetcher = previewFetcher(request.headers.get('User-Agent') ?? '');
-  if (fetcher) writeWorkerEvent('link_preview', { fetcher, what }, request, url, env);
-  if (what === 'nothing') return env.ASSETS.fetch(request);
+  recordPreview(what, request, url, env);
+  const built = new URL(`${TANAKH.path}${url.search}`, url);
+  if (what === 'nothing') return env.ASSETS.fetch(new Request(built, request));
 
   // Without the reader's If-None-Match: a 304 would leave it the built page, naming no view.
-  const response = await env.ASSETS.fetch(new Request(url));
+  const response = await env.ASSETS.fetch(new Request(built));
   const contentType = response.headers.get('Content-Type') ?? '';
   if (response.status !== 200 || !contentType.startsWith('text/html')) return response;
 
   const html = await response.text();
-  // A rewrite that no longer matches index.html serves the page unchanged; page.test.ts guards that.
+  // A rewrite that no longer matches map.html serves the page unchanged; page.test.ts guards that.
   try {
     const { title, description } = describeLink(link);
     // The link as the app reads it, so tracking keys such as fbclid are dropped.
-    const canonical = new URL(writeLink(link, LINK_KEYS), url.origin).href;
+    const canonical = new URL(writeLink(link, LINK_KEYS), `${url.origin}${url.pathname}`).href;
     const image = await pictureOf(link, url, env);
     const body = rewritePage(html, { title, description, url: canonical, image });
 
@@ -145,15 +162,16 @@ async function linkPage(request: Request, url: URL, env: Env): Promise<Response>
 
 // TextPage in @torahmap/site says which host each page belongs to.
 const SITE_HOST = new URL(ORIGIN).hostname;
-const OWN_HOST_PAGES = PAGES_BESIDE_TANAKH.filter((page) => page.ownHost);
-const OTHER_PAGES = PAGES_BESIDE_TANAKH.filter((page) => !page.ownHost).map(folderOf);
+const PAGES: readonly TextPage[] = TEXT_PAGES;
+const OWN_HOST_PAGES = PAGES.filter((page) => page.ownHost);
+const OTHER_PAGES = PAGES.filter((page) => !page.ownHost).map(folderOf);
 
 const within = (pathname: string, folder: string) =>
   pathname === folder || pathname.startsWith(`${folder}/`);
 
 /**
  * The folder of another text's page that sent an event, as /talmud, or null. Such a page is also
- * served from the site's own host, where its rows would be the Tanakh's; the folder, added to the
+ * served from the site's own host, whose rows are the welcome page's; the folder, added to the
  * host column, keeps them apart.
  */
 function pageFolder(request: Request, url: URL): string | null {
@@ -178,7 +196,7 @@ function movedTo(url: URL): string | null {
       return `https://${SITE_HOST}${pathname}${search}`;
     if (within(pathname, folderOf(home))) return `https://${hostname}/${search}`;
   }
-  if (hostname === SITE_HOST) {
+  if (home || hostname === SITE_HOST) {
     const away = OWN_HOST_PAGES.find((page) => within(pathname, folderOf(page)));
     if (away) return `https://${away.hosts[0]}/${search}`;
   }
@@ -186,8 +204,8 @@ function movedTo(url: URL): string | null {
 }
 
 /** The page a host serves at its root, or null for any other host. */
-function rootPage(url: URL): string | null {
-  const page = PAGES_BESIDE_TANAKH.find((p) => p.hosts.includes(url.hostname));
+function hostPage(url: URL): string | null {
+  const page = PAGES.find((p) => p.hosts.includes(url.hostname));
   return page?.path ?? null;
 }
 
@@ -198,9 +216,13 @@ export default {
     if (url.pathname === IEEEVIS_TEXTS_PATH) return ieeevisTexts(request, env.IEEEVIS_TEXTS);
     const moved = movedTo(url);
     if (moved) return Response.redirect(moved, 302);
-    const page = url.pathname === '/' ? rootPage(url) : null;
-    if (page) return env.ASSETS.fetch(new Request(new URL(page, url), request));
-    if (url.pathname === '/' && request.method === 'GET') return linkPage(request, url, env);
+    const page = url.pathname === '/' ? hostPage(url) : url.pathname;
+    if (request.method === 'GET') {
+      if (page === null) return rootPage(request, url, env);
+      if (page === TANAKH.path) return linkPage(request, url, env);
+    }
+    if (page && page !== url.pathname)
+      return env.ASSETS.fetch(new Request(new URL(page, url), request));
     return env.ASSETS.fetch(request);
   },
 };

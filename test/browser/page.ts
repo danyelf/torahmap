@@ -2,6 +2,7 @@
 // pixels and recording what it sends.
 import { expect, test, type Page } from '@playwright/test';
 import { MAP_BACKGROUND } from '../../packages/engine/src/constants.ts';
+import { TANAKH } from '@torahmap/site';
 import { isFake } from './fakeMap.ts';
 
 /** The canvas's clear color and the page's background, as a 0 to 255 channel. */
@@ -59,7 +60,11 @@ export function onlyOn(screens: readonly string[], reason: string): void {
 export const desktopOnly = (reason: string) => onlyOn(['desktop'], reason);
 
 /** Loads the map at `link` on the page at `path` and waits until it has settled and drawn. Returns `collectErrors`'s list. */
-export async function openMap(page: Page, link: string, path = '/'): Promise<string[]> {
+export async function openMap(
+  page: Page,
+  link: string,
+  path: string = TANAKH.path,
+): Promise<string[]> {
   const errors = collectErrors(page);
   await page.goto(link ? `${path}?${link}` : path);
   await allLoaded(page);

@@ -12,6 +12,9 @@ export interface StoryPlace {
 /** The menu item that returns to the story being read. */
 export const CONTINUE_STORY = 'story';
 
+/** The menu item that goes to the page introducing every map. */
+export const HOME = 'home';
+
 /** The menu item that shares the current view or story stop. */
 export const SHARE = 'share';
 
@@ -50,5 +53,11 @@ export function menuHtml(
         letter ? shortcutLabel(letter, mac) : '',
       );
     }),
+    ...(site.home
+      ? [
+          '<div class="menu-divider" role="separator"></div>',
+          `<a class="menu-item" data-action="${HOME}" href="${escapeHtml(site.home)}">Torahmap home</a>`,
+        ]
+      : []),
   ].join('');
 }

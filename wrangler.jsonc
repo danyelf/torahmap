@@ -11,6 +11,8 @@
     "run_worker_first": [
       "/",
       "/data/ieeevis/p.bin",
+      "/tanakh",
+      "/tanakh/*",
       "/talmud",
       "/talmud/*",
       "/euaiact",
@@ -30,6 +32,7 @@
   // torahmap.org's /euaiact and /talmud. The other addresses are public.
   "routes": [
     { "pattern": "torahmap.org", "custom_domain": true },
+    { "pattern": "tanakh.torahmap.org", "custom_domain": true },
     { "pattern": "talmud.torahmap.org", "custom_domain": true },
     { "pattern": "euaiact.torahmap.org", "custom_domain": true },
     { "pattern": "ieeevis.torahmap.org", "custom_domain": true },

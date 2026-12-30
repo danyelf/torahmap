@@ -116,7 +116,7 @@ describe('the bar', () => {
     ] as const) {
       bar.show(clockAt(stop));
       const url = new URL(link().getAttribute('href')!, 'https://preview.example.dev/siddur/');
-      expect(url.pathname).toBe('/');
+      expect(url.pathname).toBe('/tanakh/');
       expect(url.searchParams.get('verse')).toBe(verse);
       expect(url.searchParams.get('overlay')).toBe('liturgy');
       expect(link().textContent).toContain(verse.replace('.', ' ').replace('.', ':'));

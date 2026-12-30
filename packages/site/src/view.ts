@@ -1,21 +1,15 @@
 // What every text's site shares: where it lives, and how a view is titled.
 
 import type { UrlState } from '@torahmap/link';
-import { TANAKH, type TextPage } from './pages.ts';
+import type { TextPage } from './pages.ts';
 
-/** The Tanakh's site, by name. */
+/** The site's name, and the Tanakh's map's. */
 export const SITE_NAME = 'Torahmap';
 export const ORIGIN = 'https://torahmap.org';
+/** The welcome page, as a map links to it. */
+export const homeUrl = (live: boolean): string => `${live ? ORIGIN : ''}/`;
 /** Where a reader writes to the maps' maker. */
 export const MAKER_EMAIL = 'danyel@torahmap.org';
-/** Where the Tanakh's map is served, under the site's address. */
-export const TANAKH_PATH = TANAKH.path;
-/**
- * The Tanakh's map at `query`, as another text's page links to it. Live links name the origin,
- * since on a text's own host a bare path reaches that text again.
- */
-export const tanakhUrl = (query: string, live: boolean): string =>
-  `${live ? ORIGIN : ''}${TANAKH_PATH}${query}`;
 
 /**
  * A text's page at `query`, as another text links to it: in a live build at the root of its own

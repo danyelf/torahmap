@@ -1,13 +1,13 @@
 // What the Tanakh's page says before the map runs. Imported by the Vite config, so it imports no app code.
 
-import { ORIGIN, SITE_NAME, TANAKH_PATH } from '@torahmap/site';
+import { hostedUrl, ORIGIN, SITE_NAME, TANAKH } from '@torahmap/site';
 import { TAGLINE } from '@torahmap/site/tanakh';
 import type { PageCopy } from '@torahmap/kit/contracts/page.ts';
 
 export const TANAKH_PAGE: PageCopy = {
   name: SITE_NAME,
   tagline: TAGLINE,
-  url: `${ORIGIN}${TANAKH_PATH}`,
+  url: hostedUrl(TANAKH, '', true),
   image: {
     url: `${ORIGIN}/og-image.jpg`,
     alt: 'The whole Hebrew Bible, Torah, Prophets and Writings, each verse a small square colored by how much commentary it has.',

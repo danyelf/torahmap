@@ -226,6 +226,9 @@ importers:
       '@torahmap/utils':
         specifier: workspace:*
         version: link:packages/utils
+      '@torahmap/welcome':
+        specifier: workspace:*
+        version: link:apps/welcome
       '@torahmap/worker':
         specifier: workspace:*
         version: link:apps/worker
@@ -455,6 +458,21 @@ importers:
       '@torahmap/talmud':
         specifier: workspace:*
         version: link:../talmud
+      '@torahmap/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
+
+  apps/welcome:
+    dependencies:
+      '@torahmap/kit':
+        specifier: workspace:*
+        version: link:../../packages/kit
+      '@torahmap/shell':
+        specifier: workspace:*
+        version: link:../../packages/shell
+      '@torahmap/site':
+        specifier: workspace:*
+        version: link:../../packages/site
       '@torahmap/utils':
         specifier: workspace:*
         version: link:../../packages/utils

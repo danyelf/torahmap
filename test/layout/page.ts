@@ -168,10 +168,15 @@ export async function closeFromLegend(page: Page, panel: 'search' | 'overlay'): 
 }
 
 /** Attaches a screenshot for the contact sheet, only on the run that asks for them (SCREENSHOTS). */
-export async function attachScreenshot(page: Page, info: TestInfo): Promise<void> {
+export async function attachScreenshot(
+  page: Page,
+  info: TestInfo,
+  { fullPage = false } = {},
+): Promise<void> {
   if (!SCREENSHOTS) return;
   const shot = info.outputPath('screen.png');
-  await page.screenshot({ path: shot });
+  // A whole page at a phone's density is too tall for the browser to draw.
+  await page.screenshot({ path: shot, fullPage, scale: fullPage ? 'css' : 'device' });
   await info.attach('layout', { path: shot, contentType: 'image/png' });
 }
 

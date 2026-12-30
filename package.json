@@ -68,6 +68,7 @@
     "@torahmap/tanakh": "workspace:*",
     "@torahmap/telemetry": "workspace:*",
     "@torahmap/utils": "workspace:*",
+    "@torahmap/welcome": "workspace:*",
     "@torahmap/worker": "workspace:*"
   }
 }

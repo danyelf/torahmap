@@ -1,6 +1,6 @@
 // What the Talmud's site calls itself.
 
-import { MAKER_EMAIL, viewTitle } from '@torahmap/site';
+import { homeUrl, MAKER_EMAIL, viewTitle } from '@torahmap/site';
 import type { Site } from '@torahmap/kit/contracts/text.ts';
 import { parseTalmudId, talmudRef } from './layout.ts';
 import { DAVIDSON_ENGLISH, DAVIDSON_HEBREW, WIKISOURCE } from './credits.ts';
@@ -8,6 +8,7 @@ import { TALMUD_PAGE } from './page.ts';
 
 export const talmudSite: Site = {
   page: TALMUD_PAGE,
+  home: homeUrl(__LIVE__),
   direction: 'rtl',
   squareName: 'segment',
   email: MAKER_EMAIL,

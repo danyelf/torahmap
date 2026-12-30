@@ -1,3 +1,4 @@
+import { TANAKH } from '@torahmap/site';
 import { expect, type Page } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
 import { CHROME, type State } from './app.ts';
@@ -115,7 +116,7 @@ async function sheetMeasured(page: Page): Promise<void> {
 }
 
 /** A test for each of `states` on the page at `path`: open it, screenshot it, and check its layout. */
-export function testStates(states: readonly State[], path = '/'): void {
+export function testStates(states: readonly State[], path: string = TANAKH.path): void {
   for (const state of states) {
     test(state.name, { tag: state.laptopToo ? ON_A_LAPTOP_TOO : [] }, async ({ page }, info) => {
       if (state.returning) await asReturningReader(page);
@@ -131,7 +132,7 @@ export function testStates(states: readonly State[], path = '/'): void {
 }
 
 /** A test that every panel in the menu of the page at `path` opens with something in it. */
-export function testPanelsOpen(path = '/'): void {
+export function testPanelsOpen(path: string = TANAKH.path): void {
   test('every panel in the menu opens with something in it', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'what a panel holds does not depend on the screen');
     const errors = await openMap(page, '', path);

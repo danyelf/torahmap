@@ -1,6 +1,6 @@
 // Every text's page: where it is served, where its data is, and whether the live site has it.
 // Plain values, since the Worker and the Vite config read them without loading any text's code.
-// The Tanakh's comes first. wrangler.jsonc cannot read them; test/wrangler.test.ts checks it agrees.
+// wrangler.jsonc cannot read them; test/wrangler.test.ts checks it agrees.
 
 export interface TextPage {
   name: string;
@@ -19,10 +19,11 @@ export interface TextPage {
 
 export const TANAKH = {
   name: 'tanakh',
-  path: '/',
+  path: '/tanakh/',
   dataDir: null,
   live: true,
-  hosts: ['torahmap.org'],
+  hosts: ['tanakh.torahmap.org'],
+  ownHost: true,
 } as const satisfies TextPage;
 
 export const TALMUD = {
@@ -67,14 +68,10 @@ export const SIDDUR = {
   hosts: ['siddur.torahmap.org'],
 } as const satisfies TextPage;
 
+/** The welcome page is beside them, at the site's root (index.html). */
 export const TEXT_PAGES = [TANAKH, TALMUD, EUAIACT, IEEEVIS, LITURGY, SIDDUR] as const;
-
-/** Every page but the Tanakh's, which is the site's root. */
-export const PAGES_BESIDE_TANAKH: readonly TextPage[] = TEXT_PAGES.filter(
-  (page) => page !== TANAKH,
-);
 
 export type TextName = (typeof TEXT_PAGES)[number]['name'];
 
-/** The page's path without its closing slash, as /talmud; '' for the root's. */
+/** The page's path without its closing slash, as /talmud. */
 export const folderOf = (page: TextPage): string => page.path.slice(0, -1);

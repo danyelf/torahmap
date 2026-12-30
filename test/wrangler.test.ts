@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'jsonc-parser';
 import { describe, expect, it } from 'vitest';
-import { folderOf, PAGES_BESIDE_TANAKH, TANAKH_PATH, TEXT_PAGES } from '@torahmap/site';
+import { folderOf, ORIGIN, TEXT_PAGES } from '@torahmap/site';
 import { IEEEVIS_TEXTS_PATH } from '../apps/worker/src/ieeevisTexts.ts';
 
 interface WranglerConfig {
@@ -20,17 +20,17 @@ const config = parse(
 const sorted = (values: string[]) => [...values].sort();
 
 describe('wrangler.jsonc', () => {
-  it('routes every page’s hosts to the Worker as custom domains, and no other', () => {
+  it('routes the site and every page’s hosts to the Worker as custom domains, and no other', () => {
     expect(config.routes.every((route) => route.custom_domain)).toBe(true);
     expect(sorted(config.routes.map((route) => route.pattern))).toEqual(
-      sorted(TEXT_PAGES.flatMap((page) => page.hosts)),
+      sorted([new URL(ORIGIN).hostname, ...TEXT_PAGES.flatMap((page) => page.hosts)]),
     );
   });
 
-  it('sends the root, the papers’ text and every other page’s paths to the Worker first', () => {
-    const folders = PAGES_BESIDE_TANAKH.map(folderOf);
+  it('sends the root, the papers’ text and every page’s paths to the Worker first', () => {
+    const folders = TEXT_PAGES.map(folderOf);
     expect(sorted(config.assets.run_worker_first)).toEqual(
-      sorted([TANAKH_PATH, IEEEVIS_TEXTS_PATH, ...folders.flatMap((f) => [f, `${f}/*`])]),
+      sorted(['/', IEEEVIS_TEXTS_PATH, ...folders.flatMap((f) => [f, `${f}/*`])]),
     );
   });
 });

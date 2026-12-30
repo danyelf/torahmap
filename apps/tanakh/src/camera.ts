@@ -1,4 +1,4 @@
-// Where the Tanakh's map opens.
+// Where a story stop that names no place shows the Tanakh's map.
 
 import {
   LABEL_MARGIN,

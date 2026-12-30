@@ -1,6 +1,6 @@
 // What the liturgy map's site calls itself.
 
-import { MAKER_EMAIL, viewTitle } from '@torahmap/site';
+import { homeUrl, MAKER_EMAIL, viewTitle } from '@torahmap/site';
 import type { Site } from '@torahmap/kit/contracts/text.ts';
 import { collectedMonth } from '@torahmap/kit/text/credits.ts';
 import { LITURGY_PAGE } from './page.ts';
@@ -8,6 +8,7 @@ import collected from './collected.json';
 
 export const liturgySite: Site = {
   page: LITURGY_PAGE,
+  home: homeUrl(__LIVE__),
   direction: 'rtl',
   squareName: 'sentence',
   email: MAKER_EMAIL,

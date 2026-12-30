@@ -1,7 +1,7 @@
-import type { Bounds } from '@torahmap/engine';
+import { cameraToFitFromRight, type Bounds } from '@torahmap/engine';
 import { LINK_KEYS } from '@torahmap/overlay-catalog';
 import { reportError } from '@torahmap/kit/data/report.ts';
-import { createMapLabels } from '@torahmap/kit/labels/mapLabels.ts';
+import { createMapLabels, sectionLabelReach } from '@torahmap/kit/labels/mapLabels.ts';
 import type { Loaded } from '@torahmap/kit/data/files.ts';
 import type { OpenText } from '@torahmap/kit/contracts/text.ts';
 import { computeLayout, getLayoutBounds } from './layout.ts';
@@ -10,7 +10,6 @@ import { createMapTitle, updateMapTitlePosition } from './mapTitle.ts';
 import { structureFrom } from './verseTexts.ts';
 import { initBookData } from './books.ts';
 import { getDefaultColor } from './baseColor.ts';
-import { createCamera } from './camera.ts';
 import type { Book, TanakhLayout } from './types.ts';
 import type { Color } from '@torahmap/utils';
 
@@ -37,7 +36,12 @@ export function tanakhMap(loaded: Loaded): {
     map: {
       items,
 
-      startCamera: (viewport) => createCamera(viewport, bounds, LINK_KEYS.zoom),
+      startCamera(viewport) {
+        // The section labels stand to the right of the map.
+        const width = bounds.width + sectionLabelReach(SECTION_SIZE);
+        const box = { minX: 0, minY: 0, maxX: width, maxY: bounds.height };
+        return cameraToFitFromRight(box, viewport, LINK_KEYS.zoom);
+      },
 
       baseColor: (_, i) => getDefaultColor(i),
 

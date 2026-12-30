@@ -1,6 +1,6 @@
-// What the Tanakh's site calls itself: torahmap.org.
+// What the Tanakh's site calls itself.
 
-import { MAKER_EMAIL } from '@torahmap/site';
+import { homeUrl, MAKER_EMAIL } from '@torahmap/site';
 import { describeLink } from '@torahmap/site/tanakh';
 import type { Site } from '@torahmap/kit/contracts/text.ts';
 import { TANAKH_PAGE } from './page.ts';
@@ -9,6 +9,7 @@ import collected from './collected.json';
 
 export const tanakhSite: Site = {
   page: TANAKH_PAGE,
+  home: homeUrl(__LIVE__),
   direction: 'rtl',
   squareName: 'verse',
   email: MAKER_EMAIL,

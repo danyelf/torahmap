@@ -5,7 +5,8 @@ import { resolve } from 'path';
 import { pathToFileURL } from 'url';
 import { storiesPlugin } from '@torahmap/stories/vite-plugin';
 import { fillPage } from '@torahmap/kit/contracts/page.ts';
-import { PAGES_BESIDE_TANAKH, TANAKH_PATH, type TextPage } from '@torahmap/site';
+import { TEXT_PAGES, type TextPage } from '@torahmap/site';
+import { welcomeHtml } from '@torahmap/welcome/page.ts';
 import { builtPages, isLiveBuild, ownBody, unpublished } from './build/contents.ts';
 
 // Get the current git branch name
@@ -29,7 +30,7 @@ const PAGES = pathToFileURL(resolve(import.meta.dirname, 'pages.ts')).href;
 const pageAt = async (path: string) =>
   ((await import(PAGES)) as typeof import('./pages.ts')).pageAt(path);
 
-// index.html is every text's page, filled from its copy by address (pages.ts), and from its
+// map.html is every text's page, filled from its copy by address (pages.ts), and from its
 // body.html where it has one.
 // Runs first, so Vite sees the filled-in entry script.
 function pagePlugin(): Plugin {
@@ -39,19 +40,33 @@ function pagePlugin(): Plugin {
       order: 'pre',
       handler: async (html, { path }) => {
         const page = await pageAt(path);
+        if (!page) return html;
         return fillPage(html, page.copy, page.entry, ownBody(page));
       },
     },
   };
 }
 
-const TEMPLATE = resolve(import.meta.dirname, 'index.html');
-const htmlPath = (page: TextPage) => `${page.path}index.html`;
-// No such file, beside the Tanakh's: pageAddressPlugin gives the build index.html under this name.
-const pageFile = (page: TextPage) =>
-  page.path === TANAKH_PATH ? TEMPLATE : resolve(import.meta.dirname, `.${htmlPath(page)}`);
+const WELCOME = resolve(import.meta.dirname, 'index.html');
 
-// A page beside the Tanakh's is index.html at its own address: the dev server
+// The welcome page, index.html, has its body from apps/welcome.
+function welcomePlugin(live: boolean): Plugin {
+  return {
+    name: 'welcome',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html, { path }) =>
+        path === '/index.html' ? html.replace('<!-- welcome -->', () => welcomeHtml(live)) : html,
+    },
+  };
+}
+
+const TEMPLATE = resolve(import.meta.dirname, 'map.html');
+const htmlPath = (page: TextPage) => `${page.path}index.html`;
+// No such file: pageAddressPlugin gives the build map.html under this name.
+const pageFile = (page: TextPage) => resolve(import.meta.dirname, `.${htmlPath(page)}`);
+
+// A text's page is map.html at its own address: the dev server
 // serves it, sending the address without its slash there too, and a build reads it.
 function pageAddressPlugin(page: TextPage): Plugin {
   const address = page.path;
@@ -70,7 +85,7 @@ function pageAddressPlugin(page: TextPage): Plugin {
           res.end();
           return;
         }
-        if ((await pageAt(path)).path !== address) return next();
+        if ((await pageAt(path))?.path !== address) return next();
         try {
           const template = await readFile(TEMPLATE, 'utf8');
           const html = await server.transformIndexHtml(htmlPath(page), template, req.originalUrl);
@@ -106,7 +121,8 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       storiesPlugin(),
       pagePlugin(),
-      ...PAGES_BESIDE_TANAKH.map(pageAddressPlugin),
+      welcomePlugin(live),
+      ...TEXT_PAGES.map(pageAddressPlugin),
       assetsIgnorePlugin(live),
     ],
     // Declared in packages/shell/src/env.d.ts.
@@ -118,7 +134,10 @@ export default defineConfig(({ command, mode }) => {
       // The dev server also serves the test harness, since it serves any HTML
       // file it is asked for.
       rollupOptions: {
-        input: Object.fromEntries(builtPages(live).map((page) => [page.name, pageFile(page)])),
+        input: {
+          welcome: WELCOME,
+          ...Object.fromEntries(builtPages(live).map((page) => [page.name, pageFile(page)])),
+        },
       },
     },
   };

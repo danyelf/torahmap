@@ -26,7 +26,7 @@ const COPY: Record<TextName, PageCopy> = {
   siddur: SIDDUR_PAGE,
 };
 
-/** Every text's page, the Tanakh's first. */
+/** Every text's page. */
 export const PAGES: readonly Page[] = TEXT_PAGES.map(({ name, path }) => ({
   path,
   copy: COPY[name],
@@ -34,8 +34,8 @@ export const PAGES: readonly Page[] = TEXT_PAGES.map(({ name, path }) => ({
   body: `apps/${name}/body.html`,
 }));
 
-/** The page an address asks for, with or without its query and index.html; the root's for any other. */
-export function pageAt(url: string): Page {
+/** The page an address asks for, with or without its query and index.html; undefined for any other, as the welcome page's. */
+export function pageAt(url: string): Page | undefined {
   const path = url.split('?')[0].replace(/index\.html$/, '');
-  return PAGES.find((page) => page.path === path) ?? PAGES[0];
+  return PAGES.find((page) => page.path === path);
 }

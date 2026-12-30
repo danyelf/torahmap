@@ -1,4 +1,4 @@
-// Each text's page is the one index.html, filled from its own copy.
+// Each text's page is the one map.html, filled from its own copy.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -12,13 +12,13 @@ import { talmudText } from '@torahmap/talmud/text.ts';
 import { euaiactText } from '@torahmap/euaiact/text.ts';
 
 const ROOT = join(__dirname, '..');
-const TEMPLATE = readFileSync(join(ROOT, 'index.html'), 'utf8');
+const TEMPLATE = readFileSync(join(ROOT, 'map.html'), 'utf8');
 
 describe('pageAt', () => {
   const [tanakh, talmud, euaiact, , liturgy, siddur] = PAGES;
 
   it('gives each address its own text’s page, query or not', () => {
-    for (const path of ['/', '/index.html', '/?verse=Genesis.1.1'])
+    for (const path of ['/tanakh/', '/tanakh/index.html', '/tanakh/?verse=Genesis.1.1'])
       expect(pageAt(path)).toBe(tanakh);
     for (const path of ['/talmud/', '/talmud/index.html', '/talmud/?at=Berakhot.2a.1'])
       expect(pageAt(path)).toBe(talmud);
@@ -27,6 +27,10 @@ describe('pageAt', () => {
     for (const path of ['/liturgy/', '/liturgy/?day=shabbat']) expect(pageAt(path)).toBe(liturgy);
     for (const path of ['/siddur/', '/siddur/index.html', '/siddur/?at=12'])
       expect(pageAt(path)).toBe(siddur);
+  });
+
+  it('gives the site’s root, and any other address, no text’s page', () => {
+    for (const path of ['/', '/index.html', '/nowhere/']) expect(pageAt(path)).toBeUndefined();
   });
 
   it('gives each text the copy its site shows', () => {

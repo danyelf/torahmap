@@ -1,3 +1,4 @@
+import { TANAKH } from '@torahmap/site';
 import { expect } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
 import { REAL_MAP } from '../browser/realMap.ts';
@@ -19,7 +20,6 @@ import {
   viaMenu,
 } from '../browser/page.ts';
 import {
-  asReturningReader,
   boxes,
   closeFromLegend,
   desktopAndPhoneOnly,
@@ -64,8 +64,7 @@ test('the rules report a layout broken on purpose', async ({ page }) => {
 testStates(STATES);
 testPanelsOpen();
 
-test("a returning reader's Search button opens search, ready to type", async ({ page }) => {
-  await asReturningReader(page);
+test('the Search button a first visit opens on opens search, ready to type', async ({ page }) => {
   await openMap(page, '');
   await page.locator('[data-start="search"]').click();
   await expect(page.locator('#search-input')).toBeFocused();
@@ -181,7 +180,7 @@ test.describe('the drawn map', { tag: REAL_MAP }, () => {
         if (/^draw(Arrays|Elements|RangeElements)/.test(name)) proto[name] = () => {};
       }
     });
-    await page.goto('/?overlay=references');
+    await page.goto(`${TANAKH.path}?overlay=references`);
     await allLoaded(page);
     expect(await drawnPixels(page)).toBeLessThan(DRAWN_FLOOR);
   });

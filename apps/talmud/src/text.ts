@@ -1,6 +1,6 @@
 // The Babylonian Talmud as a text for the app shell.
 
-import { FIT_MARGIN, MAP_BACKGROUND, cameraToFit } from '@torahmap/engine';
+import { MAP_BACKGROUND, cameraToFitFromRight } from '@torahmap/engine';
 import { sefariaUrl } from '@torahmap/utils';
 import type { MapText } from '@torahmap/kit/contracts/text.ts';
 import { EXAMPLES, segmentReader } from './references.ts';
@@ -8,7 +8,7 @@ import type { Story } from '@torahmap/stories';
 import { TERM_SEARCH_PARAMS, type LinkKeys } from '@torahmap/link';
 import type { TermSettings } from '@torahmap/search';
 import { talmudQuery } from '@torahmap/overlay-catalog';
-import { tanakhUrl } from '@torahmap/site';
+import { hostedUrl, TANAKH } from '@torahmap/site';
 import './talmud.css';
 import {
   amudName,
@@ -76,7 +76,7 @@ const TALMUD_LINK_KEYS: LinkKeys = {
   zoom: { min: 0.05, max: 10, start: 1 },
 };
 
-const verseLink = (verse: string) => tanakhUrl(talmudQuery(verse), __LIVE__);
+const verseLink = (verse: string) => hostedUrl(TANAKH, talmudQuery(verse), __LIVE__);
 
 const linkTo = ({ start, end, verse }: Citation) => ({
   start,
@@ -119,11 +119,7 @@ export const talmudText: MapText<TalmudLayoutItem, TermSettings> = {
         // The seder labels stand to the right of the map.
         const width = laid.bounds.width + sectionLabelReach(SEDER_LABEL_SIZE);
         const box = { minX: 0, minY: 0, maxX: width, maxY: laid.bounds.height };
-        const camera = cameraToFit(box, viewport.width, viewport.height, TALMUD_LINK_KEYS.zoom);
-        // Where the map is too wide to fit, its right edge stays on screen, as far in as a
-        // fitted map's: every shelf starts there.
-        const overhang = width / 2 - (viewport.width / 2 - FIT_MARGIN) / camera.zoom;
-        return overhang > 0 ? { ...camera, x: camera.x + overhang } : camera;
+        return cameraToFitFromRight(box, viewport, TALMUD_LINK_KEYS.zoom);
       },
 
       baseColor,

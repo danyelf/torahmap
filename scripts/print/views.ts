@@ -22,6 +22,7 @@ import {
   selectedKeys,
 } from '@torahmap/tanakh/search/meanings.ts';
 import { MEANINGS_KEY } from '@torahmap/overlay-catalog';
+import { hostedUrl, TANAKH } from '@torahmap/site';
 import { activeTerms, termsFromUrl } from '@torahmap/search';
 import type { Book, TanakhLayout, TorahData } from '@torahmap/tanakh/types.ts';
 import {
@@ -228,7 +229,7 @@ export async function haftarahSheet(structure: TorahData, marks: boolean): Promi
 
 /** Abraham, Isaac, Jacob, Moses and David, each narrowed to the person, so יצחק never marks "laugh". */
 export const FIVE_NAMES_LINK =
-  'https://torahmap.org/?' +
+  hostedUrl(TANAKH, '?', true) +
   new URLSearchParams({
     search: 'אברהם, יצחק, יעקב, משה, דוד',
     [MEANINGS_KEY]: '>BRHM/@heb,JYXQ/@heb,J<QB/@heb,MCH=/@heb|MCH/@arc,DWD==/@heb',

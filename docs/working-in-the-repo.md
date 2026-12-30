@@ -111,7 +111,8 @@ Markdown and `data/`/`public/data/` are excluded from formatting; see `.prettier
   draws the Tanakh's map straight on the engine, without the app shell's `createApp`) and `worker`.
   Each text's `src/main.ts` is its page's entry, and each text exports every module at its own
   path, as `@torahmap/tanakh/layout.ts`, for the tools that use them.
-- `index.html` — every text's page; where each is served, its hosts and whether the live site has it
+- `index.html` — the welcome page, at the site's root; `apps/welcome` writes its body when it is built.
+- `map.html` — every text's page; where each is served, its hosts and whether the live site has it
   are in `TEXT_PAGES` (`packages/site/src/pages.ts`). An app's `body.html`, where it has one,
   replaces the part between the `app` marks. The dev server and every branch's preview
   have every page.
@@ -186,7 +187,7 @@ languages to show and whether this is a return visit. The dev server sends nothi
 to `telemetry-report/report.html`, and `usage.sh` writes a chart of page views per day to
 `telemetry-report/usage.html`; all three need a Cloudflare account id and an API token.
 A link's preview tags are in its page's source, on a PR preview too. Cloudflare Access keeps chat
-apps' fetchers off PR previews, so how an app shows one is checked on torahmap.org after merge.
+apps' fetchers off PR previews, so how an app shows one is checked on the live site after merge.
 
 ## Data
 
@@ -250,7 +251,8 @@ cmp /tmp/p-remote.bin public/data/ieeevis/p.bin && echo current
 `public/data/ieeevis/`, so pack it in each checkout that runs them.
 
 Its telemetry rows have the host `ieeevis.torahmap.org` (or `ieeevis.danyelfisher.info`, its first
-host); the saved queries take `torahmap.org`, so run them with
+host); the saved queries take the Tanakh's, `tanakh.torahmap.org` and, for its rows from before the
+welcome page, `torahmap.org`, so run them with
 `SITE_HOST=ieeevis.torahmap.org,ieeevis.danyelfisher.info` to read the VIS map's.
 The Talmud map's rows have the host `talmud.torahmap.org`, or `torahmap.org/talmud` when its page
 was opened under the site's own host (the Worker adds the folder, from the page's Referer). The

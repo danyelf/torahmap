@@ -1,4 +1,5 @@
 // What the reader's actions record.
+import { TANAKH } from '@torahmap/site';
 import { expect } from '@playwright/test';
 import { test } from '../browser/fakeMap.ts';
 import {
@@ -33,7 +34,7 @@ test('a linked search is never recorded; a word the reader adds is', async ({ pa
   // Held, so the recording is on before the linked search could run.
   const release = await hold(page, SEARCH_REQUIRED);
   const errors = collectErrors(page);
-  await page.goto('/?search=light');
+  await page.goto(`${TANAKH.path}?search=light`);
   await recordEvents(page);
   release();
   await allLoaded(page);

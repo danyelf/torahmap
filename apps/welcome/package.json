@@ -1,0 +1,14 @@
+{
+  "name": "@torahmap/welcome",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@torahmap/kit": "workspace:*",
+    "@torahmap/shell": "workspace:*",
+    "@torahmap/site": "workspace:*",
+    "@torahmap/utils": "workspace:*"
+  }
+}
