@@ -211,6 +211,36 @@ def test_the_shipped_file_builds():
     assert build.build_days().keys() == build.DAYS.keys()
 
 
+def test_the_holidays_that_can_fall_on_shabbat_mark_what_is_said_then_and_what_is_not():
+    built = build.build_days()
+    for slug in ('yom-tov', 'rosh-hashanah', 'yom-kippur'):
+        assert {s.when for s in build.said_in(built[slug])} == {None, build.ON_SHABBAT, build.NOT_ON_SHABBAT}
+
+
+def whens(services, words):
+    """When each service says its sentences that hold these words."""
+    return {
+        slug: {s.when for s in found}
+        for slug, name, sections in services
+        if (found := [s for s in build.said_in([(slug, name, sections)]) if s.text and words in build.normal(s.text)])
+    }
+
+
+def test_avinu_malkenu_is_said_on_shabbat_at_neila_alone():
+    assert whens(build.build_days()['yom-kippur'], 'אבינו מלכנו חטאנו לפניך') == {
+        'maariv': {build.NOT_ON_SHABBAT},
+        'shacharit': {build.NOT_ON_SHABBAT},
+        'minha': {build.NOT_ON_SHABBAT},
+        'neila': {None},
+    }
+
+
+def test_rosh_hashanah_leaves_out_the_havdala_of_a_saturday_night():
+    built, havdala = build.build_days(), 'בורא מאורי האש'
+    assert whens(built['yom-kippur'], havdala)
+    assert not whens(built['rosh-hashanah'], havdala)
+
+
 def test_a_section_no_day_says_is_refused(monkeypatch):
     monkeypatch.setitem(build.DAYS, 'weekday', build.DAYS['weekday']._replace(services=[]))
     with pytest.raises(SystemExit, match='Tahanun'):

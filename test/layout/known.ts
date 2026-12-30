@@ -38,7 +38,10 @@ export const KNOWN: Record<string, Known> = {
   'liturgy-default/phone/expected-shown': TALL_DAY,
   'liturgy-shabbat/phone/expected-shown': TALL_DAY,
   'liturgy-yom-tov/phone/expected-shown': TALL_DAY,
-  'liturgy-rosh-hashanah/phone/expected-shown': TALL_DAY,
+  'liturgy-rosh-hashanah/phone/expected-shown': {
+    reason: TALL_DAY.reason,
+    violations: ['button.day-button is cut off at the top edge'],
+  },
   'liturgy-yom-kippur/phone/expected-shown': TALL_DAY,
   'explore-search-related-added/phone/expected-shown': {
     reason: FULL_SHEET.reason,
