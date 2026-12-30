@@ -31,17 +31,18 @@ at once, then explore.
 
 | Text | Question | Opens |
 |---|---|---|
-| Tanakh | Where is God called יהוה, and where אלהים? | search יהוה, אלהים |
+| Tanakh | Where is God called יהוה (YHVH), and where אלהים (Elohim)? | search יהוה, אלהים |
 | | When is the story about Israel, and when about Judah? | search Israel, Judah |
 | | Which verses are the longest? | Verse Length |
-| | Which phrases are repeated? | Echoes |
-| Talmud | Where do Rabbi Yochanan and Reish Lakish appear? | Rabbis, those two |
+| | Where else does Psalm 18 appear? | Echoes, on Psalm 18:18, with its arcs to II Samuel 22 |
+| Talmud | Where do Hillel and Shammai appear? | Rabbis, those two |
 | | Where does the Talmud argue a fortiori (kal va'homer)? | search a fortiori |
-| | Which generation of rabbis is speaking? | Dating |
+| | Where do tikkun ha'olam (betterment of the world) and pikuach nefesh (saving a life) come up? | search betterment of the world, saving a life |
 | Prayer | Which verses does Shabbat morning quote? | the animated siddur |
 | | When is Avinu Malkeinu said on Yom Kippur? | the liturgy map on Yom Kippur, search אבינו מלכנו |
 
-Each link opens on the whole map, so the pattern shows at first sight. The other maps already open
+Each link but Psalm 18's opens on the whole map, so the pattern shows at first sight. Psalm 18's opens where
+both ends of its arcs show, on a phone too: Danyel wanted the arcs seen in context. The other maps already open
 whole when a link names no place; the Tanakh's, which opens close in on Genesis, changes to match.
 
 The search finds every Israel and Judah, the sons and the tribe as well as the kingdoms: the data does not

@@ -7,7 +7,7 @@ export interface Question {
   id: string;
   ask: string;
   page: TextPage;
-  /** The view's link, which names no place, so its map opens whole. */
+  /** The view's link. Its map opens whole, unless the question is about one verse. */
   query: string;
 }
 
@@ -40,7 +40,7 @@ export const SECTIONS: readonly Section[] = [
       {
         // In Hebrew: the English says "God" for both.
         id: 'names-of-god',
-        ask: 'Where is God called יהוה, and where אלהים?',
+        ask: 'Where is God called יהוה (YHVH), and where אלהים (Elohim)?',
         page: TANAKH,
         query: view({ search: 'יהוה,אלהים' }),
       },
@@ -57,10 +57,17 @@ export const SECTIONS: readonly Section[] = [
         query: view({ overlay: 'verse-length' }),
       },
       {
-        id: 'phrases',
-        ask: 'Which phrases are repeated?',
+        // At a camera that holds both ends of its arcs, in Psalms and II Samuel, even on a phone.
+        id: 'psalm-18',
+        ask: 'Where else does Psalm 18 appear?',
         page: TANAKH,
-        query: view({ overlay: 'echoes' }),
+        query: view({
+          overlay: 'echoes',
+          verse: 'Psalms.18.18',
+          zoom: '0.28',
+          x: '2640',
+          y: '1200',
+        }),
       },
     ],
   },
@@ -68,12 +75,12 @@ export const SECTIONS: readonly Section[] = [
     name: 'Talmud',
     questions: [
       {
-        id: 'yochanan-and-reish-lakish',
-        ask: 'Where do Rabbi Yochanan and Reish Lakish appear?',
+        id: 'hillel-and-shammai',
+        ask: 'Where do Hillel and Shammai appear?',
         page: TALMUD,
         query: view({
           overlay: 'rabbis',
-          rabbis: 'rabbi-yochanan-b-napacha,rabbi-shimon-b-lakish',
+          rabbis: 'hillel,shammai',
         }),
       },
       {
@@ -83,10 +90,10 @@ export const SECTIONS: readonly Section[] = [
         query: view({ search: 'a fortiori' }),
       },
       {
-        id: 'generations',
-        ask: 'Which generation of rabbis is speaking?',
+        id: 'tikkun-olam-and-pikuach-nefesh',
+        ask: 'Where do tikkun ha’olam (betterment of the world) and pikuach nefesh (saving a life) come up?',
         page: TALMUD,
-        query: view({ overlay: 'dating' }),
+        query: view({ search: 'betterment of the world,saving a life' }),
       },
     ],
   },

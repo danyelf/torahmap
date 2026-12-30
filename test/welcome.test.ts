@@ -34,9 +34,11 @@ describe('a question on the welcome page', () => {
     if (link.overlay) expect(map.has(link.overlay)).toBe(true);
   });
 
-  it('names no place, so its map opens whole', () => {
-    for (const { query } of questions)
-      for (const key of ['zoom', 'x', 'y']) expect(new URLSearchParams(query).has(key)).toBe(false);
+  it('names no place, so its map opens whole, unless it is about one verse', () => {
+    for (const { query } of questions) {
+      const params = new URLSearchParams(query);
+      for (const key of ['zoom', 'x', 'y']) expect(params.has(key)).toBe(params.has('verse'));
+    }
   });
 
   it('names a day the liturgy map has', () => {
