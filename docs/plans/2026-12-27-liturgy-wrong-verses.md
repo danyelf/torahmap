@@ -1,7 +1,6 @@
 # The liturgy map names the verse each sentence quotes, not another with the same words
 
-Status: ready to build, waiting for Danyel's approval; nothing built (#833). Danyel has agreed the
-rules below. This is step 2 of three in
+Status: built (#833). This is step 2 of three in
 [the #799 design](https://github.com/danyelf/torahmap/blob/9647c7432079a7aa23dbd22803894688abad5afe/docs/plans/2026-12-28-shared-service.md),
 which keeps the matching by words. Step 1, the service in one CSV file, is on main.
 
@@ -29,7 +28,8 @@ those verses are also in Psalms or Isaiah:
 ## The change
 
 **1. Between verses that match equally well, take the one next to what is being said.** Look at the
-five sentences before and the five after. Use only the quotations there that have no such tie. Take
+five sentences before and the five after. Use only the quotations there that were
+matched by words with no such tie, not those named by hand. Take
 the tied verse nearest to one of them in the same chapter, looking first within the same paragraph of
 the prayer book. With no neighbor in the chapter, the earliest verse wins, as now.
 
@@ -72,16 +72,15 @@ the 44 verses that the siddur's animation names and the liturgy map misses, such
 
 ## What it does to the data
 
-Measured by `prototype.py` on the data now on main, for changes 1 and 2. The 44 added verses are not in
-these figures.
-
-- 202 sentences change, counting each repeat. The verses named go from 1,124 to 1,130: 19 leave, 25 join.
+- 593 squares change, counting each repeat, of 97 different sentences. The verses named go from 1,124 to
+  1,163: 19 leave, 58 join.
 - Against Sefaria's hand-made links (`compare_links.py`), sentences where both name the same verse go
-  from 4,123 to 4,162. Those naming a parallel verse go from 101 to 62, and outright disagreements
-  from 6 to 4.
+  from 4,123 to 4,234. Those naming a parallel verse go from 101 to 62. Outright disagreements go from 6
+  to 4, leaving out 19 repeats of one Amida sentence that quotes two verses, where the script
+  looks only at the first.
 - The number five does not matter much: 5, 6, 8 and 10 sentences each way give identical results; 4
-  misses one sentence, and 15 changes eight more.
-- I read all 43 different changes. Longer matches, and those covering most of a verse, were not read
+  misses one sentence, and 15 changes eight more, in the order of their verses only.
+- I read all 97 different changes. Longer matches, and those covering most of a verse, were not read
   for chance phrases.
 
 ## Approaches
@@ -101,17 +100,14 @@ these figures.
 - **C. Need five words instead of four.** Leaves Ezra 3:2, which shares five, and drops about 60
   verses that are really quoted, such as "וזה זכרי לדר דר" (Exodus 3:15).
 
-## How it would be built
+## How it is built
 
-- `quoted()` also takes the neighboring quotations, and says which of its matches were tied.
-  `day_data()` goes over a service twice: once to find the certain ones, once to settle the ties.
-- `quotes.csv` is read once. A row naming a verse works as `QUOTES` does now, limited to its section if it
-  has one; a row with no verse takes its words out of `tanakh_index()`. The build stops at a row
-  whose verse does not exist, or whose words are nowhere in the service.
-- The 44 verses' words come from the siddur's edition (Daat), so each is first found in Koren's text.
-- Regenerate `public/data/liturgy/`. No page code changes. The pull request lists every verse gained or lost.
-- Tests in `test_build.py`: a tie goes to the neighbor's chapter; the same paragraph beats a nearer
-  verse outside it; with no neighbor the earliest wins; a listed phrase quotes nothing, or its one verse;
-  a longer quotation containing a listed phrase is still found.
-- `prototype.py`, beside the picture, holds a copy of `quoted()` with these rules and prints the
-  figures above. It goes once this is built.
+- `quoted()` also takes the neighboring quotations, and says which of its matches were settled by
+  their words alone. `quoted_in()` goes over a service twice: once to find those, once to settle the ties.
+- A row of `quotes.csv` that names a verse gives it its words before any matching; a row with no verse
+  takes its words out of `tanakh_index()`. The build stops at a row whose verse does not exist, or whose
+  words are nowhere in the service.
+- The added verses' words are Koren's, which often differ from Daat's, and are long enough
+  to need a section only once: "למנצח מזמור לדוד" opens Psalm 19 in Pesukei DeZimra and Psalm 20 elsewhere.
+- One of the added quotations is left out: "אין אלהים זולתך" after the Shema, listed as Isaiah 44:6, has
+  the words of II Samuel 7:22.

@@ -3,9 +3,9 @@
     python3 -I scripts/liturgy/build.py
 
 Reads service.csv, the text of the siddur and its Rosh HaShana and Yom Kippur machzorim with when
-each paragraph is said. Writes public/data/liturgy/<day>/structure.json and texts.json, and
-said.json, verses.json and sentences.json for the five days together, and prints each day's squares,
-words and how much of it quotes the Tanakh.
+each paragraph is said, and quotes.csv. Writes public/data/liturgy/<day>/structure.json and
+texts.json, and said.json, verses.json and sentences.json for the five days together, and prints each
+day's squares, words and how much of it quotes the Tanakh.
 
 service.csv is edited by hand. A section's first row, with no ref, holds its English and Hebrew
 names. Each row after it is a paragraph, as Koren prints them:
@@ -17,6 +17,12 @@ names. Each row after it is a paragraph, as Koren prints them:
     when     the OCCASIONS it is said on, split by '; ', any one being enough; empty for every day
     text     the Hebrew, a header in <b>; a / between plain spaces divides a line of verse, and one
              between thin spaces, a choice of words
+
+quotes.csv, also edited by hand, corrects the matching of sentences to verses by their words:
+
+    words    some words of the service
+    verse    the verse they quote; empty where they match one by chance
+    section  the only section they quote it in, by its English name on the map; empty for all
 """
 
 import csv
@@ -452,8 +458,12 @@ SERVICE = Path(__file__).parent / 'service.csv'
 # The prayers said only on occasion, in groups; edited by hand.
 COLLAPSE = Path(__file__).parent / 'collapse.json'
 OUT = TANAKH / 'liturgy'
+QUOTES = Path(__file__).parent / 'quotes.csv'
 # A sentence quotes a verse when it shares a run of RUN words with it.
 RUN = 4
+# How many sentences each way settle which of several verses with the same words a sentence quotes. 5 to
+# 10 give the same data; 4 misses Psalms 145:3.
+NEAR = 5
 
 # The services' Hebrew names, by slug; their English names are in DAYS.
 SERVICE_HE = {
@@ -772,17 +782,8 @@ def said_in(services):
 # the reading. It writes הללו־יה as two words, the siddur as one.
 KETIV = re.compile(r'\([^)]*\)')
 HALLELUYAH = re.compile(r'(?<!\S)הללו יה(?!\S)')
-# Whole verses the runs miss, spelt a letter apart: a sentence containing one of these quotes
-# that verse.
-QUOTES = {
-    'בידך אפקיד רוחי פדיתה אותי': ('Psalms', '31', '6'),
-    'מזמור שיר ליום השבת': ('Psalms', '92', '1'),
-    'שגיאות מי יבין מנסתרות נקני': ('Psalms', '19', '13'),
-    'מי כמכה באלם יהוה מי כמכה נאדר בקדש': ('Exodus', '15', '11'),
-    'כי אתה אדני טוב וסלח ורב חסד לכל קראיך': ('Psalms', '86', '5'),
-    'למה יאמרו הגוים איה נא אלהיהם': ('Psalms', '115', '2'),
-    'כי חק לישראל הוא משפט לאלהי יעקב': ('Psalms', '81', '5'),
-}
+# A row of quotes.csv; `words` is their skeleton(), `verse` a (book, ch, v), or None.
+Quote = namedtuple('Quote', 'words verse section')
 # Letters a spelling may add or leave out inside a word (מלא and חסר).
 VOWEL_LETTERS = re.compile(r'(?<=\S)[וי]')
 
@@ -791,17 +792,71 @@ def skeleton(text):
     return [VOWEL_LETTERS.sub('', w) for w in text.split()]
 
 
-def tanakh_index():
-    """Every run of RUN words in the Tanakh, with the verses it is in: {run: [(book, ch, v)]}."""
+def runs(words):
+    return [tuple(words[i : i + RUN]) for i in range(len(words) - RUN + 1)]
+
+
+def place(phrase, words):
+    """Where a phrase's words first are, in a row, among these; None if they are not."""
+    return next((i for i in range(len(words) - len(phrase) + 1) if words[i : i + len(phrase)] == phrase), None)
+
+
+@cache
+def tanakh():
+    """{(book, ch, v): its Hebrew}."""
     texts = json.loads((TANAKH / 'all-texts.json').read_text())
+    return {
+        (book, ch, v): verse['he']
+        for book, chapters in texts.items()
+        for ch, verses in chapters.items()
+        for v, verse in verses.items()
+    }
+
+
+def tanakh_index(quotes=()):
+    """Every run of RUN words in the Tanakh, with the verses it is in: {run: [(book, ch, v)]}, without
+    the runs of the quotes that name no verse."""
     index = {}
-    for book, chapters in texts.items():
-        for ch, verses in chapters.items():
-            for v, verse in verses.items():
-                w = skeleton(HALLELUYAH.sub('הללויה', normal(KETIV.sub(' ', verse['he']))))
-                for i in range(len(w) - RUN + 1):
-                    index.setdefault(tuple(w[i : i + RUN]), []).append((book, ch, v))
+    for ref, he in tanakh().items():
+        for run in runs(skeleton(HALLELUYAH.sub('הללויה', normal(KETIV.sub(' ', he))))):
+            index.setdefault(run, []).append(ref)
+    for quote in quotes:
+        if not quote.verse:
+            for run in runs(quote.words):
+                index.pop(run, None)
     return index
+
+
+def read_quotes(lines):
+    """quotes.csv as Quotes."""
+    quotes = []
+    for row in csv.DictReader(lines):
+        words, verse = skeleton(normal(row['words'])), re.fullmatch(r'(.+) (\d+):(\d+)', row['verse'])
+        if row['verse'] and not (verse and verse.groups() in tanakh()):
+            raise SystemExit(f'{QUOTES.name}: no verse {row["verse"]!r}')
+        if not verse and (len(words) < RUN or row['section']):
+            raise SystemExit(f'{QUOTES.name}: {row["words"]!r} needs a verse, or {RUN} words and no section')
+        quotes.append(Quote(words, verse and verse.groups(), row['section']))
+    return quotes
+
+
+def unsaid(quotes, built):
+    """The words of each quote that no sentence of its section says."""
+    said = {
+        (section.en, s.text)
+        for services in built.values()
+        for _, _, sections in services
+        for section, ps in sections
+        for _, sentences in ps
+        for s in sentences
+        if s.text
+    }
+    said = [(section, skeleton(normal(text))) for section, text in said]
+    return [
+        ' '.join(q.words)
+        for q in quotes
+        if not any(q.section in ('', section) and place(q.words, w) is not None for section, w in said)
+    ]
 
 
 @cache
@@ -817,34 +872,58 @@ def part(book):
     return {'torah': 'torah', 'neviim': 'prophets', 'ketuvim': 'writings'}[canon()[book][1]]
 
 
-def quoted(text, index):
-    """The verses a sentence quotes, each as ((book, ch, v), the normal() words it alone quotes),
-    the one quoting most words first. A verse counts when it quotes RUN words no verse before it
-    in the list does: of parallel verses, such as Psalms 105 and I Chronicles 16, only one."""
-    n = normal(text).split()
-    found = []
-    for phrase, ref in QUOTES.items():
-        p = phrase.split()
-        at = next((i for i in range(len(n) - len(p) + 1) if n[i : i + len(p)] == p), None)
-        if at is not None:
-            found.append((ref, set(range(at, at + len(p)))))
-    w = skeleton(' '.join(n))
+def quoted(text, index, quotes=(), near=()):
+    """The verses a sentence quotes, each as ((book, ch, v), the normal() words it alone quotes, whether
+    its words alone settle that), the one quoting most words first. A verse counts when one of `quotes`
+    names it, or when it quotes RUN words no verse before it does: of parallel verses, such as Psalms
+    105 and I Chronicles 16, only one. That is the nearest in its chapter to a verse of `near`, the
+    verses quoted around the sentence as (whether in another paragraph, verse), the same paragraph's
+    first; with none, the earlier in the Tanakh: a phrase in both the Torah and the Psalms is the
+    Torah's."""
+    w = skeleton(normal(text))
     words = {}
-    for i in range(len(w) - RUN + 1):
-        for ref in set(index.get(tuple(w[i : i + RUN]), ())):
+    for i, run in enumerate(runs(w)):
+        for ref in index.get(run, ()):
             words.setdefault(ref, set()).update(range(i, i + RUN))
-    for ref, _ in found:
-        words.pop(ref, None)
-    taken = set().union(*(covered for _, covered in found))
+    named = {}
+    for quote in quotes:
+        if quote.verse and (at := place(quote.words, w)) is not None:
+            named.setdefault(quote.verse, set()).update(range(at, at + len(quote.words)))
+    matched = {ref: words.pop(ref, set()) for ref in named}
+    found = []
+    taken = set().union(*named.values())
+
+    def distance(ref):
+        book, ch, v = ref
+        return min(
+            ((elsewhere, abs(int(v) - int(other[2]))) for elsewhere, other in near if other[:2] == (book, ch)),
+            default=(2, 0),
+        )
+
     while words:
-        # Between verses that quote as many words, the earlier in the Tanakh: a phrase in both
-        # the Torah and the Psalms is the Torah's.
-        ref = max(words, key=lambda r: (len(words[r] - taken), -canon()[r[0]][0], -int(r[1]), -int(r[2])))
-        if len(words[ref] - taken) < RUN:
+        most = max(len(covered - taken) for covered in words.values())
+        if most < RUN:
             break
-        found.append((ref, words.pop(ref) - taken))
+        tied = [ref for ref, covered in words.items() if len(covered - taken) == most]
+        ref = min(tied, key=lambda r: (distance(r), canon()[r[0]][0], int(r[1]), int(r[2])))
+        found.append((ref, words.pop(ref) - taken, len(tied) == 1))
         taken |= found[-1][1]
-    return found
+    found = [(ref, covered | matched[ref] - taken, False) for ref, covered in named.items()] + found
+    return sorted(found, key=lambda f: -len(f[1]))
+
+
+def quoted_in(said, index, quotes):
+    """quoted() for each of a service's sentences, given as (its section's English name, Sentence)."""
+
+    def find(section, s, near=()):
+        return quoted(s.text or '', index, [q for q in quotes if q.section in ('', section)], near)
+
+    # Not the verses named by hand: a few words of I Kings 8:56 say nothing of the sentence after them.
+    certain = [[ref for ref, _, settled in find(section, s) if settled] for section, s in said]
+    for i, (section, s) in enumerate(said):
+        around = range(max(0, i - NEAR), min(len(said), i + NEAR + 1))
+        near = [(said[j][1].piece != s.piece, ref) for j in around if j != i for ref in certain[j]]
+        yield find(section, s, near)
 
 
 def stretches(text, covered):
@@ -865,11 +944,11 @@ def stretches(text, covered):
     return pairs
 
 
-def sources(text, index):
-    """The verses a sentence quotes, as [{ref, part, words}]."""
+def sources(text, found):
+    """The verses a sentence quotes, from quoted(), as [{ref, part, words}]."""
     return [
         {'ref': f'{book} {ch}:{v}', 'part': part(book), 'words': stretches(text, covered)}
-        for (book, ch, v), covered in quoted(text, index)
+        for (book, ch, v), covered, _ in found
     ]
 
 
@@ -909,12 +988,12 @@ def said_data(built):
     return {'sections': sections, 'said': said}, {k: i for i, k in enumerate(places)}
 
 
-def day_data(slug, services, numbers, index):
+def day_data(slug, services, numbers, index, quotes=()):
     """A day's structure.json and texts.json. numbers: each sentence's place in said.json, by key()."""
     counts = Counter(key(s.text) for s in said_in(services))
     pieces, he = {}, {}
 
-    def square(id, s):
+    def square(id, s, found):
         k = key(s.text)
         sq = {'id': id, 'piece': pieces.setdefault(s.piece, len(pieces))}
         if k:
@@ -932,14 +1011,14 @@ def day_data(slug, services, numbers, index):
             sq['reading'] = True
             return sq
         he[id] = s.text
-        found = sources(s.text, index)
         if found:
-            sq['sources'] = found
+            sq['sources'] = sources(s.text, found)
         return sq
 
     structure = {'day': slug, 'services': []}
     for service, name, sections in services:
         ids = square_ids(service)
+        found = quoted_in([(section.en, s) for section, ps in sections for _, said in ps for s in said], index, quotes)
         structure['services'].append(
             {
                 'slug': service,
@@ -953,7 +1032,7 @@ def day_data(slug, services, numbers, index):
                             {
                                 'name': prayer.en,
                                 'he': prayer.he,
-                                'squares': [square(next(ids), s) for s in said],
+                                'squares': [square(next(ids), s, next(found)) for s in said],
                             }
                             for prayer, said in ps
                         ],
@@ -1070,10 +1149,14 @@ def main():
     }
     said, numbers = said_data(built)
     write(OUT / 'said.json', said)
-    index = tanakh_index()
+    with QUOTES.open(encoding='utf-8-sig', newline='') as lines:
+        by_hand = read_quotes(lines)
+    if missing := unsaid(by_hand, built):
+        raise SystemExit(f'{QUOTES.name}: not said: {missing}')
+    index = tanakh_index(by_hand)
     quotes, all_texts = {}, {}
     for slug, services in built.items():
-        structure, day_texts = day_data(slug, services, numbers, index)
+        structure, day_texts = day_data(slug, services, numbers, index, by_hand)
         write(OUT / slug / 'structure.json', structure)
         write(OUT / slug / 'texts.json', day_texts)
         report(slug, structure, day_texts, said)
