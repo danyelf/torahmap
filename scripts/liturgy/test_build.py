@@ -430,39 +430,136 @@ def test_tefillin_are_said_on_the_weekday_alone():
 def index():
     return build.tanakh_index()
 
+
+def sources(text, index):
+    return build.sources(text, build.quoted(text, index))
+
+
 def refs(text, index):
-    return [s['ref'] for s in build.sources(text, index)]
+    return [s['ref'] for s in sources(text, index)]
 
 
 def test_sources_read_ketiv_and_vowel_letters(index):
     # Ps 145:16 with a vowel letter left out of פותח and added to כל.
-    assert build.sources('פֹּתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכוֹל חַי רָצוֹן', index) == [
+    assert sources('פֹּתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכוֹל חַי רָצוֹן', index) == [
         {'ref': 'Psalms 145:16', 'part': 'psalms', 'words': [0, 7]}
     ]
     # Ps 6:4 prints the ketiv ואת before the qere ואתה; the siddur has only the qere.
     assert refs('וְנַפְשִׁי נִבְהֲלָה מְאֹד וְאַתָּה יהוה עַד מָתָי', index) == ['Psalms 6:4']
     # The end of Ps 117:2, where the Tanakh writes הללו־יה as two words.
     assert refs('וֶאֱמֶת יהוה לְעוֹלָם הַלְלוּיָהּ', index) == ['Psalms 117:2']
-    phrase, (book, chapter, verse) = next(iter(build.QUOTES.items()))
-    assert refs(phrase, index) == [f'{book} {chapter}:{verse}']
     blessing = 'ברוך אתה יהוה אלהינו מלך העולם אשר קדשנו במצותיו וצונו להניח תפילין'
-    assert build.sources(blessing, index) == []
+    assert sources(blessing, index) == []
 
 
 def test_a_quote_inside_a_longer_sentence_marks_only_its_words(index):
     sentence = 'וְעַל יְדֵי עֲבָדֶיךָ הַנְּבִיאִים כָּתוּב לֵאמֹר פֹּתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכָל חַי רָצוֹן'
-    assert build.sources(sentence, index)[0]['words'] == [6, 13]
+    assert sources(sentence, index)[0]['words'] == [6, 13]
     # Four words of Ps 51:12 in a sentence of nineteen; the siddur's לנו is the verse's לי.
     long = 'ובכן לב טהור ברא לנו אלהים ורוח נכון חדש בקרבנו ורשפי התעוררות לבנו באהבתך ובתורתך יתמידו ויתרבו בלי הפסק'
-    assert build.sources(long, index) == [{'ref': 'Psalms 51:12', 'part': 'psalms', 'words': [5, 9]}]
+    assert sources(long, index) == [{'ref': 'Psalms 51:12', 'part': 'psalms', 'words': [5, 9]}]
 
 
 def test_a_sentence_quoting_two_verses_has_both(index):
     sentence = 'העושה גדולות עד אין חקר ונפלאות עד אין מספר השם נפשנו בחיים ולא נתן למוט רגלנו'
-    found = build.sources(sentence, index)
+    found = sources(sentence, index)
     assert [s['ref'] for s in found] == ['Job 9:10', 'Psalms 66:9']
     assert [s['words'] for s in found] == [[1, 9], [9, 16]]
 
 
 def test_of_parallel_verses_only_the_first_is_a_source(index):
-    assert len(build.sources('הודו ליהוה קראו בשמו הודיעו בעמים עלילותיו', index)) == 1
+    assert len(sources('הודו ליהוה קראו בשמו הודיעו בעמים עלילותיו', index)) == 1
+
+
+def quotes(*rows):
+    out = io.StringIO()
+    csv.writer(out).writerows([('words', 'verse', 'section'), *rows])
+    return build.read_quotes(io.StringIO(out.getvalue()))
+
+
+def named(text, index, by_hand):
+    return [(' '.join([ref[0], ':'.join(ref[1:])]), len(words)) for ref, words, _ in build.quoted(text, index, by_hand)]
+
+
+def said_near(index, *sentences, by_hand=()):
+    """The verses each sentence quotes, from the (paragraph, text) of a service's one section."""
+    said = [('Evening', build.Sentence(text, piece, False)) for piece, text in sentences]
+    return [[f'{b} {ch}:{v}' for (b, ch, v), *_ in found] for found in build.quoted_in(said, index, by_hand)]
+
+
+AND_HE_SPOKE = 'וידבר יהוה אל משה לאמר'
+LAVER = 'ועשית כיור נחשת וכנו נחשת לרחצה'  # Exodus 30:18
+COMMAND = 'צו את אהרן ואת בניו לאמר'  # Leviticus 6:2
+
+
+def test_of_verses_with_the_same_words_the_one_near_what_is_said_is_quoted(index):
+    assert said_near(index, ('1', AND_HE_SPOKE)) == [['Exodus 6:10']]
+    assert said_near(index, ('1', AND_HE_SPOKE), ('2', LAVER))[0] == ['Exodus 30:17']
+    filler = [('2', 'כך כך')] * build.NEAR
+    assert said_near(index, ('1', AND_HE_SPOKE), *filler, ('3', LAVER))[0] == ['Exodus 6:10']
+
+
+def test_a_verse_in_the_same_paragraph_settles_it_before_a_nearer_one(index):
+    laver, spoke, command = said_near(index, ('1', LAVER), ('2', AND_HE_SPOKE), ('2', COMMAND))
+    assert spoke == ['Leviticus 6:1']
+
+
+def test_words_that_match_by_chance_quote_nothing(index):
+    phrase = 'אתה הוא יהוה אלהינו'
+    less = build.tanakh_index(quotes((phrase, '', '')))
+    assert refs(phrase, index) == ['Jeremiah 14:22']
+    assert refs(phrase, less) == []
+    longer = 'הלא אתה הוא יהוה אלהינו ונקוה לך'
+    assert refs(longer, less) == ['Jeremiah 14:22']
+
+
+def test_words_named_by_hand_quote_their_verse_alone(index):
+    by_hand = quotes(('לא ינום ולא יישן', 'Psalms 121:4', ''), ('נתן לשכוי בינה', 'Job 38:36', ''))
+    assert named('ויהוה לא ינום ולא יישן', index, by_hand) == [('Psalms 121:4', 4)]
+    assert named('אשר נתן לשכוי בינה', index, by_hand) == [('Job 38:36', 3)]
+    # The whole verse is quoted, not only the words in the list.
+    assert named('הנה לא ינום ולא יישן שומר ישראל', index, by_hand) == [('Psalms 121:4', 7)]
+
+
+def test_a_verse_named_by_hand_leaves_another_the_words_around_it(index):
+    by_hand = quotes(('שוכן עד מרום וקדוש שמו', 'Isaiah 57:15', ''))
+    text = 'יושב על כסא רם ונשא שוכן עד מרום וקדוש שמו'
+    assert named(text, index, by_hand) == [('Isaiah 57:15', 5), ('Isaiah 6:1', 5)]
+
+
+def test_a_verse_named_by_hand_does_not_settle_its_neighbors(index):
+    by_hand = quotes(('מנוחה לעמו ישראל', 'I Kings 8:56', ''))
+    rest, heaven = said_near(index, ('1', 'המנחיל מנוחה לעמו ישראל'), ('1', 'בשמים ממעל ועל הארץ מתחת'), by_hand=by_hand)
+    assert (rest, heaven) == (['I Kings 8:56'], ['Deuteronomy 4:39'])
+
+
+def test_the_verse_quoted_in_most_words_is_first_also_when_another_is_named_by_hand(index):
+    by_hand = quotes(('קורא מראש', 'Isaiah 41:4', ''))
+    text = 'קורא מראש פותח את ידך ומשביע לכל חי רצון'
+    assert named(text, index, by_hand) == [('Psalms 145:16', 7), ('Isaiah 41:4', 2)]
+
+
+def test_words_with_a_section_quote_only_there(index):
+    by_hand = quotes(('למנצח מזמור לדוד', 'Psalms 19:1', 'Morning'))
+    [morning, evening] = build.quoted_in(
+        [(name, build.Sentence('למנצח מזמור לדוד', '1', False)) for name in ('Morning', 'Evening')], index, by_hand
+    )
+    assert [ref for ref, *_ in morning] == [('Psalms', '19', '1')]
+    assert evening == []
+
+
+def test_a_quote_that_can_do_nothing_is_refused():
+    for row, problem in [
+        (('אא בב גג דד', 'Psalms 151:1', ''), 'Psalms 151:1'),
+        (('אא בב גג דד', 'Psalms', ''), 'Psalms'),
+        (('אא בב גג', '', ''), 'needs a verse'),
+        (('אא בב גג דד', '', 'Evening'), 'needs a verse'),
+    ]:
+        with pytest.raises(SystemExit, match=problem):
+            quotes(row)
+
+
+def test_a_quote_no_sentence_of_its_section_says_is_found():
+    built = {'weekday': [service('maariv', "Ma'ariv", ('Evening', pieces('אא בב גג.')))]}
+    rows = [('בב גג', 'Psalms 1:1', ''), ('בב גג', 'Psalms 1:1', 'Evening'), ('בב אא', 'Psalms 1:1', ''), ('אא בב', 'Psalms 1:1', 'Morning')]
+    assert build.unsaid(quotes(*rows), built) == ['בב אא', 'אא בב']
